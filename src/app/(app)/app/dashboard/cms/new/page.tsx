@@ -13,7 +13,7 @@ export default function NewCMSPagePage() {
   const [formData, setFormData] = useState({
     title: '',
     slug: '',
-    description: ''
+    description: '',
   });
   const [slugType, setSlugType] = useState<'home' | 'custom'>('home');
   const [isCreating, setIsCreating] = useState(false);
@@ -54,7 +54,9 @@ export default function NewCMSPagePage() {
 
     // BLOQUEAR criação de páginas em rotas protegidas
     if (finalSlug.startsWith('/app')) {
-      setError('Não é permitido criar páginas CMS em /app/* - essa área é reservada para o dashboard');
+      setError(
+        'Não é permitido criar páginas CMS em /app/* - essa área é reservada para o dashboard',
+      );
       return;
     }
 
@@ -84,9 +86,9 @@ export default function NewCMSPagePage() {
 
       // Redirect to edit page
       router.push(`/app/dashboard/cms/${newPage.id}/edit`);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Error creating page:', err);
-      setError(err.message || 'Erro ao criar página');
+      setError(err instanceof Error ? err.message : 'Erro ao criar página');
     } finally {
       setIsCreating(false);
     }
@@ -100,7 +102,7 @@ export default function NewCMSPagePage() {
     }
 
     // Auto-format slug interno: remove spaces, convert to lowercase, replace special chars
-    let formattedSlug = value
+    const formattedSlug = value
       .toLowerCase()
       .trim()
       .replace(/\s+/g, '-')
@@ -185,8 +187,7 @@ export default function NewCMSPagePage() {
               <span className="label-text-alt text-base-content/60 text-xs md:text-sm">
                 {slugType === 'home'
                   ? '✓ A barra "/" será adicionada automaticamente. Digite apenas: sobre, contatos, etc.'
-                  : 'URL externa completa: "https://exemplo.com"'
-                }
+                  : 'URL externa completa: "https://exemplo.com"'}
               </span>
             </label>
           </div>
@@ -214,11 +215,7 @@ export default function NewCMSPagePage() {
             <Link href="/app/dashboard/cms" className="btn btn-ghost">
               Cancelar
             </Link>
-            <button
-              type="submit"
-              className="btn btn-primary gap-2"
-              disabled={isCreating}
-            >
+            <button type="submit" className="btn btn-primary gap-2" disabled={isCreating}>
               {isCreating ? (
                 <>
                   <span className="loading loading-spinner loading-sm"></span>

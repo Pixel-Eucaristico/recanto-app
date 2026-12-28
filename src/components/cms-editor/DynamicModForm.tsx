@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import type React from 'react';
 import type { ModPropConfig } from '@/types/cms-types';
 import TestimonialsEditor from './TestimonialsEditor';
 import EvangelizationActionsEditor from './EvangelizationActionsEditor';
@@ -28,8 +29,8 @@ import ImageUpload from './ImageUpload';
 interface DynamicModFormProps {
   modId: string;
   propConfigs: ModPropConfig[];
-  values: Record<string, any>;
-  onChange: (values: Record<string, any>) => void;
+  values: Record<string, unknown>;
+  onChange: (values: Record<string, unknown>) => void;
   blockId?: string;
   onOpenLibrary?: (callback: (modId: string) => void) => void;
 }
@@ -40,15 +41,15 @@ export default function DynamicModForm({
   values,
   onChange,
   blockId,
-  onOpenLibrary
+  onOpenLibrary,
 }: DynamicModFormProps) {
-  const [formValues, setFormValues] = useState<Record<string, any>>(values);
+  const [formValues, setFormValues] = useState<Record<string, unknown>>(values);
 
   useEffect(() => {
     setFormValues(values);
   }, [values]);
 
-  const handleChange = (propName: string, value: any) => {
+  const handleChange = (propName: string, value: unknown) => {
     const newValues = { ...formValues, [propName]: value };
     setFormValues(newValues);
     onChange(newValues);
@@ -56,8 +57,17 @@ export default function DynamicModForm({
 
   const renderInput = (config: ModPropConfig) => {
     // Suporta tanto 'name' quanto 'key' (legacy) para compatibilidade
-    const propName = config.name || (config as any).key || '';
-    const value = formValues[propName] ?? config.default ?? (config as any).defaultValue ?? '';
+    const propName = config.name || config.key || '';
+    const value = formValues[propName] ?? config.default ?? config.defaultValue ?? '';
+    const strValue =
+      typeof value === 'string'
+        ? value
+        : value !== undefined && value !== null
+          ? String(value)
+          : '';
+    const numValue = typeof value === 'number' ? value : Number(value ?? 0);
+    const boolValue = Boolean(value);
+    const fileName = (config as ModPropConfig & { fileName?: string }).fileName;
 
     switch (config.type) {
       case 'select':
@@ -65,7 +75,7 @@ export default function DynamicModForm({
         return (
           <select
             className="select select-bordered w-full"
-            value={value}
+            value={strValue}
             onChange={(e) => handleChange(propName, e.target.value)}
           >
             {config.options?.map((option) => {
@@ -87,7 +97,7 @@ export default function DynamicModForm({
           return (
             <select
               className="select select-bordered w-full"
-              value={value}
+              value={strValue}
               onChange={(e) => handleChange(propName, e.target.value)}
             >
               {config.options.map((option) => {
@@ -107,7 +117,7 @@ export default function DynamicModForm({
             <textarea
               className="textarea textarea-bordered w-full h-24"
               placeholder={config.placeholder || ''}
-              value={value}
+              value={strValue}
               onChange={(e) => handleChange(propName, e.target.value)}
             />
           );
@@ -118,7 +128,7 @@ export default function DynamicModForm({
               type="text"
               className="input input-bordered w-full"
               placeholder={config.placeholder || ''}
-              value={value}
+              value={strValue}
               onChange={(e) => handleChange(propName, e.target.value)}
             />
           );
@@ -130,7 +140,7 @@ export default function DynamicModForm({
             type="number"
             className="input input-bordered w-full"
             placeholder={config.placeholder || ''}
-            value={value}
+            value={numValue}
             onChange={(e) => handleChange(propName, parseFloat(e.target.value) || 0)}
           />
         );
@@ -140,7 +150,7 @@ export default function DynamicModForm({
           <input
             type="checkbox"
             className="checkbox checkbox-primary"
-            checked={value}
+            checked={boolValue}
             onChange={(e) => handleChange(propName, e.target.checked)}
           />
         );
@@ -148,21 +158,21 @@ export default function DynamicModForm({
       case 'image':
         return (
           <ImageUpload
-            value={value}
+            value={strValue}
             onChange={(newValue) => handleChange(propName, newValue)}
             label={config.label}
-            customFileName={(config as any).fileName}
+            customFileName={fileName}
           />
         );
 
       case 'image-dated':
         return (
           <ImageUpload
-            value={value}
+            value={strValue}
             onChange={(newValue) => handleChange(propName, newValue)}
             label={config.label}
             mode="dated"
-            customFileName={(config as any).fileName}
+            customFileName={fileName}
           />
         );
 
@@ -172,7 +182,7 @@ export default function DynamicModForm({
             type="url"
             className="input input-bordered w-full"
             placeholder={config.placeholder || 'https://...'}
-            value={value}
+            value={strValue}
             onChange={(e) => handleChange(propName, e.target.value)}
           />
         );
@@ -180,7 +190,7 @@ export default function DynamicModForm({
       case 'testimonials-editor':
         return (
           <TestimonialsEditor
-            value={value}
+            value={strValue}
             onChange={(newValue) => handleChange(propName, newValue)}
           />
         );
@@ -188,7 +198,7 @@ export default function DynamicModForm({
       case 'projects-editor':
         return (
           <ProjectsEditor
-            value={value}
+            value={strValue}
             onChange={(newValue) => handleChange(propName, newValue)}
           />
         );
@@ -196,7 +206,7 @@ export default function DynamicModForm({
       case 'paragraphs-editor':
         return (
           <ParagraphsEditor
-            value={value}
+            value={Array.isArray(value) ? value.map(String) : []}
             onChange={(newValue) => handleChange(propName, newValue)}
           />
         );
@@ -204,7 +214,7 @@ export default function DynamicModForm({
       case 'animation-picker':
         return (
           <AnimationPicker
-            value={value}
+            value={strValue}
             onChange={(newValue) => handleChange(propName, newValue)}
           />
         );
@@ -212,7 +222,11 @@ export default function DynamicModForm({
       case 'pillars-editor':
         return (
           <PillarsEditor
-            value={value}
+            value={
+              (Array.isArray(value) ? value : []) as React.ComponentProps<
+                typeof PillarsEditor
+              >['value']
+            }
             onChange={(newValue) => handleChange(propName, newValue)}
             blockId={blockId} // Pass blockId for DND
             onOpenLibrary={onOpenLibrary}
@@ -222,7 +236,11 @@ export default function DynamicModForm({
       case 'sections-editor':
         return (
           <SectionsEditor
-            value={value}
+            value={
+              (Array.isArray(value) ? value : []) as React.ComponentProps<
+                typeof SectionsEditor
+              >['value']
+            }
             onChange={(newValue) => handleChange(propName, newValue)}
             onOpenLibrary={onOpenLibrary}
           />
@@ -231,7 +249,11 @@ export default function DynamicModForm({
       case 'buttons-editor':
         return (
           <ButtonsEditor
-            value={value}
+            value={
+              (Array.isArray(value) ? value : []) as React.ComponentProps<
+                typeof ButtonsEditor
+              >['value']
+            }
             onChange={(newValue) => handleChange(propName, newValue)}
           />
         );
@@ -239,7 +261,7 @@ export default function DynamicModForm({
       case 'our-lady-header-editor':
         return (
           <OurLadyHeaderEditor
-            value={value}
+            value={value as React.ComponentProps<typeof OurLadyHeaderEditor>['value']}
             onChange={(newValue) => handleChange(propName, newValue)}
           />
         );
@@ -247,7 +269,11 @@ export default function DynamicModForm({
       case 'infographic-cards-editor':
         return (
           <InfographicCardsEditor
-            value={value}
+            value={
+              (Array.isArray(value) ? value : []) as React.ComponentProps<
+                typeof InfographicCardsEditor
+              >['value']
+            }
             onChange={(newValue) => handleChange(propName, newValue)}
           />
         );
@@ -255,7 +281,7 @@ export default function DynamicModForm({
       case 'html-editor':
         return (
           <HtmlEditor
-            value={value}
+            value={strValue}
             onChange={(newValue) => handleChange(propName, newValue)}
             placeholder={config.placeholder}
           />
@@ -264,7 +290,7 @@ export default function DynamicModForm({
       case 'wysiwyg-editor':
         return (
           <WysiwygEditor
-            value={value}
+            value={strValue}
             onChange={(newValue) => handleChange(propName, newValue)}
             placeholder={config.placeholder}
           />
@@ -273,7 +299,7 @@ export default function DynamicModForm({
       case 'font-family':
         return (
           <FontFamilyPicker
-            value={value}
+            value={strValue || undefined}
             onChange={(newValue) => handleChange(propName, newValue)}
           />
         );
@@ -281,7 +307,7 @@ export default function DynamicModForm({
       case 'bg-color':
         return (
           <BgColorPicker
-            value={value}
+            value={strValue || undefined}
             onChange={(newValue) => handleChange(propName, newValue)}
           />
         );
@@ -289,7 +315,7 @@ export default function DynamicModForm({
       case 'hero-with-animation-editor':
         return (
           <HeroWithAnimationEditor
-            value={value}
+            value={value as React.ComponentProps<typeof HeroWithAnimationEditor>['value']}
             onChange={(newValue) => handleChange(propName, newValue)}
           />
         );
@@ -297,7 +323,7 @@ export default function DynamicModForm({
       case 'text-image-animation-editor':
         return (
           <TextImageAnimationEditor
-            value={value}
+            value={value as React.ComponentProps<typeof TextImageAnimationEditor>['value']}
             onChange={(newValue) => handleChange(propName, newValue)}
           />
         );
@@ -305,7 +331,11 @@ export default function DynamicModForm({
       case 'formation-stages-editor':
         return (
           <FormationStagesEditor
-            value={value}
+            value={
+              (Array.isArray(value) ? value : []) as React.ComponentProps<
+                typeof FormationStagesEditor
+              >['value']
+            }
             onChange={(newValue) => handleChange(propName, newValue)}
           />
         );
@@ -313,7 +343,7 @@ export default function DynamicModForm({
       case 'text-list-editor':
         return (
           <TextListEditor
-            value={value}
+            value={Array.isArray(value) ? value.map(String) : []}
             onChange={(newValue) => handleChange(propName, newValue)}
           />
         );
@@ -357,7 +387,7 @@ export default function DynamicModForm({
             type="text"
             className="input input-bordered w-full"
             placeholder={config.placeholder || ''}
-            value={value}
+            value={strValue}
             onChange={(e) => handleChange(propName, e.target.value)}
           />
         );
@@ -367,8 +397,8 @@ export default function DynamicModForm({
   return (
     <div className="space-y-4">
       {propConfigs.map((config) => {
-        const propName = config.name || (config as any).key || '';
-        const helpText = config.description || (config as any).helpText || '';
+        const propName = config.name || config.key || '';
+        const helpText = config.description || config.helpText || '';
 
         return (
           <div key={propName} className="form-control">
@@ -381,9 +411,7 @@ export default function DynamicModForm({
             {renderInput(config)}
             {helpText && (
               <label className="label">
-                <span className="label-text-alt text-base-content/60">
-                  {helpText}
-                </span>
+                <span className="label-text-alt text-base-content/60">{helpText}</span>
               </label>
             )}
           </div>

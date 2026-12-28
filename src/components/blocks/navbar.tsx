@@ -1,15 +1,15 @@
 'use client';
 
-import { Menu, LayoutDashboard, User as UserIcon, LogOut } from "lucide-react";
-import { useEffect, useState } from "react";
-import * as LucideIcons from "lucide-react";
+import { Menu, LayoutDashboard, User as UserIcon, LogOut } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import * as LucideIcons from 'lucide-react';
 import {
   Accordion,
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
-} from "@/components/ui/accordion";
-import { Button } from "@/components/ui/button";
+} from '@/components/ui/accordion';
+import { Button } from '@/components/ui/button';
 import {
   NavigationMenu,
   NavigationMenuContent,
@@ -17,26 +17,15 @@ import {
   NavigationMenuLink,
   NavigationMenuList,
   NavigationMenuTrigger,
-} from "@/components/ui/navigation-menu";
-import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from "@/components/ui/sheet";
-import {
-  authNavbar,
-  logoNavbar,
-  menuNavbar,
-  mobileExtraLinksNavbar,
-} from "@/_config/routes_main";
-import SmartLink from "../common/SmartLink";
-import Image from "next/image";
-import ThemeController from "../ui/daisyui/theme-controller";
-import { auth } from "@/domains/auth/services/firebaseClient";
-import { onAuthStateChanged, User } from "firebase/auth";
-import { contentPageService, CMSPage } from "@/services/firebase";
+} from '@/components/ui/navigation-menu';
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
+import { authNavbar, logoNavbar, menuNavbar, mobileExtraLinksNavbar } from '@/_config/routes_main';
+import SmartLink from '../common/SmartLink';
+import Image from 'next/image';
+import ThemeController from '../ui/daisyui/theme-controller';
+import { auth } from '@/domains/auth/services/firebaseClient';
+import { onAuthStateChanged, User } from 'firebase/auth';
+import { contentPageService, CMSPage } from '@/services/firebase';
 
 interface MenuItem {
   title: string;
@@ -88,7 +77,7 @@ const Navbar = ({
 
         // Filtrar páginas que aparecem no menu e estão publicadas
         const menuPages = allPages
-          .filter(page => page.show_in_menu && page.is_published)
+          .filter((page) => page.show_in_menu && page.is_published)
           .sort((a, b) => (a.menu_order ?? 999) - (b.menu_order ?? 999));
 
         if (menuPages.length > 0) {
@@ -124,17 +113,17 @@ const Navbar = ({
    */
   const convertPagesToNavbar = (pages: CMSPage[]): MenuItem[] => {
     // Separar itens principais (sem pai) e subitens
-    const topLevelPages = pages.filter(p => !p.menu_parent_id);
-    const subPages = pages.filter(p => p.menu_parent_id);
+    const topLevelPages = pages.filter((p) => !p.menu_parent_id);
+    const subPages = pages.filter((p) => p.menu_parent_id);
 
     // Mapear itens principais
     return topLevelPages.map((page) => {
       // Container usa # como URL
       const pageUrl = page.is_menu_container
         ? '#'
-        : (page.menu_url_type === 'external' && page.menu_external_url
+        : page.menu_url_type === 'external' && page.menu_external_url
           ? page.menu_external_url
-          : page.slug);
+          : page.slug;
 
       const navItem: MenuItem = {
         title: page.title,
@@ -142,16 +131,19 @@ const Navbar = ({
       };
 
       // Buscar subitens desta página
-      const children = subPages.filter(sub => sub.menu_parent_id === page.id);
+      const children = subPages.filter((sub) => sub.menu_parent_id === page.id);
 
       if (children.length > 0) {
-        navItem.items = children.map(child => ({
+        navItem.items = children.map((child) => ({
           title: child.title,
-          url: child.menu_url_type === 'external' && child.menu_external_url
-            ? child.menu_external_url
-            : child.slug,
+          url:
+            child.menu_url_type === 'external' && child.menu_external_url
+              ? child.menu_external_url
+              : child.slug,
           description: child.menu_description || child.description,
-          icon: child.menu_icon ? (LucideIcons as any)[child.menu_icon] : undefined,
+          icon: child.menu_icon
+            ? (LucideIcons as unknown as Record<string, React.ElementType>)[child.menu_icon]
+            : undefined,
         }));
       }
 
@@ -165,13 +157,7 @@ const Navbar = ({
         <nav className="hidden justify-between lg:flex">
           <div className="flex items-center gap-6">
             <SmartLink href={logo.url} className="flex items-center gap-2">
-              <Image
-                src={logo.src}
-                className="w-8"
-                alt={logo.alt}
-                width={32}
-                height={32}
-              />
+              <Image src={logo.src} className="w-8" alt={logo.alt} width={32} height={32} />
               <span className="text-lg font-semibold">{logo.title}</span>
             </SmartLink>
             <div className="flex items-center">
@@ -192,7 +178,9 @@ const Navbar = ({
                       <div className="avatar placeholder">
                         <div className="bg-primary text-primary-content rounded-full w-8 h-8 flex items-center justify-center">
                           <span className="text-sm font-semibold">
-                            {(user.displayName || user.email?.split('@')[0] || 'U').charAt(0).toUpperCase()}
+                            {(user.displayName || user.email?.split('@')[0] || 'U')
+                              .charAt(0)
+                              .toUpperCase()}
                           </span>
                         </div>
                       </div>
@@ -200,9 +188,14 @@ const Navbar = ({
                         {(user.displayName || user.email?.split('@')[0] || 'Usuário').split(' ')[0]}
                       </span>
                     </div>
-                    <ul tabIndex={0} className="dropdown-content z-[1] menu p-2 shadow-lg bg-base-100 rounded-box w-64 mt-2 border border-base-300">
+                    <ul
+                      tabIndex={0}
+                      className="dropdown-content z-[1] menu p-2 shadow-lg bg-base-100 rounded-box w-64 mt-2 border border-base-300"
+                    >
                       <li className="menu-title px-3 py-2">
-                        <span className="text-xs opacity-60 truncate max-w-full block">{user.email}</span>
+                        <span className="text-xs opacity-60 truncate max-w-full block">
+                          {user.email}
+                        </span>
                       </li>
                       <div className="divider my-0"></div>
                       <li>
@@ -212,7 +205,10 @@ const Navbar = ({
                         </SmartLink>
                       </li>
                       <li>
-                        <a onClick={() => auth.signOut()} className="gap-3 py-2 text-error hover:bg-error/10">
+                        <a
+                          onClick={() => auth.signOut()}
+                          className="gap-3 py-2 text-error hover:bg-error/10"
+                        >
                           <LogOut className="w-4 h-4 flex-shrink-0" />
                           <span>Sair</span>
                         </a>
@@ -236,13 +232,7 @@ const Navbar = ({
         <div className="block lg:hidden">
           <div className="flex items-center justify-between">
             <a href={logo.url} className="flex items-center gap-2">
-              <Image
-                src={logo.src}
-                className="w-8"
-                alt={logo.alt}
-                width={32}
-                height={32}
-              />
+              <Image src={logo.src} className="w-8" alt={logo.alt} width={32} height={32} />
               <span className="text-lg font-semibold">{logo.title}</span>
             </a>
             <Sheet>
@@ -254,29 +244,14 @@ const Navbar = ({
               <SheetContent className="overflow-y-auto">
                 <SheetHeader>
                   <SheetTitle>
-                    <SmartLink
-                      href={logo.url}
-                      className="flex items-center gap-2"
-                    >
-                      <Image
-                        src={logo.src}
-                        className="w-8"
-                        alt={logo.alt}
-                        width={32}
-                        height={32}
-                      />
-                      <span className="text-lg font-semibold">
-                        {logo.title}
-                      </span>
+                    <SmartLink href={logo.url} className="flex items-center gap-2">
+                      <Image src={logo.src} className="w-8" alt={logo.alt} width={32} height={32} />
+                      <span className="text-lg font-semibold">{logo.title}</span>
                     </SmartLink>
                   </SheetTitle>
                 </SheetHeader>
                 <div className="my-6 flex flex-col gap-6">
-                  <Accordion
-                    type="single"
-                    collapsible
-                    className="flex w-full flex-col gap-4"
-                  >
+                  <Accordion type="single" collapsible className="flex w-full flex-col gap-4">
                     {activeMenu.map((item) => renderMobileMenuItem(item))}
                   </Accordion>
                   <div className="border-t py-4">
@@ -304,9 +279,7 @@ const Navbar = ({
                                 <span className="text-sm font-medium">
                                   {user.displayName || user.email?.split('@')[0]}
                                 </span>
-                                <span className="text-xs text-green-600">
-                                  {user.email}
-                                </span>
+                                <span className="text-xs text-green-600">{user.email}</span>
                               </div>
                             </div>
                             <Button asChild className="gap-2">
@@ -357,17 +330,11 @@ const renderMenuItem = (item: MenuItem) => {
                     className="flex select-none gap-4 rounded-md p-3 leading-none no-underline outline-none transition-colors hover:bg-accent hover:text-accent-foreground"
                     href={subItem.url}
                   >
-                    {subItem.icon && (
-                      <subItem.icon className="size-5 shrink-0" />
-                    )}
+                    {subItem.icon && <subItem.icon className="size-5 shrink-0" />}
                     <div>
-                      <div className="text-sm font-semibold">
-                        {subItem.title}
-                      </div>
+                      <div className="text-sm font-semibold">{subItem.title}</div>
                       {subItem.description && (
-                        <p className="text-sm leading-snug">
-                          {subItem.description}
-                        </p>
+                        <p className="text-sm leading-snug">{subItem.description}</p>
                       )}
                     </div>
                   </SmartLink>

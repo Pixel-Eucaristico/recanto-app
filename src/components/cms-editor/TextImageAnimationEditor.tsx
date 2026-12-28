@@ -4,7 +4,18 @@ import { TextImageAnimationProps } from '@/components/mods/TextImageAnimation';
 import { AnimationPicker } from './AnimationPicker';
 import { WysiwygEditor } from './WysiwygEditor';
 import ImageUpload from './ImageUpload';
-import { Plus, Trash2, GripVertical, FileText, Image as ImageIcon, Info, ArrowLeft, ArrowRight, ChevronUp, ChevronDown } from 'lucide-react';
+import {
+  Plus,
+  Trash2,
+  GripVertical,
+  FileText,
+  Image as ImageIcon,
+  Info,
+  ArrowLeft,
+  ArrowRight,
+  ChevronUp,
+  ChevronDown,
+} from 'lucide-react';
 
 interface TextImageAnimationEditorProps {
   value: TextImageAnimationProps;
@@ -30,7 +41,7 @@ export function TextImageAnimationEditor({ value, onChange }: TextImageAnimation
 
   const updateField = <K extends keyof TextImageAnimationProps>(
     field: K,
-    newValue: TextImageAnimationProps[K]
+    newValue: TextImageAnimationProps[K],
   ) => {
     onChange({ ...safeValue, [field]: newValue });
   };
@@ -46,7 +57,10 @@ export function TextImageAnimationEditor({ value, onChange }: TextImageAnimation
   };
 
   const removeParagraph = (index: number) => {
-    updateField('paragraphs', safeValue.paragraphs.filter((_, i) => i !== index));
+    updateField(
+      'paragraphs',
+      safeValue.paragraphs.filter((_, i) => i !== index),
+    );
   };
 
   const moveParagraph = (index: number, direction: 'up' | 'down') => {
@@ -87,7 +101,9 @@ export function TextImageAnimationEditor({ value, onChange }: TextImageAnimation
         <select
           className="select select-bordered w-full"
           value={safeValue.titleColor}
-          onChange={(e) => updateField('titleColor', e.target.value as TextImageAnimationProps['titleColor'])}
+          onChange={(e) =>
+            updateField('titleColor', e.target.value as TextImageAnimationProps['titleColor'])
+          }
         >
           <option value="primary">Principal (muda com o tema)</option>
           <option value="secondary">Secundário (muda com o tema)</option>
@@ -103,11 +119,7 @@ export function TextImageAnimationEditor({ value, onChange }: TextImageAnimation
       <div className="space-y-4">
         <div className="flex items-center justify-between">
           <label className="label-text font-semibold">Parágrafos de Texto</label>
-          <button
-            type="button"
-            onClick={addParagraph}
-            className="btn btn-sm btn-primary gap-2"
-          >
+          <button type="button" onClick={addParagraph} className="btn btn-sm btn-primary gap-2">
             <Plus className="w-4 h-4" />
             Adicionar Parágrafo
           </button>
@@ -115,7 +127,9 @@ export function TextImageAnimationEditor({ value, onChange }: TextImageAnimation
 
         {safeValue.paragraphs.length === 0 && (
           <div className="alert">
-            <span>Nenhum parágrafo adicionado. Clique em "Adicionar Parágrafo" acima.</span>
+            <span>
+              Nenhum parágrafo adicionado. Clique em &ldquo;Adicionar Parágrafo&rdquo; acima.
+            </span>
           </div>
         )}
 
@@ -197,9 +211,7 @@ export function TextImageAnimationEditor({ value, onChange }: TextImageAnimation
           onChange={(e) => updateField('imageAlt', e.target.value)}
         />
         <label className="label">
-          <span className="label-text-alt">
-            Descreve a imagem para acessibilidade e SEO
-          </span>
+          <span className="label-text-alt">Descreve a imagem para acessibilidade e SEO</span>
         </label>
       </div>
 
@@ -233,7 +245,9 @@ export function TextImageAnimationEditor({ value, onChange }: TextImageAnimation
             type="button"
             onClick={() => updateField('layout', 'text-left')}
             className={`card bg-base-100 border-2 hover:border-primary transition-all ${
-              safeValue.layout === 'text-left' ? 'border-primary ring-2 ring-primary' : 'border-base-300'
+              safeValue.layout === 'text-left'
+                ? 'border-primary ring-2 ring-primary'
+                : 'border-base-300'
             }`}
           >
             <div className="card-body p-2 text-center">
@@ -250,7 +264,9 @@ export function TextImageAnimationEditor({ value, onChange }: TextImageAnimation
             type="button"
             onClick={() => updateField('layout', 'text-right')}
             className={`card bg-base-100 border-2 hover:border-primary transition-all ${
-              safeValue.layout === 'text-right' ? 'border-primary ring-2 ring-primary' : 'border-base-300'
+              safeValue.layout === 'text-right'
+                ? 'border-primary ring-2 ring-primary'
+                : 'border-base-300'
             }`}
           >
             <div className="card-body p-2 text-center">
@@ -259,7 +275,9 @@ export function TextImageAnimationEditor({ value, onChange }: TextImageAnimation
                 <FileText className="w-5 h-5" />
               </div>
               <div className="text-xs font-semibold">Texto à Direita</div>
-              <div className="text-[10px] text-base-content/60 leading-tight">Imagem à esquerda</div>
+              <div className="text-[10px] text-base-content/60 leading-tight">
+                Imagem à esquerda
+              </div>
             </div>
           </button>
         </div>
@@ -273,7 +291,12 @@ export function TextImageAnimationEditor({ value, onChange }: TextImageAnimation
         <select
           className="select select-bordered w-full"
           value={safeValue.animationDirection}
-          onChange={(e) => updateField('animationDirection', e.target.value as any)}
+          onChange={(e) =>
+            updateField(
+              'animationDirection',
+              e.target.value as TextImageAnimationProps['animationDirection'],
+            )
+          }
         >
           <option value="left">Da Esquerda ← </option>
           <option value="right">Da Direita →</option>
@@ -284,8 +307,8 @@ export function TextImageAnimationEditor({ value, onChange }: TextImageAnimation
       <div className="alert alert-info">
         <Info className="w-5 h-5" />
         <span className="text-sm">
-          <strong>Dica:</strong> A seção tem duas colunas em desktop e empilha em mobile.
-          Use HTML nos parágrafos para formatação rica (negrito, itálico, links).
+          <strong>Dica:</strong> A seção tem duas colunas em desktop e empilha em mobile. Use HTML
+          nos parágrafos para formatação rica (negrito, itálico, links).
         </span>
       </div>
     </div>

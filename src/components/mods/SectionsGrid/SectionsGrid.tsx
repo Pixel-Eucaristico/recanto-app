@@ -1,5 +1,6 @@
 'use client';
 
+import type React from 'react';
 import { motion } from 'framer-motion';
 import * as LucideIcons from 'lucide-react';
 import * as FontAwesomeIcons from 'react-icons/fa';
@@ -87,8 +88,18 @@ export function SectionsGrid({
           {sections.map((section, index) => {
             // Suporta tanto Lucide quanto Font Awesome
             const IconComponent = section.icon.startsWith('Fa')
-              ? (FontAwesomeIcons as any)[section.icon] // Font Awesome (ex: FaHeart)
-              : (LucideIcons as any)[section.icon];     // Lucide (ex: Heart)
+              ? (
+                  FontAwesomeIcons as Record<
+                    string,
+                    React.ComponentType<{ size?: number; className?: string; strokeWidth?: number }>
+                  >
+                )[section.icon] // Font Awesome (ex: FaHeart)
+              : (
+                  LucideIcons as unknown as Record<
+                    string,
+                    React.ComponentType<{ size?: number; className?: string; strokeWidth?: number }>
+                  >
+                )[section.icon]; // Lucide (ex: Heart)
 
             // Fallback se ícone não for encontrado
             const FinalIcon = IconComponent || LucideIcons.HelpCircle;
@@ -116,7 +127,9 @@ export function SectionsGrid({
                     className={iconColorClasses[section.iconColor || 'primary']}
                     strokeWidth={2}
                   />
-                  <h3 className={`text-lg md:text-xl font-semibold ${iconColorClasses[section.iconColor || 'primary']}`}>
+                  <h3
+                    className={`text-lg md:text-xl font-semibold ${iconColorClasses[section.iconColor || 'primary']}`}
+                  >
                     <MarkdownRenderer content={section.title} />
                   </h3>
                 </div>

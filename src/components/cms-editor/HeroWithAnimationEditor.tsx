@@ -17,7 +17,7 @@ interface HeroWithAnimationEditorProps {
 export function HeroWithAnimationEditor({ value, onChange }: HeroWithAnimationEditorProps) {
   const updateField = <K extends keyof HeroWithAnimationProps>(
     field: K,
-    newValue: HeroWithAnimationProps[K]
+    newValue: HeroWithAnimationProps[K],
   ) => {
     onChange({ ...value, [field]: newValue });
   };
@@ -32,7 +32,9 @@ export function HeroWithAnimationEditor({ value, onChange }: HeroWithAnimationEd
         <select
           className="select select-bordered w-full"
           value={value.variant || 'fullscreen'}
-          onChange={(e) => updateField('variant', e.target.value as any)}
+          onChange={(e) =>
+            updateField('variant', e.target.value as HeroWithAnimationProps['variant'])
+          }
         >
           <option value="fullscreen">Tela Cheia (com background e gradiente)</option>
           <option value="compact">Compacto (simples, sem background)</option>
@@ -80,7 +82,9 @@ export function HeroWithAnimationEditor({ value, onChange }: HeroWithAnimationEd
         <select
           className="select select-bordered w-full"
           value={value.titleColor || 'primary'}
-          onChange={(e) => updateField('titleColor', e.target.value as any)}
+          onChange={(e) =>
+            updateField('titleColor', e.target.value as HeroWithAnimationProps['titleColor'])
+          }
         >
           <option value="primary">Principal (muda com o tema)</option>
           <option value="secondary">Secundário (muda com o tema)</option>
@@ -98,7 +102,9 @@ export function HeroWithAnimationEditor({ value, onChange }: HeroWithAnimationEd
           <select
             className="select select-bordered w-full"
             value={value.paddingY || 'lg'}
-            onChange={(e) => updateField('paddingY', e.target.value as any)}
+            onChange={(e) =>
+              updateField('paddingY', e.target.value as HeroWithAnimationProps['paddingY'])
+            }
           >
             <option value="sm">Pequeno (py-8)</option>
             <option value="md">Médio (py-12)</option>
@@ -175,7 +181,9 @@ export function HeroWithAnimationEditor({ value, onChange }: HeroWithAnimationEd
           </optgroup>
         </select>
         <label className="label">
-          <span className="label-text-alt">O ícone aparece centralizado sobre a animação Lottie</span>
+          <span className="label-text-alt">
+            O ícone aparece centralizado sobre a animação Lottie
+          </span>
         </label>
       </div>
 
@@ -187,7 +195,9 @@ export function HeroWithAnimationEditor({ value, onChange }: HeroWithAnimationEd
         <select
           className="select select-bordered w-full"
           value={value.iconColor || 'primary'}
-          onChange={(e) => updateField('iconColor', e.target.value as any)}
+          onChange={(e) =>
+            updateField('iconColor', e.target.value as HeroWithAnimationProps['iconColor'])
+          }
         >
           <option value="primary">Principal (muda com o tema)</option>
           <option value="secondary">Secundário (muda com o tema)</option>
@@ -208,7 +218,9 @@ export function HeroWithAnimationEditor({ value, onChange }: HeroWithAnimationEd
           <select
             className="select select-bordered w-full"
             value={value.gradientFrom || 'accent'}
-            onChange={(e) => updateField('gradientFrom', e.target.value as any)}
+            onChange={(e) =>
+              updateField('gradientFrom', e.target.value as HeroWithAnimationProps['gradientFrom'])
+            }
           >
             <option value="primary">Principal (muda com o tema)</option>
             <option value="secondary">Secundário (muda com o tema)</option>
@@ -227,7 +239,9 @@ export function HeroWithAnimationEditor({ value, onChange }: HeroWithAnimationEd
           <select
             className="select select-bordered w-full"
             value={value.gradientTo || 'base-100'}
-            onChange={(e) => updateField('gradientTo', e.target.value as any)}
+            onChange={(e) =>
+              updateField('gradientTo', e.target.value as HeroWithAnimationProps['gradientTo'])
+            }
           >
             <option value="base-100">Fundo Principal</option>
             <option value="base-200">Fundo Médio</option>

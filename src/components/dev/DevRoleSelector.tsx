@@ -1,10 +1,10 @@
-"use client";
+'use client';
 
-import { useAuth } from "@/features/dashboard/contexts/AuthContext";
-import { Role } from "@/features/auth/types/user";
-import { useState, useEffect } from "react";
-import { ChevronDown, ChevronUp, RotateCcw, Lock } from "lucide-react";
-import { isWhitelistedAdmin } from "@/config/admin-whitelist";
+import { useAuth } from '@/features/dashboard/contexts/AuthContext';
+import { Role } from '@/features/auth/types/user';
+import { useState, useEffect } from 'react';
+import { ChevronDown, ChevronUp, RotateCcw, Lock } from 'lucide-react';
+import { isWhitelistedAdmin } from '@/config/admin-whitelist';
 
 /**
  * Componente de desenvolvimento para testar roles
@@ -22,14 +22,9 @@ export function DevRoleSelector() {
   const [realAdminRole, setRealAdminRole] = useState<boolean>(false);
   const [isAuthorized, setIsAuthorized] = useState<boolean>(false);
 
-  // 🔒 SEGURANÇA 1: Só mostrar em desenvolvimento
-  if (process.env.NODE_ENV === 'production') {
-    return null;
-  }
-
   // 🔒 SEGURANÇA 2 e 3: Verificar se é admin REAL e está na whitelist
   useEffect(() => {
-    if (!user) return;
+    if (process.env.NODE_ENV === 'production' || !user) return;
 
     // Verificar whitelist
     const whitelisted = isWhitelistedAdmin(user.email, user.id);
@@ -46,6 +41,11 @@ export function DevRoleSelector() {
       setIsAuthorized(true);
     }
   }, [user]);
+
+  // 🔒 SEGURANÇA 1: Só mostrar em desenvolvimento
+  if (process.env.NODE_ENV === 'production') {
+    return null;
+  }
 
   // 🔒 SEGURANÇA 4: Bloquear se não for admin real E autorizado
   if (!user || !realAdminRole || !isAuthorized) {
@@ -88,7 +88,10 @@ export function DevRoleSelector() {
 
   return (
     <div className="fixed bottom-4 right-4 bg-red-100 border-2 border-red-400 rounded-lg shadow-lg z-50 transition-all">
-      <div className="flex items-center justify-between p-2 cursor-pointer" onClick={() => setIsMinimized(!isMinimized)}>
+      <div
+        className="flex items-center justify-between p-2 cursor-pointer"
+        onClick={() => setIsMinimized(!isMinimized)}
+      >
         <div className="text-xs font-bold text-red-800 flex items-center gap-1">
           <Lock className="w-3 h-3" />
           ADMIN MODE {tempRole && '(Testando)'}
@@ -109,7 +112,9 @@ export function DevRoleSelector() {
           </div>
           <div className="text-xs text-red-700 mb-3">
             {tempRole ? (
-              <>Testando como: <strong>{currentDisplayRole}</strong></>
+              <>
+                Testando como: <strong>{currentDisplayRole}</strong>
+              </>
             ) : (
               <>Testar role temporário:</>
             )}
@@ -117,7 +122,7 @@ export function DevRoleSelector() {
           <select
             className="select select-sm select-bordered w-full mb-2"
             value={currentDisplayRole || ''}
-            onChange={(e) => handleRoleChange(e.target.value as Role || null)}
+            onChange={(e) => handleRoleChange((e.target.value as Role) || null)}
           >
             {roles.map((role) => (
               <option key={role.value || 'null'} value={role.value || ''}>
@@ -126,23 +131,14 @@ export function DevRoleSelector() {
             ))}
           </select>
           {tempRole && (
-            <button
-              onClick={handleReset}
-              className="btn btn-xs btn-outline btn-error w-full mb-2"
-            >
+            <button onClick={handleReset} className="btn btn-xs btn-outline btn-error w-full mb-2">
               <RotateCcw className="w-3 h-3 mr-1" />
               Voltar ao Admin
             </button>
           )}
-          <div className="text-xs text-green-600 mt-1">
-            ✅ Não altera banco
-          </div>
-          <div className="text-xs text-orange-600 mt-1">
-            🔒 Whitelist autorizada
-          </div>
-          <div className="text-xs text-red-600">
-            ⚠️ Apenas desenvolvimento
-          </div>
+          <div className="text-xs text-green-600 mt-1">✅ Não altera banco</div>
+          <div className="text-xs text-orange-600 mt-1">🔒 Whitelist autorizada</div>
+          <div className="text-xs text-red-600">⚠️ Apenas desenvolvimento</div>
         </div>
       )}
     </div>

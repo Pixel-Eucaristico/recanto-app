@@ -11,9 +11,17 @@ interface Project {
   link?: string;
 }
 
+interface ProjectsShowcaseEditorValue {
+  title?: string;
+  subtitle?: string;
+  bgColor?: string;
+  projects?: string;
+  [key: string]: unknown;
+}
+
 interface ProjectsShowcaseEditorProps {
-  value: any;
-  onChange: (value: any) => void;
+  value: ProjectsShowcaseEditorValue;
+  onChange: (value: ProjectsShowcaseEditorValue) => void;
 }
 
 export function ProjectsShowcaseEditor({ value, onChange }: ProjectsShowcaseEditorProps) {
@@ -64,10 +72,7 @@ export function ProjectsShowcaseEditor({ value, onChange }: ProjectsShowcaseEdit
 
     const newProjects = [...projects];
     const targetIndex = direction === 'up' ? index - 1 : index + 1;
-    [newProjects[index], newProjects[targetIndex]] = [
-      newProjects[targetIndex],
-      newProjects[index],
-    ];
+    [newProjects[index], newProjects[targetIndex]] = [newProjects[targetIndex], newProjects[index]];
     handleProjectsChange(newProjects);
   };
 
@@ -123,11 +128,7 @@ export function ProjectsShowcaseEditor({ value, onChange }: ProjectsShowcaseEdit
           <label className="label">
             <span className="label-text font-semibold">Projetos</span>
           </label>
-          <button
-            type="button"
-            onClick={addProject}
-            className="btn btn-sm btn-primary gap-2"
-          >
+          <button type="button" onClick={addProject} className="btn btn-sm btn-primary gap-2">
             <Plus size={16} />
             Adicionar Projeto
           </button>
@@ -136,7 +137,9 @@ export function ProjectsShowcaseEditor({ value, onChange }: ProjectsShowcaseEdit
         <div className="space-y-4">
           {projects.length === 0 ? (
             <div className="alert alert-info">
-              <span>Nenhum projeto adicionado. Clique em "Adicionar Projeto" para começar.</span>
+              <span>
+                Nenhum projeto adicionado. Clique em &ldquo;Adicionar Projeto&rdquo; para começar.
+              </span>
             </div>
           ) : (
             projects.map((project, index) => (
@@ -247,7 +250,7 @@ export function ProjectsShowcaseEditor({ value, onChange }: ProjectsShowcaseEdit
                     {/* Link (opcional) */}
                     <div>
                       <label className="label">
-                        <span className="label-text">Link "Saiba Mais" (opcional)</span>
+                        <span className="label-text">Link &ldquo;Saiba Mais&rdquo; (opcional)</span>
                       </label>
                       <input
                         type="text"
@@ -258,7 +261,7 @@ export function ProjectsShowcaseEditor({ value, onChange }: ProjectsShowcaseEdit
                       />
                       <label className="label">
                         <span className="label-text-alt text-base-content/60">
-                          Se deixar vazio, o botão "Saiba Mais" não aparecerá
+                          Se deixar vazio, o botão &ldquo;Saiba Mais&rdquo; não aparecerá
                         </span>
                       </label>
                     </div>

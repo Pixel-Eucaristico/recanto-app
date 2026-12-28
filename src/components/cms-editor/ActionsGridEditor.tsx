@@ -4,13 +4,25 @@ import { useState } from 'react';
 import { Plus, X, MoveUp, MoveDown } from 'lucide-react';
 import type { ActionCard } from '../mods/ActionsGrid/ActionsGrid';
 
+interface ActionsGridEditorValue {
+  title?: string;
+  titleColor?: string;
+  bgColor?: string;
+  columns?: string;
+  maxWidth?: string;
+  actions?: ActionCard[];
+  [key: string]: unknown;
+}
+
 interface ActionsGridEditorProps {
-  value: any;
-  onChange: (value: any) => void;
+  value: ActionsGridEditorValue;
+  onChange: (value: ActionsGridEditorValue) => void;
 }
 
 export function ActionsGridEditor({ value, onChange }: ActionsGridEditorProps) {
-  const [actions, setActions] = useState<ActionCard[]>(value.actions || []);
+  const [actions, setActions] = useState<ActionCard[]>(
+    Array.isArray(value.actions) ? (value.actions as ActionCard[]) : [],
+  );
 
   const handleActionsChange = (newActions: ActionCard[]) => {
     setActions(newActions);
@@ -18,10 +30,7 @@ export function ActionsGridEditor({ value, onChange }: ActionsGridEditorProps) {
   };
 
   const addAction = () => {
-    const newActions = [
-      ...actions,
-      { title: '', description: '', image: '' },
-    ];
+    const newActions = [...actions, { title: '', description: '', image: '' }];
     handleActionsChange(newActions);
   };
 
@@ -46,10 +55,7 @@ export function ActionsGridEditor({ value, onChange }: ActionsGridEditorProps) {
 
     const newActions = [...actions];
     const targetIndex = direction === 'up' ? index - 1 : index + 1;
-    [newActions[index], newActions[targetIndex]] = [
-      newActions[targetIndex],
-      newActions[index],
-    ];
+    [newActions[index], newActions[targetIndex]] = [newActions[targetIndex], newActions[index]];
     handleActionsChange(newActions);
   };
 
@@ -141,11 +147,7 @@ export function ActionsGridEditor({ value, onChange }: ActionsGridEditorProps) {
           <label className="label">
             <span className="label-text font-semibold">Ações/Cards</span>
           </label>
-          <button
-            type="button"
-            onClick={addAction}
-            className="btn btn-sm btn-primary gap-2"
-          >
+          <button type="button" onClick={addAction} className="btn btn-sm btn-primary gap-2">
             <Plus size={16} />
             Adicionar Card
           </button>
@@ -154,7 +156,9 @@ export function ActionsGridEditor({ value, onChange }: ActionsGridEditorProps) {
         <div className="space-y-4">
           {actions.length === 0 ? (
             <div className="alert alert-info">
-              <span>Nenhum card adicionado. Clique em "Adicionar Card" para começar.</span>
+              <span>
+                Nenhum card adicionado. Clique em &ldquo;Adicionar Card&rdquo; para começar.
+              </span>
             </div>
           ) : (
             actions.map((action, index) => (

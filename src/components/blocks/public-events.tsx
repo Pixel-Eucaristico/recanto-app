@@ -3,9 +3,10 @@
  * Displays upcoming public events on the homepage
  */
 
-'use client'
+'use client';
 
 import React, { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { eventService } from '@/services/firebase';
 import type { Event } from '@/types/firebase-entities';
 import { Calendar, Clock, MapPin, Loader2 } from 'lucide-react';
@@ -64,9 +65,7 @@ export default function PublicEvents() {
     <section className="py-16 bg-slate-50">
       <div className="container mx-auto px-4">
         <div className="text-center mb-12">
-          <h2 className="text-3xl md:text-4xl font-bold text-slate-800 mb-4">
-            Próximos Eventos
-          </h2>
+          <h2 className="text-3xl md:text-4xl font-bold text-slate-800 mb-4">Próximos Eventos</h2>
           <p className="text-lg text-slate-600 max-w-2xl mx-auto">
             Venha participar dos nossos encontros comunitários de oração, formação e celebração
           </p>
@@ -89,9 +88,7 @@ export default function PublicEvents() {
               </CardHeader>
               <CardContent className="space-y-3">
                 {event.description && (
-                  <p className="text-slate-600 text-sm line-clamp-2">
-                    {event.description}
-                  </p>
+                  <p className="text-slate-600 text-sm line-clamp-2">{event.description}</p>
                 )}
 
                 <div className="space-y-2 text-sm text-slate-500">
@@ -128,12 +125,12 @@ export default function PublicEvents() {
         </div>
 
         <div className="text-center mt-8">
-          <a
+          <Link
             href="/contatos"
             className="inline-flex items-center gap-2 px-6 py-3 bg-sky-600 text-white rounded-lg hover:bg-sky-700 transition-colors font-semibold"
           >
             Entre em contato para participar
-          </a>
+          </Link>
         </div>
       </div>
     </section>

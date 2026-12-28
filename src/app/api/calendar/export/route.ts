@@ -27,7 +27,7 @@ export async function POST(req: NextRequest) {
     if (!config || !config.syncEnabled) {
       return NextResponse.json(
         { error: 'Google Calendar not connected or sync disabled' },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -52,7 +52,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({
         success: true,
         message: 'No events to export',
-        stats: { total: 0, exported: 0, failed: 0, scope: isAdmin ? 'all' : 'public_only' }
+        stats: { total: 0, exported: 0, failed: 0, scope: isAdmin ? 'all' : 'public_only' },
       });
     }
 
@@ -66,7 +66,9 @@ export async function POST(req: NextRequest) {
       const event = { id: doc.id, ...doc.data() } as Event;
 
       // Verificar se evento foi modificado após última sincronização
-      const wasModified = event.updated_at && event.last_synced_at &&
+      const wasModified =
+        event.updated_at &&
+        event.last_synced_at &&
         new Date(event.updated_at).getTime() > new Date(event.last_synced_at).getTime();
 
       if (event.google_calendar_id) {
@@ -74,15 +76,21 @@ export async function POST(req: NextRequest) {
         if (wasModified) {
           // Evento foi modificado, precisa atualizar no Google
           if (isAdmin || event.is_public) {
-            console.log(`✏️ [Calendar Export] Evento modificado: "${event.title}" - Precisa atualizar no Google`);
+            console.log(
+              `✏️ [Calendar Export] Evento modificado: "${event.title}" - Precisa atualizar no Google`,
+            );
             eventsToUpdate.push(event);
           } else {
-            console.log(`🔒 [Calendar Export] Pulando "${event.title}" - Modificado mas não público`);
+            console.log(
+              `🔒 [Calendar Export] Pulando "${event.title}" - Modificado mas não público`,
+            );
             skippedNonPublic.push(event.title);
           }
         } else {
           // Evento já está sincronizado e não foi modificado
-          console.log(`⏭️ [Calendar Export] Pulando "${event.title}" - Já sincronizado (google_calendar_id: ${event.google_calendar_id})`);
+          console.log(
+            `⏭️ [Calendar Export] Pulando "${event.title}" - Já sincronizado (google_calendar_id: ${event.google_calendar_id})`,
+          );
           alreadySynced.push(event.title);
         }
         continue;
@@ -90,10 +98,14 @@ export async function POST(req: NextRequest) {
 
       // Evento novo (sem google_calendar_id)
       if (isAdmin || event.is_public) {
-        console.log(`➕ [Calendar Export] Evento novo: "${event.title}" - is_public: ${event.is_public}`);
+        console.log(
+          `➕ [Calendar Export] Evento novo: "${event.title}" - is_public: ${event.is_public}`,
+        );
         eventsToCreate.push(event);
       } else {
-        console.log(`🔒 [Calendar Export] Pulando "${event.title}" - Não público e usuário não é admin`);
+        console.log(
+          `🔒 [Calendar Export] Pulando "${event.title}" - Não público e usuário não é admin`,
+        );
         skippedNonPublic.push(event.title);
       }
     }
@@ -118,12 +130,12 @@ export async function POST(req: NextRequest) {
           failed: 0,
           alreadySynced: alreadySynced.length,
           skippedNonPublic: skippedNonPublic.length,
-          scope: isAdmin ? 'all' : 'public_only'
+          scope: isAdmin ? 'all' : 'public_only',
         },
         details: {
           alreadySynced,
-          skippedNonPublic
-        }
+          skippedNonPublic,
+        },
       });
     }
 
@@ -133,7 +145,9 @@ export async function POST(req: NextRequest) {
     const errors: string[] = [];
 
     // 1. CREATE new events in Google Calendar
-    console.log(`\n➕ [Calendar Export] Criando ${eventsToCreate.length} eventos novos no Google...`);
+    console.log(
+      `\n➕ [Calendar Export] Criando ${eventsToCreate.length} eventos novos no Google...`,
+    );
     for (const event of eventsToCreate) {
       try {
         console.log(`🔄 [Calendar Export] Criando "${event.title}"...`);
@@ -141,21 +155,15 @@ export async function POST(req: NextRequest) {
         console.log(`   - Data: ${event.start}`);
         console.log(`   - Calendário destino: ${config.calendarId}`);
 
-        const googleEventId = await googleCalendarService.createEventInGoogle(
-          event,
-          config
-        );
+        const googleEventId = await googleCalendarService.createEventInGoogle(event, config);
 
         console.log(`✅ [Calendar Export] Evento criado no Google: ${googleEventId}`);
 
         // Update event with Google Calendar ID usando Admin SDK
-        await firestore
-          .collection('events')
-          .doc(event.id)
-          .update({
-            google_calendar_id: googleEventId,
-            last_synced_at: new Date().toISOString(),
-          });
+        await firestore.collection('events').doc(event.id).update({
+          google_calendar_id: googleEventId,
+          last_synced_at: new Date().toISOString(),
+        });
 
         console.log(`✅ [Calendar Export] Firestore atualizado com google_calendar_id`);
         created++;
@@ -169,7 +177,9 @@ export async function POST(req: NextRequest) {
     }
 
     // 2. UPDATE modified events in Google Calendar
-    console.log(`\n✏️ [Calendar Export] Atualizando ${eventsToUpdate.length} eventos modificados no Google...`);
+    console.log(
+      `\n✏️ [Calendar Export] Atualizando ${eventsToUpdate.length} eventos modificados no Google...`,
+    );
     for (const event of eventsToUpdate) {
       try {
         console.log(`🔄 [Calendar Export] Atualizando "${event.title}"...`);
@@ -178,20 +188,14 @@ export async function POST(req: NextRequest) {
         console.log(`   - updated_at: ${event.updated_at}`);
         console.log(`   - last_synced_at: ${event.last_synced_at}`);
 
-        await googleCalendarService.updateEventInGoogle(
-          event as any,
-          config
-        );
+        await googleCalendarService.updateEventInGoogle(event, config);
 
         console.log(`✅ [Calendar Export] Evento atualizado no Google`);
 
         // Update last_synced_at usando Admin SDK
-        await firestore
-          .collection('events')
-          .doc(event.id)
-          .update({
-            last_synced_at: new Date().toISOString(),
-          });
+        await firestore.collection('events').doc(event.id).update({
+          last_synced_at: new Date().toISOString(),
+        });
 
         console.log(`✅ [Calendar Export] Firestore atualizado com last_synced_at`);
         updated++;
@@ -204,7 +208,9 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    console.log(`\n✅ [Calendar Export] Concluído: ${created} criados, ${updated} atualizados, ${failed} falharam`);
+    console.log(
+      `\n✅ [Calendar Export] Concluído: ${created} criados, ${updated} atualizados, ${failed} falharam`,
+    );
 
     return NextResponse.json({
       success: true,
@@ -215,15 +221,18 @@ export async function POST(req: NextRequest) {
         updated,
         exported: created + updated, // For backwards compatibility
         failed,
-        scope: isAdmin ? 'all' : 'public_only'
+        scope: isAdmin ? 'all' : 'public_only',
       },
       errors: errors.length > 0 ? errors : undefined,
     });
   } catch (error) {
     console.error('❌ [Calendar Export] Erro:', error instanceof Error ? error.message : error);
     return NextResponse.json(
-      { error: 'Failed to export events', details: error instanceof Error ? error.message : 'Unknown error' },
-      { status: 500 }
+      {
+        error: 'Failed to export events',
+        details: error instanceof Error ? error.message : 'Unknown error',
+      },
+      { status: 500 },
     );
   }
 }

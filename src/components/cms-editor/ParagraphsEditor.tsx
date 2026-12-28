@@ -14,7 +14,7 @@ interface ParagraphsEditorProps {
  */
 export function ParagraphsEditor({ value = [], onChange }: ParagraphsEditorProps) {
   // Garantir que value seja sempre um array
-  const normalizeValue = (val: any): string[] => {
+  const normalizeValue = (val: unknown): string[] => {
     if (Array.isArray(val)) return val.length > 0 ? val : [''];
     if (typeof val === 'string') return [val];
     return [''];
@@ -49,9 +49,7 @@ export function ParagraphsEditor({ value = [], onChange }: ParagraphsEditorProps
           {/* Indicador de ordem */}
           <div className="flex items-center gap-1 pt-3">
             <GripVertical className="w-4 h-4 text-base-content/40" />
-            <span className="text-xs font-semibold text-base-content/60">
-              {index + 1}
-            </span>
+            <span className="text-xs font-semibold text-base-content/60">{index + 1}</span>
           </div>
 
           {/* Textarea */}
@@ -76,11 +74,7 @@ export function ParagraphsEditor({ value = [], onChange }: ParagraphsEditorProps
       ))}
 
       {/* Botão adicionar */}
-      <button
-        type="button"
-        onClick={handleAdd}
-        className="btn btn-outline btn-sm gap-2 w-full"
-      >
+      <button type="button" onClick={handleAdd} className="btn btn-outline btn-sm gap-2 w-full">
         <Plus className="w-4 h-4" />
         Adicionar Parágrafo
       </button>

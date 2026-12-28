@@ -1,7 +1,16 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { Upload, X, ImageIcon, Loader2, Calendar, CloudOff, Trash2, Link as LinkIcon } from 'lucide-react';
+import {
+  Upload,
+  X,
+  ImageIcon,
+  Loader2,
+  Calendar,
+  CloudOff,
+  Trash2,
+  Link as LinkIcon,
+} from 'lucide-react';
 
 interface ImageUploadProps {
   value?: string;
@@ -12,13 +21,13 @@ interface ImageUploadProps {
   customFileName?: string;
 }
 
-export default function ImageUpload({ 
-  value = '', 
-  onChange, 
-  folder = 'cms', 
+export default function ImageUpload({
+  value = '',
+  onChange,
+  folder = 'cms',
   label = 'Imagem',
   mode = 'standard',
-  customFileName
+  customFileName,
 }: ImageUploadProps) {
   const [uploading, setUploading] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -56,9 +65,9 @@ export default function ImageUpload({
 
       const formData = new FormData();
       formData.append('file', file);
-      
+
       const targetFolder = 'images';
-        
+
       formData.append('folder', targetFolder);
       if (customFileName) formData.append('fileName', customFileName);
 
@@ -73,7 +82,7 @@ export default function ImageUpload({
       }
 
       const { url } = await response.json();
-      
+
       // Lógica de substituição: Se o upload novo deu certo, deletamos a imagem antiga do R2 (se existir)
       if (value && isR2Image) {
         try {
@@ -88,8 +97,8 @@ export default function ImageUpload({
       }
 
       onChange(url);
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Falha no upload');
     } finally {
       setUploading(false);
       // Limpar o input para permitir selecionar o mesmo arquivo novamente se necessário
@@ -109,8 +118,8 @@ export default function ImageUpload({
       if (!response.ok) throw new Error('Falha ao excluir imagem do servidor');
 
       onChange('');
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Falha ao excluir imagem do servidor');
     } finally {
       setDeleting(false);
     }
@@ -140,7 +149,7 @@ export default function ImageUpload({
           <div className="join-item bg-base-100 flex items-center px-4 border border-base-300">
             <LinkIcon className="w-4 h-4 opacity-40" />
           </div>
-          <input 
+          <input
             type="text"
             className="input input-bordered join-item flex-1 focus:outline-none text-sm"
             placeholder="URL da imagem..."
@@ -148,7 +157,7 @@ export default function ImageUpload({
             onChange={handleExternalUrlChange}
           />
           {value && (
-            <button 
+            <button
               onClick={() => onChange('')}
               className="btn btn-ghost join-item border-base-300 px-3"
             >
@@ -159,14 +168,14 @@ export default function ImageUpload({
 
         {/* DaisyUI File Input - THE COMPONENT YOU REQUESTED */}
         <div className="flex flex-col gap-2">
-          <input 
-            type="file" 
+          <input
+            type="file"
             className={`file-input file-input-bordered file-input-primary w-full ${uploading ? 'file-input-error' : ''}`}
             accept="image/*"
             onChange={handleFileChange}
             disabled={uploading}
           />
-          
+
           {uploading && (
             <div className="flex items-center justify-center gap-2 py-1.5 bg-primary/5 rounded-lg text-primary text-xs font-semibold">
               <span className="loading loading-spinner loading-xs"></span>
@@ -186,20 +195,26 @@ export default function ImageUpload({
         {/* Image Preview - More Compact */}
         {value && (
           <div className="relative mt-1 rounded-lg border border-base-300 bg-black/10 overflow-hidden flex items-center justify-center h-32 md:h-40">
-            <img 
-              src={value} 
-              alt="Preview" 
+            <img
+              src={value}
+              alt="Preview"
               className="max-w-full max-h-full object-contain"
-              onError={(e) => (e.currentTarget.src = 'https://placehold.co/600x400?text=Erro+no+link')}
+              onError={(e) =>
+                (e.currentTarget.src = 'https://placehold.co/600x400?text=Erro+no+link')
+              }
             />
             {isR2Image && (
-              <button 
+              <button
                 onClick={handleDeleteR2Image}
                 disabled={deleting}
                 className="absolute top-2 right-2 btn btn-circle btn-error btn-sm shadow-lg"
                 title="Excluir da Nuvem"
               >
-                {deleting ? <span className="loading loading-spinner loading-xs"></span> : <Trash2 className="w-4 h-4" />}
+                {deleting ? (
+                  <span className="loading loading-spinner loading-xs"></span>
+                ) : (
+                  <Trash2 className="w-4 h-4" />
+                )}
               </button>
             )}
           </div>
@@ -207,8 +222,8 @@ export default function ImageUpload({
 
         {error && (
           <div className="alert alert-error py-2 text-xs">
-             <AlertTriangle className="w-4 h-4 shrink-0" /> 
-             <span className="font-bold break-all">{error}</span>
+            <AlertTriangle className="w-4 h-4 shrink-0" />
+            <span className="font-bold break-all">{error}</span>
           </div>
         )}
       </div>
@@ -216,7 +231,7 @@ export default function ImageUpload({
   );
 }
 
-function AlertTriangle(props: any) {
+function AlertTriangle(props: React.SVGProps<SVGSVGElement>) {
   return (
     <svg
       {...props}

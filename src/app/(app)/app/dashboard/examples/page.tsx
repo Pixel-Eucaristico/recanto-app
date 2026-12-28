@@ -7,19 +7,13 @@ export default function ExamplesPage() {
   return (
     <div className="space-y-8">
       <header>
-        <h1 className="text-3xl font-bold text-base-content">
-          Exemplos de Componentes 3D
-        </h1>
-        <p className="text-base-content/60 mt-2">
-          Demonstração dos cards com efeito hover 3D
-        </p>
+        <h1 className="text-3xl font-bold text-base-content">Exemplos de Componentes 3D</h1>
+        <p className="text-base-content/60 mt-2">Demonstração dos cards com efeito hover 3D</p>
       </header>
 
       {/* Cards com links */}
       <section>
-        <h2 className="text-2xl font-semibold text-base-content mb-4">
-          Cards Clicáveis
-        </h2>
+        <h2 className="text-2xl font-semibold text-base-content mb-4">Cards Clicáveis</h2>
         <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
           <Hover3DCard as="a" href="/app/dashboard/formation">
             <div className="card bg-primary text-primary-content shadow-xl">
@@ -65,9 +59,7 @@ export default function ExamplesPage() {
 
       {/* Cards informativos */}
       <section>
-        <h2 className="text-2xl font-semibold text-base-content mb-4">
-          Cards Informativos
-        </h2>
+        <h2 className="text-2xl font-semibold text-base-content mb-4">Cards Informativos</h2>
         <div className="grid md:grid-cols-3 gap-6">
           <Hover3DCard>
             <div className="card bg-base-200 shadow-xl">
@@ -92,7 +84,7 @@ export default function ExamplesPage() {
               <div className="card-body">
                 <h3 className="card-title text-base-content">Reflexão do Dia</h3>
                 <p className="text-base-content/60 italic">
-                  "Tende compaixão uns dos outros, assim como eu tive compaixão de vós."
+                  &ldquo;Tende compaixão uns dos outros, assim como eu tive compaixão de vós.&rdquo;
                 </p>
                 <p className="text-base-content/40 text-sm">— Mateus 18:33</p>
               </div>
@@ -105,12 +97,8 @@ export default function ExamplesPage() {
                 <h3 className="card-title text-base-content">Próximo Evento</h3>
                 <div className="space-y-2">
                   <div className="badge badge-primary">Formação</div>
-                  <p className="text-base-content/80 font-medium">
-                    Encontro de Missionários
-                  </p>
-                  <p className="text-base-content/60 text-sm">
-                    Sábado, 15:00h
-                  </p>
+                  <p className="text-base-content/80 font-medium">Encontro de Missionários</p>
+                  <p className="text-base-content/60 text-sm">Sábado, 15:00h</p>
                 </div>
               </div>
             </div>
@@ -120,9 +108,7 @@ export default function ExamplesPage() {
 
       {/* Galeria de imagens com efeito 3D */}
       <section>
-        <h2 className="text-2xl font-semibold text-base-content mb-4">
-          Galeria com Efeito 3D
-        </h2>
+        <h2 className="text-2xl font-semibold text-base-content mb-4">Galeria com Efeito 3D</h2>
         <div className="grid md:grid-cols-4 gap-6">
           <Hover3DImageCard
             src="https://images.unsplash.com/photo-1438232992991-995b7058bbb3?w=400&h=300&fit=crop"
@@ -149,14 +135,24 @@ export default function ExamplesPage() {
 
       {/* Nota sobre responsividade */}
       <div className="alert alert-info">
-        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" className="stroke-current shrink-0 w-6 h-6">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          fill="none"
+          viewBox="0 0 24 24"
+          className="stroke-current shrink-0 w-6 h-6"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="2"
+            d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+          ></path>
         </svg>
         <div>
           <h3 className="font-bold">Dica sobre o efeito 3D</h3>
           <div className="text-sm">
-            Passe o mouse sobre os cards para ver o efeito de inclinação 3D.
-            O efeito detecta a posição do cursor e cria uma perspectiva interativa.
+            Passe o mouse sobre os cards para ver o efeito de inclinação 3D. O efeito detecta a
+            posição do cursor e cria uma perspectiva interativa.
           </div>
         </div>
       </div>

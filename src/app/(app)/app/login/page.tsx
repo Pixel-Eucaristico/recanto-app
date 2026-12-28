@@ -1,9 +1,10 @@
-"use client";
+'use client';
 
-import React from "react";
-import { LoginForm } from "@/features/auth/components/LoginForm";
-import { HeartHandshake } from "lucide-react";
-import ThemeController from "@/components/ui/daisyui/theme-controller";
+import React from 'react';
+import { LoginForm } from '@/features/auth/components/LoginForm';
+import { HeartHandshake } from 'lucide-react';
+import ThemeController from '@/components/ui/daisyui/theme-controller';
+import Link from 'next/link';
 
 export default function LoginPage() {
   return (
@@ -24,7 +25,8 @@ export default function LoginPage() {
           <div className="card-body">
             <h2 className="card-title justify-center mb-4">Entrar</h2>
             <p className="text-lg italic mb-4">
-              "Não devias tu, igualmente, ter compaixão do teu companheiro, como eu também tive compaixão de ti?"
+              &ldquo;Não devias tu, igualmente, ter compaixão do teu companheiro, como eu também
+              tive compaixão de ti?&rdquo;
             </p>
             <p className="mt-2 font-semibold text-sm mb-4">- Mateus 18:33</p>
           </div>
@@ -32,11 +34,12 @@ export default function LoginPage() {
             <LoginForm />
           </div>
           <p className="text-xs mt-4">
-            Não possui uma conta? <a href="/app/register" className="text-primary hover:underline">Cadastre-se</a>
+            Não possui uma conta?{' '}
+            <Link href="/app/register" className="text-primary hover:underline">
+              Cadastre-se
+            </Link>
           </p>
-          <p className="text-xs mt-2">
-            Paz e Unção! Seja bem-vindo ao nosso recanto digital.
-          </p>
+          <p className="text-xs mt-2">Paz e Unção! Seja bem-vindo ao nosso recanto digital.</p>
         </div>
       </div>
     </div>

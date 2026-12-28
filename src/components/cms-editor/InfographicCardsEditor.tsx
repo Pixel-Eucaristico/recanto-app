@@ -52,7 +52,7 @@ export function InfographicCardsEditor({ value = [], onChange }: InfographicCard
             body: '<p>Conteúdo do card...</p>',
             imagePosition: 'float-start',
           },
-        ]
+        ],
   );
 
   const sensors = useSensors(
@@ -60,7 +60,7 @@ export function InfographicCardsEditor({ value = [], onChange }: InfographicCard
       activationConstraint: {
         distance: 8,
       },
-    })
+    }),
   );
 
   useEffect(() => {
@@ -88,10 +88,12 @@ export function InfographicCardsEditor({ value = [], onChange }: InfographicCard
     onChange(newCards);
   };
 
-  const handleUpdate = (id: string, field: keyof InfographicCard, value: any) => {
-    const newCards = cards.map((card) =>
-      card.id === id ? { ...card, [field]: value } : card
-    );
+  const handleUpdate = (
+    id: string,
+    field: keyof InfographicCard,
+    value: InfographicCard[keyof InfographicCard],
+  ) => {
+    const newCards = cards.map((card) => (card.id === id ? { ...card, [field]: value } : card));
     setCards(newCards);
     onChange(newCards);
   };
@@ -122,11 +124,7 @@ export function InfographicCardsEditor({ value = [], onChange }: InfographicCard
       </div>
 
       {/* Cards Editáveis com Drag-and-Drop */}
-      <DndContext
-        sensors={sensors}
-        collisionDetection={closestCenter}
-        onDragEnd={handleDragEnd}
-      >
+      <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
         <SortableContext items={cards.map((c) => c.id)} strategy={verticalListSortingStrategy}>
           <div className="space-y-3">
             {cards.map((card, index) => (
@@ -144,11 +142,7 @@ export function InfographicCardsEditor({ value = [], onChange }: InfographicCard
       </DndContext>
 
       {/* Botão Adicionar */}
-      <button
-        type="button"
-        onClick={handleAdd}
-        className="btn btn-outline btn-sm gap-2 w-full"
-      >
+      <button type="button" onClick={handleAdd} className="btn btn-outline btn-sm gap-2 w-full">
         <Plus className="w-4 h-4" />
         Adicionar Card
       </button>
@@ -159,14 +153,18 @@ export function InfographicCardsEditor({ value = [], onChange }: InfographicCard
 interface SortableCardProps {
   card: InfographicCard;
   index: number;
-  onUpdate: (id: string, field: keyof InfographicCard, value: any) => void;
+  onUpdate: (
+    id: string,
+    field: keyof InfographicCard,
+    value: InfographicCard[keyof InfographicCard],
+  ) => void;
   onRemove: (id: string) => void;
   canRemove: boolean;
 }
 
 function SortableCard({ card, index, onUpdate, onRemove, canRemove }: SortableCardProps) {
   const [isExpanded, setIsExpanded] = useState(false);
-  const [animationData, setAnimationData] = useState<any>(null);
+  const [animationData, setAnimationData] = useState<Record<string, unknown> | null>(null);
 
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: card.id,
@@ -323,7 +321,9 @@ function SortableCard({ card, index, onUpdate, onRemove, canRemove }: SortableCa
               </label>
               <AnimationPicker
                 value={card.lottieFile || 'none'}
-                onChange={(value) => onUpdate(card.id, 'lottieFile', value === 'none' ? undefined : value)}
+                onChange={(value) =>
+                  onUpdate(card.id, 'lottieFile', value === 'none' ? undefined : value)
+                }
               />
               <label className="label">
                 <span className="label-text-alt text-base-content/60">
@@ -341,7 +341,11 @@ function SortableCard({ card, index, onUpdate, onRemove, canRemove }: SortableCa
                 className="select select-bordered w-full"
                 value={card.imagePosition}
                 onChange={(e) =>
-                  onUpdate(card.id, 'imagePosition', e.target.value as InfographicCard['imagePosition'])
+                  onUpdate(
+                    card.id,
+                    'imagePosition',
+                    e.target.value as InfographicCard['imagePosition'],
+                  )
                 }
               >
                 {IMAGE_POSITIONS.map((pos) => (

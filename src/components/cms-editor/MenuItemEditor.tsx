@@ -1,18 +1,10 @@
 'use client';
 
+import type React from 'react';
 import { useState } from 'react';
 import { MenuItem } from '@/types/cms-types';
 import { Button } from '@/components/ui/button';
-import {
-  ChevronDown,
-  ChevronUp,
-  Trash2,
-  Plus,
-  GripVertical,
-  Edit,
-  Check,
-  X
-} from 'lucide-react';
+import { ChevronDown, ChevronUp, Trash2, Plus, GripVertical, Edit, Check, X } from 'lucide-react';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import * as LucideIcons from 'lucide-react';
@@ -37,23 +29,19 @@ export function MenuItemEditor({
   const [editedItem, setEditedItem] = useState({ ...item });
 
   // Drag and drop (apenas para nível 0)
-  const {
-    attributes,
-    listeners,
-    setNodeRef,
-    transform,
-    transition,
-    isDragging
-  } = useSortable({
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: item.id,
     disabled: level > 0, // Desabilitar drag em subitens
   });
 
-  const style = level === 0 ? {
-    transform: CSS.Transform.toString(transform),
-    transition,
-    opacity: isDragging ? 0.5 : 1,
-  } : {};
+  const style =
+    level === 0
+      ? {
+          transform: CSS.Transform.toString(transform),
+          transition,
+          opacity: isDragging ? 0.5 : 1,
+        }
+      : {};
 
   const hasSubItems = item.items && item.items.length > 0;
 
@@ -69,14 +57,28 @@ export function MenuItemEditor({
 
   // Lista de ícones Lucide disponíveis
   const availableIcons = [
-    'Sunset', 'Crown', 'Trees', 'Book', 'Zap', 'Heart', 'Home',
-    'Users', 'Calendar', 'Mail', 'Phone', 'Gift', 'Star', 'Settings'
+    'Sunset',
+    'Crown',
+    'Trees',
+    'Book',
+    'Zap',
+    'Heart',
+    'Home',
+    'Users',
+    'Calendar',
+    'Mail',
+    'Phone',
+    'Gift',
+    'Star',
+    'Settings',
   ];
 
   // Renderizar ícone dinamicamente
   const renderIcon = (iconName?: string) => {
     if (!iconName) return null;
-    const IconComponent = (LucideIcons as any)[iconName];
+    const IconComponent = (
+      LucideIcons as unknown as Record<string, React.ComponentType<{ className?: string }>>
+    )[iconName];
     if (!IconComponent) return null;
     return <IconComponent className="w-4 h-4" />;
   };
@@ -84,27 +86,19 @@ export function MenuItemEditor({
   return (
     <div ref={setNodeRef} style={style}>
       <div
-        className={`border border-base-300 rounded-lg bg-base-100 ${
-          level > 0 ? 'ml-8 mt-2' : ''
-        }`}
+        className={`border border-base-300 rounded-lg bg-base-100 ${level > 0 ? 'ml-8 mt-2' : ''}`}
       >
         {/* Cabeçalho do Item */}
         <div className="flex items-center gap-2 p-4">
           {/* Drag Handle (apenas nível 0) */}
           {level === 0 && (
-            <div
-              {...attributes}
-              {...listeners}
-              className="cursor-grab active:cursor-grabbing"
-            >
+            <div {...attributes} {...listeners} className="cursor-grab active:cursor-grabbing">
               <GripVertical className="w-5 h-5 text-base-content/40" />
             </div>
           )}
 
           {/* Ícone */}
-          {item.icon && (
-            <div className="text-base-content/60">{renderIcon(item.icon)}</div>
-          )}
+          {item.icon && <div className="text-base-content/60">{renderIcon(item.icon)}</div>}
 
           {/* Título */}
           <div className="flex-1">
@@ -115,16 +109,10 @@ export function MenuItemEditor({
           {/* Ações */}
           <div className="flex items-center gap-2">
             {hasSubItems && (
-              <span className="badge badge-sm badge-info">
-                {item.items?.length} subitens
-              </span>
+              <span className="badge badge-sm badge-info">{item.items?.length} subitens</span>
             )}
 
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setIsEditing(!isEditing)}
-            >
+            <Button variant="outline" size="sm" onClick={() => setIsEditing(!isEditing)}>
               <Edit className="w-4 h-4" />
             </Button>
 
@@ -144,7 +132,7 @@ export function MenuItemEditor({
                 variant="outline"
                 size="sm"
                 onClick={() => setIsExpanded(!isExpanded)}
-                title={isExpanded ? "Recolher" : "Expandir"}
+                title={isExpanded ? 'Recolher' : 'Expandir'}
               >
                 {isExpanded ? (
                   <ChevronUp className="w-4 h-4" />
@@ -154,11 +142,7 @@ export function MenuItemEditor({
               </Button>
             )}
 
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => onDelete(item.id)}
-            >
+            <Button variant="outline" size="sm" onClick={() => onDelete(item.id)}>
               <Trash2 className="w-4 h-4 text-error" />
             </Button>
           </div>
@@ -176,9 +160,7 @@ export function MenuItemEditor({
                   type="text"
                   className="input input-bordered w-full"
                   value={editedItem.title}
-                  onChange={(e) =>
-                    setEditedItem({ ...editedItem, title: e.target.value })
-                  }
+                  onChange={(e) => setEditedItem({ ...editedItem, title: e.target.value })}
                 />
               </div>
 
@@ -190,9 +172,7 @@ export function MenuItemEditor({
                   type="text"
                   className="input input-bordered w-full"
                   value={editedItem.url}
-                  onChange={(e) =>
-                    setEditedItem({ ...editedItem, url: e.target.value })
-                  }
+                  onChange={(e) => setEditedItem({ ...editedItem, url: e.target.value })}
                 />
               </div>
             </div>
@@ -205,9 +185,7 @@ export function MenuItemEditor({
                 <textarea
                   className="textarea textarea-bordered w-full"
                   value={editedItem.description || ''}
-                  onChange={(e) =>
-                    setEditedItem({ ...editedItem, description: e.target.value })
-                  }
+                  onChange={(e) => setEditedItem({ ...editedItem, description: e.target.value })}
                   rows={2}
                 />
               </div>
@@ -221,9 +199,7 @@ export function MenuItemEditor({
                 <select
                   className="select select-bordered w-full"
                   value={editedItem.icon || ''}
-                  onChange={(e) =>
-                    setEditedItem({ ...editedItem, icon: e.target.value })
-                  }
+                  onChange={(e) => setEditedItem({ ...editedItem, icon: e.target.value })}
                 >
                   <option value="">Sem ícone</option>
                   {availableIcons.map((iconName) => (

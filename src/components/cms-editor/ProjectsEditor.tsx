@@ -3,8 +3,20 @@
 import { useState } from 'react';
 import { Plus, Trash2, GripVertical } from 'lucide-react';
 import ImageUpload from './ImageUpload';
-import { DndContext, closestCenter, PointerSensor, useSensor, useSensors, DragEndEvent } from '@dnd-kit/core';
-import { SortableContext, verticalListSortingStrategy, useSortable, arrayMove } from '@dnd-kit/sortable';
+import {
+  DndContext,
+  closestCenter,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  DragEndEvent,
+} from '@dnd-kit/core';
+import {
+  SortableContext,
+  verticalListSortingStrategy,
+  useSortable,
+  arrayMove,
+} from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 
 interface Project {
@@ -37,7 +49,9 @@ const categoryOptions = [
 ];
 
 function SortableProjectItem({ project, index, onUpdate, onDelete }: SortableProjectItemProps) {
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: project.id });
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+    id: project.id,
+  });
 
   const style = {
     transform: CSS.Transform.toString(transform),
@@ -197,7 +211,9 @@ export default function ProjectsEditor({ value, onChange }: ProjectsEditorProps)
 
       {projects.length === 0 ? (
         <div className="alert alert-info">
-          <span>Nenhum projeto adicionado. Clique em "Adicionar Projeto" para começar.</span>
+          <span>
+            Nenhum projeto adicionado. Clique em &ldquo;Adicionar Projeto&rdquo; para começar.
+          </span>
         </div>
       ) : (
         <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>

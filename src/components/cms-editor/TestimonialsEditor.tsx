@@ -12,13 +12,13 @@ import {
   PointerSensor,
   useSensor,
   useSensors,
-  DragEndEvent
+  DragEndEvent,
 } from '@dnd-kit/core';
 import {
   SortableContext,
   verticalListSortingStrategy,
   useSortable,
-  arrayMove
+  arrayMove,
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 
@@ -47,18 +47,13 @@ function SortableTestimonialItem({
   testimonial,
   index,
   onUpdate,
-  onDelete
+  onDelete,
 }: SortableTestimonialItemProps) {
   const [isExpanded, setIsExpanded] = useState(index === 0);
 
-  const {
-    attributes,
-    listeners,
-    setNodeRef,
-    transform,
-    transition,
-    isDragging
-  } = useSortable({ id: testimonial.id });
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+    id: testimonial.id,
+  });
 
   const style = {
     transform: CSS.Transform.toString(transform),
@@ -67,11 +62,7 @@ function SortableTestimonialItem({
   };
 
   return (
-    <div
-      ref={setNodeRef}
-      style={style}
-      className="card bg-base-200 shadow mb-3"
-    >
+    <div ref={setNodeRef} style={style} className="card bg-base-200 shadow mb-3">
       <div className="card-body p-4">
         {/* Header com Drag Handle */}
         <div className="flex items-center gap-3 mb-2">
@@ -94,9 +85,7 @@ function SortableTestimonialItem({
 
           {/* Role Preview */}
           {testimonial.role && (
-            <span className="text-sm text-base-content/60">
-              • {testimonial.role}
-            </span>
+            <span className="text-sm text-base-content/60">• {testimonial.role}</span>
           )}
 
           {/* Toggle Button */}
@@ -115,93 +104,89 @@ function SortableTestimonialItem({
 
         {/* Conteúdo Expansível */}
         {isExpanded && (
-        <div className="space-y-4 pt-4 border-t border-base-300 mt-2">
-          {/* Nome e Função */}
-          <div className="grid grid-cols-2 gap-3">
+          <div className="space-y-4 pt-4 border-t border-base-300 mt-2">
+            {/* Nome e Função */}
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="block text-sm font-medium mb-1 text-base-content">Nome *</label>
+                <Input
+                  type="text"
+                  value={testimonial.name}
+                  onChange={(e) => onUpdate(testimonial.id, 'name', e.target.value)}
+                  placeholder="Maria Silva"
+                  className="input input-bordered w-full"
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium mb-1 text-base-content">
+                  Função/Papel *
+                </label>
+                <Input
+                  type="text"
+                  value={testimonial.role}
+                  onChange={(e) => onUpdate(testimonial.id, 'role', e.target.value)}
+                  placeholder="Membro da Comunidade"
+                  className="input input-bordered w-full"
+                />
+              </div>
+            </div>
+
+            {/* URL do Avatar */}
             <div>
-              <label className="block text-sm font-medium mb-1 text-base-content">
-                Nome *
-              </label>
-              <Input
-                type="text"
-                value={testimonial.name}
-                onChange={(e) => onUpdate(testimonial.id, 'name', e.target.value)}
-                placeholder="Maria Silva"
-                className="input input-bordered w-full"
+              <ImageUpload
+                value={testimonial.avatar}
+                onChange={(url) => onUpdate(testimonial.id, 'avatar', url)}
+                label="Avatar"
+                folder="testimonials"
               />
             </div>
 
+            {/* Depoimento */}
             <div>
               <label className="block text-sm font-medium mb-1 text-base-content">
-                Função/Papel *
+                Depoimento *
               </label>
-              <Input
-                type="text"
-                value={testimonial.role}
-                onChange={(e) => onUpdate(testimonial.id, 'role', e.target.value)}
-                placeholder="Membro da Comunidade"
-                className="input input-bordered w-full"
+              <Textarea
+                value={testimonial.comment}
+                onChange={(e) => onUpdate(testimonial.id, 'comment', e.target.value)}
+                placeholder="Escreva o depoimento aqui..."
+                rows={3}
+                className="textarea textarea-bordered w-full"
               />
             </div>
-          </div>
 
-          {/* URL do Avatar */}
-          <div>
-            <ImageUpload
-              value={testimonial.avatar}
-              onChange={(url) => onUpdate(testimonial.id, 'avatar', url)}
-              label="Avatar"
-              folder="testimonials"
-            />
-          </div>
+            {/* Data */}
+            <div className="grid grid-cols-2 gap-3 items-end">
+              <div>
+                <label className="block text-sm font-medium mb-1 text-base-content">Data</label>
+                <Input
+                  type="text"
+                  value={testimonial.date}
+                  onChange={(e) => onUpdate(testimonial.id, 'date', e.target.value)}
+                  placeholder="Mar 2024"
+                  className="input input-bordered w-full"
+                />
+                <p className="text-xs text-base-content/50 mt-1">
+                  Formato: &ldquo;Mês Ano&rdquo; (ex: Mar 2024)
+                </p>
+              </div>
 
-          {/* Depoimento */}
-          <div>
-            <label className="block text-sm font-medium mb-1 text-base-content">
-              Depoimento *
-            </label>
-            <Textarea
-              value={testimonial.comment}
-              onChange={(e) => onUpdate(testimonial.id, 'comment', e.target.value)}
-              placeholder="Escreva o depoimento aqui..."
-              rows={3}
-              className="textarea textarea-bordered w-full"
-            />
-          </div>
-
-          {/* Data */}
-          <div className="grid grid-cols-2 gap-3 items-end">
-            <div>
-              <label className="block text-sm font-medium mb-1 text-base-content">
-                Data
-              </label>
-              <Input
-                type="text"
-                value={testimonial.date}
-                onChange={(e) => onUpdate(testimonial.id, 'date', e.target.value)}
-                placeholder="Mar 2024"
-                className="input input-bordered w-full"
-              />
-              <p className="text-xs text-base-content/50 mt-1">
-                Formato: "Mês Ano" (ex: Mar 2024)
-              </p>
-            </div>
-
-            {/* Delete Button */}
-            <div className="flex justify-end">
-              <Button
-                type="button"
-                onClick={() => onDelete(testimonial.id)}
-                variant="ghost"
-                size="sm"
-                className="btn btn-error btn-outline gap-2"
-              >
-                <Trash2 className="w-4 h-4" />
-                Remover
-              </Button>
+              {/* Delete Button */}
+              <div className="flex justify-end">
+                <Button
+                  type="button"
+                  onClick={() => onDelete(testimonial.id)}
+                  variant="ghost"
+                  size="sm"
+                  className="btn btn-error btn-outline gap-2"
+                >
+                  <Trash2 className="w-4 h-4" />
+                  Remover
+                </Button>
+              </div>
             </div>
           </div>
-        </div>
         )}
       </div>
     </div>
@@ -227,7 +212,7 @@ export default function TestimonialsEditor({ value, onChange }: TestimonialsEdit
       activationConstraint: {
         distance: 8,
       },
-    })
+    }),
   );
 
   const updateParent = (newTestimonials: Testimonial[]) => {
@@ -236,9 +221,7 @@ export default function TestimonialsEditor({ value, onChange }: TestimonialsEdit
   };
 
   const addTestimonial = () => {
-    const newId = testimonials.length > 0
-      ? Math.max(...testimonials.map(t => t.id)) + 1
-      : 1;
+    const newId = testimonials.length > 0 ? Math.max(...testimonials.map((t) => t.id)) + 1 : 1;
 
     const newTestimonial: Testimonial = {
       id: newId,
@@ -246,22 +229,20 @@ export default function TestimonialsEditor({ value, onChange }: TestimonialsEdit
       role: '',
       avatar: 'https://randomuser.me/api/portraits/men/1.jpg',
       comment: '',
-      date: new Date().toLocaleDateString('pt-BR', { month: 'short', year: 'numeric' })
+      date: new Date().toLocaleDateString('pt-BR', { month: 'short', year: 'numeric' }),
     };
 
     updateParent([...testimonials, newTestimonial]);
   };
 
   const updateTestimonial = (id: number, field: keyof Testimonial, newValue: string | number) => {
-    const updated = testimonials.map(t =>
-      t.id === id ? { ...t, [field]: newValue } : t
-    );
+    const updated = testimonials.map((t) => (t.id === id ? { ...t, [field]: newValue } : t));
     updateParent(updated);
   };
 
   const deleteTestimonial = (id: number) => {
     if (!confirm('Tem certeza que deseja remover este depoimento?')) return;
-    updateParent(testimonials.filter(t => t.id !== id));
+    updateParent(testimonials.filter((t) => t.id !== id));
   };
 
   const handleDragEnd = (event: DragEndEvent) => {
@@ -269,8 +250,8 @@ export default function TestimonialsEditor({ value, onChange }: TestimonialsEdit
 
     if (!over || active.id === over.id) return;
 
-    const oldIndex = testimonials.findIndex(t => t.id === active.id);
-    const newIndex = testimonials.findIndex(t => t.id === over.id);
+    const oldIndex = testimonials.findIndex((t) => t.id === active.id);
+    const newIndex = testimonials.findIndex((t) => t.id === over.id);
 
     updateParent(arrayMove(testimonials, oldIndex, newIndex));
   };
@@ -319,13 +300,9 @@ export default function TestimonialsEditor({ value, onChange }: TestimonialsEdit
         </div>
       ) : (
         /* Testimonials List with Drag-and-Drop */
-        <DndContext
-          sensors={sensors}
-          collisionDetection={closestCenter}
-          onDragEnd={handleDragEnd}
-        >
+        <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
           <SortableContext
-            items={testimonials.map(t => t.id)}
+            items={testimonials.map((t) => t.id)}
             strategy={verticalListSortingStrategy}
           >
             <div className="space-y-0">
@@ -346,7 +323,19 @@ export default function TestimonialsEditor({ value, onChange }: TestimonialsEdit
       {/* Helper Text */}
       {testimonials.length > 0 && (
         <div className="alert alert-info">
-          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" className="stroke-current shrink-0 w-6 h-6"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            fill="none"
+            viewBox="0 0 24 24"
+            className="stroke-current shrink-0 w-6 h-6"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth="2"
+              d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+            ></path>
+          </svg>
           <span>
             <strong>Dica:</strong> Arraste o ícone ≡ para reordenar os depoimentos
           </span>

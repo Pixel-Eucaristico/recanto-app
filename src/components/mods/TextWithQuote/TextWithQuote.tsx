@@ -1,6 +1,7 @@
-"use client";
+'use client';
 
-import { motion } from "framer-motion";
+import { motion } from 'framer-motion';
+import { getLottieUrl } from '@/utils/lottie-utils';
 
 export interface TextWithQuoteProps {
   title?: string;
@@ -62,17 +63,17 @@ const Lottie = dynamic(() => import('lottie-react'), { ssr: false });
 import { useState, useEffect } from 'react';
 
 export default function TextWithQuote({
-  title = "",
-  content = "",
-  quoteText = "",
-  quoteReference = "",
-  afterQuote = "",
-  titleColor = "primary",
-  maxWidth = "4xl",
-  bgColor = "base-200",
-  paddingY = "lg",
-  textAlign = "center",
-  animationFile = "",
+  title = '',
+  content = '',
+  quoteText = '',
+  quoteReference = '',
+  afterQuote = '',
+  titleColor = 'primary',
+  maxWidth = '4xl',
+  bgColor = 'base-200',
+  paddingY = 'lg',
+  textAlign = 'center',
+  animationFile = '',
 }: TextWithQuoteProps) {
   // Não renderizar se não tiver conteúdo
   if (!title && !content && !quoteText && !afterQuote) {
@@ -134,22 +135,20 @@ export default function TextWithQuote({
 }
 
 function AnimationRenderer({ file }: { file: string }) {
-  const [animationData, setAnimationData] = useState<any>(null);
+  const [animationData, setAnimationData] = useState<Record<string, unknown> | null>(null);
 
   useEffect(() => {
     if (!file || file === 'none') return;
 
-    const { getLottieUrl } = require("@/utils/lottie-utils");
     const finalUrl = getLottieUrl(file);
 
     fetch(finalUrl)
-      .then(res => res.json())
-      .then(data => setAnimationData(data))
-      .catch(err => console.error('Erro ao carregar animação:', err));
+      .then((res) => res.json())
+      .then((data) => setAnimationData(data))
+      .catch((err) => console.error('Erro ao carregar animação:', err));
   }, [file]);
 
   if (!animationData) return null;
 
   return <Lottie animationData={animationData} loop />;
 }
-

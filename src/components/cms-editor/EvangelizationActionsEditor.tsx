@@ -2,8 +2,20 @@
 
 import { useState } from 'react';
 import { Plus, Trash2, GripVertical } from 'lucide-react';
-import { DndContext, closestCenter, PointerSensor, useSensor, useSensors, DragEndEvent } from '@dnd-kit/core';
-import { SortableContext, verticalListSortingStrategy, useSortable, arrayMove } from '@dnd-kit/sortable';
+import {
+  DndContext,
+  closestCenter,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  DragEndEvent,
+} from '@dnd-kit/core';
+import {
+  SortableContext,
+  verticalListSortingStrategy,
+  useSortable,
+  arrayMove,
+} from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 
 interface EvangelizationAction {
@@ -14,9 +26,17 @@ interface EvangelizationAction {
   audience: string;
 }
 
+interface EvangelizationActionsEditorValue {
+  title?: string;
+  subtitle?: string;
+  bgColor?: string;
+  actions?: string;
+  [key: string]: unknown;
+}
+
 interface EvangelizationActionsEditorProps {
-  value: any;
-  onChange: (value: any) => void;
+  value: EvangelizationActionsEditorValue;
+  onChange: (value: EvangelizationActionsEditorValue) => void;
 }
 
 // ... imports remain the same ...
@@ -31,7 +51,9 @@ interface SortableActionItemProps {
 }
 
 function SortableActionItem({ action, index, onUpdate, onDelete }: SortableActionItemProps) {
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: action.id });
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+    id: action.id,
+  });
 
   const style = {
     transform: CSS.Transform.toString(transform),
@@ -123,7 +145,10 @@ function SortableActionItem({ action, index, onUpdate, onDelete }: SortableActio
   );
 }
 
-export default function EvangelizationActionsEditor({ value, onChange }: EvangelizationActionsEditorProps) {
+export default function EvangelizationActionsEditor({
+  value,
+  onChange,
+}: EvangelizationActionsEditorProps) {
   // Inicializar actions do JSON string ou array vazio
   const [actions, setActions] = useState<EvangelizationAction[]>(() => {
     try {
@@ -175,7 +200,7 @@ export default function EvangelizationActionsEditor({ value, onChange }: Evangel
     <div className="space-y-6">
       <div className="space-y-4 p-4 bg-base-200 rounded-lg">
         <h3 className="font-semibold text-lg">Configurações Gerais</h3>
-        
+
         <div className="form-control">
           <label className="label">
             <span className="label-text">Título da Seção</span>
@@ -232,7 +257,7 @@ export default function EvangelizationActionsEditor({ value, onChange }: Evangel
 
       {actions.length === 0 ? (
         <div className="alert alert-info">
-          <span>Nenhuma ação adicionada. Clique em "Adicionar Ação" para começar.</span>
+          <span>Nenhuma ação adicionada. Clique em &ldquo;Adicionar Ação&rdquo; para começar.</span>
         </div>
       ) : (
         <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>

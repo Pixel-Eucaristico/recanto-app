@@ -21,13 +21,15 @@ interface FormationStagesEditorProps {
  */
 export function FormationStagesEditor({ value = [], onChange }: FormationStagesEditorProps) {
   // Garantir que value seja sempre um array válido
-  const normalizeValue = (val: any): FormationStage[] => {
+  const normalizeValue = (val: unknown): FormationStage[] => {
     if (Array.isArray(val) && val.length > 0) return val;
-    return [{
-      title: '',
-      description: '',
-      lottieUrl: '/animations/glurtr-anmation.json',
-    }];
+    return [
+      {
+        title: '',
+        description: '',
+        lottieUrl: '/animations/glurtr-anmation.json',
+      },
+    ];
   };
 
   const [stages, setStages] = useState<FormationStage[]>(normalizeValue(value));
@@ -40,7 +42,7 @@ export function FormationStagesEditor({ value = [], onChange }: FormationStagesE
         title: '',
         description: '',
         lottieUrl: '/animations/glurtr-anmation.json',
-      }
+      },
     ];
     setStages(newStages);
     onChange(newStages);
@@ -81,20 +83,14 @@ export function FormationStagesEditor({ value = [], onChange }: FormationStagesE
                 {/* Indicador de ordem */}
                 <div className="flex items-center gap-1">
                   <GripVertical className="w-4 h-4 text-base-content/40" />
-                  <span className="badge badge-neutral badge-sm">
-                    {index + 1}
-                  </span>
+                  <span className="badge badge-neutral badge-sm">{index + 1}</span>
                 </div>
 
                 {/* Título preview */}
                 <div className="flex-1 min-w-0">
-                  <p className="font-semibold truncate">
-                    {stage.title || `Etapa ${index + 1}`}
-                  </p>
+                  <p className="font-semibold truncate">{stage.title || `Etapa ${index + 1}`}</p>
                   {!isExpanded && stage.description && (
-                    <p className="text-xs text-base-content/60 truncate">
-                      {stage.description}
-                    </p>
+                    <p className="text-xs text-base-content/60 truncate">{stage.description}</p>
                   )}
                 </div>
 
@@ -161,9 +157,7 @@ export function FormationStagesEditor({ value = [], onChange }: FormationStagesE
                   {/* Animação Lottie */}
                   <div className="form-control">
                     <label className="label">
-                      <span className="label-text font-semibold">
-                        Animação Lottie
-                      </span>
+                      <span className="label-text font-semibold">Animação Lottie</span>
                     </label>
                     <AnimationPicker
                       value={stage.lottieUrl}
@@ -178,11 +172,7 @@ export function FormationStagesEditor({ value = [], onChange }: FormationStagesE
       })}
 
       {/* Botão adicionar */}
-      <button
-        type="button"
-        onClick={handleAdd}
-        className="btn btn-outline btn-sm gap-2 w-full"
-      >
+      <button type="button" onClick={handleAdd} className="btn btn-outline btn-sm gap-2 w-full">
         <Plus className="w-4 h-4" />
         Adicionar Etapa
       </button>

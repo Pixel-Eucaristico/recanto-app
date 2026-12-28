@@ -1,9 +1,9 @@
-"use client";
+'use client';
 
-import { motion } from "framer-motion";
-import { useState } from "react";
-import { useToast } from "@/components/ui/use-toast";
-import { MarkdownRenderer } from "@/components/ui/MarkdownRenderer";
+import { motion } from 'framer-motion';
+import { useState } from 'react';
+import { useToast } from '@/components/ui/use-toast';
+import { MarkdownRenderer } from '@/components/ui/MarkdownRenderer';
 
 export interface VocationalContactFormProps {
   title?: string;
@@ -54,26 +54,26 @@ const paddingYVariants = {
 };
 
 export default function VocationalContactForm({
-  title = "",
-  subtitle = "",
-  buttonText = "",
-  buttonColor = "primary",
-  titleColor = "secondary",
-  maxWidth = "md",
-  bgColor = "base-100",
-  paddingY = "lg",
+  title = '',
+  subtitle = '',
+  buttonText = '',
+  buttonColor = 'primary',
+  titleColor = 'secondary',
+  maxWidth = 'md',
+  bgColor = 'base-100',
+  paddingY = 'lg',
   showName = true,
   showEmail = true,
   showPhone = true,
   showMessage = true,
 }: VocationalContactFormProps) {
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const { toast } = useToast();
+
   // Não renderizar se não tiver título
   if (!title) {
     return null;
   }
-
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const { toast } = useToast();
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -100,45 +100,47 @@ export default function VocationalContactForm({
 
       if (!response.ok) {
         const errorData = await response.json();
-        const errorMessage = errorData.details 
+        const errorMessage = errorData.details
           ? `${errorData.error}: ${errorData.details}`
-          : (errorData.error || 'Falha desconhecida no envio');
+          : errorData.error || 'Falha desconhecida no envio';
         throw new Error(errorMessage);
       }
 
       toast({
-        title: "Sucesso!",
-        description: "Formulário enviado com sucesso! Entraremos em contato em breve.",
-        variant: "default",
+        title: 'Sucesso!',
+        description: 'Formulário enviado com sucesso! Entraremos em contato em breve.',
+        variant: 'default',
       });
       (e.target as HTMLFormElement).reset();
     } catch (error) {
       console.error('Erro ao enviar via API:', error);
-      
+
       toast({
-        title: "Atenção",
-        description: "Não foi possível enviar automaticamente. Abrindo seu gerenciador de e-mails...",
-        variant: "destructive",
+        title: 'Atenção',
+        description:
+          'Não foi possível enviar automaticamente. Abrindo seu gerenciador de e-mails...',
+        variant: 'destructive',
       });
 
       // Fallback: Mailto
       const mailtoSubject = encodeURIComponent(`[Vocacional] Novo contato de ${data.name}`);
       const mailtoBody = encodeURIComponent(
-        `Nome: ${data.name}\nEmail: ${data.email}\nTelefone: ${data.phone}\n\nMensagem Vocacional:\n${data.message}`
+        `Nome: ${data.name}\nEmail: ${data.email}\nTelefone: ${data.phone}\n\nMensagem Vocacional:\n${data.message}`,
       );
-      
+
       // Tenta abrir o cliente de email padrão
       window.setTimeout(() => {
-          window.location.href = `mailto:?subject=${mailtoSubject}&body=${mailtoBody}`;
+        window.location.href = `mailto:?subject=${mailtoSubject}&body=${mailtoBody}`;
       }, 1500);
-      
     } finally {
       setIsSubmitting(false);
     }
   };
 
   return (
-    <section className={`${bgColorVariants[bgColor]} ${paddingYVariants[paddingY]} px-6 w-full flex justify-center`}>
+    <section
+      className={`${bgColorVariants[bgColor]} ${paddingYVariants[paddingY]} px-6 w-full flex justify-center`}
+    >
       <div className={`${maxWidthVariants[maxWidth]} w-full`}>
         {title && (
           <motion.h2

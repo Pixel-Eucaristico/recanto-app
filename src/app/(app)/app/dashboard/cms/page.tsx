@@ -19,7 +19,7 @@ import {
   FolderOpen,
   ChevronRight,
   ChevronDown,
-  MoreVertical
+  MoreVertical,
 } from 'lucide-react';
 import {
   DndContext,
@@ -30,13 +30,13 @@ import {
   DragOverlay,
   DragStartEvent,
   DragOverEvent,
-  closestCorners
+  closestCorners,
 } from '@dnd-kit/core';
 import {
   SortableContext,
   verticalListSortingStrategy,
   useSortable,
-  arrayMove
+  arrayMove,
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { PageMenuConfig } from '@/components/cms-editor/PageMenuConfig';
@@ -47,15 +47,6 @@ export default function CMSPagesListPage() {
   const router = useRouter();
   const [pages, setPages] = useState<CMSPage[]>([]);
   const [loading, setLoading] = useState(true);
-
-  // Aguarda verificação de acesso
-  if (checkingAccess || !hasAccess) {
-    return (
-      <div className="flex items-center justify-center h-64">
-        <span className="loading loading-spinner loading-lg text-primary"></span>
-      </div>
-    );
-  }
   const [error, setError] = useState<string | null>(null);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [overId, setOverId] = useState<string | null>(null);
@@ -65,7 +56,11 @@ export default function CMSPagesListPage() {
   const [showPrompt, setShowPrompt] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [showAlert, setShowAlert] = useState(false);
-  const [alertConfig, setAlertConfig] = useState({ title: '', message: '', type: 'info' as 'success' | 'error' | 'warning' | 'info' });
+  const [alertConfig, setAlertConfig] = useState({
+    title: '',
+    message: '',
+    type: 'info' as 'success' | 'error' | 'warning' | 'info',
+  });
   const [deleteTarget, setDeleteTarget] = useState<{ id: string; title: string } | null>(null);
 
   const sensors = useSensors(
@@ -73,12 +68,13 @@ export default function CMSPagesListPage() {
       activationConstraint: {
         distance: 8,
       },
-    })
+    }),
   );
 
   useEffect(() => {
+    if (checkingAccess || !hasAccess) return;
     loadPages();
-  }, []);
+  }, [checkingAccess, hasAccess]);
 
   const loadPages = async () => {
     try {
@@ -87,7 +83,7 @@ export default function CMSPagesListPage() {
       const allPages = await contentPageService.getAll();
 
       // Garantir que a home page sempre tenha menu_order = 0
-      const homePage = allPages.find(p => p.slug === '/');
+      const homePage = allPages.find((p) => p.slug === '/');
       if (homePage && homePage.menu_order !== 0) {
         await contentPageService.update(homePage.id!, { menu_order: 0 });
         homePage.menu_order = 0;
@@ -111,7 +107,7 @@ export default function CMSPagesListPage() {
 
   const createMenuContainer = async (title: string) => {
     try {
-      const maxOrder = Math.max(...pages.map(p => p.menu_order ?? -1), -1);
+      const maxOrder = Math.max(...pages.map((p) => p.menu_order ?? -1), -1);
       await contentPageService.create({
         title,
         slug: `#${title.toLowerCase().replace(/\s+/g, '-')}`,
@@ -130,7 +126,7 @@ export default function CMSPagesListPage() {
       setAlertConfig({
         title: 'Container criado!',
         message: `Container "${title}" foi criado com sucesso.`,
-        type: 'success'
+        type: 'success',
       });
       setShowAlert(true);
     } catch (err) {
@@ -138,7 +134,7 @@ export default function CMSPagesListPage() {
       setAlertConfig({
         title: 'Erro ao criar container',
         message: 'Não foi possível criar o container. Tente novamente.',
-        type: 'error'
+        type: 'error',
       });
       setShowAlert(true);
     }
@@ -151,8 +147,9 @@ export default function CMSPagesListPage() {
       const newSlug = `pagina-${timestamp}`;
 
       // Contar páginas filhas existentes para definir a ordem
-      const siblings = pages.filter(p => p.menu_parent_id === parentId);
-      const maxOrder = siblings.length > 0 ? Math.max(...siblings.map(p => p.menu_order ?? 0)) : -1;
+      const siblings = pages.filter((p) => p.menu_parent_id === parentId);
+      const maxOrder =
+        siblings.length > 0 ? Math.max(...siblings.map((p) => p.menu_order ?? 0)) : -1;
 
       const newPage = await contentPageService.create({
         title: 'Nova Página',
@@ -178,12 +175,11 @@ export default function CMSPagesListPage() {
       setAlertConfig({
         title: 'Erro ao criar página',
         message: 'Não foi possível criar a página filha. Tente novamente.',
-        type: 'error'
+        type: 'error',
       });
       setShowAlert(true);
     }
   };
-
 
   const handleDeleteClick = (pageId: string, pageTitle: string) => {
     setDeleteTarget({ id: pageId, title: pageTitle });
@@ -195,11 +191,9 @@ export default function CMSPagesListPage() {
 
     try {
       // Remover menu_parent_id dos filhos
-      const children = pages.filter(p => p.menu_parent_id === deleteTarget.id);
+      const children = pages.filter((p) => p.menu_parent_id === deleteTarget.id);
       await Promise.all(
-        children.map(child =>
-          contentPageService.update(child.id!, { menu_parent_id: null })
-        )
+        children.map((child) => contentPageService.update(child.id!, { menu_parent_id: null })),
       );
 
       await contentPageService.delete(deleteTarget.id);
@@ -207,7 +201,7 @@ export default function CMSPagesListPage() {
       setAlertConfig({
         title: 'Página excluída!',
         message: `"${deleteTarget.title}" foi excluída com sucesso.`,
-        type: 'success'
+        type: 'success',
       });
       setShowAlert(true);
     } catch (err) {
@@ -215,7 +209,7 @@ export default function CMSPagesListPage() {
       setAlertConfig({
         title: 'Erro ao excluir',
         message: 'Não foi possível excluir a página. Tente novamente.',
-        type: 'error'
+        type: 'error',
       });
       setShowAlert(true);
     }
@@ -224,11 +218,9 @@ export default function CMSPagesListPage() {
   const handleTogglePublish = async (page: CMSPage) => {
     try {
       await contentPageService.update(page.id!, {
-        is_published: !page.is_published
+        is_published: !page.is_published,
       });
-      setPages(pages.map(p =>
-        p.id === page.id ? { ...p, is_published: !p.is_published } : p
-      ));
+      setPages(pages.map((p) => (p.id === page.id ? { ...p, is_published: !p.is_published } : p)));
     } catch (err) {
       console.error('Error toggling publish status:', err);
       alert('Erro ao alterar status de publicação');
@@ -239,19 +231,17 @@ export default function CMSPagesListPage() {
     try {
       const newShowInMenu = !page.show_in_menu;
       const updates: Partial<CMSPage> = {
-        show_in_menu: newShowInMenu
+        show_in_menu: newShowInMenu,
       };
 
       // Se está ativando no menu, define ordem automática
       if (newShowInMenu && page.menu_order === undefined) {
-        const maxOrder = Math.max(...pages.map(p => p.menu_order ?? -1), -1);
+        const maxOrder = Math.max(...pages.map((p) => p.menu_order ?? -1), -1);
         updates.menu_order = maxOrder + 1;
       }
 
       await contentPageService.update(page.id!, updates);
-      setPages(pages.map(p =>
-        p.id === page.id ? { ...p, ...updates } : p
-      ));
+      setPages(pages.map((p) => (p.id === page.id ? { ...p, ...updates } : p)));
     } catch (err) {
       console.error('Error toggling menu:', err);
       alert('Erro ao alterar menu');
@@ -267,7 +257,6 @@ export default function CMSPagesListPage() {
     setOverId(over?.id as string | null);
   };
 
-
   const handleDragEnd = async (event: DragEndEvent) => {
     const { active, over } = event;
     setActiveId(null);
@@ -278,8 +267,8 @@ export default function CMSPagesListPage() {
     const activeId = active.id as string;
     const overId = over.id as string;
 
-    const activePage = pages.find(p => p.id === activeId);
-    const overPage = pages.find(p => p.id === overId);
+    const activePage = pages.find((p) => p.id === activeId);
+    const overPage = pages.find((p) => p.id === overId);
 
     if (!activePage || !overPage) return;
 
@@ -288,7 +277,7 @@ export default function CMSPagesListPage() {
       setAlertConfig({
         title: 'Ação não permitida',
         message: 'A página inicial não pode ser reordenada.',
-        type: 'warning'
+        type: 'warning',
       });
       setShowAlert(true);
       return;
@@ -299,13 +288,16 @@ export default function CMSPagesListPage() {
     const isOverChildOfContainer = !!overPage.menu_parent_id;
 
     // CASO 1: Reordenar DENTRO do mesmo container
-    if (isActiveChildOfContainer && isOverChildOfContainer &&
-        activePage.menu_parent_id === overPage.menu_parent_id) {
+    if (
+      isActiveChildOfContainer &&
+      isOverChildOfContainer &&
+      activePage.menu_parent_id === overPage.menu_parent_id
+    ) {
       try {
         // Pegar apenas os filhos desse container
-        const siblings = pages.filter(p => p.menu_parent_id === activePage.menu_parent_id);
-        const oldIndex = siblings.findIndex(p => p.id === activeId);
-        const newIndex = siblings.findIndex(p => p.id === overId);
+        const siblings = pages.filter((p) => p.menu_parent_id === activePage.menu_parent_id);
+        const oldIndex = siblings.findIndex((p) => p.id === activeId);
+        const newIndex = siblings.findIndex((p) => p.id === overId);
 
         if (oldIndex === -1 || newIndex === -1) return;
 
@@ -314,8 +306,8 @@ export default function CMSPagesListPage() {
         // Atualizar menu_order de todos os irmãos
         await Promise.all(
           newSiblings.map((page, index) =>
-            contentPageService.update(page.id!, { menu_order: index })
-          )
+            contentPageService.update(page.id!, { menu_order: index }),
+          ),
         );
 
         loadPages();
@@ -324,7 +316,7 @@ export default function CMSPagesListPage() {
         setAlertConfig({
           title: 'Erro ao reordenar',
           message: 'Não foi possível reordenar as páginas filhas.',
-          type: 'error'
+          type: 'error',
         });
         setShowAlert(true);
       }
@@ -336,10 +328,10 @@ export default function CMSPagesListPage() {
       const targetParentId = overPage.menu_parent_id;
 
       try {
-        const siblings = pages.filter(p => p.menu_parent_id === targetParentId);
+        const siblings = pages.filter((p) => p.menu_parent_id === targetParentId);
         await contentPageService.update(activeId, {
           menu_parent_id: targetParentId,
-          menu_order: siblings.length // Colocar no final
+          menu_order: siblings.length, // Colocar no final
         });
         loadPages();
       } catch (err) {
@@ -347,7 +339,7 @@ export default function CMSPagesListPage() {
         setAlertConfig({
           title: 'Erro ao mover',
           message: 'Não foi possível mover a página para o container.',
-          type: 'error'
+          type: 'error',
         });
         setShowAlert(true);
       }
@@ -357,10 +349,10 @@ export default function CMSPagesListPage() {
     // CASO 3: Arrastar página filha para FORA do container (sobre uma página raiz)
     if (isActiveChildOfContainer && !overPage.menu_parent_id) {
       try {
-        const topLevelCount = pages.filter(p => !p.menu_parent_id).length;
+        const topLevelCount = pages.filter((p) => !p.menu_parent_id).length;
         await contentPageService.update(activeId, {
           menu_parent_id: null,
-          menu_order: topLevelCount
+          menu_order: topLevelCount,
         });
         loadPages();
       } catch (err) {
@@ -368,7 +360,7 @@ export default function CMSPagesListPage() {
         setAlertConfig({
           title: 'Erro ao remover',
           message: 'Não foi possível remover a página do container.',
-          type: 'error'
+          type: 'error',
         });
         setShowAlert(true);
       }
@@ -377,9 +369,9 @@ export default function CMSPagesListPage() {
 
     // CASO 4: Reordenar no mesmo nível (páginas raiz)
     if (!isActiveChildOfContainer && !overPage.menu_parent_id) {
-      const topLevelPages = pages.filter(p => !p.menu_parent_id);
-      const oldIndex = topLevelPages.findIndex(p => p.id === activeId);
-      const newIndex = topLevelPages.findIndex(p => p.id === overId);
+      const topLevelPages = pages.filter((p) => !p.menu_parent_id);
+      const oldIndex = topLevelPages.findIndex((p) => p.id === activeId);
+      const newIndex = topLevelPages.findIndex((p) => p.id === overId);
 
       if (oldIndex === -1 || newIndex === -1) return;
 
@@ -388,8 +380,8 @@ export default function CMSPagesListPage() {
       try {
         await Promise.all(
           newTopLevel.map((page, index) =>
-            contentPageService.update(page.id!, { menu_order: index })
-          )
+            contentPageService.update(page.id!, { menu_order: index }),
+          ),
         );
         loadPages();
       } catch (err) {
@@ -397,7 +389,7 @@ export default function CMSPagesListPage() {
         setAlertConfig({
           title: 'Erro ao reordenar',
           message: 'Não foi possível salvar a nova ordem das páginas.',
-          type: 'error'
+          type: 'error',
         });
         setShowAlert(true);
         loadPages();
@@ -416,11 +408,20 @@ export default function CMSPagesListPage() {
   };
 
   // Separar páginas em top-level e children
-  const topLevelPages = pages.filter(p => !p.menu_parent_id);
-  const getChildren = (parentId: string) => pages.filter(p => p.menu_parent_id === parentId);
+  const topLevelPages = pages.filter((p) => !p.menu_parent_id);
+  const getChildren = (parentId: string) => pages.filter((p) => p.menu_parent_id === parentId);
 
-  const menuPages = pages.filter(p => p.show_in_menu);
-  const activePage = pages.find(p => p.id === activeId);
+  const menuPages = pages.filter((p) => p.show_in_menu);
+  const activePage = pages.find((p) => p.id === activeId);
+
+  // Aguarda verificação de acesso
+  if (checkingAccess || !hasAccess) {
+    return (
+      <div className="flex items-center justify-center h-64">
+        <span className="loading loading-spinner loading-lg text-primary"></span>
+      </div>
+    );
+  }
 
   if (loading) {
     return (
@@ -450,10 +451,7 @@ export default function CMSPagesListPage() {
             <span className="hidden sm:inline">Novo Container</span>
             <span className="sm:hidden">Container</span>
           </button>
-          <Link
-            href="/app/dashboard/cms/new"
-            className="btn btn-primary gap-2 min-h-[44px]"
-          >
+          <Link href="/app/dashboard/cms/new" className="btn btn-primary gap-2 min-h-[44px]">
             <Plus className="w-5 h-5" />
             Nova Página
           </Link>
@@ -473,7 +471,7 @@ export default function CMSPagesListPage() {
         <div className="text-sm md:text-base">
           <h3 className="font-semibold mb-2">Como criar submenus:</h3>
           <ol className="list-decimal list-inside space-y-1">
-            <li>Clique em "Novo Container" para criar agrupador</li>
+            <li>Clique em &ldquo;Novo Container&rdquo; para criar agrupador</li>
             <li>Arraste páginas sobre o container</li>
             <li>Configure ícones e descrições</li>
           </ol>
@@ -508,10 +506,7 @@ export default function CMSPagesListPage() {
           onDragOver={handleDragOver}
           onDragEnd={handleDragEnd}
         >
-          <SortableContext
-            items={pages.map(p => p.id!)}
-            strategy={verticalListSortingStrategy}
-          >
+          <SortableContext items={pages.map((p) => p.id!)} strategy={verticalListSortingStrategy}>
             <div className="space-y-3 md:space-y-2">
               {topLevelPages.map((page) => {
                 const children = getChildren(page.id!);
@@ -527,7 +522,7 @@ export default function CMSPagesListPage() {
                       onToggleMenu={handleToggleMenu}
                       onUpdateMenuConfig={async (page, updates) => {
                         await contentPageService.update(page.id!, updates);
-                        setPages(pages.map(p => p.id === page.id ? { ...p, ...updates } : p));
+                        setPages(pages.map((p) => (p.id === page.id ? { ...p, ...updates } : p)));
                       }}
                       onCreateChildPage={createChildPage}
                       isContainer={isContainer}
@@ -540,7 +535,7 @@ export default function CMSPagesListPage() {
                     {/* Children */}
                     {isExpanded && children.length > 0 && (
                       <div className="ml-6 md:ml-12 mt-3 md:mt-2 space-y-3 md:space-y-2 border-l-2 border-primary/30 pl-3 md:pl-4">
-                        {children.map(child => (
+                        {children.map((child) => (
                           <SortablePageRow
                             key={child.id}
                             page={child}
@@ -549,7 +544,9 @@ export default function CMSPagesListPage() {
                             onToggleMenu={handleToggleMenu}
                             onUpdateMenuConfig={async (page, updates) => {
                               await contentPageService.update(page.id!, updates);
-                              setPages(pages.map(p => p.id === page.id ? { ...p, ...updates } : p));
+                              setPages(
+                                pages.map((p) => (p.id === page.id ? { ...p, ...updates } : p)),
+                              );
                             }}
                             onCreateChildPage={createChildPage}
                             isChild
@@ -584,27 +581,32 @@ export default function CMSPagesListPage() {
             <div className="card-body p-4">
               <h3 className="card-title text-sm md:text-base mb-3">Estrutura do menu:</h3>
               <div className="space-y-2">
-                {topLevelPages.filter(p => p.show_in_menu).map((page) => {
-                  const children = getChildren(page.id!).filter(c => c.show_in_menu);
-                  return (
-                    <div key={page.id} className="space-y-2">
-                      <div className="badge badge-lg badge-primary gap-2 h-auto py-2 px-3">
-                        {page.is_menu_container && <Folder className="w-4 h-4 flex-shrink-0" />}
-                        <span className="text-sm">{page.title}</span>
-                      </div>
-                      {children.length > 0 && (
-                        <div className="ml-4 md:ml-8 space-y-1">
-                          {children.map(child => (
-                            <div key={child.id} className="badge badge-ghost gap-2 h-auto py-1.5 px-2">
-                              <ChevronRight className="w-3 h-3 flex-shrink-0" />
-                              <span className="text-xs">{child.title}</span>
-                            </div>
-                          ))}
+                {topLevelPages
+                  .filter((p) => p.show_in_menu)
+                  .map((page) => {
+                    const children = getChildren(page.id!).filter((c) => c.show_in_menu);
+                    return (
+                      <div key={page.id} className="space-y-2">
+                        <div className="badge badge-lg badge-primary gap-2 h-auto py-2 px-3">
+                          {page.is_menu_container && <Folder className="w-4 h-4 flex-shrink-0" />}
+                          <span className="text-sm">{page.title}</span>
                         </div>
-                      )}
-                    </div>
-                  );
-                })}
+                        {children.length > 0 && (
+                          <div className="ml-4 md:ml-8 space-y-1">
+                            {children.map((child) => (
+                              <div
+                                key={child.id}
+                                className="badge badge-ghost gap-2 h-auto py-1.5 px-2"
+                              >
+                                <ChevronRight className="w-3 h-3 flex-shrink-0" />
+                                <span className="text-xs">{child.title}</span>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
               </div>
             </div>
           </div>
@@ -673,18 +675,11 @@ function SortablePageRow({
   isExpanded,
   onToggleExpand,
   isChild,
-  isOver
+  isOver,
 }: SortablePageRowProps) {
   const isHome = page.slug === '/';
 
-  const {
-    attributes,
-    listeners,
-    setNodeRef,
-    transform,
-    transition,
-    isDragging
-  } = useSortable({
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: page.id!,
     disabled: isHome,
   });
@@ -727,7 +722,11 @@ function SortablePageRow({
               onClick={onToggleExpand}
               className="btn btn-ghost btn-sm min-h-[44px] min-w-[44px] p-0 flex-shrink-0"
             >
-              {isExpanded ? <ChevronDown className="w-5 h-5" /> : <ChevronRight className="w-5 h-5" />}
+              {isExpanded ? (
+                <ChevronDown className="w-5 h-5" />
+              ) : (
+                <ChevronRight className="w-5 h-5" />
+              )}
             </button>
           )}
 
@@ -735,10 +734,15 @@ function SortablePageRow({
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2">
               {isHome && <Home className="w-4 h-4 text-primary" />}
-              {isContainer && (
-                isExpanded ? <FolderOpen className="w-4 h-4 text-warning" /> : <Folder className="w-4 h-4 text-warning" />
+              {isContainer &&
+                (isExpanded ? (
+                  <FolderOpen className="w-4 h-4 text-warning" />
+                ) : (
+                  <Folder className="w-4 h-4 text-warning" />
+                ))}
+              {page.show_in_menu && !isContainer && (
+                <Star className="w-3 h-3 text-warning fill-warning" />
               )}
-              {page.show_in_menu && !isContainer && <Star className="w-3 h-3 text-warning fill-warning" />}
               <div className="font-semibold text-sm md:text-base truncate">{page.title}</div>
             </div>
 
@@ -782,7 +786,10 @@ function SortablePageRow({
             )}
 
             {isContainer && !isChild && onCreateChildPage && (
-              <button onClick={() => onCreateChildPage(page.id!)} className="btn btn-sm btn-success gap-1">
+              <button
+                onClick={() => onCreateChildPage(page.id!)}
+                className="btn btn-sm btn-success gap-1"
+              >
                 <Plus className="w-4 h-4" />
                 Nova
               </button>
@@ -795,13 +802,20 @@ function SortablePageRow({
             )}
 
             {!isHome && (
-              <button onClick={() => onDelete(page.id!, page.title)} className="btn btn-sm btn-ghost text-error">
+              <button
+                onClick={() => onDelete(page.id!, page.title)}
+                className="btn btn-sm btn-ghost text-error"
+              >
                 <Trash2 className="w-4 h-4" />
               </button>
             )}
 
-            {!isContainer && <span className="badge badge-ghost badge-sm">{page.blocks.length} blocos</span>}
-            {page.menu_order !== undefined && <span className="badge badge-info badge-sm">#{page.menu_order + 1}</span>}
+            {!isContainer && (
+              <span className="badge badge-ghost badge-sm">{page.blocks.length} blocos</span>
+            )}
+            {page.menu_order !== undefined && (
+              <span className="badge badge-info badge-sm">#{page.menu_order + 1}</span>
+            )}
           </div>
 
           {/* Mobile: Dropdown Menu (DaisyUI) */}
@@ -809,18 +823,26 @@ function SortablePageRow({
             <label tabIndex={0} className="btn btn-ghost btn-sm btn-circle">
               <MoreVertical className="w-5 h-5" />
             </label>
-            <ul tabIndex={0} className="dropdown-content z-50 menu p-2 shadow-lg bg-base-100 rounded-box w-52 border border-base-300">
+            <ul
+              tabIndex={0}
+              className="dropdown-content z-50 menu p-2 shadow-lg bg-base-100 rounded-box w-52 border border-base-300"
+            >
               {page.show_in_menu && (
                 <li>
                   <div>
-                    <PageMenuConfig page={page} onSave={(updates) => onUpdateMenuConfig(page, updates)} />
+                    <PageMenuConfig
+                      page={page}
+                      onSave={(updates) => onUpdateMenuConfig(page, updates)}
+                    />
                   </div>
                 </li>
               )}
 
               <li>
                 <button onClick={() => onToggleMenu(page)} className="gap-2">
-                  <Star className={`w-4 h-4 ${page.show_in_menu ? 'fill-warning text-warning' : ''}`} />
+                  <Star
+                    className={`w-4 h-4 ${page.show_in_menu ? 'fill-warning text-warning' : ''}`}
+                  />
                   {page.show_in_menu ? 'Remover do Menu' : 'Adicionar ao Menu'}
                 </button>
               </li>
@@ -861,7 +883,10 @@ function SortablePageRow({
                 <>
                   <li className="divider my-0"></li>
                   <li>
-                    <button onClick={() => onDelete(page.id!, page.title)} className="gap-2 text-error">
+                    <button
+                      onClick={() => onDelete(page.id!, page.title)}
+                      className="gap-2 text-error"
+                    >
                       <Trash2 className="w-4 h-4" /> Excluir
                     </button>
                   </li>

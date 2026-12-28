@@ -10,12 +10,25 @@ interface EvangelizationItem {
   audience: string;
 }
 
-interface EvangelizationActionsVisualEditorProps {
-  value: any;
-  onChange: (value: any) => void;
+interface EvangelizationActionsVisualEditorValue {
+  title?: string;
+  subtitle?: string;
+  bgColor?: string;
+  actions?: string;
+  ctaText?: string;
+  ctaLink?: string;
+  [key: string]: unknown;
 }
 
-export function EvangelizationActionsVisualEditor({ value, onChange }: EvangelizationActionsVisualEditorProps) {
+interface EvangelizationActionsVisualEditorProps {
+  value: EvangelizationActionsVisualEditorValue;
+  onChange: (value: EvangelizationActionsVisualEditorValue) => void;
+}
+
+export function EvangelizationActionsVisualEditor({
+  value,
+  onChange,
+}: EvangelizationActionsVisualEditorProps) {
   // Parse actions from JSON string
   let initialActions: EvangelizationItem[] = [];
   if (value.actions && typeof value.actions === 'string') {
@@ -35,10 +48,7 @@ export function EvangelizationActionsVisualEditor({ value, onChange }: Evangeliz
   };
 
   const addAction = () => {
-    const newActions = [
-      ...actions,
-      { title: '', description: '', icon: 'Sparkles', audience: '' },
-    ];
+    const newActions = [...actions, { title: '', description: '', icon: 'Sparkles', audience: '' }];
     handleActionsChange(newActions);
   };
 
@@ -63,10 +73,7 @@ export function EvangelizationActionsVisualEditor({ value, onChange }: Evangeliz
 
     const newActions = [...actions];
     const targetIndex = direction === 'up' ? index - 1 : index + 1;
-    [newActions[index], newActions[targetIndex]] = [
-      newActions[targetIndex],
-      newActions[index],
-    ];
+    [newActions[index], newActions[targetIndex]] = [newActions[targetIndex], newActions[index]];
     handleActionsChange(newActions);
   };
 
@@ -122,11 +129,7 @@ export function EvangelizationActionsVisualEditor({ value, onChange }: Evangeliz
           <label className="label">
             <span className="label-text font-semibold">Ações de Evangelização</span>
           </label>
-          <button
-            type="button"
-            onClick={addAction}
-            className="btn btn-sm btn-primary gap-2"
-          >
+          <button type="button" onClick={addAction} className="btn btn-sm btn-primary gap-2">
             <Plus size={16} />
             Adicionar Ação
           </button>
@@ -135,7 +138,9 @@ export function EvangelizationActionsVisualEditor({ value, onChange }: Evangeliz
         <div className="space-y-4">
           {actions.length === 0 ? (
             <div className="alert alert-info">
-              <span>Nenhuma ação adicionada. Clique em "Adicionar Ação" para começar.</span>
+              <span>
+                Nenhuma ação adicionada. Clique em &ldquo;Adicionar Ação&rdquo; para começar.
+              </span>
             </div>
           ) : (
             actions.map((action, index) => (

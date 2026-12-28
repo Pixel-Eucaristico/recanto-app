@@ -6,6 +6,7 @@ import dynamic from 'next/dynamic';
 
 const Lottie = dynamic(() => import('lottie-react'), { ssr: false });
 import { MarkdownRenderer } from '@/components/ui/MarkdownRenderer';
+import { getLottieUrl } from '@/utils/lottie-utils';
 
 export interface TextWithAnimationProps {
   title: string;
@@ -22,33 +23,33 @@ export interface TextWithAnimationProps {
  * Ideal para História, Carisma, Padroeira, etc.
  */
 export function TextWithAnimation({
-  title = "",
+  title = '',
   paragraphs = [],
-  animation = "",
+  animation = '',
   layout = 'text-left',
   titleColor = 'primary',
   bgColor = 'base-100',
   maxWidth = '6xl',
 }: TextWithAnimationProps) {
-  // Não renderizar se não tiver conteúdo essencial
-  if (!title && paragraphs.length === 0) {
-    return null;
-  }
-
-  const [animationData, setAnimationData] = useState<any>(null);
+  const [animationData, setAnimationData] = useState<Record<string, unknown> | null>(null);
 
   // Carregar animação dinamicamente
   useEffect(() => {
+    if (!title && paragraphs.length === 0) return;
     if (animation && animation !== 'none') {
-      const { getLottieUrl } = require("@/utils/lottie-utils");
       const finalUrl = getLottieUrl(animation);
-      
+
       fetch(finalUrl)
         .then((res) => res.json())
         .then((data) => setAnimationData(data))
         .catch((err) => console.error('Erro ao carregar animação:', err));
     }
-  }, [animation]);
+  }, [animation, title, paragraphs.length]);
+
+  // Não renderizar se não tiver conteúdo essencial
+  if (!title && paragraphs.length === 0) {
+    return null;
+  }
   const maxWidthClasses = {
     '4xl': 'max-w-4xl',
     '5xl': 'max-w-5xl',
@@ -70,7 +71,9 @@ export function TextWithAnimation({
   };
 
   return (
-    <section className={`w-full py-20 px-6 ${bgColorClasses[bgColor]} ${maxWidthClasses[maxWidth]} mx-auto`}>
+    <section
+      className={`w-full py-20 px-6 ${bgColorClasses[bgColor]} ${maxWidthClasses[maxWidth]} mx-auto`}
+    >
       {title && (
         <motion.h2
           initial={{ opacity: 0, x: layout === 'text-left' ? -40 : 40 }}
@@ -91,9 +94,7 @@ export function TextWithAnimation({
             whileInView={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.2 }}
             viewport={{ once: true }}
-            className={`space-y-4 text-justify ${
-              layout === 'text-right' ? 'order-2' : 'order-1'
-            }`}
+            className={`space-y-4 text-justify ${layout === 'text-right' ? 'order-2' : 'order-1'}`}
           >
             {paragraphs.map((paragraph, index) => (
               <div key={index} className="text-base md:text-lg text-base-content">
@@ -114,11 +115,7 @@ export function TextWithAnimation({
               layout === 'text-right' ? 'order-1' : 'order-2'
             }`}
           >
-            <Lottie
-              animationData={animationData}
-              loop
-              className="w-full h-full"
-            />
+            <Lottie animationData={animationData} loop className="w-full h-full" />
           </motion.div>
         )}
       </div>

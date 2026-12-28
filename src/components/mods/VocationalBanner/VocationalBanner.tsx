@@ -1,10 +1,11 @@
-"use client";
+'use client';
 
-import { motion } from "framer-motion";
-import Lottie from "lottie-react";
-import Image from "next/image";
-import { useEffect, useState } from "react";
-import { MarkdownRenderer } from "@/components/ui/MarkdownRenderer";
+import { motion } from 'framer-motion';
+import Lottie from 'lottie-react';
+import Image from 'next/image';
+import { useEffect, useState } from 'react';
+import { MarkdownRenderer } from '@/components/ui/MarkdownRenderer';
+import { getLottieUrl } from '@/utils/lottie-utils';
 
 export interface VocationalBannerProps {
   title?: string;
@@ -39,24 +40,20 @@ const animationSizeVariants = {
 };
 
 export default function VocationalBanner({
-  title = "",
-  subtitle = "",
-  backgroundImage = "",
-  lottieUrl = "",
-  backgroundOpacity = "medium",
-  titleColor = "primary",
-  subtitleColor = "secondary",
-  animationSize = "md",
+  title = '',
+  subtitle = '',
+  backgroundImage = '',
+  lottieUrl = '',
+  backgroundOpacity = 'medium',
+  titleColor = 'primary',
+  subtitleColor = 'secondary',
+  animationSize = 'md',
 }: VocationalBannerProps) {
-  // Não renderizar se não tiver conteúdo essencial
-  if (!title && !subtitle) {
-    return null;
-  }
   const [animationData, setAnimationData] = useState(null);
 
   useEffect(() => {
+    if (!title && !subtitle) return;
     if (lottieUrl && lottieUrl.trim() !== '') {
-      const { getLottieUrl } = require("@/utils/lottie-utils");
       const finalUrl = getLottieUrl(lottieUrl);
 
       fetch(finalUrl)
@@ -67,11 +64,16 @@ export default function VocationalBanner({
           }
         })
         .catch((err) => {
-          console.error("[VocationalBanner] Erro ao carregar Lottie:", err);
+          console.error('[VocationalBanner] Erro ao carregar Lottie:', err);
           setAnimationData(null);
         });
     }
-  }, [lottieUrl]);
+  }, [lottieUrl, title, subtitle]);
+
+  // Não renderizar se não tiver conteúdo essencial
+  if (!title && !subtitle) {
+    return null;
+  }
 
   return (
     <section className="relative w-full h-screen">

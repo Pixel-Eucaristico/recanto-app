@@ -1,9 +1,10 @@
-"use client";
+'use client';
 
-import { motion } from "framer-motion";
-import Image from "next/image";
-import { Facebook, Instagram, Youtube, Linkedin, MessageCircle } from "lucide-react";
-import { MarkdownRenderer } from "@/components/ui/MarkdownRenderer";
+import type React from 'react';
+import { motion } from 'framer-motion';
+import Image from 'next/image';
+import { Facebook, Instagram, Youtube, Linkedin, MessageCircle } from 'lucide-react';
+import { MarkdownRenderer } from '@/components/ui/MarkdownRenderer';
 
 export interface SocialLinksSectionProps {
   title?: string;
@@ -30,18 +31,27 @@ const paddingYVariants = {
 };
 
 export default function SocialLinksSection({
-  title = "Conecte-se Conosco nas Redes",
-  instagramUrl = "",
-  facebookUrl = "",
-  youtubeUrl = "",
-  linkedinUrl = "",
-  whatsappUrl = "",
-  bgColor = "base-100",
-  paddingY = "lg",
+  title = 'Conecte-se Conosco nas Redes',
+  instagramUrl = '',
+  facebookUrl = '',
+  youtubeUrl = '',
+  linkedinUrl = '',
+  whatsappUrl = '',
+  bgColor = 'base-100',
+  paddingY = 'lg',
 }: SocialLinksSectionProps) {
-  
   // Helper para renderizar botão de rede social
-  const SocialButton = ({ href, icon: Icon, label, colorClass }: any) => {
+  const SocialButton = ({
+    href,
+    icon: Icon,
+    label,
+    colorClass,
+  }: {
+    href?: string;
+    icon: React.ComponentType<{ className?: string }>;
+    label: string;
+    colorClass: string;
+  }) => {
     if (!href) return null;
     return (
       <a
@@ -61,7 +71,9 @@ export default function SocialLinksSection({
   if (!hasLinks && !title) return null;
 
   return (
-    <section className={`${bgColorVariants[bgColor]} ${paddingYVariants[paddingY]} px-6 text-center`}>
+    <section
+      className={`${bgColorVariants[bgColor]} ${paddingYVariants[paddingY]} px-6 text-center`}
+    >
       <div className="max-w-4xl mx-auto">
         {title && (
           <motion.h3
@@ -73,7 +85,7 @@ export default function SocialLinksSection({
             <MarkdownRenderer content={title} />
           </motion.h3>
         )}
-        
+
         {hasLinks && (
           <motion.div
             initial={{ opacity: 0, scale: 0.9 }}
@@ -81,11 +93,36 @@ export default function SocialLinksSection({
             transition={{ delay: 0.2, duration: 0.5 }}
             className="flex flex-wrap justify-center gap-6"
           >
-            <SocialButton href={instagramUrl} icon={Instagram} label="Instagram" colorClass="bg-gradient-to-tr from-yellow-500 via-red-500 to-purple-600 border-none" />
-            <SocialButton href={facebookUrl} icon={Facebook} label="Facebook" colorClass="bg-[#1877F2] border-none" />
-            <SocialButton href={youtubeUrl} icon={Youtube} label="YouTube" colorClass="bg-[#FF0000] border-none" />
-            <SocialButton href={linkedinUrl} icon={Linkedin} label="LinkedIn" colorClass="bg-[#0A66C2] border-none" />
-            <SocialButton href={whatsappUrl} icon={MessageCircle} label="WhatsApp" colorClass="bg-[#25D366] border-none" />
+            <SocialButton
+              href={instagramUrl}
+              icon={Instagram}
+              label="Instagram"
+              colorClass="bg-gradient-to-tr from-yellow-500 via-red-500 to-purple-600 border-none"
+            />
+            <SocialButton
+              href={facebookUrl}
+              icon={Facebook}
+              label="Facebook"
+              colorClass="bg-[#1877F2] border-none"
+            />
+            <SocialButton
+              href={youtubeUrl}
+              icon={Youtube}
+              label="YouTube"
+              colorClass="bg-[#FF0000] border-none"
+            />
+            <SocialButton
+              href={linkedinUrl}
+              icon={Linkedin}
+              label="LinkedIn"
+              colorClass="bg-[#0A66C2] border-none"
+            />
+            <SocialButton
+              href={whatsappUrl}
+              icon={MessageCircle}
+              label="WhatsApp"
+              colorClass="bg-[#25D366] border-none"
+            />
           </motion.div>
         )}
       </div>

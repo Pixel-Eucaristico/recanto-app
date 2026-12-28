@@ -41,7 +41,9 @@ export function BgColorPicker({ value = 'base-100', onChange }: BgColorPickerPro
             }`}
           >
             {/* Preview da cor */}
-            <div className={`w-full h-12 rounded-lg ${color.preview} border border-base-content/20 mb-2`} />
+            <div
+              className={`w-full h-12 rounded-lg ${color.preview} border border-base-content/20 mb-2`}
+            />
 
             {/* Label */}
             <div className="text-xs font-semibold text-center">{color.label}</div>
@@ -59,16 +61,20 @@ export function BgColorPicker({ value = 'base-100', onChange }: BgColorPickerPro
         <div>
           <strong>💡 Cores Semânticas:</strong>
           <br />
-          Cores como "Principal", "Secundário" e "Fundo Claro" mudam automaticamente com o tema escolhido.
+          Cores como &ldquo;Principal&rdquo;, &ldquo;Secundário&rdquo; e &ldquo;Fundo Claro&rdquo;
+          mudam automaticamente com o tema escolhido.
           <br />
-          Cores como "Informação (azul)" e "Erro (vermelho)" são fixas em todos os temas.
+          Cores como &ldquo;Informação (azul)&rdquo; e &ldquo;Erro (vermelho)&rdquo; são fixas em
+          todos os temas.
         </div>
       </div>
 
       {/* Preview da cor selecionada */}
       <div className="card bg-base-200 p-4">
         <div className="text-xs text-base-content/60 mb-2">Preview no tema atual:</div>
-        <div className={`w-full h-24 rounded-lg ${selectedColor.preview} border border-base-content/20 flex items-center justify-center`}>
+        <div
+          className={`w-full h-24 rounded-lg ${selectedColor.preview} border border-base-content/20 flex items-center justify-center`}
+        >
           <span className="text-base-content font-semibold drop-shadow-lg">
             {selectedColor.label}
           </span>

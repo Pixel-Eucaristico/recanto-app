@@ -1,7 +1,7 @@
-"use client";
+'use client';
 
-import { motion } from "framer-motion";
-import { MarkdownRenderer } from "@/components/ui/MarkdownRenderer";
+import { motion } from 'framer-motion';
+import { MarkdownRenderer } from '@/components/ui/MarkdownRenderer';
 
 export interface LocationSectionProps {
   title?: string;
@@ -26,17 +26,16 @@ const paddingYVariants = {
 };
 
 export default function LocationSection({
-  title = "Nossa Casa é Sua Casa",
-  address = "Rua das Flores, 123 – Bairro da Esperança – Cidade/UF",
-  visitInfo = "Agende uma visita previamente.",
-  mapEmbedUrl = "",
-  bgColor = "base-100",
-  paddingY = "lg",
+  title = 'Nossa Casa é Sua Casa',
+  address = 'Rua das Flores, 123 – Bairro da Esperança – Cidade/UF',
+  visitInfo = 'Agende uma visita previamente.',
+  mapEmbedUrl = '',
+  bgColor = 'base-100',
+  paddingY = 'lg',
 }: LocationSectionProps) {
-  
   // Função auxiliar para processar URLs do Google Maps
   const getEmbedUrl = (url: string) => {
-    if (!url) return "";
+    if (!url) return '';
 
     // Caso 1: Usuário colou o código HTML completo do iframe
     if (url.includes('<iframe') && url.includes('src="')) {
@@ -58,7 +57,7 @@ export default function LocationSection({
       const parts = url.split('maps/place/');
       if (parts[1]) {
         // Pega tudo até a primeira barra ou ?
-        let query = parts[1].split('/')[0].split('?')[0];
+        const query = parts[1].split('/')[0].split('?')[0];
         // Remove coordenadas se estiverem misturadas (ex: @-23.55...)
         // Mas geralmente a query vem antes do @
         return `https://maps.google.com/maps?q=${query}&output=embed`;
@@ -85,7 +84,7 @@ export default function LocationSection({
             <MarkdownRenderer content={title} />
           </motion.h2>
         )}
-        
+
         <motion.div
           initial={{ opacity: 0 }}
           whileInView={{ opacity: 1 }}
@@ -105,15 +104,30 @@ export default function LocationSection({
         </motion.div>
 
         {isShortLink && (
-           <div className="alert alert-warning shadow-lg max-w-2xl mx-auto mb-8">
-             <div>
-               <svg xmlns="http://www.w3.org/2000/svg" className="stroke-current flex-shrink-0 h-6 w-6" fill="none" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" /></svg>
-               <span>
-                 Links curtos (goo.gl) não podem ser incorporados. <br/>
-                 <b>Por favor, clique no link, aguarde abrir o Google Maps e copie a URL completa da barra de endereços.</b>
-               </span>
-             </div>
-           </div>
+          <div className="alert alert-warning shadow-lg max-w-2xl mx-auto mb-8">
+            <div>
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                className="stroke-current flex-shrink-0 h-6 w-6"
+                fill="none"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth="2"
+                  d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
+                />
+              </svg>
+              <span>
+                Links curtos (goo.gl) não podem ser incorporados. <br />
+                <b>
+                  Por favor, clique no link, aguarde abrir o Google Maps e copie a URL completa da
+                  barra de endereços.
+                </b>
+              </span>
+            </div>
+          </div>
         )}
 
         {processedMapUrl && !isShortLink && (

@@ -1,9 +1,10 @@
-"use client";
+'use client';
 
-import { motion } from "framer-motion";
-import Lottie from "lottie-react";
-import { useEffect, useState } from "react";
-import { MarkdownRenderer } from "@/components/ui/MarkdownRenderer";
+import { motion } from 'framer-motion';
+import Lottie from 'lottie-react';
+import { useEffect, useState } from 'react';
+import { MarkdownRenderer } from '@/components/ui/MarkdownRenderer';
+import { getLottieUrl } from '@/utils/lottie-utils';
 
 export interface FormationStage {
   title: string;
@@ -47,7 +48,7 @@ const maxWidthVariants = {
   '5xl': 'max-w-5xl',
   '6xl': 'max-w-6xl',
   '7xl': 'max-w-7xl',
-  'full': 'max-w-full',
+  full: 'max-w-full',
 };
 
 const paddingYVariants = {
@@ -62,7 +63,6 @@ function StageCard({ stage }: { stage: FormationStage }) {
 
   useEffect(() => {
     if (stage.lottieUrl && stage.lottieUrl.trim() !== '') {
-      const { getLottieUrl } = require("@/utils/lottie-utils");
       const finalUrl = getLottieUrl(stage.lottieUrl);
 
       fetch(finalUrl)
@@ -73,7 +73,7 @@ function StageCard({ stage }: { stage: FormationStage }) {
           }
         })
         .catch((err) => {
-          console.error("[StageCard] Erro ao carregar Lottie:", err);
+          console.error('[StageCard] Erro ao carregar Lottie:', err);
           setAnimationData(null);
         });
     }
@@ -81,13 +81,7 @@ function StageCard({ stage }: { stage: FormationStage }) {
 
   return (
     <div className="space-y-4 text-center">
-      {animationData && (
-        <Lottie
-          animationData={animationData}
-          className="h-32 mx-auto"
-          loop
-        />
-      )}
+      {animationData && <Lottie animationData={animationData} className="h-32 mx-auto" loop />}
       <h3 className="text-xl font-semibold text-base-content">
         <MarkdownRenderer content={stage.title} />
       </h3>
@@ -99,14 +93,14 @@ function StageCard({ stage }: { stage: FormationStage }) {
 }
 
 export default function FormationStages({
-  title = "",
-  subtitle = "",
+  title = '',
+  subtitle = '',
   stages = [],
-  columns = "3",
-  titleColor = "secondary",
-  bgColor = "base-100",
-  maxWidth = "5xl",
-  paddingY = "lg",
+  columns = '3',
+  titleColor = 'secondary',
+  bgColor = 'base-100',
+  maxWidth = '5xl',
+  paddingY = 'lg',
 }: FormationStagesProps) {
   // Não renderizar se não tiver conteúdo essencial
   if (!title && stages.length === 0) {
@@ -135,11 +129,11 @@ export default function FormationStages({
             <StageCard key={index} stage={stage} />
           ))}
         </motion.div>
-          <div className="mt-8 p-4 bg-base-200 rounded-box text-center">
-            <div className="text-base-content">
-              <MarkdownRenderer content={subtitle} />
-            </div>
+        <div className="mt-8 p-4 bg-base-200 rounded-box text-center">
+          <div className="text-base-content">
+            <MarkdownRenderer content={subtitle} />
           </div>
+        </div>
       </div>
     </section>
   );

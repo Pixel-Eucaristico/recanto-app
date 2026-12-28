@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import Lottie from 'lottie-react';
 import { useEffect, useState } from 'react';
 import { MarkdownRenderer } from '@/components/ui/MarkdownRenderer';
+import { getLottieUrl } from '@/utils/lottie-utils';
 
 export interface HeroStructureProps {
   title?: string;
@@ -22,20 +23,16 @@ export interface HeroStructureProps {
  * Perfeito para páginas institucionais com mensagens inspiradoras
  */
 export function HeroStructure({
-  title = "",
-  description = "",
-  animationUrl = "",
-  quote = "",
-  quoteReference = "",
+  title = '',
+  description = '',
+  animationUrl = '',
+  quote = '',
+  quoteReference = '',
   titleColor = 'primary',
   quoteColor = 'secondary',
   maxWidth = '5xl',
   bgColor = 'base-100',
 }: HeroStructureProps) {
-  // Não renderizar se não tiver conteúdo essencial
-  if (!title && !description && !quote) {
-    return null;
-  }
   const titleColorClasses = {
     primary: 'text-primary',
     secondary: 'text-secondary',
@@ -70,6 +67,7 @@ export function HeroStructure({
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    if (!title && !description && !quote) return;
     console.log('🎬 [HeroStructure] useEffect chamado', { animationUrl });
 
     // Só buscar animação se animationUrl não for vazio e diferente de 'none'
@@ -84,7 +82,6 @@ export function HeroStructure({
     setIsLoading(true);
     setError(null);
 
-    const { getLottieUrl } = require("@/utils/lottie-utils");
     const fetchUrl = getLottieUrl(animationUrl);
 
     console.log('🌐 [HeroStructure] URL final do fetch:', fetchUrl);
@@ -101,7 +98,7 @@ export function HeroStructure({
         console.log('✅ [HeroStructure] Animação carregada com sucesso:', {
           hasData: !!data,
           dataType: typeof data,
-          keys: data ? Object.keys(data).slice(0, 5) : []
+          keys: data ? Object.keys(data).slice(0, 5) : [],
         });
         setAnimationData(data);
         setIsLoading(false);
@@ -111,7 +108,12 @@ export function HeroStructure({
         setError(err.message || 'Erro ao carregar animação');
         setIsLoading(false);
       });
-  }, [animationUrl]);
+  }, [animationUrl, title, description, quote]);
+
+  // Não renderizar se não tiver conteúdo essencial
+  if (!title && !description && !quote) {
+    return null;
+  }
 
   return (
     <motion.section
@@ -156,8 +158,18 @@ export function HeroStructure({
 
           {error && (
             <div className="alert alert-warning">
-              <svg xmlns="http://www.w3.org/2000/svg" className="stroke-current shrink-0 h-6 w-6" fill="none" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                className="stroke-current shrink-0 h-6 w-6"
+                fill="none"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth="2"
+                  d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
+                />
               </svg>
               <div>
                 <h3 className="font-bold">Erro ao carregar animação</h3>

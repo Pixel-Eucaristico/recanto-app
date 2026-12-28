@@ -28,22 +28,24 @@ const BUTTON_STYLES = [
  */
 export function ButtonsEditor({ value = [], onChange }: ButtonsEditorProps) {
   // Garantir que value seja sempre um array
-  const normalizeValue = (val: any): Button[] => {
+  const normalizeValue = (val: unknown): Button[] => {
     if (Array.isArray(val)) {
-      return val.length > 0 ? val : [
-        {
-          text: '',
-          url: '/',
-          style: 'primary',
-        }
-      ];
+      return val.length > 0
+        ? val
+        : [
+            {
+              text: '',
+              url: '/',
+              style: 'primary',
+            },
+          ];
     }
     return [
       {
         text: '',
         url: '/',
         style: 'primary',
-      }
+      },
     ];
   };
 
@@ -56,7 +58,7 @@ export function ButtonsEditor({ value = [], onChange }: ButtonsEditorProps) {
         text: '',
         url: '/',
         style: 'primary',
-      }
+      },
     ];
     setButtons(newButtons);
     onChange(newButtons);
@@ -155,7 +157,7 @@ export function ButtonsEditor({ value = [], onChange }: ButtonsEditorProps) {
                   <span className="text-xs text-base-content/60">Preview:</span>
                   <button
                     type="button"
-                    className={`btn btn-sm ${BUTTON_STYLES.find(s => s.value === button.style)?.class || 'btn-primary'}`}
+                    className={`btn btn-sm ${BUTTON_STYLES.find((s) => s.value === button.style)?.class || 'btn-primary'}`}
                   >
                     {button.text || 'Texto do botão'}
                   </button>
@@ -167,11 +169,7 @@ export function ButtonsEditor({ value = [], onChange }: ButtonsEditorProps) {
       ))}
 
       {/* Botão adicionar */}
-      <button
-        type="button"
-        onClick={handleAdd}
-        className="btn btn-outline btn-sm gap-2 w-full"
-      >
+      <button type="button" onClick={handleAdd} className="btn btn-outline btn-sm gap-2 w-full">
         <Plus className="w-4 h-4" />
         Adicionar Botão
       </button>

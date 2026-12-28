@@ -1,6 +1,7 @@
 'use client';
 
 import { Plus, Trash2, GripVertical } from 'lucide-react';
+import type React from 'react';
 import { useState } from 'react';
 import * as LucideIcons from 'lucide-react';
 import * as FontAwesomeIcons from 'react-icons/fa';
@@ -63,16 +64,18 @@ const COLOR_OPTIONS = [
  */
 export function SectionsEditor({ value = [], onChange, onOpenLibrary }: SectionsEditorProps) {
   // Garantir que value seja sempre um array
-  const normalizeValue = (val: any): InfoSection[] => {
+  const normalizeValue = (val: unknown): InfoSection[] => {
     if (Array.isArray(val)) {
-      return val.length > 0 ? val : [
-        {
-          icon: 'FaPrayingHands',
-          title: '',
-          content: '',
-          iconColor: 'primary',
-        }
-      ];
+      return val.length > 0
+        ? val
+        : [
+            {
+              icon: 'FaPrayingHands',
+              title: '',
+              content: '',
+              iconColor: 'primary',
+            },
+          ];
     }
     return [
       {
@@ -80,7 +83,7 @@ export function SectionsEditor({ value = [], onChange, onOpenLibrary }: Sections
         title: '',
         content: '',
         iconColor: 'primary',
-      }
+      },
     ];
   };
 
@@ -95,7 +98,7 @@ export function SectionsEditor({ value = [], onChange, onOpenLibrary }: Sections
         title: '',
         content: '',
         iconColor: 'primary',
-      }
+      },
     ];
     setSections(newSections);
     onChange(newSections);
@@ -124,8 +127,10 @@ export function SectionsEditor({ value = [], onChange, onOpenLibrary }: Sections
   const renderIcon = (iconName: string, className: string = '') => {
     // Detecta se é Font Awesome (começa com Fa) ou Lucide
     const IconComponent = iconName.startsWith('Fa')
-      ? (FontAwesomeIcons as any)[iconName]
-      : (LucideIcons as any)[iconName];
+      ? (FontAwesomeIcons as Record<string, React.ComponentType<{ className?: string }>>)[iconName]
+      : (LucideIcons as unknown as Record<string, React.ComponentType<{ className?: string }>>)[
+          iconName
+        ];
 
     if (!IconComponent) return <LucideIcons.HelpCircle className={className} />;
     return <IconComponent className={className} />;
@@ -167,7 +172,9 @@ export function SectionsEditor({ value = [], onChange, onOpenLibrary }: Sections
                   className="btn btn-outline btn-sm justify-start gap-2"
                 >
                   {renderIcon(section.icon, 'w-4 h-4')}
-                  <span>{COMMON_ICONS.find(i => i.name === section.icon)?.label || section.icon}</span>
+                  <span>
+                    {COMMON_ICONS.find((i) => i.name === section.icon)?.label || section.icon}
+                  </span>
                 </button>
 
                 {/* Modal do Icon Picker */}
@@ -213,7 +220,7 @@ export function SectionsEditor({ value = [], onChange, onOpenLibrary }: Sections
                   <span className="text-xs text-base-content/60">Preview:</span>
                   {renderIcon(
                     section.icon,
-                    `w-6 h-6 ${COLOR_OPTIONS.find(c => c.value === section.iconColor)?.class || 'text-primary'}`
+                    `w-6 h-6 ${COLOR_OPTIONS.find((c) => c.value === section.iconColor)?.class || 'text-primary'}`,
                   )}
                 </div>
               </div>
@@ -250,11 +257,7 @@ export function SectionsEditor({ value = [], onChange, onOpenLibrary }: Sections
       ))}
 
       {/* Botão adicionar */}
-      <button
-        type="button"
-        onClick={handleAdd}
-        className="btn btn-outline btn-sm gap-2 w-full"
-      >
+      <button type="button" onClick={handleAdd} className="btn btn-outline btn-sm gap-2 w-full">
         <Plus className="w-4 h-4" />
         Adicionar Seção
       </button>

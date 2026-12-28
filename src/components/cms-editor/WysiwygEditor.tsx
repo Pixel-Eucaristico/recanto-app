@@ -14,7 +14,12 @@ interface WysiwygEditorProps {
  * Editor WYSIWYG verdadeiro - What You See Is What You Get
  * Usuário edita visualmente sem ver tags HTML!
  */
-export function WysiwygEditor({ value, onChange, placeholder, minHeight = '200px' }: WysiwygEditorProps) {
+export function WysiwygEditor({
+  value,
+  onChange,
+  placeholder,
+  minHeight = '200px',
+}: WysiwygEditorProps) {
   const editorRef = useRef<HTMLDivElement>(null);
   const [showHtmlSource, setShowHtmlSource] = useState(false);
   const [htmlSource, setHtmlSource] = useState(value);
@@ -185,7 +190,7 @@ export function WysiwygEditor({ value, onChange, placeholder, minHeight = '200px
       {/* Dica */}
       <div className="text-xs text-base-content/60">
         💡 <strong>Editor Visual:</strong> Selecione o texto e clique nos botões para formatar.
-        Clique em "HTML" para ver/editar o código fonte.
+        Clique em &ldquo;HTML&rdquo; para ver/editar o código fonte.
       </div>
 
       <style jsx>{`

@@ -5,8 +5,10 @@ import * as LucideIcons from 'lucide-react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useState, useEffect, useRef } from 'react';
+import type React from 'react';
 import { ModComponents } from '@/components/mods'; // Import registry
 import { Box } from 'lucide-react';
+import { getLottieUrl } from '@/utils/lottie-utils';
 
 const Lottie = dynamic(() => import('lottie-react'), { ssr: false });
 import { MarkdownRenderer } from '@/components/ui/MarkdownRenderer';
@@ -19,11 +21,11 @@ export interface Pillar {
   iconColor?: 'primary' | 'secondary' | 'accent' | 'info' | 'success' | 'warning' | 'error';
   buttonText?: string;
   // Action System
-  actionType?: 'url' | 'modal_block'; 
+  actionType?: 'url' | 'modal_block';
   buttonLink?: string;
   modalBlock?: {
     modId: string;
-    props: Record<string, any>;
+    props: Record<string, unknown>;
   };
 }
 
@@ -37,17 +39,16 @@ export interface PillarsGridProps {
 }
 
 function PillarLottie({ file }: { file: string }) {
-  const [animationData, setAnimationData] = useState<any>(null);
+  const [animationData, setAnimationData] = useState<Record<string, unknown> | null>(null);
 
   useEffect(() => {
     if (file) {
-      const { getLottieUrl } = require("@/utils/lottie-utils");
       const finalUrl = getLottieUrl(file);
-      
+
       fetch(finalUrl)
         .then((res) => res.json())
         .then(setAnimationData)
-        .catch((err) => console.error("[PillarLottie] Erro:", err));
+        .catch((err) => console.error('[PillarLottie] Erro:', err));
     }
   }, [file]);
 
@@ -56,7 +57,7 @@ function PillarLottie({ file }: { file: string }) {
 }
 
 export function PillarsGrid({
-  title = "",
+  title = '',
   pillars = [],
   columns = '4',
   titleColor = 'primary',
@@ -112,7 +113,9 @@ export function PillarsGrid({
   };
 
   return (
-    <section className={`w-full py-20 px-6 ${bgColorClasses[bgColor]} ${maxWidthClasses[maxWidth]} mx-auto`}>
+    <section
+      className={`w-full py-20 px-6 ${bgColorClasses[bgColor]} ${maxWidthClasses[maxWidth]} mx-auto`}
+    >
       {title && (
         <motion.h2
           initial={{ opacity: 0, y: -20 }}
@@ -128,13 +131,19 @@ export function PillarsGrid({
       <div className={`grid grid-cols-1 ${columnClasses[columns]} gap-8`}>
         {pillars.map((pillar, index) => {
           const iconMapping: Record<string, string> = {
-            'FaBook': 'Book',
-            'FaHeart': 'Heart',
-            'FaUsers': 'Users',
+            FaBook: 'Book',
+            FaHeart: 'Heart',
+            FaUsers: 'Users',
           };
 
           const iconName = iconMapping[pillar.icon] || pillar.icon;
-          const IconComponent = (LucideIcons as any)[iconName] || LucideIcons.HelpCircle;
+          const IconComponent =
+            (
+              LucideIcons as unknown as Record<
+                string,
+                React.ComponentType<{ size?: number; className?: string; strokeWidth?: number }>
+              >
+            )[iconName] || LucideIcons.HelpCircle;
 
           // Determine button action
           const isModal = pillar.actionType === 'modal_block';
@@ -166,23 +175,22 @@ export function PillarsGrid({
               <div className="text-sm text-base-content/80 mb-4 flex-grow">
                 <MarkdownRenderer content={pillar.description} />
               </div>
-              
-              {hasButton && (
-                 isModal ? (
-                    <button 
-                      onClick={() => openModal(pillar)}
-                      className="btn btn-primary mt-auto gap-2"
-                    >
-                      {pillar.buttonText}
-                      {/* Show icon based on mod type if possible, otherwise generic */}
-                      {/* No icon needed */}
-                    </button>
-                 ) : (
-                    <Link href={pillar.buttonLink || '#'} className="btn btn-primary mt-auto">
-                      {pillar.buttonText}
-                    </Link>
-                 )
-              )}
+
+              {hasButton &&
+                (isModal ? (
+                  <button
+                    onClick={() => openModal(pillar)}
+                    className="btn btn-primary mt-auto gap-2"
+                  >
+                    {pillar.buttonText}
+                    {/* Show icon based on mod type if possible, otherwise generic */}
+                    {/* No icon needed */}
+                  </button>
+                ) : (
+                  <Link href={pillar.buttonLink || '#'} className="btn btn-primary mt-auto">
+                    {pillar.buttonText}
+                  </Link>
+                ))}
             </motion.div>
           );
         })}
@@ -194,30 +202,39 @@ export function PillarsGrid({
           <form method="dialog">
             <button className="btn btn-sm btn-circle btn-ghost absolute right-2 top-2">✕</button>
           </form>
-          
-           {/* Render Selected Mod */}
+
+          {/* Render Selected Mod */}
           {selectedPillar?.modalBlock && selectedPillar.modalBlock.modId && (
             <div className="py-4">
-                {(() => {
-                   const ModComponent = (ModComponents as any)[selectedPillar.modalBlock.modId];
-                   if (!ModComponent) return <div className="text-error">Bloco {selectedPillar.modalBlock.modId} não encontrado.</div>;
-                   
-                   return <ModComponent {...selectedPillar.modalBlock.props} />;
-                })()}
+              {(() => {
+                const ModComponent = (
+                  ModComponents as unknown as Record<
+                    string,
+                    React.ComponentType<Record<string, unknown>>
+                  >
+                )[selectedPillar.modalBlock.modId];
+                if (!ModComponent)
+                  return (
+                    <div className="text-error">
+                      Bloco {selectedPillar.modalBlock.modId} não encontrado.
+                    </div>
+                  );
+
+                return <ModComponent {...selectedPillar.modalBlock.props} />;
+              })()}
             </div>
           )}
 
           <div className="modal-action justify-center">
-             <form method="dialog">
-               <button className="btn">Fechar</button>
-             </form>
+            <form method="dialog">
+              <button className="btn">Fechar</button>
+            </form>
           </div>
         </div>
         <form method="dialog" className="modal-backdrop">
-           <button>close</button>
+          <button>close</button>
         </form>
       </dialog>
-
     </section>
   );
 }
