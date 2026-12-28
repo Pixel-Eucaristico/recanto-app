@@ -10,6 +10,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "jest",
+    "test:smoke": "npm run build && vitest run",
     "test:watch": "jest --watch",
     "test:coverage": "jest --coverage",
     "postinstall": "node scripts/seed-permissions.mjs && node scripts/seed-track-types.mjs",
@@ -135,7 +136,8 @@
     "tailwindcss": "^4",
     "ts-node": "^10.9.2",
     "tw-animate-css": "^1.3.5",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "^4.1.12"
   },
   "lint-staged": {
     "*.{js,jsx,ts,tsx,mjs,cjs}": [
