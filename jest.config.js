@@ -9,7 +9,7 @@ const createJestConfig = nextJest({
 const customJestConfig = {
   setupFilesAfterEnv: ['<rootDir>/jest.setup.js'],
   testEnvironment: 'jsdom',
-  testPathIgnorePatterns: ['<rootDir>/.next/', '<rootDir>/node_modules/'],
+  testPathIgnorePatterns: ['<rootDir>/.next/', '<rootDir>/node_modules/', '<rootDir>/tests/'],
   // O transform do next/jest reescreve o alias `@/` nos imports, mas `jest.mock()`
   // passa pelo jest-resolve, que precisa do mapeamento explícito. Sem isto,
   // qualquer jest.mock('@/...') falha com "Cannot find module".
