@@ -1,36 +1,41 @@
-import { initializeApp, getApps } from "firebase/app";
+import { initializeApp, getApps } from 'firebase/app';
 import {
   getAuth,
   GoogleAuthProvider,
   FacebookAuthProvider,
   TwitterAuthProvider,
   signInWithPopup,
-  User as FirebaseUser
-} from "firebase/auth";
-import { getDatabase } from "firebase/database";
-import { getFirestore } from "firebase/firestore";
-import type { Analytics } from "firebase/analytics";
+  User as FirebaseUser,
+} from 'firebase/auth';
+import { getDatabase } from 'firebase/database';
+import { getFirestore } from 'firebase/firestore';
+import type { Analytics } from 'firebase/analytics';
 
 // ----------------------------------------------------
 // Verificação de variáveis de ambiente (apenas em desenvolvimento)
 // ----------------------------------------------------
 if (process.env.NODE_ENV === 'development') {
   const requiredEnv = [
-    "NEXT_PUBLIC_FIREBASE_API_KEY",
-    "NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN",
-    "NEXT_PUBLIC_FIREBASE_PROJECT_ID",
-    "NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET",
-    "NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID",
-    "NEXT_PUBLIC_FIREBASE_APP_ID",
-    "NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID",
-    "NEXT_PUBLIC_FIREBASE_DATABASE_URL",
+    'NEXT_PUBLIC_FIREBASE_API_KEY',
+    'NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN',
+    'NEXT_PUBLIC_FIREBASE_PROJECT_ID',
+    'NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET',
+    'NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID',
+    'NEXT_PUBLIC_FIREBASE_APP_ID',
+    'NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID',
+    'NEXT_PUBLIC_FIREBASE_DATABASE_URL',
   ];
 
   const missing = requiredEnv.filter((key) => !process.env[key]);
   if (missing.length > 0 && typeof window !== 'undefined') {
-    console.warn(`[Firebase] ${missing.length} variáveis de ambiente não definidas no client:`, missing);
+    console.warn(
+      `[Firebase] ${missing.length} variáveis de ambiente não definidas no client:`,
+      missing,
+    );
   } else if (typeof window !== 'undefined') {
-    console.log(`[Firebase] Client inicializado para o projeto: ${process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID}`);
+    console.log(
+      `[Firebase] Client inicializado para o projeto: ${process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID}`,
+    );
   }
 }
 
@@ -43,7 +48,9 @@ const firebaseConfig = {
   databaseURL: (process.env.NEXT_PUBLIC_FIREBASE_DATABASE_URL || '').replace(/"/g, '').trim(),
   projectId: (process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || '').replace(/"/g, '').trim(),
   storageBucket: (process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET || '').replace(/"/g, '').trim(),
-  messagingSenderId: (process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID || '').replace(/"/g, '').trim(),
+  messagingSenderId: (process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID || '')
+    .replace(/"/g, '')
+    .trim(),
   appId: (process.env.NEXT_PUBLIC_FIREBASE_APP_ID || '').replace(/"/g, '').trim(),
   measurementId: (process.env.NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID || '').replace(/"/g, '').trim(),
 };
@@ -60,23 +67,23 @@ export const firestore = getFirestore(app); // Firestore (novo!)
 // Analytics is loaded lazily after the page is idle: the eager `getAnalytics(app)`
 // injected Google Tag Manager (~167 kB) into the critical path of every page.
 export let analytics: Analytics | null = null;
-if (typeof window !== "undefined" && firebaseConfig.measurementId) {
+if (typeof window !== 'undefined' && firebaseConfig.measurementId) {
   const initAnalytics = () => {
-    import("firebase/analytics")
+    import('firebase/analytics')
       .then(async ({ getAnalytics, isSupported }) => {
         if (await isSupported()) analytics = getAnalytics(app);
       })
       .catch(() => {});
   };
   const scheduleInit = () => {
-    if ("requestIdleCallback" in window) {
+    if ('requestIdleCallback' in window) {
       window.requestIdleCallback(initAnalytics, { timeout: 5000 });
     } else {
       setTimeout(initAnalytics, 3000);
     }
   };
-  if (document.readyState === "complete") scheduleInit();
-  else window.addEventListener("load", scheduleInit, { once: true });
+  if (document.readyState === 'complete') scheduleInit();
+  else window.addEventListener('load', scheduleInit, { once: true });
 }
 
 // ----------------------------------------------------

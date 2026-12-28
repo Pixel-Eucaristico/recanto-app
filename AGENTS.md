@@ -20,14 +20,14 @@ Web platform for the Catholic community Recanto do Amor Misericordioso (public C
 ## Running and verifying
 
 - Use Node `v22.18.0` (`.nvmrc`).
-- Always run `npm run lint` and `npx tsc --noEmit` locally before pushing: `next.config.ts` sets `eslint.ignoreDuringBuilds` and `typescript.ignoreBuildErrors`, so `npm run build` hides type and lint errors.
+- Always run `npm run lint` and `npx tsc --noEmit` locally before pushing: `next.config.ts` sets `typescript.ignoreBuildErrors`, so `npm run build` validates ESLint but still hides type errors.
 - Run `npm test` (or a single file with `npx jest <path>`); `jest.config.js` maps `@/` to `src/`.
 
 ## Conventions
 
 - Use `lucide-react` components for all UI icons; never use emojis or raw Unicode arrows/checkmarks in rendered UI.
 - Never call `alert()`, `confirm()`, or `prompt()`; use DaisyUI modals in `src/components/ui/modals/` and toasts.
-- Never interpolate dynamic Tailwind classes (such as ``btn-${color}``); map keys to full static class strings so Tailwind v4 keeps them in the bundle.
+- Never interpolate dynamic Tailwind classes (such as `btn-${color}`); map keys to full static class strings so Tailwind v4 keeps them in the bundle.
 - Use DaisyUI semantic theme classes (`bg-base-100`, `text-base-content`, `btn-primary`) instead of hardcoded colors (`bg-gray-*`, `bg-blue-*`, inline hex).
 - Tailwind v4 and DaisyUI v5 are configured in `src/styles/globals.css` (`@plugin "daisyui"`); there is no `tailwind.config.ts`.
 - Use `src/domains/auth/services/firebaseAdmin.ts` in Server Components and server services; `next.config.ts` aliases `firebase-admin` to `false` on the client.

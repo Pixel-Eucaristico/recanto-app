@@ -1,9 +1,9 @@
-"use client";
+'use client';
 
-import { useEffect, useState } from "react";
-import { Analytics } from "@vercel/analytics/next";
+import { useEffect, useState } from 'react';
+import { Analytics } from '@vercel/analytics/next';
 
-const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]", "::1"]);
+const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]', '::1']);
 
 /**
  * Vercel Analytics only has a backing endpoint (`/_vercel/insights/script.js`)

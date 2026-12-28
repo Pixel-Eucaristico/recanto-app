@@ -38,9 +38,10 @@ export default async function DynamicPage({ params }: PageProps) {
   // Carregar fonte do Google Fonts se especificada
   const fontFamily = page.font_family || 'Inter';
   const bgColor = page.bg_color || 'base-100';
-  const fontLink = fontFamily !== 'system-ui'
-    ? `https://fonts.googleapis.com/css2?family=${fontFamily.replace(' ', '+')}:wght@300;400;500;600;700&display=swap`
-    : null;
+  const fontLink =
+    fontFamily !== 'system-ui'
+      ? `https://fonts.googleapis.com/css2?family=${fontFamily.replace(' ', '+')}:wght@300;400;500;600;700&display=swap`
+      : null;
 
   // Debug: Verificar se page.blocks existe
   console.log('🔍 [DEBUG] Página completa:', {
@@ -62,7 +63,7 @@ export default async function DynamicPage({ params }: PageProps) {
   console.log(`📄 [CMS] Renderizando página: ${page.slug}`, {
     title: page.title,
     totalBlocks: sortedBlocks.length,
-    blocks: sortedBlocks.map(b => ({ modId: b.modId, order: b.order })),
+    blocks: sortedBlocks.map((b) => ({ modId: b.modId, order: b.order })),
   });
 
   // Se não há blocos, mostrar mensagem
@@ -73,8 +74,8 @@ export default async function DynamicPage({ params }: PageProps) {
           <div className="card-body text-center">
             <h2 className="card-title">Página sem conteúdo</h2>
             <p className="text-base-content/60">
-              Esta página está publicada mas não possui blocos de conteúdo.
-              Adicione blocos no editor CMS.
+              Esta página está publicada mas não possui blocos de conteúdo. Adicione blocos no
+              editor CMS.
             </p>
           </div>
         </div>
@@ -85,9 +86,7 @@ export default async function DynamicPage({ params }: PageProps) {
   return (
     <>
       {/* Carregar Google Font */}
-      {fontLink && (
-        <link rel="stylesheet" href={fontLink} />
-      )}
+      {fontLink && <link rel="stylesheet" href={fontLink} />}
 
       {/* Aplicar fonte e cor de fundo */}
       <div
@@ -103,7 +102,7 @@ export default async function DynamicPage({ params }: PageProps) {
             console.warn(`❌ [CMS] Mod "${block.modId}" não encontrado em ModComponents`);
             return (
               <div key={block.id} className="alert alert-error">
-                <span>Erro: Mod "{block.modId}" não encontrado</span>
+                <span>Erro: Mod &ldquo;{block.modId}&rdquo; não encontrado</span>
               </div>
             );
           }
@@ -117,20 +116,24 @@ export default async function DynamicPage({ params }: PageProps) {
 
           // Corrigir aninhamento incorreto de props (props.props -> props)
           // Se props.props existe e tem dados, usar ele ao invés de props
-          const actualProps = (block.props?.props && Object.keys(block.props.props).length > 0)
-            ? block.props.props
-            : block.props;
+          const actualProps =
+            block.props?.props && Object.keys(block.props.props).length > 0
+              ? block.props.props
+              : block.props;
 
           console.log('✅ Props finais usadas:', JSON.stringify(actualProps, null, 2));
 
           // Limpar props vazias/undefined (deixar o componente usar defaults)
-          const cleanProps = Object.entries(actualProps || {}).reduce((acc, [key, value]) => {
-            // Só adiciona se o valor não for vazio, undefined ou null
-            if (value !== '' && value !== undefined && value !== null) {
-              acc[key] = value;
-            }
-            return acc;
-          }, {} as Record<string, any>);
+          const cleanProps = Object.entries(actualProps || {}).reduce(
+            (acc, [key, value]) => {
+              // Só adiciona se o valor não for vazio, undefined ou null
+              if (value !== '' && value !== undefined && value !== null) {
+                acc[key] = value;
+              }
+              return acc;
+            },
+            {} as Record<string, unknown>,
+          );
 
           console.log('🧹 Props limpas:', JSON.stringify(cleanProps, null, 2));
 
@@ -161,7 +164,7 @@ export async function generateMetadata({ params }: PageProps) {
   if (!page) {
     return {
       title: 'Página não encontrada',
-      description: 'A página solicitada não foi encontrada.'
+      description: 'A página solicitada não foi encontrada.',
     };
   }
 
@@ -172,13 +175,13 @@ export async function generateMetadata({ params }: PageProps) {
       title: page.seo?.meta_title || page.title,
       description: page.seo?.meta_description || page.description,
       images: page.seo?.og_image ? [page.seo.og_image] : [],
-      type: 'website'
+      type: 'website',
     },
     twitter: {
       card: 'summary_large_image',
       title: page.seo?.meta_title || page.title,
       description: page.seo?.meta_description || page.description,
-      images: page.seo?.og_image ? [page.seo.og_image] : []
-    }
+      images: page.seo?.og_image ? [page.seo.og_image] : [],
+    },
   };
 }

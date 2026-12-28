@@ -19,7 +19,9 @@ export const LazyModComponents: Record<string, ModComponent> = {
   Hero: dynamic(() => import('./Hero/Hero')),
   HeroMission: dynamic(() => import('./HeroMission/HeroMission')),
   HeroWithAnimation: dynamic(() => import('./HeroWithAnimation/HeroWithAnimation')),
-  HeroStructure: dynamic(() => import('./HeroStructure/HeroStructure').then((m) => m.HeroStructure)),
+  HeroStructure: dynamic(() =>
+    import('./HeroStructure/HeroStructure').then((m) => m.HeroStructure),
+  ),
   EventsSection: dynamic(() => import('./EventsSection/EventsSection')),
   Testimonials: dynamic(() => import('./Testimonials/Testimonials')),
   EvangelizationActions: dynamic(() => import('./EvangelizationActions/EvangelizationActions')),
@@ -32,7 +34,9 @@ export const LazyModComponents: Record<string, ModComponent> = {
   PillarsGrid: dynamic(() => import('./PillarsGrid/PillarsGrid').then((m) => m.PillarsGrid)),
   SectionsGrid: dynamic(() => import('./SectionsGrid/SectionsGrid').then((m) => m.SectionsGrid)),
   CallToAction: dynamic(() => import('./CallToAction/CallToAction').then((m) => m.CallToAction)),
-  OurLadyHeader: dynamic(() => import('./OurLadyHeader/OurLadyHeader').then((m) => m.OurLadyHeader)),
+  OurLadyHeader: dynamic(() =>
+    import('./OurLadyHeader/OurLadyHeader').then((m) => m.OurLadyHeader),
+  ),
   InfographicGrid: dynamic(() =>
     import('./InfographicGrid/InfographicGrid').then((m) => m.InfographicGrid),
   ),

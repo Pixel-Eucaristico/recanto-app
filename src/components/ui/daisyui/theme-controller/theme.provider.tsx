@@ -1,10 +1,10 @@
-"use client";
+'use client';
 
-import { ThemeProvider as NextThemesProvider } from "next-themes";
-import { useEffect, useState } from "react";
-import { useSystemTheme } from "./hooks/useSystemTheme";
-import { useTheme as useLocalTheme } from "./hooks/useTheme";
-import { useTheme as useNextTheme } from "next-themes";
+import { ThemeProvider as NextThemesProvider } from 'next-themes';
+import { useEffect, useState } from 'react';
+import { useSystemTheme } from './hooks/useSystemTheme';
+import { useTheme as useLocalTheme } from './hooks/useTheme';
+import { useTheme as useNextTheme } from 'next-themes';
 
 export type PropsNextThemes = React.ComponentProps<typeof NextThemesProvider>;
 
@@ -29,8 +29,8 @@ export function ThemeProvider({
 
   useEffect(() => {
     setTheme(theme);
-    const selectedTheme = theme === "system" ? systemTheme : theme;
-    const appliedTheme = selectedTheme === "dark" ? darkTheme : lightTheme;
+    const selectedTheme = theme === 'system' ? systemTheme : theme;
+    const appliedTheme = selectedTheme === 'dark' ? darkTheme : lightTheme;
     setResolvedTheme(appliedTheme);
   }, [theme, systemTheme, darkTheme, lightTheme, setTheme]);
 

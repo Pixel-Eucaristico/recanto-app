@@ -1,7 +1,7 @@
-import { LazyModComponents } from "@/components/mods/lazy";
-import { getHomePage } from "@/lib/cms-helpers";
-import Link from "next/link";
-import type { Metadata } from "next";
+import { LazyModComponents } from '@/components/mods/lazy';
+import { getHomePage } from '@/lib/cms-helpers';
+import Link from 'next/link';
+import type { Metadata } from 'next';
 
 export const dynamic = 'force-dynamic';
 
@@ -61,11 +61,13 @@ export default async function Home() {
 
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             const Comp = ModComponent as React.ComponentType<any>;
-            return <Comp
+            return (
+              <Comp
                 key={block.id}
                 {...block.props}
                 {...(block.modId === 'HeroMission' && index === 0 ? { priority: true } : {})}
-              />;
+              />
+            );
           })}
       </>
     );
@@ -77,7 +79,8 @@ export default async function Home() {
           <div className="card-body items-center text-center">
             <h2 className="card-title text-2xl mb-4">Erro ao Carregar Página</h2>
             <p className="text-base-content/60 mb-6">
-              Ocorreu um erro ao carregar a página inicial. Por favor, tente novamente ou entre em contato com o suporte.
+              Ocorreu um erro ao carregar a página inicial. Por favor, tente novamente ou entre em
+              contato com o suporte.
             </p>
             <Link href="/app/dashboard/cms" className="btn btn-primary">
               Ir para Dashboard

@@ -46,17 +46,17 @@ const descColorClasses = {
 };
 
 export default function HeroMission({
-  title = "",
-  description = "",
-  titleSize = "md",
-  titleColor = "white",
-  descSize = "md",
-  descColor = "white-calm",
-  buttonText = "",
-  buttonLink = "",
-  backgroundImage = "",
+  title = '',
+  description = '',
+  titleSize = 'md',
+  titleColor = 'white',
+  descSize = 'md',
+  descColor = 'white-calm',
+  buttonText = '',
+  buttonLink = '',
+  backgroundImage = '',
   overlayOpacity = '50',
-  priority = false
+  priority = false,
 }: HeroMissionProps) {
   // Não renderizar se não tiver conteúdo essencial
   if (!title && !description) {
@@ -100,12 +100,16 @@ export default function HeroMission({
           }}
         >
           {title && (
-            <h1 className={`mb-5 font-bold drop-shadow-lg ${titleSizeClasses[titleSize]} ${titleColorClasses[titleColor]}`}>
+            <h1
+              className={`mb-5 font-bold drop-shadow-lg ${titleSizeClasses[titleSize]} ${titleColorClasses[titleColor]}`}
+            >
               <MarkdownRenderer content={title} />
             </h1>
           )}
           {description && (
-            <div className={`mb-8 drop-shadow-md ${descSizeClasses[descSize]} ${descColorClasses[descColor]}`}>
+            <div
+              className={`mb-8 drop-shadow-md ${descSizeClasses[descSize]} ${descColorClasses[descColor]}`}
+            >
               <MarkdownRenderer content={description} />
             </div>
           )}
