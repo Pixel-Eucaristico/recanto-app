@@ -3,7 +3,7 @@
  * Handles bidirectional sync between Google Calendar and Firestore
  */
 
-import { google } from 'googleapis';
+import { google, calendar_v3 } from 'googleapis';
 import { OAuth2Client } from 'google-auth-library';
 import {
   GoogleCalendarConfig,
@@ -22,8 +22,25 @@ const cleanEnvVar = (value: string | undefined): string =>
 /** Callback unificado já validado pelo zod schema (env.ts). */
 function resolveCallbackUri(): string {
   if (env.GOOGLE_OAUTH_CALLBACK_URL) return env.GOOGLE_OAUTH_CALLBACK_URL;
-  if (env.NEXT_PUBLIC_APP_URL) return `${env.NEXT_PUBLIC_APP_URL.replace(/\/$/, '')}/api/google/callback`;
+  if (env.NEXT_PUBLIC_APP_URL)
+    return `${env.NEXT_PUBLIC_APP_URL.replace(/\/$/, '')}/api/google/callback`;
   return 'http://localhost:3000/api/google/callback';
+}
+
+interface GoogleApiErrorShape {
+  code?: number | string;
+  message?: string;
+  response?: {
+    status?: number;
+    data?: unknown;
+  };
+}
+
+function extractGoogleError(error: unknown): GoogleApiErrorShape {
+  if (typeof error === 'object' && error !== null) {
+    return error as GoogleApiErrorShape;
+  }
+  return { message: String(error) };
 }
 
 /**
@@ -47,7 +64,10 @@ export class GoogleCalendarService {
    * Get OAuth authorization URL.
    * @param returnTo Caminho relativo pra redirecionar após callback (default: /app/dashboard/schedule?step=select_calendar)
    */
-  getAuthUrl(userId: string, returnTo: string = '/app/dashboard/schedule?step=select_calendar'): string {
+  getAuthUrl(
+    userId: string,
+    returnTo: string = '/app/dashboard/schedule?step=select_calendar',
+  ): string {
     const scopes = [
       'https://www.googleapis.com/auth/calendar',
       'https://www.googleapis.com/auth/calendar.events',
@@ -79,9 +99,7 @@ export class GoogleCalendarService {
   /**
    * Refresh access token if expired
    */
-  async refreshAccessToken(
-    refreshToken: string
-  ): Promise<GoogleCalendarTokens> {
+  async refreshAccessToken(refreshToken: string): Promise<GoogleCalendarTokens> {
     this.oauth2Client.setCredentials({ refresh_token: refreshToken });
     const { credentials } = await this.oauth2Client.refreshAccessToken();
     return credentials as GoogleCalendarTokens;
@@ -92,9 +110,7 @@ export class GoogleCalendarService {
    */
   async saveConfig(userId: string, config: Partial<GoogleCalendarConfig>) {
     const { firestore } = await import('@/domains/auth/services/firebaseAdmin');
-    const configRef = firestore
-      .collection('google_calendar_configs')
-      .doc(userId);
+    const configRef = firestore.collection('google_calendar_configs').doc(userId);
 
     await configRef.set(
       {
@@ -102,7 +118,7 @@ export class GoogleCalendarService {
         userId,
         updatedAt: new Date().toISOString(),
       },
-      { merge: true }
+      { merge: true },
     );
   }
 
@@ -111,9 +127,7 @@ export class GoogleCalendarService {
    */
   async deleteConfig(userId: string): Promise<void> {
     const { firestore } = await import('@/domains/auth/services/firebaseAdmin');
-    const configRef = firestore
-      .collection('google_calendar_configs')
-      .doc(userId);
+    const configRef = firestore.collection('google_calendar_configs').doc(userId);
 
     await configRef.delete();
   }
@@ -123,9 +137,7 @@ export class GoogleCalendarService {
    */
   async getConfig(userId: string): Promise<GoogleCalendarConfig | null> {
     const { firestore } = await import('@/domains/auth/services/firebaseAdmin');
-    const configRef = firestore
-      .collection('google_calendar_configs')
-      .doc(userId);
+    const configRef = firestore.collection('google_calendar_configs').doc(userId);
     const doc = await configRef.get();
 
     if (!doc.exists) {
@@ -140,7 +152,7 @@ export class GoogleCalendarService {
    */
   private googleEventToFirestoreEvent(
     googleEvent: GoogleCalendarEvent,
-    userId: string
+    userId: string,
   ): Partial<Event> {
     // Handle All-Day events (Google only provides 'date' for them)
     let start, end;
@@ -159,7 +171,7 @@ export class GoogleCalendarService {
     const eventType = extendedProps?.eventType as Event['type'] | undefined;
     const isPublic = extendedProps?.isPublic === 'true';
 
-    const event: any = {
+    const event: Partial<Event> = {
       title: googleEvent.summary || 'Sem título',
       description: googleEvent.description || '',
       start,
@@ -181,7 +193,9 @@ export class GoogleCalendarService {
   /**
    * List all user's calendars
    */
-  async listCalendars(tokens: GoogleCalendarTokens): Promise<Array<{ id: string; summary: string; description?: string; primary?: boolean }>> {
+  async listCalendars(
+    tokens: GoogleCalendarTokens,
+  ): Promise<Array<{ id: string; summary: string; description?: string; primary?: boolean }>> {
     this.setCredentials(tokens);
 
     try {
@@ -189,7 +203,7 @@ export class GoogleCalendarService {
       console.log('📋 [GoogleCalendarService] Tokens presentes:', {
         access_token: tokens.access_token ? 'SIM' : 'NÃO',
         refresh_token: tokens.refresh_token ? 'SIM' : 'NÃO',
-        expiry_date: tokens.expiry_date ? new Date(tokens.expiry_date).toISOString() : 'N/A'
+        expiry_date: tokens.expiry_date ? new Date(tokens.expiry_date).toISOString() : 'N/A',
       });
 
       const calendarList = await this.calendar.calendarList.list();
@@ -202,36 +216,39 @@ export class GoogleCalendarService {
         return [];
       }
 
-      const calendars = calendarList.data.items.map(cal => ({
+      const calendars = calendarList.data.items.map((cal) => ({
         id: cal.id!,
         summary: cal.summary || 'Sem nome',
         description: cal.description || undefined,
-        primary: cal.primary || undefined
+        primary: cal.primary || undefined,
       }));
 
       console.log('✅ [GoogleCalendarService] Calendários processados:', calendars.length);
 
       return calendars;
-    } catch (error: any) {
+    } catch (error: unknown) {
+      const err = extractGoogleError(error);
       console.error('❌ [GoogleCalendarService] Erro ao listar calendários:', error);
-      console.error('❌ [GoogleCalendarService] Error code:', error.code);
-      console.error('❌ [GoogleCalendarService] Error message:', error.message);
+      console.error('❌ [GoogleCalendarService] Error code:', err.code);
+      console.error('❌ [GoogleCalendarService] Error message:', err.message);
 
-      if (error.response) {
-        console.error('❌ [GoogleCalendarService] Response status:', error.response.status);
-        console.error('❌ [GoogleCalendarService] Response data:', error.response.data);
+      if (err.response) {
+        console.error('❌ [GoogleCalendarService] Response status:', err.response.status);
+        console.error('❌ [GoogleCalendarService] Response data:', err.response.data);
       }
 
       // Provide more specific error messages
-      if (error.code === 401 || error.message?.includes('invalid_grant')) {
+      if (err.code === 401 || err.message?.includes('invalid_grant')) {
         throw new Error('Token expirado ou inválido. Por favor, reconecte sua conta do Google.');
-      } else if (error.code === 403) {
-        throw new Error('Sem permissão para acessar calendários. Verifique as permissões da conta.');
-      } else if (error.code === 'ENOTFOUND' || error.message?.includes('network')) {
+      } else if (err.code === 403) {
+        throw new Error(
+          'Sem permissão para acessar calendários. Verifique as permissões da conta.',
+        );
+      } else if (err.code === 'ENOTFOUND' || err.message?.includes('network')) {
         throw new Error('Erro de conexão com o Google Calendar. Verifique sua internet.');
       }
 
-      throw new Error(`Erro ao listar calendários: ${error.message || 'Desconhecido'}`);
+      throw new Error(`Erro ao listar calendários: ${err.message || 'Desconhecido'}`);
     }
   }
 
@@ -268,7 +285,7 @@ export class GoogleCalendarService {
       // List all calendars to check if "Recanto" already exists
       const calendarList = await this.calendar.calendarList.list();
       const recantoCalendar = calendarList.data.items?.find(
-        cal => cal.summary === 'Recanto do Amor Misericordioso'
+        (cal) => cal.summary === 'Recanto do Amor Misericordioso',
       );
 
       if (recantoCalendar && recantoCalendar.id) {
@@ -303,7 +320,7 @@ export class GoogleCalendarService {
     // Descrição do evento
     const description = event.description || '';
 
-    const googleEvent: any = {
+    const googleEvent: Partial<GoogleCalendarEvent> = {
       summary,
       description,
       start: {
@@ -333,7 +350,7 @@ export class GoogleCalendarService {
     console.log('📋 [firestoreEventToGoogleEvent] Metadados preservados:', {
       eventType: event.type,
       isPublic: event.is_public,
-      firestoreId: event.id
+      firestoreId: event.id,
     });
 
     return googleEvent;
@@ -344,7 +361,7 @@ export class GoogleCalendarService {
    */
   async fetchGoogleCalendarEvents(
     calendarId: string,
-    tokens: GoogleCalendarTokens
+    tokens: GoogleCalendarTokens,
   ): Promise<GoogleCalendarEvent[]> {
     console.log('📋 [fetchGoogleCalendarEvents] Buscando eventos...');
     console.log('   - Calendar ID:', calendarId);
@@ -367,20 +384,23 @@ export class GoogleCalendarService {
       console.log(`✅ [fetchGoogleCalendarEvents] ${events.length} eventos retornados pela API`);
 
       if (events.length === 0) {
-        console.warn('⚠️ [fetchGoogleCalendarEvents] Nenhum evento futuro encontrado no Google Calendar');
+        console.warn(
+          '⚠️ [fetchGoogleCalendarEvents] Nenhum evento futuro encontrado no Google Calendar',
+        );
         console.warn('   - Verifique se há eventos com data/hora >= agora');
         console.warn('   - Verifique se está buscando no calendário correto');
       }
 
       return events;
-    } catch (error: any) {
+    } catch (error: unknown) {
+      const err = extractGoogleError(error);
       console.error('❌ [fetchGoogleCalendarEvents] Erro ao buscar eventos:', error);
-      console.error('❌ [fetchGoogleCalendarEvents] Error code:', error.code);
-      console.error('❌ [fetchGoogleCalendarEvents] Error message:', error.message);
+      console.error('❌ [fetchGoogleCalendarEvents] Error code:', err.code);
+      console.error('❌ [fetchGoogleCalendarEvents] Error message:', err.message);
 
-      if (error.response) {
-        console.error('❌ [fetchGoogleCalendarEvents] Response status:', error.response.status);
-        console.error('❌ [fetchGoogleCalendarEvents] Response data:', error.response.data);
+      if (err.response) {
+        console.error('❌ [fetchGoogleCalendarEvents] Response status:', err.response.status);
+        console.error('❌ [fetchGoogleCalendarEvents] Response data:', err.response.data);
       }
 
       throw error;
@@ -424,16 +444,15 @@ export class GoogleCalendarService {
 
       // Fetch events from Google Calendar
       console.log('📋 [syncFromGoogleCalendar] Buscando eventos do Google Calendar...');
-      const googleEvents = await this.fetchGoogleCalendarEvents(
-        config.calendarId,
-        tokens
-      );
+      const googleEvents = await this.fetchGoogleCalendarEvents(config.calendarId, tokens);
 
-      console.log(`✅ [syncFromGoogleCalendar] ${googleEvents.length} eventos encontrados no Google Calendar`);
+      console.log(
+        `✅ [syncFromGoogleCalendar] ${googleEvents.length} eventos encontrados no Google Calendar`,
+      );
 
       if (googleEvents.length > 0) {
         console.log('📋 [syncFromGoogleCalendar] Eventos do Google:');
-        googleEvents.forEach(e => {
+        googleEvents.forEach((e) => {
           console.log(`   - ${e.summary} (${e.start.dateTime || e.start.date}) [ID: ${e.id}]`);
         });
       }
@@ -447,16 +466,26 @@ export class GoogleCalendarService {
         .where('google_calendar_id', '!=', null)
         .get();
 
-      console.log(`✅ [syncFromGoogleCalendar] ${eventsSnapshot.size} eventos com google_calendar_id no Firestore`);
-
-      const existingEventsMap = new Map(
-        eventsSnapshot.docs.map((doc) => {
-          const data = doc.data();
-          return [data.google_calendar_id, { id: doc.id, ...data }];
-        })
+      console.log(
+        `✅ [syncFromGoogleCalendar] ${eventsSnapshot.size} eventos com google_calendar_id no Firestore`,
       );
 
-      console.log('📋 [syncFromGoogleCalendar] IDs já sincronizados:', Array.from(existingEventsMap.keys()));
+      type ExistingCalendarEvent = Partial<Event> & {
+        id: string;
+        google_calendar_id?: string;
+        updated_at?: string;
+      };
+      const existingEventsMap = new Map<string, ExistingCalendarEvent>(
+        eventsSnapshot.docs.map((doc) => {
+          const data = doc.data() as Partial<Event>;
+          return [data.google_calendar_id || '', { id: doc.id, ...data }];
+        }),
+      );
+
+      console.log(
+        '📋 [syncFromGoogleCalendar] IDs já sincronizados:',
+        Array.from(existingEventsMap.keys()),
+      );
 
       // Sync each Google event
       console.log(`🔄 [syncFromGoogleCalendar] Processando ${googleEvents.length} eventos...`);
@@ -467,7 +496,7 @@ export class GoogleCalendarService {
           console.log(`   - Google Event ID: ${googleEvent.id}`);
           console.log(`   - Google updated: ${googleEvent.updated}`);
 
-          const existingEvent = existingEventsMap.get(googleEvent.id) as any;
+          const existingEvent = existingEventsMap.get(googleEvent.id);
 
           if (existingEvent) {
             console.log(`   ✏️ Evento já existe no Firestore (ID: ${existingEvent.id})`);
@@ -475,41 +504,48 @@ export class GoogleCalendarService {
             console.log(`   - Google updated: ${googleEvent.updated}`);
 
             // ✅ IMPORTANTE: Só atualizar se o Google tem dados mais recentes
-            const googleUpdatedTime = googleEvent.updated ? new Date(googleEvent.updated).getTime() : 0;
-            const firestoreUpdatedTime = existingEvent.updated_at ? new Date(existingEvent.updated_at).getTime() : 0;
+            const googleUpdatedTime = googleEvent.updated
+              ? new Date(googleEvent.updated).getTime()
+              : 0;
+            const firestoreUpdatedTime = existingEvent.updated_at
+              ? new Date(existingEvent.updated_at).getTime()
+              : 0;
 
             if (googleUpdatedTime > firestoreUpdatedTime) {
               console.log(`   ✏️ Google tem dados mais recentes, atualizando...`);
               // Update existing event usando Admin SDK
               const updates = this.googleEventToFirestoreEvent(googleEvent, userId);
-              
+
               // PRESERVE existing metadata if not present in Google
               const finalUpdates = {
                 ...updates,
                 // Keep existing target_audience if it exists and updates doesn't have it
-                target_audience: existingEvent.target_audience || ['admin', 'missionario', 'recantiano'],
+                target_audience: existingEvent.target_audience || [
+                  'admin',
+                  'missionario',
+                  'recantiano',
+                ],
                 updated_at: new Date().toISOString(),
               };
 
-              await firestore
-                .collection('events')
-                .doc(existingEvent.id)
-                .update(finalUpdates);
+              await firestore.collection('events').doc(existingEvent.id).update(finalUpdates);
               result.eventsUpdated++;
               console.log(`   ✅ Evento atualizado no Firestore`);
             } else {
               console.log(`   ⏭️ Firestore está mais atualizado, pulando importação`);
-              console.log(`      (Google: ${new Date(googleUpdatedTime).toISOString()} vs Firestore: ${new Date(firestoreUpdatedTime).toISOString()})`);
+              console.log(
+                `      (Google: ${new Date(googleUpdatedTime).toISOString()} vs Firestore: ${new Date(firestoreUpdatedTime).toISOString()})`,
+              );
             }
           } else {
             const newEvent = this.googleEventToFirestoreEvent(googleEvent, userId);
-            
+
             // Set default audience for new events from Google
             const eventWithDefaults = {
-                ...newEvent,
-                target_audience: ['admin', 'missionario', 'recantiano'],
-                created_at: new Date().toISOString(),
-                updated_at: new Date().toISOString(),
+              ...newEvent,
+              target_audience: ['admin', 'missionario', 'recantiano'],
+              created_at: new Date().toISOString(),
+              updated_at: new Date().toISOString(),
             };
 
             const docRef = await firestore.collection('events').add(eventWithDefaults);
@@ -541,7 +577,10 @@ export class GoogleCalendarService {
       console.log('✅ [syncFromGoogleCalendar] Last sync atualizado');
     } catch (error) {
       console.error('❌ [syncFromGoogleCalendar] Erro exception:', error);
-      console.error('❌ [syncFromGoogleCalendar] Stack:', error instanceof Error ? error.stack : '');
+      console.error(
+        '❌ [syncFromGoogleCalendar] Stack:',
+        error instanceof Error ? error.stack : '',
+      );
       result.success = false;
       result.errors.push(`Sync failed: ${error instanceof Error ? error.message : 'Unknown'}`);
     }
@@ -553,10 +592,7 @@ export class GoogleCalendarService {
   /**
    * Create event in Google Calendar
    */
-  async createEventInGoogle(
-    event: Event,
-    config: GoogleCalendarConfig
-  ): Promise<string> {
+  async createEventInGoogle(event: Event, config: GoogleCalendarConfig): Promise<string> {
     console.log('🔄 [GoogleCalendarService] createEventInGoogle iniciado');
     console.log('   - Evento:', event.title);
     console.log('   - Calendar ID:', config.calendarId);
@@ -569,25 +605,26 @@ export class GoogleCalendarService {
       summary: googleEvent.summary,
       start: googleEvent.start,
       end: googleEvent.end,
-      location: googleEvent.location
+      location: googleEvent.location,
     });
 
     try {
       const response = await this.calendar.events.insert({
         calendarId: config.calendarId,
-        requestBody: googleEvent as any,
+        requestBody: googleEvent as calendar_v3.Schema$Event,
       });
 
       console.log('✅ [GoogleCalendarService] Evento criado com sucesso:', response.data.id);
       return response.data.id!;
-    } catch (error: any) {
+    } catch (error: unknown) {
+      const err = extractGoogleError(error);
       console.error('❌ [GoogleCalendarService] Erro ao criar evento:', error);
-      console.error('❌ [GoogleCalendarService] Error code:', error.code);
-      console.error('❌ [GoogleCalendarService] Error message:', error.message);
+      console.error('❌ [GoogleCalendarService] Error code:', err.code);
+      console.error('❌ [GoogleCalendarService] Error message:', err.message);
 
-      if (error.response) {
-        console.error('❌ [GoogleCalendarService] Response status:', error.response.status);
-        console.error('❌ [GoogleCalendarService] Response data:', error.response.data);
+      if (err.response) {
+        console.error('❌ [GoogleCalendarService] Response status:', err.response.status);
+        console.error('❌ [GoogleCalendarService] Response data:', err.response.data);
       }
 
       throw error;
@@ -597,10 +634,7 @@ export class GoogleCalendarService {
   /**
    * Update event in Google Calendar
    */
-  async updateEventInGoogle(
-    event: Event,
-    config: GoogleCalendarConfig
-  ): Promise<void> {
+  async updateEventInGoogle(event: Event, config: GoogleCalendarConfig): Promise<void> {
     console.log('✏️ [updateEventInGoogle] Iniciando atualização...');
     console.log('   - Event ID:', event.id);
     console.log('   - Google Calendar ID:', event.google_calendar_id);
@@ -619,25 +653,26 @@ export class GoogleCalendarService {
       summary: googleEvent.summary,
       start: googleEvent.start,
       end: googleEvent.end,
-      extendedProperties: googleEvent.extendedProperties
+      extendedProperties: googleEvent.extendedProperties,
     });
 
     try {
       await this.calendar.events.update({
         calendarId: config.calendarId,
         eventId: event.google_calendar_id,
-        requestBody: googleEvent as any,
+        requestBody: googleEvent as calendar_v3.Schema$Event,
       });
 
       console.log('✅ [updateEventInGoogle] Evento atualizado com sucesso no Google');
-    } catch (error: any) {
+    } catch (error: unknown) {
+      const err = extractGoogleError(error);
       console.error('❌ [updateEventInGoogle] Erro ao atualizar evento:', error);
-      console.error('❌ [updateEventInGoogle] Error code:', error.code);
-      console.error('❌ [updateEventInGoogle] Error message:', error.message);
+      console.error('❌ [updateEventInGoogle] Error code:', err.code);
+      console.error('❌ [updateEventInGoogle] Error message:', err.message);
 
-      if (error.response) {
-        console.error('❌ [updateEventInGoogle] Response status:', error.response.status);
-        console.error('❌ [updateEventInGoogle] Response data:', error.response.data);
+      if (err.response) {
+        console.error('❌ [updateEventInGoogle] Response status:', err.response.status);
+        console.error('❌ [updateEventInGoogle] Response data:', err.response.data);
       }
 
       throw error;
@@ -649,7 +684,7 @@ export class GoogleCalendarService {
    */
   async deleteEventFromGoogle(
     googleCalendarId: string,
-    config: GoogleCalendarConfig
+    config: GoogleCalendarConfig,
   ): Promise<void> {
     this.setCredentials(config.tokens);
 
@@ -665,7 +700,7 @@ export class GoogleCalendarService {
   async setupWebhook(
     userId: string,
     calendarId: string,
-    tokens: GoogleCalendarTokens
+    tokens: GoogleCalendarTokens,
   ): Promise<{ channelId: string; resourceId: string; expiration: number }> {
     this.setCredentials(tokens);
 

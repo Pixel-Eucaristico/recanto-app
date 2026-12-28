@@ -31,7 +31,7 @@ const VideoPlugin: LessonComponent<VideoConfig> = {
         <input
           className="input input-bordered input-sm"
           value={config.url}
-          onChange={e => onChange({ config: { url: e.target.value } as Partial<VideoConfig> })}
+          onChange={(e) => onChange({ config: { url: e.target.value } as Partial<VideoConfig> })}
           placeholder="https://..."
         />
       </label>
@@ -43,7 +43,11 @@ const VideoPlugin: LessonComponent<VideoConfig> = {
           max={100}
           className="input input-bordered input-sm w-32"
           value={config.min_watch_percent ?? 80}
-          onChange={e => onChange({ config: { min_watch_percent: Number(e.target.value) || 0 } as Partial<VideoConfig> })}
+          onChange={(e) =>
+            onChange({
+              config: { min_watch_percent: Number(e.target.value) || 0 } as Partial<VideoConfig>,
+            })
+          }
         />
       </label>
       <label className="cursor-pointer flex items-center gap-2">
@@ -51,7 +55,7 @@ const VideoPlugin: LessonComponent<VideoConfig> = {
           type="checkbox"
           className="checkbox checkbox-sm"
           checked={required}
-          onChange={e => onChange({ required: e.target.checked })}
+          onChange={(e) => onChange({ required: e.target.checked })}
         />
         <span className="text-sm">Obrigatório</span>
       </label>
@@ -60,14 +64,14 @@ const VideoPlugin: LessonComponent<VideoConfig> = {
 
   PlayerComponent: ({ config }) => (
     <div className="alert alert-info text-sm">
-      <span>Player do vídeo (delegado ao componente VideoPlayer existente). URL: {config.url || '—'}</span>
+      <span>
+        Player do vídeo (delegado ao componente VideoPlayer existente). URL: {config.url || '—'}
+      </span>
     </div>
   ),
 
   ChecklistRowComponent: ({ config }) => (
-    <div className="text-sm">
-      Vídeo · meta {config.min_watch_percent ?? 80}%
-    </div>
+    <div className="text-sm">Vídeo · meta {config.min_watch_percent ?? 80}%</div>
   ),
 
   async isCompleted(config, ctx) {
@@ -94,15 +98,18 @@ const VideoPlugin: LessonComponent<VideoConfig> = {
       module_id: ctx.moduleId,
       track_id: ctx.trackId,
       started_at: event.started_at,
-      seconds_watched: Number((event.data as any)?.seconds_watched ?? 0),
-      max_position_seconds: Number((event.data as any)?.max_position_seconds ?? 0),
+      seconds_watched: Number(event.data?.seconds_watched ?? 0),
+      max_position_seconds: Number(event.data?.max_position_seconds ?? 0),
       is_rewatch: isRewatch,
     });
   },
 
   async listSessions(_config, ctx) {
-    const sessions = await videoWatchSessionRepository.findByUserAndLesson(ctx.userId, ctx.lessonId);
-    return sessions.map(s => ({
+    const sessions = await videoWatchSessionRepository.findByUserAndLesson(
+      ctx.userId,
+      ctx.lessonId,
+    );
+    return sessions.map((s) => ({
       id: s.id,
       user_id: s.user_id,
       started_at: s.started_at,

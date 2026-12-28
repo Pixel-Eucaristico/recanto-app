@@ -17,20 +17,20 @@ class PermissionsConfigService extends BaseFirebaseService<PermissionsConfig> {
 
   /**
    * Sobrescreve o método de update usando setDoc com merge=true.
-   * Isso previne o erro de 'not found' quando o admin salva um grupo 
+   * Isso previne o erro de 'not found' quando o admin salva um grupo
    * default pela primeira vez no Firestore.
    */
   async update(id: string, data: Partial<PermissionsConfig>): Promise<PermissionsConfig | null> {
     try {
       const docRef = doc(firestore, this.collectionName, id);
-      const updateData: any = {
+      const updateData: Record<string, unknown> = {
         ...data,
-        updated_at: new Date().toISOString()
+        updated_at: new Date().toISOString(),
       };
-      
+
       // Remover propriedades undefined
       Object.keys(updateData).forEach(
-        key => updateData[key] === undefined && delete updateData[key]
+        (key) => updateData[key] === undefined && delete updateData[key],
       );
 
       await setDoc(docRef, updateData, { merge: true });
@@ -47,7 +47,7 @@ class PermissionsConfigService extends BaseFirebaseService<PermissionsConfig> {
   async getAllAsMap(): Promise<Record<string, string[]>> {
     const configs = await this.list();
     const map: Record<string, string[]> = {};
-    configs.forEach(c => {
+    configs.forEach((c) => {
       map[c.id] = c.features;
     });
     return map;

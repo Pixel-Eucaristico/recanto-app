@@ -3,11 +3,20 @@
 import { useState } from 'react';
 import { Plus, Trash2, GripVertical, ChevronDown, ChevronRight } from 'lucide-react';
 import {
-  DndContext, closestCenter, KeyboardSensor, PointerSensor, TouchSensor,
-  useSensor, useSensors, DragEndEvent,
+  DndContext,
+  closestCenter,
+  KeyboardSensor,
+  PointerSensor,
+  TouchSensor,
+  useSensor,
+  useSensors,
+  DragEndEvent,
 } from '@dnd-kit/core';
 import {
-  arrayMove, SortableContext, sortableKeyboardCoordinates, useSortable,
+  arrayMove,
+  SortableContext,
+  sortableKeyboardCoordinates,
+  useSortable,
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
@@ -52,25 +61,37 @@ export function LessonComponentsEditor({ value, onChange }: Props) {
     setExpandedId(inst.id);
   }
 
-  function updateInstance(id: string, patch: { config?: any; required?: boolean }) {
-    onChange(value.map(c => {
-      if (c.id !== id) return c;
-      const next = { ...c };
-      if (patch.config !== undefined) next.config = { ...(c.config as any), ...patch.config };
-      if (patch.required !== undefined) next.required = patch.required;
-      return next;
-    }));
+  function updateInstance(id: string, patch: { config?: unknown; required?: boolean }) {
+    onChange(
+      value.map((c) => {
+        if (c.id !== id) return c;
+        const next = { ...c };
+        if (
+          patch.config !== undefined &&
+          typeof patch.config === 'object' &&
+          patch.config !== null
+        ) {
+          const currentConfig =
+            typeof c.config === 'object' && c.config !== null
+              ? (c.config as Record<string, unknown>)
+              : {};
+          next.config = { ...currentConfig, ...(patch.config as Record<string, unknown>) };
+        }
+        if (patch.required !== undefined) next.required = patch.required;
+        return next;
+      }),
+    );
   }
 
   function removeInstance(id: string) {
-    onChange(value.filter(c => c.id !== id).map((c, i) => ({ ...c, order: i })));
+    onChange(value.filter((c) => c.id !== id).map((c, i) => ({ ...c, order: i })));
   }
 
   function handleDragEnd(e: DragEndEvent) {
     const { active, over } = e;
     if (!over || active.id === over.id) return;
-    const oldIdx = value.findIndex(c => c.id === active.id);
-    const newIdx = value.findIndex(c => c.id === over.id);
+    const oldIdx = value.findIndex((c) => c.id === active.id);
+    const newIdx = value.findIndex((c) => c.id === over.id);
     if (oldIdx < 0 || newIdx < 0) return;
     const moved = arrayMove(value, oldIdx, newIdx).map((c, i) => ({ ...c, order: i }));
     onChange(moved);
@@ -80,8 +101,9 @@ export function LessonComponentsEditor({ value, onChange }: Props) {
     <div className="space-y-2">
       <div className="flex items-center justify-between gap-2">
         <p className="text-xs text-base-content/60">
-          Plugins de aula — sistema novo (substitui flags <code className="text-[11px]">requires_*</code>).
-          Quando definido aqui, sobrepõe o reconciler legado.
+          Plugins de aula — sistema novo (substitui flags{' '}
+          <code className="text-[11px]">requires_*</code>). Quando definido aqui, sobrepõe o
+          reconciler legado.
         </p>
         <button
           type="button"
@@ -94,19 +116,22 @@ export function LessonComponentsEditor({ value, onChange }: Props) {
 
       {value.length === 0 ? (
         <div className="alert text-xs">
-          <span>Nenhum componente — aula segue usando flags antigos. Clique &quot;Adicionar&quot; pra migrar.</span>
+          <span>
+            Nenhum componente — aula segue usando flags antigos. Clique &quot;Adicionar&quot; pra
+            migrar.
+          </span>
         </div>
       ) : (
         <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
-          <SortableContext items={value.map(c => c.id)} strategy={verticalListSortingStrategy}>
+          <SortableContext items={value.map((c) => c.id)} strategy={verticalListSortingStrategy}>
             <ul className="space-y-2">
-              {value.map(inst => (
+              {value.map((inst) => (
                 <SortableInstance
                   key={inst.id}
                   inst={inst}
                   expanded={expandedId === inst.id}
-                  onToggle={() => setExpandedId(prev => prev === inst.id ? null : inst.id)}
-                  onChange={patch => updateInstance(inst.id, patch)}
+                  onToggle={() => setExpandedId((prev) => (prev === inst.id ? null : inst.id))}
+                  onChange={(patch) => updateInstance(inst.id, patch)}
                   onRemove={() => removeInstance(inst.id)}
                 />
               ))}
@@ -120,7 +145,7 @@ export function LessonComponentsEditor({ value, onChange }: Props) {
           <div className="modal-box max-w-md">
             <h3 className="font-bold text-base mb-2">Adicionar componente</h3>
             <ul className="space-y-1 max-h-96 overflow-y-auto">
-              {catalog.map(p => {
+              {catalog.map((p) => {
                 const Icon = p.icon;
                 return (
                   <li key={p.kind}>
@@ -138,7 +163,13 @@ export function LessonComponentsEditor({ value, onChange }: Props) {
               })}
             </ul>
             <div className="modal-action">
-              <button type="button" className="btn btn-ghost btn-sm" onClick={() => setPickerOpen(false)}>Cancelar</button>
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm"
+                onClick={() => setPickerOpen(false)}
+              >
+                Cancelar
+              </button>
             </div>
           </div>
           <div className="modal-backdrop" onClick={() => setPickerOpen(false)} />
@@ -152,13 +183,19 @@ interface SortableInstanceProps {
   inst: LessonComponentInstance;
   expanded: boolean;
   onToggle: () => void;
-  onChange: (patch: { config?: any; required?: boolean }) => void;
+  onChange: (patch: { config?: unknown; required?: boolean }) => void;
   onRemove: () => void;
 }
 
 function SortableInstance({ inst, expanded, onToggle, onChange, onRemove }: SortableInstanceProps) {
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: inst.id });
-  const style = { transform: CSS.Transform.toString(transform), transition, opacity: isDragging ? 0.6 : 1 };
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+    id: inst.id,
+  });
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    opacity: isDragging ? 0.6 : 1,
+  };
 
   const plugin = getLessonComponent(inst.kind);
   if (!plugin) {
@@ -166,7 +203,9 @@ function SortableInstance({ inst, expanded, onToggle, onChange, onRemove }: Sort
       <li ref={setNodeRef} style={style} className="card bg-base-100 border border-error">
         <div className="card-body p-2 flex-row items-center gap-2">
           <span className="text-xs text-error">Plugin &quot;{inst.kind}&quot; não registrado</span>
-          <button className="btn btn-ghost btn-xs ml-auto" onClick={onRemove}><Trash2 className="w-3.5 h-3.5" /></button>
+          <button className="btn btn-ghost btn-xs ml-auto" onClick={onRemove}>
+            <Trash2 className="w-3.5 h-3.5" />
+          </button>
         </div>
       </li>
     );
@@ -190,11 +229,7 @@ function SortableInstance({ inst, expanded, onToggle, onChange, onRemove }: Sort
             <GripVertical className="w-4 h-4" />
           </button>
           <Icon className="w-4 h-4 text-primary shrink-0" />
-          <button
-            type="button"
-            className="flex-1 min-w-0 text-left"
-            onClick={onToggle}
-          >
+          <button type="button" className="flex-1 min-w-0 text-left" onClick={onToggle}>
             <p className="text-sm font-semibold truncate">{plugin.label}</p>
             {summary.description && (
               <p className="text-[11px] text-base-content/60 truncate">{summary.description}</p>
@@ -212,9 +247,9 @@ function SortableInstance({ inst, expanded, onToggle, onChange, onRemove }: Sort
         {expanded && (
           <div className="border-t border-base-300 pt-2">
             <Editor
-              config={inst.config as any}
+              config={inst.config}
               required={inst.required}
-              onChange={patch => onChange(patch as any)}
+              onChange={(patch) => onChange(patch)}
             />
           </div>
         )}

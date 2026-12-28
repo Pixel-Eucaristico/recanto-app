@@ -15,7 +15,7 @@ import {
   Timestamp,
   QueryConstraint,
   DocumentData,
-  Unsubscribe
+  Unsubscribe,
 } from 'firebase/firestore';
 import { firestore } from '@/domains/auth/services/firebaseClient';
 
@@ -122,9 +122,7 @@ export class BaseFirestoreService<T extends DocumentData> {
 
       const querySnapshot = await getDocs(q);
 
-      return querySnapshot.docs.map(doc =>
-        this.convertTimestamp(doc.data()) as T
-      );
+      return querySnapshot.docs.map((doc) => this.convertTimestamp(doc.data()) as T);
     } catch (error) {
       console.error(`Error listing ${this.collectionName}:`, error);
       return [];
@@ -168,16 +166,18 @@ export class BaseFirestoreService<T extends DocumentData> {
   /**
    * Query por campo específico
    */
-  async queryByField(field: string, operator: '==' | '!=' | '<' | '<=' | '>' | '>=', value: any): Promise<T[]> {
+  async queryByField(
+    field: string,
+    operator: '==' | '!=' | '<' | '<=' | '>' | '>=',
+    value: unknown,
+  ): Promise<T[]> {
     try {
       const collectionRef = collection(firestore, this.collectionName);
       const q = query(collectionRef, where(field, operator, value));
 
       const querySnapshot = await getDocs(q);
 
-      return querySnapshot.docs.map(doc =>
-        this.convertTimestamp(doc.data()) as T
-      );
+      return querySnapshot.docs.map((doc) => this.convertTimestamp(doc.data()) as T);
     } catch (error) {
       console.error(`Error querying ${this.collectionName} by ${field}:`, error);
       return [];
@@ -189,17 +189,21 @@ export class BaseFirestoreService<T extends DocumentData> {
    * IMPOSSÍVEL no Realtime Database! 🚀
    */
   async complexQuery(
-    filters: Array<{ field: string; operator: '==' | '!=' | '<' | '<=' | '>' | '>='; value: any }>,
+    filters: Array<{
+      field: string;
+      operator: '==' | '!=' | '<' | '<=' | '>' | '>=';
+      value: unknown;
+    }>,
     orderByField?: string,
     orderDirection: 'asc' | 'desc' = 'asc',
-    limitCount?: number
+    limitCount?: number,
   ): Promise<T[]> {
     try {
       const collectionRef = collection(firestore, this.collectionName);
       const constraints: QueryConstraint[] = [];
 
       // Adicionar filtros
-      filters.forEach(filter => {
+      filters.forEach((filter) => {
         constraints.push(where(filter.field, filter.operator, filter.value));
       });
 
@@ -216,9 +220,7 @@ export class BaseFirestoreService<T extends DocumentData> {
       const q = query(collectionRef, ...constraints);
       const querySnapshot = await getDocs(q);
 
-      return querySnapshot.docs.map(doc =>
-        this.convertTimestamp(doc.data()) as T
-      );
+      return querySnapshot.docs.map((doc) => this.convertTimestamp(doc.data()) as T);
     } catch (error) {
       console.error(`Error complex query ${this.collectionName}:`, error);
       return [];
@@ -232,9 +234,7 @@ export class BaseFirestoreService<T extends DocumentData> {
     const collectionRef = collection(firestore, this.collectionName);
 
     return onSnapshot(collectionRef, (snapshot) => {
-      const data = snapshot.docs.map(doc =>
-        this.convertTimestamp(doc.data()) as T
-      );
+      const data = snapshot.docs.map((doc) => this.convertTimestamp(doc.data()) as T);
       callback(data);
     });
   }
@@ -260,7 +260,7 @@ export class BaseFirestoreService<T extends DocumentData> {
   private convertTimestamp(data: DocumentData): DocumentData {
     const converted = { ...data };
 
-    Object.keys(converted).forEach(key => {
+    Object.keys(converted).forEach((key) => {
       if (converted[key] instanceof Timestamp) {
         converted[key] = converted[key].toDate().toISOString();
       }

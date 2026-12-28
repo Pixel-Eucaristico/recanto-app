@@ -1,16 +1,16 @@
-"use client";
+'use client';
 
-import { useAuth } from "../contexts/AuthContext";
-import { appRoutes } from "@/_config/routes_app";
-import { Heart, LogOut, UserPen, PanelLeftClose } from "lucide-react";
-import { useMemo } from "react";
+import { useAuth } from '../contexts/AuthContext';
+import { appRoutes } from '@/_config/routes_app';
+import { Heart, LogOut, UserPen, PanelLeftClose } from 'lucide-react';
+import { useMemo } from 'react';
 import {
   SidebarMenuItem,
   SidebarFooter,
   SidebarQuote,
   SidebarMenu,
-  SidebarThemeToggle
-} from "@/components/ui/sidebar";
+  SidebarThemeToggle,
+} from '@/components/ui/sidebar';
 
 /**
  * Sidebar Component
@@ -31,7 +31,7 @@ export default function Sidebar() {
       }
       // Fallback: verifica role (para rotas sem requiredFeature)
       if (route.roles.includes(null)) return true;
-      return route.roles.includes((user?.role || null) as any);
+      return route.roles.includes(user?.role ?? null);
     });
   }, [user, can]);
 
@@ -45,10 +45,7 @@ export default function Sidebar() {
 
       {/* Footer */}
       <SidebarFooter>
-        <SidebarQuote
-          quote="Tende compaixão uns dos outros."
-          author="- Mt 18:33"
-        />
+        <SidebarQuote quote="Tende compaixão uns dos outros." author="- Mt 18:33" />
         <SidebarMenu>
           <SidebarThemeToggle />
           <SidebarMenuItem
@@ -57,19 +54,14 @@ export default function Sidebar() {
             href="/app/dashboard/profile"
             tooltip="Editar perfil"
           />
-          <SidebarMenuItem
-            icon={LogOut}
-            label="Sair"
-            onClick={logout}
-            tooltip="Sair"
-          />
+          <SidebarMenuItem icon={LogOut} label="Sair" onClick={logout} tooltip="Sair" />
         </SidebarMenu>
       </SidebarFooter>
     </div>
   );
 }
 
-import Link from "next/link";
+import Link from 'next/link';
 
 /**
  * SidebarHeader Component
@@ -78,8 +70,8 @@ import Link from "next/link";
  */
 function SidebarHeader() {
   return (
-    <Link 
-      href="/" 
+    <Link
+      href="/"
       className="flex items-center gap-3 p-4 w-full border-b border-base-300 hover:bg-base-300 transition-colors"
     >
       <img src="/logo.svg" alt="Recanto Logo" className="w-8 h-8 shrink-0 object-contain" />
@@ -112,12 +104,7 @@ function NavigationMenu({ routes }: NavigationMenuProps) {
 
       {/* Route items */}
       {routes.map((route) => (
-        <SidebarMenuItem
-          key={route.name}
-          icon={route.icon}
-          label={route.name}
-          href={route.href}
-        />
+        <SidebarMenuItem key={route.name} icon={route.icon} label={route.name} href={route.href} />
       ))}
     </ul>
   );

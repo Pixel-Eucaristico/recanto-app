@@ -7,10 +7,10 @@ import {
   FEATURES_INFO,
   FEATURE_CATEGORIES,
   getFeaturesByCategory,
-  getFeatureInfo
+  getFeatureInfo,
 } from '@/config/permissions';
 import { permissionsConfigService, PermissionsConfig } from '@/entities/PermissionsConfig';
-import { useToast } from "@/components/ui/use-toast";
+import { useToast } from '@/components/ui/use-toast';
 
 // Nomes amigáveis padrão para roles conhecidas
 const DEFAULT_ROLE_DISPLAY_NAMES: Record<string, string> = {
@@ -44,7 +44,7 @@ export default function RolesTab() {
       const data = await permissionsConfigService.list();
 
       // Identifica roles padrão que faltam no banco de dados
-      const existingIds = new Set(data.map(r => r.id));
+      const existingIds = new Set(data.map((r) => r.id));
       const missingRoles = Object.entries(DEFAULT_ROLE_PERMISSIONS)
         .filter(([roleId]) => !existingIds.has(roleId))
         .map(([role, features]) => ({
@@ -55,28 +55,34 @@ export default function RolesTab() {
 
       // Combina os existentes (adicionando display_name se faltar) com os faltantes
       const combinedRoles = [
-        ...data.map(r => ({
+        ...data.map((r) => ({
           ...r,
-          display_name: r.display_name || DEFAULT_ROLE_DISPLAY_NAMES[r.id] || r.id
+          display_name: r.display_name || DEFAULT_ROLE_DISPLAY_NAMES[r.id] || r.id,
         })),
-        ...missingRoles
+        ...missingRoles,
       ];
 
       setRoles(combinedRoles);
 
       // Auto-seed: Salva no Firestore as roles padrão que estavam faltando
       if (missingRoles.length > 0) {
-        console.log(`Auto-initializing ${missingRoles.length} missing default roles in Firestore...`);
-        Promise.all(missingRoles.map(r => 
-          permissionsConfigService.update(r.id, {
-            features: r.features,
-            display_name: r.display_name
-          }).catch(e => console.error(`Failed to auto-seed role ${r.id}:`, e))
-        )).then(() => console.log("Auto-seed complete."));
+        console.log(
+          `Auto-initializing ${missingRoles.length} missing default roles in Firestore...`,
+        );
+        Promise.all(
+          missingRoles.map((r) =>
+            permissionsConfigService
+              .update(r.id, {
+                features: r.features,
+                display_name: r.display_name,
+              })
+              .catch((e) => console.error(`Failed to auto-seed role ${r.id}:`, e)),
+          ),
+        ).then(() => console.log('Auto-seed complete.'));
       }
     } catch (error) {
       console.error(error);
-      toast({ title: "Erro", description: "Falha ao carregar grupos.", variant: "destructive" });
+      toast({ title: 'Erro', description: 'Falha ao carregar grupos.', variant: 'destructive' });
     } finally {
       setIsLoading(false);
     }
@@ -88,45 +94,58 @@ export default function RolesTab() {
       await permissionsConfigService.update(role.id, {
         features: role.features,
         display_name: role.display_name,
-        updated_at: new Date().toISOString()
+        updated_at: new Date().toISOString(),
       });
-      toast({ title: "Salvo!", description: `Permissões de "${role.display_name || role.id}" atualizadas.` });
+      toast({
+        title: 'Salvo!',
+        description: `Permissões de "${role.display_name || role.id}" atualizadas.`,
+      });
     } catch (error) {
-      toast({ title: "Erro", description: "Falha ao salvar.", variant: "destructive" });
+      toast({ title: 'Erro', description: 'Falha ao salvar.', variant: 'destructive' });
     } finally {
       setIsSaving(false);
     }
   };
 
   const toggleFeature = (roleId: string, feature: string) => {
-    setRoles(prev => prev.map(r => {
-      if (r.id === roleId) {
-        const has = r.features.includes(feature);
-        return {
-          ...r,
-          features: has ? r.features.filter(f => f !== feature) : [...r.features, feature]
-        };
-      }
-      return r;
-    }));
+    setRoles((prev) =>
+      prev.map((r) => {
+        if (r.id === roleId) {
+          const has = r.features.includes(feature);
+          return {
+            ...r,
+            features: has ? r.features.filter((f) => f !== feature) : [...r.features, feature],
+          };
+        }
+        return r;
+      }),
+    );
   };
 
   const updateDisplayName = (roleId: string, displayName: string) => {
-    setRoles(prev => prev.map(r =>
-      r.id === roleId ? { ...r, display_name: displayName } : r
-    ));
+    setRoles((prev) =>
+      prev.map((r) => (r.id === roleId ? { ...r, display_name: displayName } : r)),
+    );
   };
 
   const addNewRole = async () => {
     if (!newRoleId || !newRoleDisplayName) {
-      toast({ title: "Atenção", description: "Preencha todos os campos.", variant: "destructive" });
+      toast({ title: 'Atenção', description: 'Preencha todos os campos.', variant: 'destructive' });
       return;
     }
 
-    const cleanId = newRoleId.toLowerCase().trim().replace(/\s+/g, '_').replace(/[^a-z0-9_]/g, '');
+    const cleanId = newRoleId
+      .toLowerCase()
+      .trim()
+      .replace(/\s+/g, '_')
+      .replace(/[^a-z0-9_]/g, '');
 
-    if (roles.find(r => r.id === cleanId)) {
-      toast({ title: "Erro", description: "Já existe um grupo com este identificador.", variant: "destructive" });
+    if (roles.find((r) => r.id === cleanId)) {
+      toast({
+        title: 'Erro',
+        description: 'Já existe um grupo com este identificador.',
+        variant: 'destructive',
+      });
       return;
     }
 
@@ -134,27 +153,32 @@ export default function RolesTab() {
       const newRole: PermissionsConfig = {
         id: cleanId,
         display_name: newRoleDisplayName.trim(),
-        features: []
+        features: [],
       };
-      await permissionsConfigService.create(newRole as any);
+      await permissionsConfigService.create(newRole);
       setRoles([...roles, newRole]);
       setNewRoleId('');
       setNewRoleDisplayName('');
       setShowNewRoleModal(false);
-      toast({ title: "Criado!", description: `Grupo "${newRoleDisplayName}" criado com sucesso.` });
+      toast({ title: 'Criado!', description: `Grupo "${newRoleDisplayName}" criado com sucesso.` });
     } catch (error) {
-      toast({ title: "Erro", description: "Falha ao criar grupo.", variant: "destructive" });
+      toast({ title: 'Erro', description: 'Falha ao criar grupo.', variant: 'destructive' });
     }
   };
 
   const deleteRole = async (id: string, displayName?: string) => {
-    if (!confirm(`Tem certeza que deseja excluir o grupo "${displayName || id}"?\n\nIsso pode afetar usuários que possuem este papel.`)) return;
+    if (
+      !confirm(
+        `Tem certeza que deseja excluir o grupo "${displayName || id}"?\n\nIsso pode afetar usuários que possuem este papel.`,
+      )
+    )
+      return;
     try {
       await permissionsConfigService.delete(id);
-      setRoles(roles.filter(r => r.id !== id));
-      toast({ title: "Removido!", description: "Grupo excluído com sucesso." });
+      setRoles(roles.filter((r) => r.id !== id));
+      toast({ title: 'Removido!', description: 'Grupo excluído com sucesso.' });
     } catch (error) {
-      toast({ title: "Erro", description: "Falha ao remover.", variant: "destructive" });
+      toast({ title: 'Erro', description: 'Falha ao remover.', variant: 'destructive' });
     }
   };
 
@@ -165,17 +189,26 @@ export default function RolesTab() {
     return `${features.length} ${features.length === 1 ? 'perm.' : 'perms.'}`;
   };
 
-  const filteredFeaturesByCategory = Object.entries(featuresByCategory).reduce((acc, [catId, features]) => {
-    const filtered = features.filter(f =>
-      f.label.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      f.id.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      f.description.toLowerCase().includes(searchTerm.toLowerCase())
-    );
-    if (filtered.length > 0) acc[catId] = filtered;
-    return acc;
-  }, {} as Record<string, typeof FEATURES_INFO>);
+  const filteredFeaturesByCategory = Object.entries(featuresByCategory).reduce(
+    (acc, [catId, features]) => {
+      const filtered = features.filter(
+        (f) =>
+          f.label.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          f.id.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          f.description.toLowerCase().includes(searchTerm.toLowerCase()),
+      );
+      if (filtered.length > 0) acc[catId] = filtered;
+      return acc;
+    },
+    {} as Record<string, typeof FEATURES_INFO>,
+  );
 
-  if (isLoading) return <div className="flex justify-center p-12"><span className="loading loading-spinner text-primary"></span></div>;
+  if (isLoading)
+    return (
+      <div className="flex justify-center p-12">
+        <span className="loading loading-spinner text-primary"></span>
+      </div>
+    );
 
   return (
     <div className="space-y-6">
@@ -252,7 +285,10 @@ export default function RolesTab() {
               </button>
             </div>
           </div>
-          <div className="modal-backdrop bg-base-300/50" onClick={() => setShowNewRoleModal(false)} />
+          <div
+            className="modal-backdrop bg-base-300/50"
+            onClick={() => setShowNewRoleModal(false)}
+          />
         </div>
       )}
 
@@ -268,11 +304,11 @@ export default function RolesTab() {
                     <span className="font-bold text-base-content">
                       {role.display_name || DEFAULT_ROLE_DISPLAY_NAMES[role.id] || role.id}
                     </span>
-                    <span className="text-xs text-base-content/50 font-mono">
-                      {role.id}
-                    </span>
+                    <span className="text-xs text-base-content/50 font-mono">{role.id}</span>
                   </div>
-                  <span className={`badge ${role.features.includes('*') ? 'badge-error' : 'badge-primary'} badge-sm`}>
+                  <span
+                    className={`badge ${role.features.includes('*') ? 'badge-error' : 'badge-primary'} badge-sm`}
+                  >
                     {countActiveFeatures(role.features)}
                   </span>
                 </div>
@@ -283,7 +319,9 @@ export default function RolesTab() {
                 <div className="flex flex-col md:flex-row gap-4 mb-6">
                   <div className="flex-1">
                     <label className="label py-1">
-                      <span className="label-text-xs font-bold opacity-50 uppercase">Nome de Exibição</span>
+                      <span className="label-text-xs font-bold opacity-50 uppercase">
+                        Nome de Exibição
+                      </span>
                     </label>
                     <input
                       type="text"
@@ -295,7 +333,9 @@ export default function RolesTab() {
                   </div>
                   <div className="flex-1">
                     <label className="label py-1">
-                      <span className="label-text-xs font-bold opacity-50 uppercase">Filtrar Permissões</span>
+                      <span className="label-text-xs font-bold opacity-50 uppercase">
+                        Filtrar Permissões
+                      </span>
                     </label>
                     <div className="relative">
                       <input
@@ -305,7 +345,7 @@ export default function RolesTab() {
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
                       />
-                      <X 
+                      <X
                         className={`absolute right-2 top-2 w-3.5 h-3.5 opacity-30 cursor-pointer hover:opacity-100 ${!searchTerm && 'hidden'}`}
                         onClick={() => setSearchTerm('')}
                       />
@@ -321,19 +361,30 @@ export default function RolesTab() {
                     if (categoryFeatures.length === 0) return null;
 
                     const CategoryIcon = category.icon;
-                    const activeCount = categoryFeatures.filter(f => role.features.includes(f.id)).length;
+                    const activeCount = categoryFeatures.filter((f) =>
+                      role.features.includes(f.id),
+                    ).length;
 
                     return (
-                      <div key={categoryId} className="border-t border-base-300/50 pt-3 first:border-0 first:pt-0">
-                        <div className="h-7 flex items-center mb-1"> {/* Wrapper para evitar sobreposição */}
+                      <div
+                        key={categoryId}
+                        className="border-t border-base-300/50 pt-3 first:border-0 first:pt-0"
+                      >
+                        <div className="h-7 flex items-center mb-1">
+                          {' '}
+                          {/* Wrapper para evitar sobreposição */}
                           <div className="flex items-center gap-1.5 px-2 py-0.5 select-none w-fit border-r-2 border-base-300 -rotate-180 origin-center bg-base-200/50 rounded-r-sm">
-                            <CategoryIcon className={`w-3 h-3 text-${category.color} opacity-60 rotate-180`} />
-                            <span className="text-[10px] font-bold uppercase tracking-tight opacity-40 rotate-180">{category.label}</span>
+                            <CategoryIcon
+                              className={`w-3 h-3 text-${category.color} opacity-60 rotate-180`}
+                            />
+                            <span className="text-[10px] font-bold uppercase tracking-tight opacity-40 rotate-180">
+                              {category.label}
+                            </span>
                           </div>
                         </div>
 
                         <div className="space-y-1">
-                          {categoryFeatures.map(feature => {
+                          {categoryFeatures.map((feature) => {
                             const isActive = role.features.includes(feature.id);
                             const isFullAccess = role.features.includes('*') && feature.id !== '*';
 
@@ -346,7 +397,9 @@ export default function RolesTab() {
                                 `}
                               >
                                 <div className="flex flex-col min-w-0 pr-4">
-                                  <span className={`text-xs font-medium leading-none ${isActive ? 'text-primary' : 'text-base-content/80'}`}>
+                                  <span
+                                    className={`text-xs font-medium leading-none ${isActive ? 'text-primary' : 'text-base-content/80'}`}
+                                  >
                                     {feature.label}
                                   </span>
                                   <span className="text-[10px] opacity-40 truncate">
@@ -357,7 +410,10 @@ export default function RolesTab() {
                                   <input
                                     type="checkbox"
                                     className="checkbox checkbox-xs checkbox-primary"
-                                    checked={isActive || (role.features.includes('*') && feature.id !== '*')}
+                                    checked={
+                                      isActive ||
+                                      (role.features.includes('*') && feature.id !== '*')
+                                    }
                                     disabled={role.features.includes('*') && feature.id !== '*'}
                                     onChange={() => toggleFeature(role.id, feature.id)}
                                   />
@@ -372,7 +428,7 @@ export default function RolesTab() {
 
                   {Object.keys(filteredFeaturesByCategory).length === 0 && (
                     <div className="py-8 text-center opacity-30 text-xs italic">
-                      Nenhuma permissão encontrada para "{searchTerm}"
+                      Nenhuma permissão encontrada para &ldquo;{searchTerm}&rdquo;
                     </div>
                   )}
                 </div>
@@ -391,7 +447,11 @@ export default function RolesTab() {
                     className="btn btn-primary gap-2"
                     disabled={isSaving}
                   >
-                    {isSaving ? <span className="loading loading-spinner loading-xs"></span> : <Save className="w-4 h-4" />}
+                    {isSaving ? (
+                      <span className="loading loading-spinner loading-xs"></span>
+                    ) : (
+                      <Save className="w-4 h-4" />
+                    )}
                     Salvar Alterações
                   </button>
                 </div>
@@ -407,8 +467,8 @@ export default function RolesTab() {
         <div>
           <p className="font-semibold text-sm">Como funciona?</p>
           <p className="text-xs text-base-content/70">
-            Marque "Acesso Total" para dar todas as permissões a um grupo.
-            Ou selecione permissões específicas para controle mais granular.
+            Marque &ldquo;Acesso Total&rdquo; para dar todas as permissões a um grupo. Ou selecione
+            permissões específicas para controle mais granular.
           </p>
         </div>
       </div>

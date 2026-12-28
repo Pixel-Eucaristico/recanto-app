@@ -1,6 +1,14 @@
 import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { firestore } from '@/domains/auth/services/firebaseClient';
-import { MenuConfig } from '@/types/cms-types';
+import { MenuConfig, MenuItem } from '@/types/cms-types';
+
+interface RawDefaultMenuItem {
+  title: string;
+  url?: string;
+  description?: string;
+  icon?: unknown;
+  items?: RawDefaultMenuItem[];
+}
 
 /**
  * Service para gerenciar configuração do menu navbar
@@ -64,9 +72,9 @@ class MenuConfigService {
   /**
    * Remove campos undefined recursivamente
    */
-  private removeUndefinedFields(items: any[]): any[] {
-    return items.map(item => {
-      const cleaned: any = {
+  private removeUndefinedFields(items: MenuItem[]): MenuItem[] {
+    return items.map((item) => {
+      const cleaned: MenuItem = {
         id: item.id,
         title: item.title,
         url: item.url,
@@ -109,7 +117,7 @@ class MenuConfigService {
   /**
    * Criar menu inicial a partir do routes_main.ts
    */
-  async initializeFromDefault(defaultMenu: any[]): Promise<MenuConfig> {
+  async initializeFromDefault(defaultMenu: RawDefaultMenuItem[]): Promise<MenuConfig> {
     const menuConfig: Omit<MenuConfig, 'id'> = {
       items: this.convertToMenuItems(defaultMenu),
       is_published: false,
@@ -122,9 +130,9 @@ class MenuConfigService {
   /**
    * Converte estrutura do routes_main.ts para MenuConfig
    */
-  private convertToMenuItems(items: any[], parentOrder = 0): any[] {
+  private convertToMenuItems(items: RawDefaultMenuItem[], parentOrder = 0): MenuItem[] {
     return items.map((item, index) => {
-      const menuItem: any = {
+      const menuItem: MenuItem = {
         id: this.generateId(),
         title: item.title,
         url: item.url || '#',
@@ -133,7 +141,16 @@ class MenuConfigService {
 
       // Adicionar campos opcionais apenas se existirem
       if (item.description) menuItem.description = item.description;
-      if (item.icon?.name) menuItem.icon = item.icon.name;
+      const iconName =
+        item.icon &&
+        (typeof item.icon === 'object' || typeof item.icon === 'function') &&
+        'name' in item.icon &&
+        typeof (item.icon as { name?: unknown }).name === 'string'
+          ? (item.icon as { name: string }).name
+          : typeof item.icon === 'string'
+            ? item.icon
+            : undefined;
+      if (iconName) menuItem.icon = iconName;
       if (item.items && item.items.length > 0) {
         menuItem.items = this.convertToMenuItems(item.items, index);
       }

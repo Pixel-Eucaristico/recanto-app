@@ -20,7 +20,7 @@ class EventService extends BaseFirebaseService<Event> {
    */
   async getEventsByRole(role: Role): Promise<Event[]> {
     return this.queryWithFilters([
-      { field: 'target_audience', operator: 'array-contains', value: role }
+      { field: 'target_audience', operator: 'array-contains', value: role },
     ]);
   }
 
@@ -31,7 +31,7 @@ class EventService extends BaseFirebaseService<Event> {
   async getEventsByPeriod(startDate: string, endDate: string): Promise<Event[]> {
     return this.queryWithFilters([
       { field: 'start', operator: '>=', value: startDate },
-      { field: 'start', operator: '<=', value: endDate }
+      { field: 'start', operator: '<=', value: endDate },
     ]);
   }
 
@@ -44,17 +44,25 @@ class EventService extends BaseFirebaseService<Event> {
   async getUpcomingEvents(limit: number = 10, onlyPublic: boolean = false): Promise<Event[]> {
     const now = new Date();
     const today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).toISOString();
-    
-    const { collection, query, where, orderBy: firestoreOrderBy, limit: firestoreLimit, getDocs } = await import('firebase/firestore');
+
+    const {
+      collection,
+      query,
+      where,
+      orderBy: firestoreOrderBy,
+      limit: firestoreLimit,
+      getDocs,
+    } = await import('firebase/firestore');
+    type QueryConstraint = import('firebase/firestore').QueryConstraint;
     const { firestore } = await import('@/domains/auth/services/firebaseClient');
 
     const collectionRef = collection(firestore, 'events');
-    
+
     // Inicia constraints base
-    const constraints: any[] = [
+    const constraints: QueryConstraint[] = [
       where('start', '>=', today),
       firestoreOrderBy('start', 'asc'),
-      firestoreLimit(limit)
+      firestoreLimit(limit),
     ];
 
     // Se for apenas público, adiciona o filtro (necessita índice composto no Firestore)
@@ -65,7 +73,7 @@ class EventService extends BaseFirebaseService<Event> {
     const q = query(collectionRef, ...constraints);
 
     const snapshot = await getDocs(q);
-    return snapshot.docs.map(doc => ({ ...doc.data(), id: doc.id } as Event));
+    return snapshot.docs.map((doc) => ({ ...doc.data(), id: doc.id }) as Event);
   }
 
   /**
@@ -74,7 +82,14 @@ class EventService extends BaseFirebaseService<Event> {
    */
   async getPublicEvents(limit: number = 10): Promise<Event[]> {
     const today = new Date().toISOString();
-    const { collection, query, where, orderBy: firestoreOrderBy, limit: firestoreLimit, getDocs } = await import('firebase/firestore');
+    const {
+      collection,
+      query,
+      where,
+      orderBy: firestoreOrderBy,
+      limit: firestoreLimit,
+      getDocs,
+    } = await import('firebase/firestore');
     const { firestore } = await import('@/domains/auth/services/firebaseClient');
 
     const collectionRef = collection(firestore, 'events');
@@ -83,11 +98,11 @@ class EventService extends BaseFirebaseService<Event> {
       where('is_public', '==', true),
       where('start', '>=', today),
       firestoreOrderBy('start', 'asc'),
-      firestoreLimit(limit)
+      firestoreLimit(limit),
     );
 
     const snapshot = await getDocs(q);
-    return snapshot.docs.map(doc => ({ ...doc.data(), id: doc.id } as Event));
+    return snapshot.docs.map((doc) => ({ ...doc.data(), id: doc.id }) as Event);
   }
 
   /**
@@ -107,13 +122,14 @@ class EventService extends BaseFirebaseService<Event> {
     // Sync to Google Calendar in background (server-side only)
     if (typeof window === 'undefined') {
       try {
-        const { googleCalendarService } = await import('@/integrations/google-calendar/GoogleCalendarService');
+        const { googleCalendarService } =
+          await import('@/integrations/google-calendar/GoogleCalendarService');
         const config = await googleCalendarService.getConfig(userId);
 
         if (config && config.syncEnabled) {
           const googleEventId = await googleCalendarService.createEventInGoogle(
             createdEvent,
-            config
+            config,
           );
 
           // Update event with Google Calendar ID
@@ -143,7 +159,8 @@ class EventService extends BaseFirebaseService<Event> {
         const event = await this.get(eventId);
         if (!event || !event.google_calendar_id) return;
 
-        const { googleCalendarService } = await import('@/integrations/google-calendar/GoogleCalendarService');
+        const { googleCalendarService } =
+          await import('@/integrations/google-calendar/GoogleCalendarService');
         const config = await googleCalendarService.getConfig(userId);
 
         if (config && config.syncEnabled) {
@@ -170,14 +187,12 @@ class EventService extends BaseFirebaseService<Event> {
     // Sync to Google Calendar in background (server-side only)
     if (typeof window === 'undefined' && event?.google_calendar_id) {
       try {
-        const { googleCalendarService } = await import('@/integrations/google-calendar/GoogleCalendarService');
+        const { googleCalendarService } =
+          await import('@/integrations/google-calendar/GoogleCalendarService');
         const config = await googleCalendarService.getConfig(userId);
 
         if (config && config.syncEnabled) {
-          await googleCalendarService.deleteEventFromGoogle(
-            event.google_calendar_id,
-            config
-          );
+          await googleCalendarService.deleteEventFromGoogle(event.google_calendar_id, config);
         }
       } catch (error) {
         console.error('Failed to sync event deletion to Google Calendar:', error);

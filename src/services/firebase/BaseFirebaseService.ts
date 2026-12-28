@@ -12,25 +12,26 @@ import {
   where,
   orderBy,
   onSnapshot,
-  Query,
   DocumentData,
   QueryConstraint,
-  Timestamp
+  WhereFilterOp,
+  UpdateData,
 } from 'firebase/firestore';
 
 /**
  * Remove undefined values from an object (Firestore doesn't accept undefined)
  */
-function removeUndefinedValues<T extends Record<string, any>>(obj: T): T {
-  const result = { ...obj };
+function removeUndefinedValues<T extends Record<string, unknown>>(obj: T): T {
+  const result: Record<string, unknown> = { ...obj };
   for (const key in result) {
-    if (result[key] === undefined) {
+    const value = result[key];
+    if (value === undefined) {
       delete result[key];
-    } else if (result[key] !== null && typeof result[key] === 'object' && !Array.isArray(result[key])) {
-      result[key] = removeUndefinedValues(result[key]);
+    } else if (value !== null && typeof value === 'object' && !Array.isArray(value)) {
+      result[key] = removeUndefinedValues(value as Record<string, unknown>);
     }
   }
-  return result;
+  return result as T;
 }
 
 /**
@@ -54,10 +55,10 @@ export class BaseFirebaseService<T extends { id: string }> {
 
       const collectionRef = collection(firestore, this.collectionName);
       // Remove undefined values as Firestore doesn't accept them
-      const sanitizedData = removeUndefinedValues(data as Record<string, any>);
+      const sanitizedData = removeUndefinedValues(data as Record<string, unknown>);
       const dataWithTimestamp = {
         ...sanitizedData,
-        created_at: new Date().toISOString()
+        created_at: new Date().toISOString(),
       };
 
       console.log(`🔥 [${this.collectionName}] Chamando addDoc...`);
@@ -94,13 +95,14 @@ export class BaseFirebaseService<T extends { id: string }> {
       }
       // Documento realmente não existe
       return null;
-    } catch (error: any) {
+    } catch (error: unknown) {
       // IMPORTANTE: Propagar erro de conexão para não confundir com "não encontrado"
       console.error(`Error getting ${this.collectionName}/${id}:`, error);
 
       // Re-throw para que o chamador saiba que houve erro de conexão
       // e não assuma que o documento não existe
-      throw new Error(`Firestore offline ou erro de conexão: ${error.message}`);
+      const message = error instanceof Error ? error.message : String(error);
+      throw new Error(`Firestore offline ou erro de conexão: ${message}`);
     }
   }
 
@@ -119,7 +121,7 @@ export class BaseFirebaseService<T extends { id: string }> {
       }
 
       const snapshot = await getDocs(q);
-      return snapshot.docs.map(doc => ({ ...(doc.data() as T), id: doc.id }));
+      return snapshot.docs.map((doc) => ({ ...(doc.data() as T), id: doc.id }));
     } catch (error) {
       console.error(`Error listing ${this.collectionName}:`, error);
       return [];
@@ -133,13 +135,13 @@ export class BaseFirebaseService<T extends { id: string }> {
     try {
       const docRef = doc(firestore, this.collectionName, id);
       // Remove undefined values as Firestore doesn't accept them
-      const sanitizedData = removeUndefinedValues(data as Record<string, any>);
+      const sanitizedData = removeUndefinedValues(data as Record<string, unknown>);
       const updateData = {
         ...sanitizedData,
-        updated_at: new Date().toISOString()
+        updated_at: new Date().toISOString(),
       };
 
-      await updateDoc(docRef, updateData as any);
+      await updateDoc(docRef, updateData as UpdateData<DocumentData>);
       return this.get(id);
     } catch (error) {
       console.error(`Error updating ${this.collectionName}/${id}:`, error);
@@ -163,13 +165,13 @@ export class BaseFirebaseService<T extends { id: string }> {
   /**
    * Query por campo específico
    */
-  async queryByField(field: string, value: any): Promise<T[]> {
+  async queryByField(field: string, value: unknown): Promise<T[]> {
     try {
       const collectionRef = collection(firestore, this.collectionName);
       const q = query(collectionRef, where(field, '==', value));
       const snapshot = await getDocs(q);
 
-      return snapshot.docs.map(doc => ({ ...(doc.data() as T), id: doc.id }));
+      return snapshot.docs.map((doc) => ({ ...(doc.data() as T), id: doc.id }));
     } catch (error) {
       console.error(`Error querying ${this.collectionName} by ${field}:`, error);
       return [];
@@ -180,17 +182,19 @@ export class BaseFirebaseService<T extends { id: string }> {
    * Query avançada com múltiplos filtros
    * NOVO: Impossível no Realtime Database!
    */
-  async queryWithFilters(filters: { field: string; operator: any; value: any }[]): Promise<T[]> {
+  async queryWithFilters(
+    filters: { field: string; operator: WhereFilterOp; value: unknown }[],
+  ): Promise<T[]> {
     try {
       const collectionRef = collection(firestore, this.collectionName);
-      const constraints: QueryConstraint[] = filters.map(f =>
-        where(f.field, f.operator, f.value)
+      const constraints: QueryConstraint[] = filters.map((f) =>
+        where(f.field, f.operator, f.value),
       );
 
       const q = query(collectionRef, ...constraints);
       const snapshot = await getDocs(q);
 
-      return snapshot.docs.map(doc => ({ ...(doc.data() as T), id: doc.id }));
+      return snapshot.docs.map((doc) => ({ ...(doc.data() as T), id: doc.id }));
     } catch (error) {
       console.error(`Error querying ${this.collectionName} with filters:`, error);
       return [];
@@ -204,7 +208,7 @@ export class BaseFirebaseService<T extends { id: string }> {
   async queryWithOrder(
     orderByField: string,
     direction: 'asc' | 'desc' = 'desc',
-    limitCount?: number
+    limitCount?: number,
   ): Promise<T[]> {
     try {
       const collectionRef = collection(firestore, this.collectionName);
@@ -218,7 +222,7 @@ export class BaseFirebaseService<T extends { id: string }> {
       const q = query(collectionRef, ...constraints);
       const snapshot = await getDocs(q);
 
-      return snapshot.docs.map(doc => ({ ...(doc.data() as T), id: doc.id }));
+      return snapshot.docs.map((doc) => ({ ...(doc.data() as T), id: doc.id }));
     } catch (error) {
       console.error(`Error querying ${this.collectionName} with order:`, error);
       return [];
@@ -231,16 +235,22 @@ export class BaseFirebaseService<T extends { id: string }> {
   onValueChange(callback: (data: T[]) => void): () => void {
     const collectionRef = collection(firestore, this.collectionName);
 
-    const unsubscribe = onSnapshot(collectionRef, (snapshot) => {
-      const items = snapshot.docs.map(doc => ({ ...(doc.data() as T), id: doc.id }));
-      callback(items);
-    }, (error) => {
-      console.error(`❌ [${this.collectionName}] Erro no onSnapshot:`, error.message);
-      if (error.code === 'permission-denied') {
-        console.warn(`🛑 [${this.collectionName}] Acesso negado. Verifique as regras do Firestore para esta coleção.`);
-      }
-      callback([]);
-    });
+    const unsubscribe = onSnapshot(
+      collectionRef,
+      (snapshot) => {
+        const items = snapshot.docs.map((doc) => ({ ...(doc.data() as T), id: doc.id }));
+        callback(items);
+      },
+      (error) => {
+        console.error(`❌ [${this.collectionName}] Erro no onSnapshot:`, error.message);
+        if (error.code === 'permission-denied') {
+          console.warn(
+            `🛑 [${this.collectionName}] Acesso negado. Verifique as regras do Firestore para esta coleção.`,
+          );
+        }
+        callback([]);
+      },
+    );
 
     return unsubscribe;
   }
@@ -250,26 +260,30 @@ export class BaseFirebaseService<T extends { id: string }> {
    * NOVO: Real-time com filtros complexos!
    */
   onQueryChange(
-    filters: { field: string; operator: any; value: any }[],
-    callback: (data: T[]) => void
+    filters: { field: string; operator: WhereFilterOp; value: unknown }[],
+    callback: (data: T[]) => void,
   ): () => void {
     const collectionRef = collection(firestore, this.collectionName);
-    const constraints: QueryConstraint[] = filters.map(f =>
-      where(f.field, f.operator, f.value)
-    );
+    const constraints: QueryConstraint[] = filters.map((f) => where(f.field, f.operator, f.value));
 
     const q = query(collectionRef, ...constraints);
 
-    const unsubscribe = onSnapshot(q, (snapshot) => {
-      const items = snapshot.docs.map(doc => ({ ...(doc.data() as T), id: doc.id }));
-      callback(items);
-    }, (error) => {
-      console.error(`❌ [${this.collectionName}] Erro no onQueryChange:`, error.message);
-      if (error.code === 'permission-denied') {
-        console.warn(`🛑 [${this.collectionName}] Query negada por falta de permissão ou índice ausente.`);
-      }
-      callback([]);
-    });
+    const unsubscribe = onSnapshot(
+      q,
+      (snapshot) => {
+        const items = snapshot.docs.map((doc) => ({ ...(doc.data() as T), id: doc.id }));
+        callback(items);
+      },
+      (error) => {
+        console.error(`❌ [${this.collectionName}] Erro no onQueryChange:`, error.message);
+        if (error.code === 'permission-denied') {
+          console.warn(
+            `🛑 [${this.collectionName}] Query negada por falta de permissão ou índice ausente.`,
+          );
+        }
+        callback([]);
+      },
+    );
 
     return unsubscribe;
   }

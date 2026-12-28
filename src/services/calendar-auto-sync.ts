@@ -6,6 +6,8 @@
  */
 
 import type { Event } from '@/types/firebase-entities';
+import type { GoogleCalendarConfig } from '@/types/google-calendar';
+import type { Firestore } from 'firebase-admin/firestore';
 
 export class CalendarAutoSyncService {
   private syncInterval: NodeJS.Timeout | null = null;
@@ -73,7 +75,8 @@ export class CalendarAutoSyncService {
       console.log(`🔄 Iniciando sync: ${configsSnapshot.size} calendários`);
 
       // Lazy import do Google Calendar Service
-      const { googleCalendarService } = await import('@/integrations/google-calendar/GoogleCalendarService');
+      const { googleCalendarService } =
+        await import('@/integrations/google-calendar/GoogleCalendarService');
 
       for (const doc of configsSnapshot.docs) {
         const config = doc.data() as import('@/types/google-calendar').GoogleCalendarConfig;
@@ -97,14 +100,22 @@ export class CalendarAutoSyncService {
           totalExported += exported;
         } catch (error) {
           errors++;
-          console.error(`❌ Erro ao sincronizar usuário ${userId}:`, error instanceof Error ? error.message : 'Unknown');
+          console.error(
+            `❌ Erro ao sincronizar usuário ${userId}:`,
+            error instanceof Error ? error.message : 'Unknown',
+          );
         }
       }
 
       const duration = ((Date.now() - startTime) / 1000).toFixed(1);
-      console.log(`✅ Sync concluído em ${duration}s: ${totalImported} importados, ${totalExported} exportados${errors > 0 ? `, ${errors} erros` : ''}`);
+      console.log(
+        `✅ Sync concluído em ${duration}s: ${totalImported} importados, ${totalExported} exportados${errors > 0 ? `, ${errors} erros` : ''}`,
+      );
     } catch (error) {
-      console.error('❌ Erro no sync automático:', error instanceof Error ? error.message : 'Unknown');
+      console.error(
+        '❌ Erro no sync automático:',
+        error instanceof Error ? error.message : 'Unknown',
+      );
     }
   }
 
@@ -112,17 +123,19 @@ export class CalendarAutoSyncService {
    * Exporta eventos novos para o calendário do usuário
    * @returns Número de eventos exportados com sucesso
    */
-  private async exportNewEventsForUser(userId: string, config: any, firestore: any): Promise<number> {
+  private async exportNewEventsForUser(
+    userId: string,
+    config: GoogleCalendarConfig & { role?: string | null },
+    firestore: Firestore,
+  ): Promise<number> {
     try {
       // Lazy import do Google Calendar Service
-      const { googleCalendarService } = await import('@/integrations/google-calendar/GoogleCalendarService');
+      const { googleCalendarService } =
+        await import('@/integrations/google-calendar/GoogleCalendarService');
 
       // Query para eventos futuros sem google_calendar_id
       const now = new Date().toISOString();
-      let eventsQuery = firestore
-        .collection('events')
-        .where('start', '>=', now)
-        .limit(100);
+      const eventsQuery = firestore.collection('events').where('start', '>=', now).limit(100);
 
       const eventsSnapshot = await eventsQuery.get();
 
@@ -159,23 +172,26 @@ export class CalendarAutoSyncService {
           const googleEventId = await googleCalendarService.createEventInGoogle(event, config);
 
           // Atualizar evento com ID do Google Calendar usando Admin SDK
-          await firestore
-            .collection('events')
-            .doc(event.id)
-            .update({
-              google_calendar_id: googleEventId,
-              last_synced_at: new Date().toISOString(),
-            });
+          await firestore.collection('events').doc(event.id).update({
+            google_calendar_id: googleEventId,
+            last_synced_at: new Date().toISOString(),
+          });
 
           exported++;
         } catch (error) {
-          console.error(`❌ Erro ao exportar evento ${event.id}:`, error instanceof Error ? error.message : 'Unknown');
+          console.error(
+            `❌ Erro ao exportar evento ${event.id}:`,
+            error instanceof Error ? error.message : 'Unknown',
+          );
         }
       }
 
       return exported;
     } catch (error) {
-      console.error(`❌ Erro ao exportar eventos:`, error instanceof Error ? error.message : 'Unknown');
+      console.error(
+        `❌ Erro ao exportar eventos:`,
+        error instanceof Error ? error.message : 'Unknown',
+      );
       return 0;
     }
   }
@@ -187,7 +203,8 @@ export class CalendarAutoSyncService {
     try {
       // Lazy imports
       const { firestore } = await import('@/domains/auth/services/firebaseAdmin');
-      const { googleCalendarService } = await import('@/integrations/google-calendar/GoogleCalendarService');
+      const { googleCalendarService } =
+        await import('@/integrations/google-calendar/GoogleCalendarService');
 
       // Buscar evento usando Admin SDK
       const eventDoc = await firestore.collection('events').doc(eventId).get();
@@ -228,23 +245,29 @@ export class CalendarAutoSyncService {
             await googleCalendarService.updateEventInGoogle(event, configWithRole);
           } else {
             // Criar novo evento
-            const googleEventId = await googleCalendarService.createEventInGoogle(event, configWithRole);
+            const googleEventId = await googleCalendarService.createEventInGoogle(
+              event,
+              configWithRole,
+            );
 
             // Atualizar evento com ID do Google Calendar usando Admin SDK
-            await firestore
-              .collection('events')
-              .doc(event.id)
-              .update({
-                google_calendar_id: googleEventId,
-                last_synced_at: new Date().toISOString(),
-              });
+            await firestore.collection('events').doc(event.id).update({
+              google_calendar_id: googleEventId,
+              last_synced_at: new Date().toISOString(),
+            });
           }
         } catch (error) {
-          console.error(`❌ Erro ao sincronizar evento para usuário ${userId}:`, error instanceof Error ? error.message : 'Unknown');
+          console.error(
+            `❌ Erro ao sincronizar evento para usuário ${userId}:`,
+            error instanceof Error ? error.message : 'Unknown',
+          );
         }
       }
     } catch (error) {
-      console.error('❌ Erro ao sincronizar evento:', error instanceof Error ? error.message : 'Unknown');
+      console.error(
+        '❌ Erro ao sincronizar evento:',
+        error instanceof Error ? error.message : 'Unknown',
+      );
       throw error;
     }
   }

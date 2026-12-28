@@ -23,25 +23,34 @@ export interface LessonPageData {
 }
 
 export class LessonPageService {
-  async getLessonPage(trackId: string, lessonId: string, userId: string, habitsBlocked: boolean): Promise<LessonPageData> {
-    const trackWithProgress = await formationService.getTrackWithProgress(trackId, userId, habitsBlocked);
+  async getLessonPage(
+    trackId: string,
+    lessonId: string,
+    userId: string,
+    habitsBlocked: boolean,
+  ): Promise<LessonPageData> {
+    const trackWithProgress = await formationService.getTrackWithProgress(
+      trackId,
+      userId,
+      habitsBlocked,
+    );
     const track = trackWithProgress.track;
 
     // Encontra módulo que contém a aula
-    const moduleWithProgress = trackWithProgress.modules.find(m =>
-      m.lessons.some(l => l.lesson.id === lessonId),
+    const moduleWithProgress = trackWithProgress.modules.find((m) =>
+      m.lessons.some((l) => l.lesson.id === lessonId),
     );
     if (!moduleWithProgress) throw new Error('Aula não encontrada nesta trilha.');
-    const module = moduleWithProgress.module;
+    const foundModule = moduleWithProgress.module;
 
     const siblings = moduleWithProgress.lessons;
-    const index = siblings.findIndex(l => l.lesson.id === lessonId);
+    const index = siblings.findIndex((l) => l.lesson.id === lessonId);
     const current = siblings[index];
     if (!current) throw new Error('Aula não encontrada.');
 
     return {
       track,
-      module,
+      module: foundModule,
       lesson: current.lesson,
       progress: current.progress,
       unlockResult: current.unlockResult,

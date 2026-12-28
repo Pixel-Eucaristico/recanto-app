@@ -1,7 +1,8 @@
-"use client";
+'use client';
 
-import { motion } from "framer-motion";
-import Lottie from "lottie-react";
+import { motion } from 'framer-motion';
+import Link from 'next/link';
+import Lottie from 'lottie-react';
 import {
   FaHandsHelping,
   FaPrayingHands,
@@ -9,8 +10,8 @@ import {
   FaPeopleArrows,
   FaUserFriends,
   FaHandHoldingHeart,
-} from "react-icons/fa";
-import estruturaLottie from "@/assets/animations/network.json";
+} from 'react-icons/fa';
+import estruturaLottie from '@/assets/animations/network.json';
 
 const Section = ({
   title,
@@ -43,67 +44,61 @@ export default function StructureLifePage() {
           Nosso Recanto: Amor, Compaixão e Serviço
         </h1>
         <p className="text-lg">
-          Paz e Unção! Somos uma família em Cristo, impulsionados pelo Amor
-          Misericordioso para formar e transformar vidas.
+          Paz e Unção! Somos uma família em Cristo, impulsionados pelo Amor Misericordioso para
+          formar e transformar vidas.
         </p>
         <div className="max-w-md mx-auto">
           <Lottie animationData={estruturaLottie} loop />
         </div>
         <blockquote className="text-secondary italic mt-6">
-          “Não devias tu também ter compaixão do teu conservo, como eu tive
-          compaixão de ti?” <br /> <span className="text-sm">Mateus 18:33</span>
+          “Não devias tu também ter compaixão do teu conservo, como eu tive compaixão de ti?” <br />{' '}
+          <span className="text-sm">Mateus 18:33</span>
         </blockquote>
       </div>
 
       <Section title="Nossa História" icon={FaPrayingHands}>
-        Fundado em 2011 pelo Padre Pio Angelotti, o Recanto do Amor
-        Misericordioso nasceu para ser um espaço de amor, perdão e cura
-        interior.
+        Fundado em 2011 pelo Padre Pio Angelotti, o Recanto do Amor Misericordioso nasceu para ser
+        um espaço de amor, perdão e cura interior.
       </Section>
 
       <Section title="Nosso Carisma" icon={FaHeart}>
-        Vivemos o Amor e o Perdão. Imolamo-nos diante do sofrimento da
-        humanidade por amor às almas. Nossa missão é curar e salvar.
+        Vivemos o Amor e o Perdão. Imolamo-nos diante do sofrimento da humanidade por amor às almas.
+        Nossa missão é curar e salvar.
       </Section>
 
       <Section title="Nossa Espiritualidade" icon={FaHandsHelping}>
-        Caminhamos sob o olhar de Nossa Senhora Mãe do Amor Misericordioso,
-        guiados por São Rafael Arcanjo e protegidos pelo nosso Anjo da Guarda.
+        Caminhamos sob o olhar de Nossa Senhora Mãe do Amor Misericordioso, guiados por São Rafael
+        Arcanjo e protegidos pelo nosso Anjo da Guarda.
       </Section>
 
       <Section title="Grupos da Comunidade" icon={FaPeopleArrows}>
         <ul className="list-disc list-inside space-y-1">
           <li>
-            <strong>Missionários:</strong> Vivem integralmente o carisma e a
-            missão.
+            <strong>Missionários:</strong> Vivem integralmente o carisma e a missão.
           </li>
           <li>
-            <strong>Colaboradores:</strong> Servem com amor nos bastidores e nas
-            frentes de missão.
+            <strong>Colaboradores:</strong> Servem com amor nos bastidores e nas frentes de missão.
           </li>
           <li>
-            <strong>Recantianos:</strong> Jovens em formação para a vida e para
-            Deus.
+            <strong>Recantianos:</strong> Jovens em formação para a vida e para Deus.
           </li>
           <li>
-            <strong>Amigos da Comunidade:</strong> Participam espiritualmente da
-            missão.
+            <strong>Amigos da Comunidade:</strong> Participam espiritualmente da missão.
           </li>
           <li>
-            <strong>Benfeitores:</strong> Sustentam com amor e fé nossa missão
-            diária.
+            <strong>Benfeitores:</strong> Sustentam com amor e fé nossa missão diária.
           </li>
         </ul>
       </Section>
 
       <Section title="Vivência Comunitária" icon={FaUserFriends}>
-        Nossa vida é regida pela oração, pela partilha e pela comunhão fraterna.
-        A Regra de Vida nos guia à santidade no dia a dia.
+        Nossa vida é regida pela oração, pela partilha e pela comunhão fraterna. A Regra de Vida nos
+        guia à santidade no dia a dia.
       </Section>
 
       <Section title="Momentos e Atividades" icon={FaHandHoldingHeart}>
-        Realizamos encontros, formações e ações sociais. Tudo com o coração
-        voltado à cura, salvação e evangelização das almas.
+        Realizamos encontros, formações e ações sociais. Tudo com o coração voltado à cura, salvação
+        e evangelização das almas.
       </Section>
 
       <div className="text-center mt-10">
@@ -111,12 +106,12 @@ export default function StructureLifePage() {
           Sinta-se Convidado a Fazer Parte!
         </h2>
         <div className="flex justify-center gap-4 flex-wrap">
-          <a href="/doacoes" className="btn btn-primary">
+          <Link href="/doacoes" className="btn btn-primary">
             Apoie Nossa Missão
-          </a>
-          <a href="/contato" className="btn btn-outline">
+          </Link>
+          <Link href="/contato" className="btn btn-outline">
             Entre em Contato
-          </a>
+          </Link>
         </div>
       </div>
     </motion.div>
