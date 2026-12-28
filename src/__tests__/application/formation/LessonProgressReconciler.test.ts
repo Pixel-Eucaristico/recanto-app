@@ -1,4 +1,4 @@
-import { LessonProgressReconciler } from '@/application/formation/LessonProgressReconciler';
+import { LessonProgressReconciler } from '@/application/formation/LessonProgressReconciler.core';
 import { flagsToComponents } from '@/domain/lesson-components/migrationShim';
 import type { FormationLesson, LessonProgress } from '@/domain/formation/types';
 
@@ -13,29 +13,18 @@ const upsert = jest.fn();
 const getTemplateByLesson = jest.fn();
 const findByUserAndTemplate = jest.fn();
 
-jest.mock('@/infrastructure/formation/ProgressRepository', () => ({
-  progressRepository: {
-    getOrCreate: (...a: unknown[]) => getOrCreate(...a),
-    upsert: (...a: unknown[]) => upsert(...a),
+const reconciler = new LessonProgressReconciler({
+  progress: {
+    getOrCreate: (...a) => getOrCreate(...a),
+    upsert: (...a) => upsert(...a),
   },
-}));
-jest.mock('@/application/mind-maps/MindMapService', () => ({
-  mindMapService: { getTemplateByLesson: (...a: unknown[]) => getTemplateByLesson(...a) },
-}));
-jest.mock('@/infrastructure/mind-maps/StudentMindMapRepository', () => ({
-  studentMindMapRepository: {
-    findByUserAndTemplate: (...a: unknown[]) => findByUserAndTemplate(...a),
+  mindMap: {
+    getTemplateByLesson: (...a) => getTemplateByLesson(...a),
   },
-}));
-jest.mock('@/application/spiritual-notebook/ReflectionService', () => ({ reflectionService: {} }));
-jest.mock('@/application/quiz/QuizService', () => ({ quizService: {} }));
-jest.mock('@/infrastructure/community/CommunityPostRepository', () => ({
-  communityPostRepository: {},
-}));
-jest.mock('@/application/crossword/CrosswordService', () => ({ crosswordService: {} }));
-jest.mock('@/application/word-search/WordSearchService', () => ({ wordSearchService: {} }));
-jest.mock('@/application/flashcards/FlashcardService', () => ({ flashcardService: {} }));
-jest.mock('@/application/case-studies/CaseStudyService', () => ({ caseStudyService: {} }));
+  studentMindMap: {
+    findByUserAndTemplate: (...a) => findByUserAndTemplate(...a),
+  },
+});
 
 function lesson(overrides: Partial<FormationLesson> = {}): FormationLesson {
   return {
@@ -86,7 +75,7 @@ describe('LessonProgressReconciler — mapa mental', () => {
     getOrCreate.mockResolvedValue(progress());
     findByUserAndTemplate.mockResolvedValue(null);
 
-    const res = await new LessonProgressReconciler().reconcile('u1', lesson(), 'm1', 't1');
+    const res = await reconciler.reconcile('u1', lesson(), 'm1', 't1');
 
     expect(res.changed).toContain('status=completed');
     expect(res.changed).not.toContain('mind_map_passed');
@@ -101,7 +90,7 @@ describe('LessonProgressReconciler — mapa mental', () => {
     getOrCreate.mockResolvedValue(progress());
     findByUserAndTemplate.mockResolvedValue({ id: 'u1_tpl1' });
 
-    const res = await new LessonProgressReconciler().reconcile('u1', lesson(), 'm1', 't1');
+    const res = await reconciler.reconcile('u1', lesson(), 'm1', 't1');
 
     expect(res.changed).toEqual(expect.arrayContaining(['mind_map_passed', 'status=completed']));
   });
@@ -112,7 +101,7 @@ describe('LessonProgressReconciler — mapa mental', () => {
     );
     findByUserAndTemplate.mockResolvedValue({ id: 'u1_tpl1' });
 
-    const res = await new LessonProgressReconciler().reconcile('u1', lesson(), 'm1', 't1');
+    const res = await reconciler.reconcile('u1', lesson(), 'm1', 't1');
 
     expect(res.changed).not.toContain('status=completed');
   });

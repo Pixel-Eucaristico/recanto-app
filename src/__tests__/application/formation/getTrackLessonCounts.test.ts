@@ -1,20 +1,9 @@
-import { FormationService } from '@/application/formation/FormationService';
+import { FormationService } from '@/application/formation/FormationService.core';
 
 /**
  * `getTrackLessonCounts` é a origem do denominador honesto. Se ela errar ou custar
  * caro, o bug do percentual volta — ou a lista de alunos fica lenta.
  */
-
-jest.mock('@/application/habits/HabitService', () => ({
-  habitService: { meetsCompletionGate: jest.fn().mockResolvedValue(true) },
-}));
-
-// O módulo cria um singleton no rodapé, e importar os repositórios reais
-// inicializa o Firebase. A classe é instanciada com stubs nos testes.
-jest.mock('@/infrastructure/formation/TrackRepository', () => ({ trackRepository: {} }));
-jest.mock('@/infrastructure/formation/ModuleRepository', () => ({ moduleRepository: {} }));
-jest.mock('@/infrastructure/formation/LessonRepository', () => ({ lessonRepository: {} }));
-jest.mock('@/infrastructure/formation/ProgressRepository', () => ({ progressRepository: {} }));
 
 function build(overrides?: {
   tracks?: Record<string, { id: string; module_ids: string[] }>;

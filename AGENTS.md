@@ -22,6 +22,7 @@ Web platform for the Catholic community Recanto do Amor Misericordioso (public C
 - Use Node `22` LTS (`package.json` `engines.node` / `.nvmrc`).
 - Always run `npm run lint` and `npx tsc --noEmit` locally before pushing: `next.config.ts` sets `typescript.ignoreBuildErrors`, so `npm run build` validates ESLint but still hides type errors.
 - Run `npm test` (or a single file with `npx jest <path>`); `jest.config.js` maps `@/` to `src/`.
+- Never use module mocks or spies in tests (`vi.mock`, `jest.mock`, `__mocks__`, etc.); prefer dependency injection, pure helpers, or in-memory implementations. Enforced by ESLint.
 
 ## Conventions
 

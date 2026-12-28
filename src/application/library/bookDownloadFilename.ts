@@ -1,8 +1,10 @@
 import type { Book } from '@/domain/library/types';
 
 function normalizeFilenamePart(value: string): string {
-  return value
-    .replace(/[<>:"/\\|?*\u0000-\u001F]/g, ' ')
+  return Array.from(value, (ch) =>
+    ch.charCodeAt(0) <= 0x1f || '<>:"/\\|?*'.includes(ch) ? ' ' : ch,
+  )
+    .join('')
     .replace(/\s+/g, ' ')
     .trim();
 }

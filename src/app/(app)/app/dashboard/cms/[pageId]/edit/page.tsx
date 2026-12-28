@@ -206,7 +206,7 @@ export default function CMSPageEditor({ params }: PageEditorProps) {
       .toLowerCase()
       .trim()
       .replace(/\s+/g, '-')
-      .replace(/[^a-z0-9\-\/]/g, '')
+      .replace(/[^a-z0-9-/]/g, '')
       .replace(/^\/+/, ''); // Remove barras do início (usuário não precisa digitá-las)
 
     setPage({ ...page, slug: formattedSlug });

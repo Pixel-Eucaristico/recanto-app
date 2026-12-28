@@ -64,7 +64,7 @@ export default function NewCMSPagePage() {
     // Se for URL externa (começa com http), permite qualquer formato
     // Se for interna, valida formato de slug
     if (!finalSlug.startsWith('http')) {
-      const slugRegex = /^[a-z0-9\-\/]+$/;
+      const slugRegex = /^[a-z0-9-/]+$/;
       if (!slugRegex.test(finalSlug)) {
         setError('URLs internas devem conter apenas letras minúsculas, números, hífens e barras');
         return;
@@ -106,7 +106,7 @@ export default function NewCMSPagePage() {
       .toLowerCase()
       .trim()
       .replace(/\s+/g, '-')
-      .replace(/[^a-z0-9\-\/]/g, '')
+      .replace(/[^a-z0-9-/]/g, '')
       .replace(/^\/+/, ''); // Remove barras do início (usuário não precisa digitá-las)
 
     setFormData({ ...formData, slug: formattedSlug });

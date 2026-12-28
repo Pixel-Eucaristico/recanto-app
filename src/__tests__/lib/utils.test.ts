@@ -7,7 +7,13 @@ describe('cn utility function', () => {
   });
 
   it('should handle conditional classes', () => {
-    const result = cn('base-class', true && 'conditional-class', false && 'hidden-class');
+    const includeConditional = true as boolean;
+    const includeHidden = false as boolean;
+    const result = cn(
+      'base-class',
+      includeConditional && 'conditional-class',
+      includeHidden && 'hidden-class',
+    );
     expect(result).toBe('base-class conditional-class');
   });
 

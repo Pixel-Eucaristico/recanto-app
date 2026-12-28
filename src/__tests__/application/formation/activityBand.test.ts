@@ -1,13 +1,4 @@
-jest.mock('@/infrastructure/formation/TrackRepository', () => ({ trackRepository: {} }));
-jest.mock('@/infrastructure/formation/ProgressRepository', () => ({ progressRepository: {} }));
-jest.mock('@/infrastructure/formation/LessonRepository', () => ({ lessonRepository: {} }));
-jest.mock('@/infrastructure/enrollment/TrackEnrollmentRepository', () => ({
-  trackEnrollmentRepository: {},
-}));
-jest.mock('@/application/formation/FormationService', () => ({ formationService: {} }));
-jest.mock('@/services/firebase', () => ({ userService: {} }));
-
-import { activityBand, ACTIVITY_BAND_LABELS } from '@/application/formation/FormatorService';
+import { activityBand, ACTIVITY_BAND_LABELS } from '@/domain/formation/activityBand';
 
 /**
  * A versão anterior classificava só `<=7d` e `>14d`. Aluno parado entre 7 e 14 dias

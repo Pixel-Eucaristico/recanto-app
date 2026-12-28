@@ -22,53 +22,27 @@ const mockPostFindByUser = jest.fn();
 const mockPostFindByIds = jest.fn();
 const mockReplyFindByUser = jest.fn();
 
-jest.mock('@/application/formation/FormatorService', () => ({
-  formatorService: { getMyTracks: (...a: unknown[]) => mockGetMyTracks(...a) },
-}));
-jest.mock('@/infrastructure/formation/ProgressRepository', () => ({
-  progressRepository: { findByUser: (...a: unknown[]) => mockProgressFindByUser(...a) },
-}));
-jest.mock('@/infrastructure/formation/LessonRepository', () => ({
-  lessonRepository: { findByIds: (...a: unknown[]) => mockLessonFindByIds(...a) },
-}));
-jest.mock('@/infrastructure/quiz/AttemptRepository', () => ({
-  attemptRepository: { findByUser: (...a: unknown[]) => mockAttemptFindByUser(...a) },
-}));
-jest.mock('@/infrastructure/crossword/CrosswordRepository', () => ({
-  crosswordResultRepository: { findByUser: (...a: unknown[]) => mockCrosswordFindByUser(...a) },
-}));
-jest.mock('@/infrastructure/word-search/WordSearchRepository', () => ({
-  wordSearchResultRepository: { findByUser: (...a: unknown[]) => mockWordSearchFindByUser(...a) },
-}));
-jest.mock('@/infrastructure/flashcards/FlashcardReviewRepository', () => ({
-  flashcardReviewRepository: { findByUser: (...a: unknown[]) => mockFlashcardFindByUser(...a) },
-}));
-jest.mock('@/infrastructure/case-studies/CaseRunRepository', () => ({
-  caseRunRepository: { findByUser: (...a: unknown[]) => mockCaseFindByUser(...a) },
-}));
-jest.mock('@/infrastructure/video-player/VideoWatchSessionRepository', () => ({
-  videoWatchSessionRepository: { findByUser: (...a: unknown[]) => mockVideoFindByUser(...a) },
-}));
-jest.mock('@/infrastructure/habits/HabitLogRepository', () => ({
-  habitLogRepository: { findByUser: (...a: unknown[]) => mockHabitLogFindByUser(...a) },
-}));
-jest.mock('@/infrastructure/habits/HabitRepository', () => ({
-  habitRepository: { listAll: (...a: unknown[]) => mockHabitListAll(...a) },
-}));
-jest.mock('@/infrastructure/spiritual-notebook/ReflectionRepository', () => ({
-  reflectionRepository: { findByUser: (...a: unknown[]) => mockReflectionFindByUser(...a) },
-}));
-jest.mock('@/infrastructure/community/CommunityPostRepository', () => ({
-  communityPostRepository: {
-    findByUser: (...a: unknown[]) => mockPostFindByUser(...a),
-    findByIds: (...a: unknown[]) => mockPostFindByIds(...a),
-  },
-}));
-jest.mock('@/infrastructure/community/CommunityReplyRepository', () => ({
-  communityReplyRepository: { findByUser: (...a: unknown[]) => mockReplyFindByUser(...a) },
-}));
+import { StudentActivityService } from '@/application/formation/StudentActivityService.core';
 
-import { studentActivityService } from '@/application/formation/StudentActivityService';
+const studentActivityService = new StudentActivityService({
+  formatorService: { getMyTracks: (...a) => mockGetMyTracks(...a) },
+  progressRepository: { findByUser: (...a) => mockProgressFindByUser(...a) },
+  lessonRepository: { findByIds: (...a) => mockLessonFindByIds(...a) },
+  attemptRepository: { findByUser: (...a) => mockAttemptFindByUser(...a) },
+  crosswordResultRepository: { findByUser: (...a) => mockCrosswordFindByUser(...a) },
+  wordSearchResultRepository: { findByUser: (...a) => mockWordSearchFindByUser(...a) },
+  flashcardReviewRepository: { findByUser: (...a) => mockFlashcardFindByUser(...a) },
+  caseRunRepository: { findByUser: (...a) => mockCaseFindByUser(...a) },
+  videoWatchSessionRepository: { findByUser: (...a) => mockVideoFindByUser(...a) },
+  habitLogRepository: { findByUser: (...a) => mockHabitLogFindByUser(...a) },
+  habitRepository: { listAll: (...a) => mockHabitListAll(...a) },
+  reflectionRepository: { findByUser: (...a) => mockReflectionFindByUser(...a) },
+  communityPostRepository: {
+    findByUser: (...a) => mockPostFindByUser(...a),
+    findByIds: (...a) => mockPostFindByIds(...a),
+  },
+  communityReplyRepository: { findByUser: (...a) => mockReplyFindByUser(...a) },
+});
 
 const TRACK_A = { id: 't-a', title: 'Trilha A', formator_ids: ['u-formador'] };
 const TRACK_B = { id: 't-b', title: 'Trilha B', formator_ids: ['u-outro'] };

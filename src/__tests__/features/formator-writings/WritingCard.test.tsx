@@ -3,11 +3,6 @@ import userEvent from '@testing-library/user-event';
 import { WritingCard } from '@/features/formator-writings/components/WritingCard/WritingCard';
 import type { StudentWriting } from '@/domain/formation/writings';
 
-jest.mock('react-markdown', () => ({
-  __esModule: true,
-  default: ({ children }: { children: string }) => <div>{children}</div>,
-}));
-
 function build(overrides: Partial<StudentWriting> = {}): StudentWriting {
   return {
     key: 'reflection:r1',

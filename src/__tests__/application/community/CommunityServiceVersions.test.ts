@@ -6,41 +6,29 @@
  * respostas de fórum: `updateReply` não gravava nem `lesson_id` nem `track_id`.
  */
 
+import { CommunityService } from '@/application/community/CommunityService.core';
+
 const mockPostGet = jest.fn();
 const mockPostUpdate = jest.fn();
 const mockReplyGet = jest.fn();
 const mockReplyUpdate = jest.fn();
 const mockRecord = jest.fn();
 
-jest.mock('@/infrastructure/community/CommunityPostRepository', () => ({
-  communityPostRepository: {
+const service = new CommunityService({
+  posts: {
     get: (...a: unknown[]) => mockPostGet(...a),
     update: (...a: unknown[]) => mockPostUpdate(...a),
-  },
-}));
-
-jest.mock('@/infrastructure/community/CommunityReplyRepository', () => ({
-  communityReplyRepository: {
+  } as never,
+  replies: {
     get: (...a: unknown[]) => mockReplyGet(...a),
     update: (...a: unknown[]) => mockReplyUpdate(...a),
+  } as never,
+  categories: {} as never,
+  pollVotes: {} as never,
+  contentVersions: {
+    record: (...a: unknown[]) => mockRecord(...a),
   },
-}));
-
-jest.mock('@/infrastructure/community/CommunityCategoryRepository', () => ({
-  communityCategoryRepository: {},
-}));
-
-jest.mock('@/infrastructure/community/PollVoteRepository', () => ({
-  pollVoteRepository: {},
-}));
-
-jest.mock('@/application/content-versions/ContentVersionService', () => ({
-  contentVersionService: { record: (...a: unknown[]) => mockRecord(...a) },
-}));
-
-import { CommunityService } from '@/application/community/CommunityService';
-
-const service = new CommunityService();
+});
 
 const lessonPost = {
   id: 'p1',

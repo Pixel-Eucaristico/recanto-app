@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo } from 'react';
-import { useAuth } from '@/features/dashboard/contexts/AuthContext';
+import { useAuth } from '@/features/dashboard/contexts/authContextInstance';
 import { getAvailableFeatures } from '@/lib/permissions';
 import { CurrentUser } from '@/shared/types/role';
 

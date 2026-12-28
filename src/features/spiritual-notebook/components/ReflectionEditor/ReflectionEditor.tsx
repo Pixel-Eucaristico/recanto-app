@@ -50,7 +50,9 @@ export function ReflectionEditor({
       await onAddNote(noteDraft);
       setNoteDraft('');
       setShowNoteForm(false);
-    } catch {}
+    } catch {
+      /* parent handles submission error */
+    }
   }
 
   return (

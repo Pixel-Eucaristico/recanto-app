@@ -7,32 +7,27 @@
  * formador consulta uma trilha por vez.
  */
 
+import { ReflectionTrackQuery } from '@/infrastructure/spiritual-notebook/ReflectionRepository.core';
+import type { Reflection } from '@/domain/spiritual-notebook/types';
+
 const mockQueryByFilters = jest.fn();
 
-jest.mock('@/shared/firebase/BaseRepository', () => ({
-  BaseRepository: class {
-    protected collectionName: string;
-    constructor(name: string) {
-      this.collectionName = name;
-    }
-    queryByFilters(...args: unknown[]) {
-      return mockQueryByFilters(...args);
-    }
-    get() {
-      return Promise.resolve(null);
-    }
-    delete() {
-      return Promise.resolve();
-    }
-  },
-}));
+const repo = new ReflectionTrackQuery((...args) => mockQueryByFilters(...args));
 
-import { FirebaseReflectionRepository } from '@/infrastructure/spiritual-notebook/ReflectionRepository';
-
-const repo = new FirebaseReflectionRepository();
-
-function reflection(id: string, created_at: string, track_id = 't-a') {
-  return { id, track_id, created_at, user_id: 'aluno1', content: '', status: 'draft' };
+function reflection(id: string, created_at: string, track_id = 't-a'): Reflection {
+  return {
+    id,
+    track_id,
+    created_at,
+    user_id: 'aluno1',
+    lesson_id: 'l1',
+    lesson_title: 'Aula 1',
+    module_title: 'Módulo 1',
+    track_title: 'Trilha A',
+    content: '',
+    status: 'draft',
+    updated_at: created_at,
+  };
 }
 
 beforeEach(() => {
