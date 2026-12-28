@@ -8,21 +8,24 @@ const defaultEvangelization: Evangelization[] = [
   {
     id: 1,
     title: 'Catequese Infantil',
-    description: 'Formação catequética para crianças de 7 a 12 anos, preparando para os sacramentos da Eucaristia e Crisma.',
+    description:
+      'Formação catequética para crianças de 7 a 12 anos, preparando para os sacramentos da Eucaristia e Crisma.',
     icon: 'BookOpen',
     audience: 'Crianças de 7 a 12 anos',
   },
   {
     id: 2,
     title: 'Grupos de Jovens',
-    description: 'Encontros semanais para jovens de 13 a 25 anos, com partilhas, orações e atividades recreativas.',
+    description:
+      'Encontros semanais para jovens de 13 a 25 anos, com partilhas, orações e atividades recreativas.',
     icon: 'Users',
     audience: 'Jovens de 13 a 25 anos',
   },
   {
     id: 3,
     title: 'Pastoral Familiar',
-    description: 'Acompanhamento e formação para famílias, fortalecendo os laços conjugais e a educação dos filhos na fé.',
+    description:
+      'Acompanhamento e formação para famílias, fortalecendo os laços conjugais e a educação dos filhos na fé.',
     icon: 'Heart',
     audience: 'Famílias e casais',
   },
@@ -62,9 +65,7 @@ const HeroEvangelization = () => {
   return (
     <section className="max-w-6xl mx-auto px-6 py-16 bg-base-200">
       <div className="text-center mb-12">
-        <h2 className="text-4xl font-bold text-base-content mb-4">
-          Nossa Evangelização
-        </h2>
+        <h2 className="text-4xl font-bold text-base-content mb-4">Nossa Evangelização</h2>
         <p className="text-lg text-base-content/70 max-w-2xl mx-auto">
           Conheça as formas como levamos a Palavra de Deus a diferentes públicos
         </p>
@@ -87,15 +88,9 @@ const HeroEvangelization = () => {
                 <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mb-4">
                   <IconComponent className="w-8 h-8 text-primary" />
                 </div>
-                <h3 className="card-title text-xl text-base-content mb-3">
-                  {item.title}
-                </h3>
-                <p className="text-base-content/80 leading-relaxed mb-4">
-                  {item.description}
-                </p>
-                <div className="badge badge-outline badge-lg">
-                  {item.audience}
-                </div>
+                <h3 className="card-title text-xl text-base-content mb-3">{item.title}</h3>
+                <p className="text-base-content/80 leading-relaxed mb-4">{item.description}</p>
+                <div className="badge badge-outline badge-lg">{item.audience}</div>
               </div>
             </motion.div>
           );

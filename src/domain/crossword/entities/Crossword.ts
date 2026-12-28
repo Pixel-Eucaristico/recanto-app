@@ -3,10 +3,17 @@ import { generateCrossword } from './crosswordGenerator';
 
 export class CrosswordEntity {
   static normalize(s: string): string {
-    return s.normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/[^A-Z]/g, '');
+    return s
+      .normalize('NFD')
+      .replace(/[̀-ͯ]/g, '')
+      .toUpperCase()
+      .replace(/[^A-Z]/g, '');
   }
 
-  static generate(clues: CrosswordClue[], padding = 1): { grid: string[]; entries: CrosswordEntry[]; size: number } {
+  static generate(
+    clues: CrosswordClue[],
+    padding = 1,
+  ): { grid: string[]; entries: CrosswordEntry[]; size: number } {
     return generateCrossword(clues, padding);
   }
 

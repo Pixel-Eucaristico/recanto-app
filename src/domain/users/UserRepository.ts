@@ -12,8 +12,5 @@ export interface UserRepository extends Repository<FirebaseUser> {
     recantianoId: string,
     missionarioId: string,
   ): Promise<FirebaseUser | null>;
-  vincularPaiAFilho(
-    paiId: string,
-    filhoRecantianoId: string,
-  ): Promise<FirebaseUser | null>;
+  vincularPaiAFilho(paiId: string, filhoRecantianoId: string): Promise<FirebaseUser | null>;
 }

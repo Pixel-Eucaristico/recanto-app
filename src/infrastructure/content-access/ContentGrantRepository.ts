@@ -20,7 +20,11 @@ export class ContentGrantRepository extends BaseRepository<ContentGrant> {
     ]);
   }
 
-  async findOne(userId: string, contentId: string, contentType: ContentType): Promise<ContentGrant | null> {
+  async findOne(
+    userId: string,
+    contentId: string,
+    contentType: ContentType,
+  ): Promise<ContentGrant | null> {
     const all = await this.queryByFilters([
       { field: 'user_id', operator: '==', value: userId },
       { field: 'content_id', operator: '==', value: contentId },

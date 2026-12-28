@@ -3,7 +3,11 @@
 import { useEffect, useState } from 'react';
 import { History, RotateCcw, X, Loader2 } from 'lucide-react';
 import { getLessonComponent } from '@/application/lesson/LessonComponentRegistry';
-import type { LessonComponentInstance, LessonComponentRuntimeContext, VersionEntry } from '@/domain/lesson-components/types';
+import type {
+  LessonComponentInstance,
+  LessonComponentRuntimeContext,
+  VersionEntry,
+} from '@/domain/lesson-components/types';
 
 interface LessonHistoryDrawerProps {
   instance: LessonComponentInstance;
@@ -16,7 +20,12 @@ interface LessonHistoryDrawerProps {
 }
 
 export function LessonHistoryDrawer({
-  instance, ctx, open, onClose, onRestored, canRestore = true,
+  instance,
+  ctx,
+  open,
+  onClose,
+  onRestored,
+  canRestore = true,
 }: LessonHistoryDrawerProps) {
   const plugin = getLessonComponent(instance.kind);
   const [versions, setVersions] = useState<VersionEntry[]>([]);
@@ -29,11 +38,20 @@ export function LessonHistoryDrawer({
     let cancelled = false;
     setLoading(true);
     setError(null);
-    plugin.getHistory(instance.config, ctx)
-      .then(vs => { if (!cancelled) setVersions(vs); })
-      .catch(e => { if (!cancelled) setError(e instanceof Error ? e.message : String(e)); })
-      .finally(() => { if (!cancelled) setLoading(false); });
-    return () => { cancelled = true; };
+    plugin
+      .getHistory(instance.config, ctx)
+      .then((vs) => {
+        if (!cancelled) setVersions(vs);
+      })
+      .catch((e) => {
+        if (!cancelled) setError(e instanceof Error ? e.message : String(e));
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [open, instance.id, ctx.userId, ctx.lessonId]);
 
   async function handleRestore(versionId: string) {
@@ -64,7 +82,9 @@ export function LessonHistoryDrawer({
             Este componente ({plugin?.label ?? instance.kind}) não suporta histórico.
           </p>
           <div className="modal-action">
-            <button className="btn btn-ghost btn-sm" onClick={onClose}>Fechar</button>
+            <button className="btn btn-ghost btn-sm" onClick={onClose}>
+              Fechar
+            </button>
           </div>
         </div>
         <div className="modal-backdrop" onClick={onClose} />
@@ -84,7 +104,11 @@ export function LessonHistoryDrawer({
           </button>
         </div>
 
-        {error && <div className="alert alert-error text-sm mb-2"><span>{error}</span></div>}
+        {error && (
+          <div className="alert alert-error text-sm mb-2">
+            <span>{error}</span>
+          </div>
+        )}
 
         {loading && (
           <div className="text-sm text-base-content/60 flex items-center gap-2">
@@ -97,12 +121,14 @@ export function LessonHistoryDrawer({
         )}
 
         <ul className="space-y-2 max-h-[60vh] overflow-y-auto">
-          {versions.map(v => (
+          {versions.map((v) => (
             <li key={v.id} className="card bg-base-100 border border-base-300">
               <div className="card-body p-2 gap-1">
                 <div className="flex items-center justify-between gap-2">
                   <p className="text-sm font-semibold truncate">{v.label}</p>
-                  <span className="text-[10px] text-base-content/50">{formatDate(v.created_at)}</span>
+                  <span className="text-[10px] text-base-content/50">
+                    {formatDate(v.created_at)}
+                  </span>
                 </div>
                 <details className="text-xs">
                   <summary className="cursor-pointer text-base-content/60">Conteúdo</summary>
@@ -117,7 +143,11 @@ export function LessonHistoryDrawer({
                     disabled={restoring === v.id}
                     onClick={() => handleRestore(v.id)}
                   >
-                    {restoring === v.id ? <Loader2 className="w-3 h-3 animate-spin" /> : <RotateCcw className="w-3 h-3" />}
+                    {restoring === v.id ? (
+                      <Loader2 className="w-3 h-3 animate-spin" />
+                    ) : (
+                      <RotateCcw className="w-3 h-3" />
+                    )}
                     Restaurar
                   </button>
                 )}
@@ -153,7 +183,7 @@ function versionText(payload: unknown): string {
   const nodes = record.nodes;
   if (Array.isArray(nodes)) {
     const labels = nodes
-      .map(n => {
+      .map((n) => {
         const node = n as { label?: unknown; data?: { label?: unknown } };
         const label = node.label ?? node.data?.label;
         return typeof label === 'string' ? label : null;
@@ -167,7 +197,10 @@ function versionText(payload: unknown): string {
 
 function formatDate(iso: string): string {
   return new Date(iso).toLocaleString('pt-BR', {
-    day: '2-digit', month: 'short', year: 'numeric',
-    hour: '2-digit', minute: '2-digit',
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
   });
 }

@@ -1,7 +1,11 @@
 import type { CrosswordClue, CrosswordEntry } from '@/domain/crossword/types';
 
 function norm(s: string): string {
-  return s.normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/[^A-Z]/g, '');
+  return s
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .toUpperCase()
+    .replace(/[^A-Z]/g, '');
 }
 
 interface PlacementCandidate {
@@ -19,7 +23,9 @@ export function generateCrossword(
   clues: CrosswordClue[],
   padding = 1,
 ): { grid: string[]; entries: CrosswordEntry[]; size: number } {
-  const normalized = clues.map(c => ({ clue: c.clue, answer: norm(c.answer) })).filter(c => c.answer.length >= 2);
+  const normalized = clues
+    .map((c) => ({ clue: c.clue, answer: norm(c.answer) }))
+    .filter((c) => c.answer.length >= 2);
   if (normalized.length === 0) throw new Error('Nenhuma palavra válida.');
   normalized.sort((a, b) => b.answer.length - a.answer.length);
 
@@ -27,7 +33,12 @@ export function generateCrossword(
   const entries: CrosswordEntry[] = [];
   const key = (r: number, c: number) => `${r},${c}`;
 
-  function canPlace(answer: string, row: number, col: number, dir: 'across' | 'down'): number | null {
+  function canPlace(
+    answer: string,
+    row: number,
+    col: number,
+    dir: 'across' | 'down',
+  ): number | null {
     let crossings = 0;
     for (let i = 0; i < answer.length; i++) {
       const r = dir === 'across' ? row : row + i;
@@ -65,7 +76,10 @@ export function generateCrossword(
   }
 
   const first = normalized[0];
-  place({ clue: first.clue, answer: first.answer, direction: 'across', row: 0, col: 0 }, first.answer);
+  place(
+    { clue: first.clue, answer: first.answer, direction: 'across', row: 0, col: 0 },
+    first.answer,
+  );
   entries.push({ ...first, direction: 'across', row: 0, col: 0, number: 1 });
 
   for (let idx = 1; idx < normalized.length; idx++) {
@@ -82,30 +96,42 @@ export function generateCrossword(
 
         const tryAcross = canPlace(answer, exR, exC - i, 'across');
         if (tryAcross && tryAcross >= 1 && (!best || tryAcross > best.crossings)) {
-          best = { entry: { clue, answer, direction: 'across', row: exR, col: exC - i, number: 0 }, crossings: tryAcross };
+          best = {
+            entry: { clue, answer, direction: 'across', row: exR, col: exC - i, number: 0 },
+            crossings: tryAcross,
+          };
         }
         const tryDown = canPlace(answer, exR - i, exC, 'down');
         if (tryDown && tryDown >= 1 && (!best || tryDown > best.crossings)) {
-          best = { entry: { clue, answer, direction: 'down', row: exR - i, col: exC, number: 0 }, crossings: tryDown };
+          best = {
+            entry: { clue, answer, direction: 'down', row: exR - i, col: exC, number: 0 },
+            crossings: tryDown,
+          };
         }
       }
     }
 
     if (!best) {
-      const allRows = Array.from(cells.keys()).map(k => Number(k.split(',')[0]));
+      const allRows = Array.from(cells.keys()).map((k) => Number(k.split(',')[0]));
       const maxRow = allRows.length > 0 ? Math.max(...allRows) : 0;
-      best = { entry: { clue, answer, direction: 'across', row: maxRow + 2, col: 0, number: 0 }, crossings: 0 };
+      best = {
+        entry: { clue, answer, direction: 'across', row: maxRow + 2, col: 0, number: 0 },
+        crossings: 0,
+      };
     }
 
     place(best.entry, answer);
     entries.push(best.entry);
   }
 
-  const allR = Array.from(cells.keys()).map(k => Number(k.split(',')[0]));
-  const allC = Array.from(cells.keys()).map(k => Number(k.split(',')[1]));
-  const minR = Math.min(...allR), minC = Math.min(...allC);
-  const maxR = Math.max(...allR), maxC = Math.max(...allC);
-  const offsetR = -minR + padding, offsetC = -minC + padding;
+  const allR = Array.from(cells.keys()).map((k) => Number(k.split(',')[0]));
+  const allC = Array.from(cells.keys()).map((k) => Number(k.split(',')[1]));
+  const minR = Math.min(...allR),
+    minC = Math.min(...allC);
+  const maxR = Math.max(...allR),
+    maxC = Math.max(...allC);
+  const offsetR = -minR + padding,
+    offsetC = -minC + padding;
   const size = Math.max(maxR - minR, maxC - minC) + 1 + padding * 2;
 
   const gridArr: string[][] = Array.from({ length: size }, () => Array(size).fill(' '));
@@ -114,17 +140,28 @@ export function generateCrossword(
     gridArr[r + offsetR][c + offsetC] = letter;
   }
 
-  const shifted = entries.map(e => ({ ...e, row: e.row + offsetR, col: e.col + offsetC }));
-  const sorted = [...shifted].sort((a, b) => (a.row - b.row) || (a.col - b.col));
-  let num = 0, lastR = -1, lastC = -1;
+  const shifted = entries.map((e) => ({ ...e, row: e.row + offsetR, col: e.col + offsetC }));
+  const sorted = [...shifted].sort((a, b) => a.row - b.row || a.col - b.col);
+  let num = 0,
+    lastR = -1,
+    lastC = -1;
   const numberedMap = new Map<number, CrosswordEntry>();
   for (const e of sorted) {
-    if (e.row !== lastR || e.col !== lastC) { num++; lastR = e.row; lastC = e.col; }
-    numberedMap.set(entries.findIndex(x => x.answer === e.answer && x.direction === e.direction && x.clue === e.clue), { ...e, number: num });
+    if (e.row !== lastR || e.col !== lastC) {
+      num++;
+      lastR = e.row;
+      lastC = e.col;
+    }
+    numberedMap.set(
+      entries.findIndex(
+        (x) => x.answer === e.answer && x.direction === e.direction && x.clue === e.clue,
+      ),
+      { ...e, number: num },
+    );
   }
 
   return {
-    grid: gridArr.map(r => r.join('')),
+    grid: gridArr.map((r) => r.join('')),
     entries: entries.map((_, i) => numberedMap.get(i)!).filter(Boolean),
     size,
   };

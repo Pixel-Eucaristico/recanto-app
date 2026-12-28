@@ -4,13 +4,18 @@ import { bookEpubImporter } from '@/application/library/BookEpubImporter';
 async function buildEpub(): Promise<File> {
   const zip = new JSZip();
   zip.file('mimetype', 'application/epub+zip', { compression: 'STORE' });
-  zip.file('META-INF/container.xml', `<?xml version="1.0"?>
+  zip.file(
+    'META-INF/container.xml',
+    `<?xml version="1.0"?>
 <container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container">
   <rootfiles>
     <rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/>
   </rootfiles>
-</container>`);
-  zip.file('OEBPS/content.opf', `<?xml version="1.0" encoding="UTF-8"?>
+</container>`,
+  );
+  zip.file(
+    'OEBPS/content.opf',
+    `<?xml version="1.0" encoding="UTF-8"?>
 <package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="bookid">
   <metadata xmlns:dc="http://purl.org/dc/elements/1.1/">
     <dc:title>Livro de Teste</dc:title>
@@ -33,8 +38,11 @@ async function buildEpub(): Promise<File> {
     <itemref idref="c1"/>
     <itemref idref="c2"/>
   </spine>
-</package>`);
-  zip.file('OEBPS/nav.xhtml', `<?xml version="1.0" encoding="UTF-8"?>
+</package>`,
+  );
+  zip.file(
+    'OEBPS/nav.xhtml',
+    `<?xml version="1.0" encoding="UTF-8"?>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops">
   <body>
     <nav epub:type="toc">
@@ -48,8 +56,11 @@ async function buildEpub(): Promise<File> {
       </ol>
     </nav>
   </body>
-</html>`);
-  zip.file('OEBPS/Text/chapter-1.xhtml', `<?xml version="1.0" encoding="UTF-8"?>
+</html>`,
+  );
+  zip.file(
+    'OEBPS/Text/chapter-1.xhtml',
+    `<?xml version="1.0" encoding="UTF-8"?>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops">
   <body>
     <h1>Introdução</h1>
@@ -59,8 +70,11 @@ async function buildEpub(): Promise<File> {
       <p>Nota importada <a href="#ref1">voltar</a>.</p>
     </aside>
   </body>
-</html>`);
-  zip.file('OEBPS/Text/chapter-2.xhtml', `<?xml version="1.0" encoding="UTF-8"?>
+</html>`,
+  );
+  zip.file(
+    'OEBPS/Text/chapter-2.xhtml',
+    `<?xml version="1.0" encoding="UTF-8"?>
 <html xmlns="http://www.w3.org/1999/xhtml">
   <body>
     <h1>Capítulo Primeiro</h1>
@@ -70,7 +84,8 @@ async function buildEpub(): Promise<File> {
       <tbody><tr><td>1567</td><td>Nascimento</td></tr></tbody>
     </table>
   </body>
-</html>`);
+</html>`,
+  );
   zip.file('OEBPS/Images/cover.jpg', new Uint8Array([1, 2, 3]));
   zip.file('OEBPS/Images/back-cover.jpg', new Uint8Array([4, 5, 6]));
 
@@ -95,12 +110,12 @@ describe('BookEpubImporter', () => {
     expect(draft.backCoverImage?.file.name).toBe('back-cover.jpg');
     expect(draft.chapters).toHaveLength(2);
     expect(draft.chapters[0]).toMatchObject({ title: 'Introdução', kind: 'introduction' });
-    expect(draft.chapters[0].blocks.map(block => block.kind)).toEqual(['paragraph', 'quote']);
+    expect(draft.chapters[0].blocks.map((block) => block.kind)).toEqual(['paragraph', 'quote']);
     expect(draft.chapters[0].blocks[0].content).toContain('[^1]');
     expect(draft.chapters[0].footnotes).toEqual([
       expect.objectContaining({ number: 1, content: 'Nota importada .' }),
     ]);
-    expect(draft.chapters[1].blocks.map(block => block.kind)).toEqual(['list', 'paragraph']);
+    expect(draft.chapters[1].blocks.map((block) => block.kind)).toEqual(['list', 'paragraph']);
     expect(draft.chapters[1].blocks[1].content).toContain('| Ano | Evento |');
     expect(draft.chapters[1].title_level).toBe(2);
   });

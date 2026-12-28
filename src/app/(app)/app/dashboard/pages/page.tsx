@@ -36,7 +36,7 @@ export default function CMSPagesListPage() {
 
     try {
       await contentPageService.delete(pageId);
-      setPages(pages.filter(p => p.id !== pageId));
+      setPages(pages.filter((p) => p.id !== pageId));
     } catch (err) {
       console.error('Error deleting page:', err);
       alert('Erro ao excluir página');
@@ -46,11 +46,9 @@ export default function CMSPagesListPage() {
   const handleTogglePublish = async (page: CMSPage) => {
     try {
       await contentPageService.update(page.id!, {
-        is_published: !page.is_published
+        is_published: !page.is_published,
       });
-      setPages(pages.map(p =>
-        p.id === page.id ? { ...p, is_published: !p.is_published } : p
-      ));
+      setPages(pages.map((p) => (p.id === page.id ? { ...p, is_published: !p.is_published } : p)));
     } catch (err) {
       console.error('Error toggling publish status:', err);
       alert('Erro ao alterar status de publicação');
@@ -93,9 +91,7 @@ export default function CMSPagesListPage() {
         <div className="card bg-base-200">
           <div className="card-body items-center text-center">
             <h2 className="card-title">Nenhuma página criada ainda</h2>
-            <p className="text-base-content/60">
-              Comece criando sua primeira página CMS
-            </p>
+            <p className="text-base-content/60">Comece criando sua primeira página CMS</p>
             <Link href="/app/dashboard/pages/new" className="btn btn-primary mt-4 gap-2">
               <Plus className="w-5 h-5" />
               Criar Primeira Página
@@ -126,9 +122,7 @@ export default function CMSPagesListPage() {
                     )}
                   </td>
                   <td>
-                    <code className="text-sm bg-base-200 px-2 py-1 rounded">
-                      {page.slug}
-                    </code>
+                    <code className="text-sm bg-base-200 px-2 py-1 rounded">{page.slug}</code>
                   </td>
                   <td>
                     <span className="badge badge-ghost">

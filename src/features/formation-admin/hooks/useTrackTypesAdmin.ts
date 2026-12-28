@@ -22,9 +22,13 @@ export function useTrackTypesAdmin() {
     }
   }, []);
 
-  useEffect(() => { reload(); }, [reload]);
+  useEffect(() => {
+    reload();
+  }, [reload]);
 
-  async function save(input: Parameters<typeof formationAdminService.saveTrackType>[0]): Promise<FormationTrackType> {
+  async function save(
+    input: Parameters<typeof formationAdminService.saveTrackType>[0],
+  ): Promise<FormationTrackType> {
     setSaving(true);
     setError(null);
     try {

@@ -8,9 +8,12 @@ import type { BookReference, BookAuthor, CitationStyle } from '@/domain/library/
 export class CitationFormatter {
   static format(ref: BookReference, style: CitationStyle): string {
     switch (style) {
-      case 'abnt':    return CitationFormatter.formatAbnt(ref);
-      case 'apa':     return CitationFormatter.formatApa(ref);
-      case 'chicago': return CitationFormatter.formatChicago(ref);
+      case 'abnt':
+        return CitationFormatter.formatAbnt(ref);
+      case 'apa':
+        return CitationFormatter.formatApa(ref);
+      case 'chicago':
+        return CitationFormatter.formatChicago(ref);
     }
   }
 
@@ -65,9 +68,10 @@ export class CitationFormatter {
   static formatApa(ref: BookReference): string {
     const authors = CitationFormatter.apaAuthors(ref.authors);
     const year = ref.year ? `(${ref.year})` : '(s.d.)';
-    const title = ref.type === 'book' || ref.type === 'thesis'
-      ? `*${ref.title}${ref.subtitle ? ': ' + ref.subtitle : ''}*`
-      : `${ref.title}${ref.subtitle ? ': ' + ref.subtitle : ''}`;
+    const title =
+      ref.type === 'book' || ref.type === 'thesis'
+        ? `*${ref.title}${ref.subtitle ? ': ' + ref.subtitle : ''}*`
+        : `${ref.title}${ref.subtitle ? ': ' + ref.subtitle : ''}`;
     const orgPart = CitationFormatter.publisherOrInstitution(ref);
 
     if (ref.type === 'book') {
@@ -110,9 +114,10 @@ export class CitationFormatter {
   static formatChicago(ref: BookReference): string {
     const authors = CitationFormatter.chicagoAuthors(ref.authors);
     const year = ref.year ? `${ref.year}` : 'n.d.';
-    const title = ref.type === 'book' || ref.type === 'thesis'
-      ? `*${ref.title}${ref.subtitle ? ': ' + ref.subtitle : ''}*`
-      : `"${ref.title}${ref.subtitle ? ': ' + ref.subtitle : ''}"`;
+    const title =
+      ref.type === 'book' || ref.type === 'thesis'
+        ? `*${ref.title}${ref.subtitle ? ': ' + ref.subtitle : ''}*`
+        : `"${ref.title}${ref.subtitle ? ': ' + ref.subtitle : ''}"`;
     const orgPart = CitationFormatter.publisherOrInstitution(ref);
 
     if (ref.type === 'book') {
@@ -174,7 +179,11 @@ export class CitationFormatter {
   /** Formato APA: Surname, F. M. */
   static apaAuthorString(a: BookAuthor | string): string {
     const n = CitationFormatter.normalizeAuthor(a);
-    const initials = (n.given_name || '').split(/\s+/).filter(Boolean).map(p => p[0]?.toUpperCase() + '.').join(' ');
+    const initials = (n.given_name || '')
+      .split(/\s+/)
+      .filter(Boolean)
+      .map((p) => p[0]?.toUpperCase() + '.')
+      .join(' ');
     return initials ? `${n.surname}, ${initials}` : n.surname;
   }
 

@@ -16,7 +16,8 @@ export function BookSpoilerVeil({ visibleUntil }: BookSpoilerVeilProps) {
       <Lock className="w-8 h-8 mx-auto mb-2 text-warning" />
       <h3 className="font-semibold text-base-content mb-1">Conteúdo bloqueado</h3>
       <p className="text-sm text-base-content/70">
-        Disponível até <strong>{visibleUntil}</strong>. Avance nas aulas pra liberar o restante do livro.
+        Disponível até <strong>{visibleUntil}</strong>. Avance nas aulas pra liberar o restante do
+        livro.
       </p>
     </div>
   );

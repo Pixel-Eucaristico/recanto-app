@@ -41,12 +41,14 @@ export function useHabits({ userId, role, scope = 'all', courseId }: UseHabitsAr
     try {
       // Lista habits no escopo + monta entries com logs/streak
       const habits = await habitService.listForUserScoped(userId, role, scope, courseId);
-      const result = await Promise.all(habits.map(async h => {
-        const logs = await habitLogRepository.findByUserAndHabit(userId, h.id);
-        const streak = HabitStreakEntity.compute(h.id, logs);
-        const loggedDays = new Set(logs.map(l => l.log_date));
-        return { habit: h, streak, loggedDays };
-      }));
+      const result = await Promise.all(
+        habits.map(async (h) => {
+          const logs = await habitLogRepository.findByUserAndHabit(userId, h.id);
+          const streak = HabitStreakEntity.compute(h.id, logs);
+          const loggedDays = new Set(logs.map((l) => l.log_date));
+          return { habit: h, streak, loggedDays };
+        }),
+      );
       setEntries(result);
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
@@ -64,7 +66,7 @@ export function useHabits({ userId, role, scope = 'all', courseId }: UseHabitsAr
     setToggling(`${habitId}_${dateKey}`);
     setError(null);
     try {
-      const entry = entries.find(e => e.habit.id === habitId);
+      const entry = entries.find((e) => e.habit.id === habitId);
       const logged = entry?.loggedDays.has(dateKey);
       if (logged) {
         await habitService.unlogDate(habitId, userId, dateKey);
@@ -80,7 +82,7 @@ export function useHabits({ userId, role, scope = 'all', courseId }: UseHabitsAr
   }
 
   const today = HabitStreakEntity.todayKey();
-  const totalToday = entries.filter(e => e.loggedDays.has(today)).length;
+  const totalToday = entries.filter((e) => e.loggedDays.has(today)).length;
   const totalHabits = entries.length;
 
   return { entries, loading, error, toggling, toggleDate, reload, totalToday, totalHabits, today };

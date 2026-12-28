@@ -37,7 +37,7 @@ const defaultFeedbacks: CommunityFeedback[] = [
 const variants = {
   hidden: {
     opacity: 0,
-    y: 20
+    y: 20,
   },
   visible: (i: number): TargetAndTransition => ({
     opacity: 1,
@@ -45,9 +45,9 @@ const variants = {
     transition: {
       delay: i * 0.2,
       duration: 0.5,
-      ease: [0.42, 0, 0.58, 1] // easeInOut como array
-    }
-  })
+      ease: [0.42, 0, 0.58, 1], // easeInOut como array
+    },
+  }),
 };
 
 const HeroCommunityFeedback = () => {
@@ -100,22 +100,14 @@ const HeroCommunityFeedback = () => {
                 loading="lazy"
               />
               <div>
-                <h3
-                  id={`feedback-title-${id}`}
-                  className="text-lg font-semibold text-base-content"
-                >
+                <h3 id={`feedback-title-${id}`} className="text-lg font-semibold text-base-content">
                   {name}
                 </h3>
                 <p className="text-sm text-base-content/70">{role}</p>
               </div>
             </div>
-            <p className="flex-grow leading-relaxed text-base-content">
-              “{comment}”
-            </p>
-            <time
-              dateTime={date}
-              className="mt-4 text-xs text-right text-base-content/60"
-            >
+            <p className="flex-grow leading-relaxed text-base-content">“{comment}”</p>
+            <time dateTime={date} className="mt-4 text-xs text-right text-base-content/60">
               {date}
             </time>
           </motion.article>

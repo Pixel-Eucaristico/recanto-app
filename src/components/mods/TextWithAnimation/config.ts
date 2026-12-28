@@ -20,10 +20,7 @@ export const textWithAnimationConfig: ModConfig = {
       label: 'Parágrafos',
       type: 'paragraphs-editor',
       required: true,
-      default: [
-        'Primeiro parágrafo do texto...',
-        'Segundo parágrafo do texto...',
-      ],
+      default: ['Primeiro parágrafo do texto...', 'Segundo parágrafo do texto...'],
       description: 'Use os botões + e - para adicionar ou remover parágrafos',
     },
     {

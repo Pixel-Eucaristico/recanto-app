@@ -27,7 +27,7 @@ export class NotificationService {
 
   /** Fan-out: cria 1 doc por destinatário em paralelo. */
   async notifyMany(userIds: string[], payload: Omit<NotifyInput, 'user_id'>): Promise<void> {
-    await Promise.all(userIds.map(uid => this.notify({ ...payload, user_id: uid })));
+    await Promise.all(userIds.map((uid) => this.notify({ ...payload, user_id: uid })));
   }
 
   async list(userId: string, limit?: number): Promise<Notification[]> {

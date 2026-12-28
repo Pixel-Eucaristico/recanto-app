@@ -6,9 +6,9 @@ import type { FormationTrack } from '@/domain/formation/types';
 
 const TYPE_LABELS: Record<FormationTrack['type'], string> = {
   'pre-vocacional': 'Pré-vocacional',
-  'vocacional': 'Vocacional',
-  'etapas': 'Etapas',
-  'continua': 'Contínua',
+  vocacional: 'Vocacional',
+  etapas: 'Etapas',
+  continua: 'Contínua',
 };
 
 interface TrackListProps {
@@ -30,11 +30,20 @@ export function TrackList({ tracks, onEdit, onOpenModules, onDelete }: TrackList
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-      {tracks.map(t => (
-        <div key={t.id} className="card bg-base-100 border border-base-300 hover:border-primary transition-colors">
+      {tracks.map((t) => (
+        <div
+          key={t.id}
+          className="card bg-base-100 border border-base-300 hover:border-primary transition-colors"
+        >
           {t.thumbnail_url && (
             <figure className="aspect-video bg-base-200 relative overflow-hidden rounded-t-2xl">
-              <Image src={t.thumbnail_url} alt={t.title} fill className="object-cover" sizes="(max-width: 640px) 100vw, 33vw" />
+              <Image
+                src={t.thumbnail_url}
+                alt={t.title}
+                fill
+                className="object-cover"
+                sizes="(max-width: 640px) 100vw, 33vw"
+              />
             </figure>
           )}
           <div className="card-body p-3 gap-2">
@@ -67,10 +76,20 @@ export function TrackList({ tracks, onEdit, onOpenModules, onDelete }: TrackList
               >
                 <Layers className="w-3.5 h-3.5" /> Módulos
               </button>
-              <button type="button" className="btn btn-ghost btn-sm" onClick={() => onEdit(t)} title="Editar">
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm"
+                onClick={() => onEdit(t)}
+                title="Editar"
+              >
                 <Pencil className="w-3.5 h-3.5" />
               </button>
-              <button type="button" className="btn btn-ghost btn-sm text-error" onClick={() => onDelete(t)} title="Remover">
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm text-error"
+                onClick={() => onDelete(t)}
+                title="Remover"
+              >
                 <Trash2 className="w-3.5 h-3.5" />
               </button>
             </div>

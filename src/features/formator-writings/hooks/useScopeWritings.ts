@@ -20,7 +20,10 @@ export interface ScopeWritingsData {
 }
 
 /** Escritos de todos os alunos das trilhas do viewer (admin = todas). */
-export function useScopeWritings(viewerId: string | undefined, isAdmin: boolean): ScopeWritingsData {
+export function useScopeWritings(
+  viewerId: string | undefined,
+  isAdmin: boolean,
+): ScopeWritingsData {
   const [tracks, setTracks] = useState<FormationTrack[]>([]);
   const [writings, setWritings] = useState<StudentWriting[]>([]);
   const [counts, setCounts] = useState<WritingsCounts | null>(null);
@@ -30,20 +33,24 @@ export function useScopeWritings(viewerId: string | undefined, isAdmin: boolean)
   const [error, setError] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
 
-  const reload = useCallback(() => setReloadKey(k => k + 1), []);
+  const reload = useCallback(() => setReloadKey((k) => k + 1), []);
 
   const patch = useCallback((key: string, changes: Partial<StudentWriting>) => {
-    setWritings(prev => prev.map(w => (w.key === key ? { ...w, ...changes } : w)));
+    setWritings((prev) => prev.map((w) => (w.key === key ? { ...w, ...changes } : w)));
   }, []);
 
   useEffect(() => {
-    if (!viewerId) { setLoading(false); return; }
+    if (!viewerId) {
+      setLoading(false);
+      return;
+    }
     let cancelled = false;
     setLoading(true);
     setError(null);
 
-    studentWritingsService.listForScope({ viewerId, isAdmin })
-      .then(result => {
+    studentWritingsService
+      .listForScope({ viewerId, isAdmin })
+      .then((result) => {
         if (cancelled) return;
         setTracks(result.tracks);
         setWritings(result.writings);
@@ -51,10 +58,16 @@ export function useScopeWritings(viewerId: string | undefined, isAdmin: boolean)
         setTruncated(result.truncated);
         setWarnings(result.warnings);
       })
-      .catch(e => { if (!cancelled) setError(e instanceof Error ? e.message : String(e)); })
-      .finally(() => { if (!cancelled) setLoading(false); });
+      .catch((e) => {
+        if (!cancelled) setError(e instanceof Error ? e.message : String(e));
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
 
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, [viewerId, isAdmin, reloadKey]);
 
   return { tracks, writings, counts, truncated, warnings, loading, error, patch, reload };

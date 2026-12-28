@@ -1,5 +1,13 @@
 import {
-  doc, addDoc, deleteDoc, collection, query, where, getDocs, orderBy, limit,
+  doc,
+  addDoc,
+  deleteDoc,
+  collection,
+  query,
+  where,
+  getDocs,
+  orderBy,
+  limit,
 } from 'firebase/firestore';
 import { db } from '@/shared/firebase/firebaseClient';
 import { BookHighlight, HighlightColor } from '@/domain/library/types';
@@ -40,7 +48,7 @@ export class BookHighlightRepository {
       where('book_id', '==', bookId),
     );
     const snap = await getDocs(q);
-    return snap.docs.map(d => ({ id: d.id, ...d.data() } as BookHighlight));
+    return snap.docs.map((d) => ({ id: d.id, ...d.data() }) as BookHighlight);
   }
 
   /**
@@ -58,7 +66,7 @@ export class BookHighlightRepository {
       limit(limitCount),
     );
     const snap = await getDocs(q);
-    return snap.docs.map(d => ({ id: d.id, ...d.data() } as BookHighlight));
+    return snap.docs.map((d) => ({ id: d.id, ...d.data() }) as BookHighlight);
   }
 }
 

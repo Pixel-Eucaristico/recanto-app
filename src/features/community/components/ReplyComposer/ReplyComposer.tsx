@@ -16,7 +16,15 @@ interface ReplyComposerProps {
   onCancel?: () => void;
 }
 
-export function ReplyComposer({ postId, userId, userName, parentReplyId, disabled, onReplied, onCancel }: ReplyComposerProps) {
+export function ReplyComposer({
+  postId,
+  userId,
+  userName,
+  parentReplyId,
+  disabled,
+  onReplied,
+  onCancel,
+}: ReplyComposerProps) {
   const [body, setBody] = useState('');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -37,8 +45,18 @@ export function ReplyComposer({ postId, userId, userName, parentReplyId, disable
 
   return (
     <div className="space-y-2">
-      <MarkdownField value={body} onChange={setBody} height={140} preview="edit" disabled={disabled || saving} />
-      {error && <div className="alert alert-error text-sm"><span>{error}</span></div>}
+      <MarkdownField
+        value={body}
+        onChange={setBody}
+        height={140}
+        preview="edit"
+        disabled={disabled || saving}
+      />
+      {error && (
+        <div className="alert alert-error text-sm">
+          <span>{error}</span>
+        </div>
+      )}
       <div className="flex justify-end gap-2">
         {onCancel && (
           <button className="btn btn-ghost btn-sm" onClick={onCancel} disabled={saving}>

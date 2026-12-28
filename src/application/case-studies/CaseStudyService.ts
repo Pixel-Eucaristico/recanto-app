@@ -1,5 +1,11 @@
-import { caseStudyRepository, ICaseStudyRepository } from '@/infrastructure/case-studies/CaseStudyRepository';
-import { caseRunRepository, ICaseRunRepository } from '@/infrastructure/case-studies/CaseRunRepository';
+import {
+  caseStudyRepository,
+  ICaseStudyRepository,
+} from '@/infrastructure/case-studies/CaseStudyRepository';
+import {
+  caseRunRepository,
+  ICaseRunRepository,
+} from '@/infrastructure/case-studies/CaseRunRepository';
 import { CaseStudyEntity } from '@/domain/case-studies/entities/CaseStudy';
 import { CaseStudy, CaseRun, CaseStep } from '@/domain/case-studies/types';
 

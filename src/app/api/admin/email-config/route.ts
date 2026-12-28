@@ -3,7 +3,6 @@ import { adminEmailConfigService } from '@/services/firebase/FormSubmissionServi
 
 export const dynamic = 'force-dynamic';
 
-
 /**
  * GET /api/admin/email-config
  * Get admin email configuration
@@ -26,10 +25,7 @@ export async function GET() {
     return NextResponse.json(config);
   } catch (error) {
     console.error('Error getting email config:', error);
-    return NextResponse.json(
-      { error: 'Failed to get email config' },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'Failed to get email config' }, { status: 500 });
   }
 }
 
@@ -49,9 +45,6 @@ export async function PUT(request: NextRequest) {
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error('Error updating email config:', error);
-    return NextResponse.json(
-      { error: 'Failed to update email config' },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'Failed to update email config' }, { status: 500 });
   }
 }

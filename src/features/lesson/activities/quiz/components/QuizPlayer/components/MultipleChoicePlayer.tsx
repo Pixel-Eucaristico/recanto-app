@@ -10,12 +10,17 @@ interface MultipleChoicePlayerProps {
   onChange: (optionId: string) => void;
 }
 
-export function MultipleChoicePlayer({ question, selected, revealed, onChange }: MultipleChoicePlayerProps) {
-  const correct = question.options.find(o => o.is_correct);
+export function MultipleChoicePlayer({
+  question,
+  selected,
+  revealed,
+  onChange,
+}: MultipleChoicePlayerProps) {
+  const correct = question.options.find((o) => o.is_correct);
 
   return (
     <div className="space-y-2">
-      {question.options.map(opt => {
+      {question.options.map((opt) => {
         const picked = selected === opt.id;
         let cls = 'border-base-300 hover:border-primary/50';
         if (revealed) {
@@ -38,7 +43,9 @@ export function MultipleChoicePlayer({ question, selected, revealed, onChange }:
               disabled={revealed}
               onChange={() => onChange(opt.id)}
             />
-            <div className="flex-1"><RichContent markdown={opt.text} /></div>
+            <div className="flex-1">
+              <RichContent markdown={opt.text} />
+            </div>
           </label>
         );
       })}

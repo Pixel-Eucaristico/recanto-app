@@ -13,7 +13,10 @@ import { StudentSummaryHeader } from '@/features/formator-dashboard';
 import type { ActivityCounts } from '@/domain/formation/activity';
 import type { WritingsCounts } from '@/domain/formation/writings';
 import {
-  buildTrackProgress, formatProgressCount, formatProgressPercent, progressBadgeClass,
+  buildTrackProgress,
+  formatProgressCount,
+  formatProgressPercent,
+  progressBadgeClass,
 } from '@/domain/formation/progress';
 import { formatorService } from '@/application/formation/FormatorService';
 import { bookReadingProgressRepository } from '@/infrastructure/library/BookReadingProgressRepository';
@@ -38,7 +41,9 @@ export default function FormatorStudentDetailPage() {
 
   const [student, setStudent] = useState<FirebaseUser | null>(null);
   const [blocks, setBlocks] = useState<TrackBlock[]>([]);
-  const [books, setBooks] = useState<Array<{ progress: BookReadingProgress; book: Book | null }>>([]);
+  const [books, setBooks] = useState<Array<{ progress: BookReadingProgress; book: Book | null }>>(
+    [],
+  );
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   // Vêm dos blocos abaixo via callback — evita repetir as ~13 queries da timeline.
@@ -60,14 +65,17 @@ export default function FormatorStudentDetailPage() {
 
         // Uma única leitura de aulas para tudo. Antes eram dois loops sequenciais
         // sobre as MESMAS aulas: um para títulos, outro para book_citations.
-        const todasLessonIds = Array.from(new Set(
-          detail.tracks.flatMap(t =>
-            (detail.progressesByTrack.get(t.id) ?? []).map(p => p.lesson_id)),
-        ));
+        const todasLessonIds = Array.from(
+          new Set(
+            detail.tracks.flatMap((t) =>
+              (detail.progressesByTrack.get(t.id) ?? []).map((p) => p.lesson_id),
+            ),
+          ),
+        );
         const lessons = await lessonRepository.findByIds(todasLessonIds);
-        const lessonById = new Map(lessons.map(l => [l.id, l] as const));
+        const lessonById = new Map(lessons.map((l) => [l.id, l] as const));
 
-        const blockList: TrackBlock[] = detail.tracks.map(track => {
+        const blockList: TrackBlock[] = detail.tracks.map((track) => {
           const progresses = detail.progressesByTrack.get(track.id) ?? [];
           const lessonTitles = new Map<string, string>();
           for (const p of progresses) {
@@ -92,9 +100,9 @@ export default function FormatorStudentDetailPage() {
         }
 
         const allBookProgress = await bookReadingProgressRepository.findByUser(studentId);
-        const filteredBookProgress = allBookProgress.filter(bp => bookIds.has(bp.book_id));
+        const filteredBookProgress = allBookProgress.filter((bp) => bookIds.has(bp.book_id));
         const booksData = await Promise.all(
-          filteredBookProgress.map(async bp => ({
+          filteredBookProgress.map(async (bp) => ({
             progress: bp,
             book: await bookRepository.get(bp.book_id).catch(() => null),
           })),
@@ -116,7 +124,7 @@ export default function FormatorStudentDetailPage() {
     let concluidas = 0;
     let total: number | null = 0;
     for (const b of blocks) {
-      concluidas += b.progresses.filter(p => p.status === 'completed').length;
+      concluidas += b.progresses.filter((p) => p.status === 'completed').length;
       total = total === null || b.totalLessons === null ? null : total + b.totalLessons;
     }
     return { concluidas, total };
@@ -143,7 +151,11 @@ export default function FormatorStudentDetailPage() {
           loading={loading || !activityCounts}
         />
 
-        {error && <div className="alert alert-error text-sm"><span>{error}</span></div>}
+        {error && (
+          <div className="alert alert-error text-sm">
+            <span>{error}</span>
+          </div>
+        )}
 
         {loading && <LoadingCard label="Carregando jornada do aluno..." />}
 
@@ -156,7 +168,7 @@ export default function FormatorStudentDetailPage() {
         )}
 
         {blocks.map(({ track, progresses, lessonTitles, totalLessons }) => {
-          const completed = progresses.filter(p => p.status === 'completed').length;
+          const completed = progresses.filter((p) => p.status === 'completed').length;
           // Total do currículo, não das aulas abertas.
           const progresso = buildTrackProgress(completed, totalLessons);
           return (
@@ -175,21 +187,21 @@ export default function FormatorStudentDetailPage() {
                   {progresses
                     .slice()
                     .sort((a, b) => (b.updated_at ?? '').localeCompare(a.updated_at ?? ''))
-                    .map(p => (
-                    <li key={p.id} className="flex items-start gap-2 text-xs">
-                      <StatusIcon status={p.status} />
-                      <div className="flex-1 min-w-0">
-                        <p className="truncate">{lessonTitles.get(p.lesson_id) ?? '(aula)'}</p>
-                        <p className="text-[10px] text-base-content/50">
-                          {p.video_watch_percent ?? 0}% vídeo
-                          {p.reflection_submitted && ' · reflexão'}
-                          {p.quiz_passed && ' · quiz ok'}
-                          {p.forum_post_made && ' · fórum'}
-                          {p.updated_at && ` · ${formatRelative(p.updated_at)}`}
-                        </p>
-                      </div>
-                    </li>
-                  ))}
+                    .map((p) => (
+                      <li key={p.id} className="flex items-start gap-2 text-xs">
+                        <StatusIcon status={p.status} />
+                        <div className="flex-1 min-w-0">
+                          <p className="truncate">{lessonTitles.get(p.lesson_id) ?? '(aula)'}</p>
+                          <p className="text-[10px] text-base-content/50">
+                            {p.video_watch_percent ?? 0}% vídeo
+                            {p.reflection_submitted && ' · reflexão'}
+                            {p.quiz_passed && ' · quiz ok'}
+                            {p.forum_post_made && ' · fórum'}
+                            {p.updated_at && ` · ${formatRelative(p.updated_at)}`}
+                          </p>
+                        </div>
+                      </li>
+                    ))}
                 </ul>
               </div>
             </section>
@@ -234,8 +246,9 @@ export default function FormatorStudentDetailPage() {
 }
 
 function StatusIcon({ status }: { status: LessonProgress['status'] }) {
-  if (status === 'completed') return <CheckCircle2 className="w-3.5 h-3.5 text-success shrink-0 mt-0.5" />;
-  if (status === 'in_progress') return <Clock className="w-3.5 h-3.5 text-warning shrink-0 mt-0.5" />;
+  if (status === 'completed')
+    return <CheckCircle2 className="w-3.5 h-3.5 text-success shrink-0 mt-0.5" />;
+  if (status === 'in_progress')
+    return <Clock className="w-3.5 h-3.5 text-warning shrink-0 mt-0.5" />;
   return <BookOpen className="w-3.5 h-3.5 text-base-content/40 shrink-0 mt-0.5" />;
 }
-

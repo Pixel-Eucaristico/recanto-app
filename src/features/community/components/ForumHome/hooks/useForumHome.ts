@@ -20,7 +20,11 @@ export function useForumHome({ scope }: UseForumHomeOptions) {
 
   const { categories, loading: loadingCats } = useCategories();
   const aggregateAll = scope.scope === 'global';
-  const { posts, loading, reload } = useCommunityFeed({ scope, kind: ['forum', 'poll'], aggregateAll });
+  const { posts, loading, reload } = useCommunityFeed({
+    scope,
+    kind: ['forum', 'poll'],
+    aggregateAll,
+  });
 
   const virtualCourseCategories = useMemo<CategoryView[]>(() => {
     const tracks = new Map<string, number>();
@@ -41,15 +45,18 @@ export function useForumHome({ scope }: UseForumHomeOptions) {
     }));
   }, [posts]);
 
-  const virtualPollsCategory: CategoryView = useMemo(() => ({
-    type: 'virtual',
-    id: '__polls__',
-    name: 'Enquetes',
-    description: 'Todas as enquetes abertas',
-    virtualKind: 'polls',
-  }), []);
+  const virtualPollsCategory: CategoryView = useMemo(
+    () => ({
+      type: 'virtual',
+      id: '__polls__',
+      name: 'Enquetes',
+      description: 'Todas as enquetes abertas',
+      virtualKind: 'polls',
+    }),
+    [],
+  );
 
-  const pollsCount = useMemo(() => posts.filter(p => p.kind === 'poll').length, [posts]);
+  const pollsCount = useMemo(() => posts.filter((p) => p.kind === 'poll').length, [posts]);
 
   const adminCounts = useMemo(() => {
     const map = new Map<string, number>();
@@ -61,7 +68,7 @@ export function useForumHome({ scope }: UseForumHomeOptions) {
   }, [posts]);
 
   const totalCourseCount = useMemo(
-    () => posts.filter(p => p.visibility.scope !== 'global').length,
+    () => posts.filter((p) => p.visibility.scope !== 'global').length,
     [posts],
   );
 
@@ -87,28 +94,40 @@ export function useForumHome({ scope }: UseForumHomeOptions) {
     if (!postParam) return;
     if (selectedPost?.id === postParam) return;
     // Tenta achar no feed atual; se não, busca direto
-    const found = posts.find(p => p.id === postParam);
+    const found = posts.find((p) => p.id === postParam);
     if (found) {
       setSelectedPost(found);
       setView('post');
       return;
     }
     let cancelled = false;
-    communityPostRepository.get(postParam).then(p => {
-      if (cancelled || !p) return;
-      setSelectedPost(p);
-      setView('post');
-    }).catch(() => {/* ignora — post pode ter sumido */});
-    return () => { cancelled = true; };
+    communityPostRepository
+      .get(postParam)
+      .then((p) => {
+        if (cancelled || !p) return;
+        setSelectedPost(p);
+        setView('post');
+      })
+      .catch(() => {
+        /* ignora — post pode ter sumido */
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [postParam, posts, selectedPost?.id]);
 
   return {
-    view, setView,
+    view,
+    setView,
     activeCategory,
     selectedPost,
-    composer, setComposer,
-    categories, loadingCats,
-    posts, loading, reload,
+    composer,
+    setComposer,
+    categories,
+    loadingCats,
+    posts,
+    loading,
+    reload,
     virtualCourseCategories,
     virtualPollsCategory,
     pollsCount,

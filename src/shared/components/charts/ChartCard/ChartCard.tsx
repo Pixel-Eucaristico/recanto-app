@@ -34,7 +34,13 @@ export interface ChartCardProps {
  * tela — nenhum valor pode existir só dentro do canvas.
  */
 export function ChartCard({
-  title, subtitle, action, children, columns, rows, emptyLabel = 'Sem dados no período.',
+  title,
+  subtitle,
+  action,
+  children,
+  columns,
+  rows,
+  emptyLabel = 'Sem dados no período.',
 }: ChartCardProps) {
   const [mode, setMode] = useState<'chart' | 'table'>('chart');
   const painelId = useId();
@@ -89,7 +95,7 @@ export function ChartCard({
               <table className="table table-xs table-pin-rows">
                 <thead>
                   <tr>
-                    {columns.map(c => (
+                    {columns.map((c) => (
                       <th key={c.key} className={c.numeric ? 'text-right' : undefined}>
                         {c.label}
                       </th>
@@ -99,7 +105,7 @@ export function ChartCard({
                 <tbody>
                   {rows.map((row, i) => (
                     <tr key={i}>
-                      {columns.map(c => (
+                      {columns.map((c) => (
                         <td
                           key={c.key}
                           /* tabular-nums só em coluna: alinha o ponto decimal. */

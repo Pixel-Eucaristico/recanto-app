@@ -17,8 +17,14 @@ interface CaseMetaFormProps {
 }
 
 export function CaseMetaForm({
-  title, description, startNodeId, caseNodes, nodeIndexMap,
-  onTitleChange, onDescriptionChange, onStartNodeChange,
+  title,
+  description,
+  startNodeId,
+  caseNodes,
+  nodeIndexMap,
+  onTitleChange,
+  onDescriptionChange,
+  onStartNodeChange,
 }: CaseMetaFormProps) {
   return (
     <EditableCard
@@ -47,22 +53,27 @@ export function CaseMetaForm({
             <input
               className="input input-bordered input-sm w-full"
               value={title}
-              onChange={e => onTitleChange(e.target.value)}
+              onChange={(e) => onTitleChange(e.target.value)}
               placeholder="Ex.: Dilema do jovem rico"
             />
           </div>
           <div>
             <span className="label-text text-xs mb-1 block">Descrição (Markdown)</span>
-            <MarkdownField value={description} onChange={onDescriptionChange} height={120} preview="edit" />
+            <MarkdownField
+              value={description}
+              onChange={onDescriptionChange}
+              height={120}
+              preview="edit"
+            />
           </div>
           <div>
             <span className="label-text text-xs mb-1 block">Nó de início</span>
             <select
               className="select select-bordered select-sm w-full"
               value={startNodeId}
-              onChange={e => onStartNodeChange(e.target.value)}
+              onChange={(e) => onStartNodeChange(e.target.value)}
             >
-              {Object.values(caseNodes).map(n => (
+              {Object.values(caseNodes).map((n) => (
                 <option key={n.id} value={n.id}>
                   Nó {nodeIndexMap.get(n.id)} — {(n.text ?? '').slice(0, 40) || '(vazio)'}
                 </option>

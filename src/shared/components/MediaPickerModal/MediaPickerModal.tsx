@@ -16,10 +16,28 @@ interface MediaPickerModalProps {
 }
 
 export function MediaPickerModal({
-  mode, initialUrl = '', initialAlt = '', folder = 'library/inline', accept = 'image', onConfirm, onClose,
+  mode,
+  initialUrl = '',
+  initialAlt = '',
+  folder = 'library/inline',
+  accept = 'image',
+  onConfirm,
+  onClose,
 }: MediaPickerModalProps) {
-  const { tab, setTab, url, setUrl, alt, setAlt, gallery, galleryLoading, search, runSearch, pick, refreshGallery } =
-    useMediaPickerModal(initialUrl, initialAlt, accept);
+  const {
+    tab,
+    setTab,
+    url,
+    setUrl,
+    alt,
+    setAlt,
+    gallery,
+    galleryLoading,
+    search,
+    runSearch,
+    pick,
+    refreshGallery,
+  } = useMediaPickerModal(initialUrl, initialAlt, accept);
 
   const title = mode === 'insert' ? 'Inserir imagem' : 'Editar imagem';
   const actionLabel = mode === 'insert' ? 'Inserir' : 'Salvar';
@@ -29,12 +47,31 @@ export function MediaPickerModal({
       <div className="modal-box max-w-4xl p-0 overflow-hidden flex flex-col h-[90vh] sm:h-auto sm:max-h-[85vh]">
         <div className="flex items-center justify-between p-4 border-b border-base-300">
           <h3 className="font-bold text-lg">{title}</h3>
-          <button type="button" className="btn btn-ghost btn-sm btn-circle" onClick={onClose} aria-label="Fechar"><X className="w-4 h-4" /></button>
+          <button
+            type="button"
+            className="btn btn-ghost btn-sm btn-circle"
+            onClick={onClose}
+            aria-label="Fechar"
+          >
+            <X className="w-4 h-4" />
+          </button>
         </div>
 
         <div role="tablist" className="tabs tabs-bordered px-4 pt-2 flex-shrink-0">
-          {([['gallery', <Library key="l" className="w-3.5 h-3.5" />, 'Galeria'], ['upload', <ImagePlus key="u" className="w-3.5 h-3.5" />, 'Upload'], ['url', <Link2 key="lk" className="w-3.5 h-3.5" />, 'URL']] as const).map(([t, icon, label]) => (
-            <button key={t} role="tab" type="button" className={`tab gap-1 ${tab === t ? 'tab-active' : ''}`} onClick={() => setTab(t)}>
+          {(
+            [
+              ['gallery', <Library key="l" className="w-3.5 h-3.5" />, 'Galeria'],
+              ['upload', <ImagePlus key="u" className="w-3.5 h-3.5" />, 'Upload'],
+              ['url', <Link2 key="lk" className="w-3.5 h-3.5" />, 'URL'],
+            ] as const
+          ).map(([t, icon, label]) => (
+            <button
+              key={t}
+              role="tab"
+              type="button"
+              className={`tab gap-1 ${tab === t ? 'tab-active' : ''}`}
+              onClick={() => setTab(t)}
+            >
               {icon} {label}
             </button>
           ))}
@@ -45,18 +82,39 @@ export function MediaPickerModal({
             {tab === 'gallery' && (
               <div className="space-y-3">
                 <div className="join w-full sticky top-0 bg-base-100 z-10">
-                  <span className="join-item bg-base-200 flex items-center px-3"><Search className="w-4 h-4 opacity-60" /></span>
-                  <input type="text" className="input input-bordered input-sm join-item flex-1 w-full" placeholder="Buscar por nome..." value={search} onChange={e => runSearch(e.target.value)} />
+                  <span className="join-item bg-base-200 flex items-center px-3">
+                    <Search className="w-4 h-4 opacity-60" />
+                  </span>
+                  <input
+                    type="text"
+                    className="input input-bordered input-sm join-item flex-1 w-full"
+                    placeholder="Buscar por nome..."
+                    value={search}
+                    onChange={(e) => runSearch(e.target.value)}
+                  />
                 </div>
-                {galleryLoading && <div className="text-xs text-base-content/60 p-2">Carregando galeria...</div>}
-                {!galleryLoading && gallery.length === 0 && <div className="text-center py-8 text-sm text-base-content/60">Nenhuma imagem ainda. Use a aba Upload.</div>}
+                {galleryLoading && (
+                  <div className="text-xs text-base-content/60 p-2">Carregando galeria...</div>
+                )}
+                {!galleryLoading && gallery.length === 0 && (
+                  <div className="text-center py-8 text-sm text-base-content/60">
+                    Nenhuma imagem ainda. Use a aba Upload.
+                  </div>
+                )}
                 <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
-                  {gallery.map(asset => (
-                    <button key={asset.id} type="button" onClick={() => pick(asset)}
+                  {gallery.map((asset) => (
+                    <button
+                      key={asset.id}
+                      type="button"
+                      onClick={() => pick(asset)}
                       className={`relative aspect-square rounded-md overflow-hidden border-2 transition-colors ${url === asset.url ? 'border-primary ring-2 ring-primary' : 'border-base-300 hover:border-primary/50'}`}
                       title={asset.name || asset.url}
                     >
-                      <img src={asset.url} alt={asset.name ?? ''} className="w-full h-full object-cover" />
+                      <img
+                        src={asset.url}
+                        alt={asset.name ?? ''}
+                        className="w-full h-full object-cover"
+                      />
                     </button>
                   ))}
                 </div>
@@ -64,17 +122,36 @@ export function MediaPickerModal({
             )}
             {tab === 'upload' && (
               <div className="space-y-3">
-                <p className="text-xs text-base-content/60">Arraste a imagem ou clique pra selecionar. Dedupe SHA-256 — arquivo idêntico não é duplicado.</p>
-                <MediaUpload accept={accept} folder={folder} onUploaded={asset => { pick(asset); refreshGallery(); }} />
+                <p className="text-xs text-base-content/60">
+                  Arraste a imagem ou clique pra selecionar. Dedupe SHA-256 — arquivo idêntico não é
+                  duplicado.
+                </p>
+                <MediaUpload
+                  accept={accept}
+                  folder={folder}
+                  onUploaded={(asset) => {
+                    pick(asset);
+                    refreshGallery();
+                  }}
+                />
               </div>
             )}
             {tab === 'url' && (
               <div className="space-y-3">
                 <label className="form-control">
                   <span className="label-text text-xs mb-1">URL externa</span>
-                  <input type="url" className="input input-bordered input-sm" value={url} onChange={e => setUrl(e.target.value)} placeholder="https://..." autoFocus />
+                  <input
+                    type="url"
+                    className="input input-bordered input-sm"
+                    value={url}
+                    onChange={(e) => setUrl(e.target.value)}
+                    placeholder="https://..."
+                    autoFocus
+                  />
                 </label>
-                <p className="text-[10px] text-base-content/50">Cole link de uma imagem hospedada externamente.</p>
+                <p className="text-[10px] text-base-content/50">
+                  Cole link de uma imagem hospedada externamente.
+                </p>
               </div>
             )}
           </div>
@@ -92,16 +169,41 @@ export function MediaPickerModal({
             )}
             <label className="form-control">
               <span className="label-text text-xs mb-1">Texto alternativo / legenda</span>
-              <input type="text" className="input input-bordered input-sm" value={alt} onChange={e => setAlt(e.target.value)} placeholder="descreva a imagem" />
+              <input
+                type="text"
+                className="input input-bordered input-sm"
+                value={alt}
+                onChange={(e) => setAlt(e.target.value)}
+                placeholder="descreva a imagem"
+              />
             </label>
-            {url && <button type="button" className="btn btn-ghost btn-xs mt-2 w-full" onClick={() => { setUrl(''); setAlt(''); }}>Limpar seleção</button>}
+            {url && (
+              <button
+                type="button"
+                className="btn btn-ghost btn-xs mt-2 w-full"
+                onClick={() => {
+                  setUrl('');
+                  setAlt('');
+                }}
+              >
+                Limpar seleção
+              </button>
+            )}
           </aside>
         </div>
 
         <div className="flex justify-end gap-2 p-4 border-t border-base-300 bg-base-100">
-          <button type="button" className="btn btn-ghost btn-sm" onClick={onClose}>Cancelar</button>
-          <button type="button" className="btn btn-primary btn-sm gap-1" disabled={!url.trim()} onClick={() => onConfirm({ url: url.trim(), alt: alt.trim() })}>
-            <Save className="w-4 h-4" />{actionLabel}
+          <button type="button" className="btn btn-ghost btn-sm" onClick={onClose}>
+            Cancelar
+          </button>
+          <button
+            type="button"
+            className="btn btn-primary btn-sm gap-1"
+            disabled={!url.trim()}
+            onClick={() => onConfirm({ url: url.trim(), alt: alt.trim() })}
+          >
+            <Save className="w-4 h-4" />
+            {actionLabel}
           </button>
         </div>
       </div>

@@ -14,7 +14,13 @@ interface FlashcardDeckPlayerProps {
   onRestart: () => void;
 }
 
-export function FlashcardDeckPlayer({ deck, submitting, result, onSubmit, onRestart }: FlashcardDeckPlayerProps) {
+export function FlashcardDeckPlayer({
+  deck,
+  submitting,
+  result,
+  onSubmit,
+  onRestart,
+}: FlashcardDeckPlayerProps) {
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<string, FlashcardReviewResult>>({});
 
@@ -28,7 +34,7 @@ export function FlashcardDeckPlayer({ deck, submitting, result, onSubmit, onRest
     if (isLast) {
       onSubmit(next);
     } else {
-      setIndex(i => i + 1);
+      setIndex((i) => i + 1);
     }
   }
 
@@ -43,7 +49,9 @@ export function FlashcardDeckPlayer({ deck, submitting, result, onSubmit, onRest
   if (result) {
     return (
       <div className="space-y-4">
-        <div className={`card ${result.correct === result.total ? 'bg-success/10 border-success' : 'bg-base-100 border-base-300'} border`}>
+        <div
+          className={`card ${result.correct === result.total ? 'bg-success/10 border-success' : 'bg-base-100 border-base-300'} border`}
+        >
           <div className="card-body items-center text-center gap-2">
             <Sparkles className="w-12 h-12 text-primary" />
             <h2 className="text-2xl font-bold text-base-content">Deck completo!</h2>
@@ -71,10 +79,14 @@ export function FlashcardDeckPlayer({ deck, submitting, result, onSubmit, onRest
         <div>
           <h2 className="text-xl font-bold text-base-content">{deck.title}</h2>
           {deck.description && (
-            <div className="text-sm text-base-content/60 mt-0.5"><RichContent markdown={deck.description} /></div>
+            <div className="text-sm text-base-content/60 mt-0.5">
+              <RichContent markdown={deck.description} />
+            </div>
           )}
         </div>
-        <span className="badge badge-ghost">{index + 1} / {total}</span>
+        <span className="badge badge-ghost">
+          {index + 1} / {total}
+        </span>
       </div>
 
       <progress className="progress progress-primary w-full" value={progressPct} max={100} />
@@ -92,7 +104,11 @@ export function FlashcardDeckPlayer({ deck, submitting, result, onSubmit, onRest
           <X className="w-4 h-4" />
           Errei
         </button>
-        <button className="btn btn-success gap-1" onClick={() => mark('correct')} disabled={submitting}>
+        <button
+          className="btn btn-success gap-1"
+          onClick={() => mark('correct')}
+          disabled={submitting}
+        >
           <Check className="w-4 h-4" />
           Acertei
         </button>

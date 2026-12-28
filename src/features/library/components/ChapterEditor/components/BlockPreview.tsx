@@ -39,7 +39,9 @@ export function BlockPreview({ block }: BlockPreviewProps) {
   if (block.kind === 'quote') {
     return (
       <blockquote className="border-l-4 border-primary pl-3 italic text-base-content/80 my-2 flex gap-2">
-        {ref && <span className="badge badge-primary badge-xs flex-shrink-0 mt-1 not-italic">{ref}</span>}
+        {ref && (
+          <span className="badge badge-primary badge-xs flex-shrink-0 mt-1 not-italic">{ref}</span>
+        )}
         <RichContent markdown={block.content} className="flex-1" />
       </blockquote>
     );
@@ -62,8 +64,18 @@ export function BlockPreview({ block }: BlockPreviewProps) {
     const caption = captionParts.join('|');
     return (
       <figure className="my-3 flex flex-col items-center w-full">
-        {url && <img src={url} alt={caption || 'imagem'} className="block rounded-lg max-w-full max-h-96 object-contain" />}
-        {caption && <figcaption className="block w-full text-xs text-base-content/60 mt-2 text-center italic">{caption}</figcaption>}
+        {url && (
+          <img
+            src={url}
+            alt={caption || 'imagem'}
+            className="block rounded-lg max-w-full max-h-96 object-contain"
+          />
+        )}
+        {caption && (
+          <figcaption className="block w-full text-xs text-base-content/60 mt-2 text-center italic">
+            {caption}
+          </figcaption>
+        )}
       </figure>
     );
   }

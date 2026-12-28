@@ -17,7 +17,11 @@ interface CitationPickerModalProps {
 }
 
 export function CitationPickerModal({
-  references, citationStyle, onClose, onPick, onAddReference,
+  references,
+  citationStyle,
+  onClose,
+  onPick,
+  onAddReference,
 }: CitationPickerModalProps) {
   const [search, setSearch] = useState('');
   const [showAddForm, setShowAddForm] = useState(false);
@@ -46,12 +50,14 @@ export function CitationPickerModal({
     }
   }
 
-  const filtered = draftRefs.filter(r => {
+  const filtered = draftRefs.filter((r) => {
     if (!search.trim()) return true;
     const q = search.toLowerCase();
-    return r.title.toLowerCase().includes(q)
-      || r.authors.some(a => `${a.surname} ${a.given_name}`.toLowerCase().includes(q))
-      || (r.year ? String(r.year).includes(q) : false);
+    return (
+      r.title.toLowerCase().includes(q) ||
+      r.authors.some((a) => `${a.surname} ${a.given_name}`.toLowerCase().includes(q)) ||
+      (r.year ? String(r.year).includes(q) : false)
+    );
   });
 
   return (
@@ -73,7 +79,7 @@ export function CitationPickerModal({
                 className="input input-bordered input-sm w-full pl-9"
                 placeholder="Buscar por autor, título ou ano..."
                 value={search}
-                onChange={e => setSearch(e.target.value)}
+                onChange={(e) => setSearch(e.target.value)}
               />
             </div>
 
@@ -86,7 +92,7 @@ export function CitationPickerModal({
                     : `Nenhuma referência encontrada para "${search}".`}
                 </p>
               ) : (
-                filtered.map(r => (
+                filtered.map((r) => (
                   <button
                     key={r.id}
                     type="button"

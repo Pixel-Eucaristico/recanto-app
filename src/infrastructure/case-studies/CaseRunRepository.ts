@@ -7,7 +7,10 @@ export interface ICaseRunRepository {
   create(data: Omit<CaseRun, 'id'>): Promise<CaseRun>;
 }
 
-export class FirebaseCaseRunRepository extends BaseRepository<CaseRun> implements ICaseRunRepository {
+export class FirebaseCaseRunRepository
+  extends BaseRepository<CaseRun>
+  implements ICaseRunRepository
+{
   constructor() {
     super('case_runs');
   }

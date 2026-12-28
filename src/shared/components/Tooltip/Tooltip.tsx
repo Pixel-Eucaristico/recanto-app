@@ -22,10 +22,7 @@ const positionClass: Record<TooltipPosition, string> = {
  */
 export function Tooltip({ tip, position = 'top', children, className = '' }: TooltipProps) {
   return (
-    <div
-      className={`tooltip ${positionClass[position]} ${className}`}
-      data-tip={tip}
-    >
+    <div className={`tooltip ${positionClass[position]} ${className}`} data-tip={tip}>
       {children}
     </div>
   );

@@ -20,10 +20,7 @@ export async function POST(request: NextRequest) {
 
     // 1. Validation
     if (!name || !email || !message) {
-      return NextResponse.json(
-        { error: 'Missing required fields' },
-        { status: 400 }
-      );
+      return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
     }
 
     // 2. Get Admin Config
@@ -33,7 +30,7 @@ export async function POST(request: NextRequest) {
     if (!recipientEmail) {
       return NextResponse.json(
         { error: 'Recipient email not configured', code: 'CONFIG_MISSING' },
-        { status: 503 }
+        { status: 503 },
       );
     }
 
@@ -46,47 +43,47 @@ export async function POST(request: NextRequest) {
       `<p><strong>Mensagem:</strong></p>`,
       `<p style="white-space: pre-wrap; background-color: #f5f5f5; padding: 10px; border-radius: 4px;">${message}</p>`,
       `<hr/>`,
-      `<small>Este email foi enviado automaticamente pelo sistema do site.</small>`
+      `<small>Este email foi enviado automaticamente pelo sistema do site.</small>`,
     ].join('\n');
 
-    const emailSubject = type === 'vocational' 
-      ? `[Vocacional] Novo contato de ${name}`
-      : `[Site] ${subject || `Novo contato de ${name}`}`;
-
+    const emailSubject =
+      type === 'vocational'
+        ? `[Vocacional] Novo contato de ${name}`
+        : `[Site] ${subject || `Novo contato de ${name}`}`;
 
     // === SMTP PROVIDER ===
     if (adminConfig?.provider === 'smtp') {
-        const { smtp } = adminConfig;
-        if (!smtp || !smtp.host || !smtp.user || !smtp.pass) {
-            return NextResponse.json(
-                { error: 'SMTP configuration incomplete', code: 'SMTP_CONFIG_MISSING' },
-                { status: 503 }
-            );
-        }
+      const { smtp } = adminConfig;
+      if (!smtp || !smtp.host || !smtp.user || !smtp.pass) {
+        return NextResponse.json(
+          { error: 'SMTP configuration incomplete', code: 'SMTP_CONFIG_MISSING' },
+          { status: 503 },
+        );
+      }
 
-        const transporter = nodemailer.createTransport({
-            host: smtp.host,
-            port: smtp.port || 587,
-            secure: smtp.secure !== undefined ? smtp.secure : false, // true for 465, false for other ports
-            auth: {
-                user: smtp.user,
-                pass: smtp.pass,
-            },
-        });
+      const transporter = nodemailer.createTransport({
+        host: smtp.host,
+        port: smtp.port || 587,
+        secure: smtp.secure !== undefined ? smtp.secure : false, // true for 465, false for other ports
+        auth: {
+          user: smtp.user,
+          pass: smtp.pass,
+        },
+      });
 
-        await transporter.sendMail({
-            from: `"${adminConfig.name || 'Site Recanto'}" <${smtp.user}>`, // Sender address
-            to: recipientEmail, // List of receivers
-            replyTo: email, // Reply to the user
-            subject: emailSubject,
-            html: htmlContent,
-        });
+      await transporter.sendMail({
+        from: `"${adminConfig.name || 'Site Recanto'}" <${smtp.user}>`, // Sender address
+        to: recipientEmail, // List of receivers
+        replyTo: email, // Reply to the user
+        subject: emailSubject,
+        html: htmlContent,
+      });
 
-        return NextResponse.json({ success: true, provider: 'smtp' });
+      return NextResponse.json({ success: true, provider: 'smtp' });
     }
 
     // === GMAIL API PROVIDER (DEFAULT) ===
-    
+
     // 3. Get Gmail Auth Tokens
     const configRef = firestore.collection('config').doc('gmail_oauth');
     const configSnap = await configRef.get();
@@ -94,7 +91,7 @@ export async function POST(request: NextRequest) {
     if (!configSnap.exists) {
       return NextResponse.json(
         { error: 'Gmail account not connected', code: 'GMAIL_NOT_CONNECTED' },
-        { status: 503 }
+        { status: 503 },
       );
     }
 
@@ -108,7 +105,7 @@ export async function POST(request: NextRequest) {
       if (!refreshToken) {
         return NextResponse.json(
           { error: 'Gmail session expired and no refresh token', code: 'TOKEN_EXPIRED' },
-          { status: 401 }
+          { status: 401 },
         );
       }
 
@@ -116,31 +113,32 @@ export async function POST(request: NextRequest) {
         const clientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || process.env.GOOGLE_CLIENT_ID;
         const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
 
-        const oauth2Client = new google.auth.OAuth2(
-          clientId,
-          clientSecret
-        );
+        const oauth2Client = new google.auth.OAuth2(clientId, clientSecret);
 
         oauth2Client.setCredentials({
-          refresh_token: refreshToken
+          refresh_token: refreshToken,
         });
 
         const { credentials } = await oauth2Client.refreshAccessToken();
         accessToken = credentials.access_token;
 
         // Update Firestore
-        await configRef.set({
+        await configRef.set(
+          {
             access_token: accessToken,
             refresh_token: refreshToken, // Keep original refresh token
-            expires_at: new Date(Date.now() + (credentials.expiry_date || 3600 * 1000)).toISOString(),
+            expires_at: new Date(
+              Date.now() + (credentials.expiry_date || 3600 * 1000),
+            ).toISOString(),
             updated_at: new Date().toISOString(),
-        }, { merge: true });
-
+          },
+          { merge: true },
+        );
       } catch (refreshError) {
         console.error('Failed to refresh token:', refreshError);
         return NextResponse.json(
           { error: 'Failed to refresh Gmail session', code: 'REFRESH_FAILED' },
-          { status: 401 }
+          { status: 401 },
         );
       }
     }
@@ -154,14 +152,14 @@ export async function POST(request: NextRequest) {
     // Construct Email
     // UTF-8 encoding for subject and body
     const emailBody = [
-      `From: "Site Recanto" <${recipientEmail}>`, 
+      `From: "Site Recanto" <${recipientEmail}>`,
       `To: ${recipientEmail}`,
-      `Reply-To: ${email}`, 
+      `Reply-To: ${email}`,
       `Subject: =?utf-8?B?${Buffer.from(emailSubject).toString('base64')}?=`,
       'Content-Type: text/html; charset=utf-8',
       'MIME-Version: 1.0',
       '',
-      htmlContent
+      htmlContent,
     ].join('\n');
 
     const encodedMessage = Buffer.from(emailBody)
@@ -178,12 +176,11 @@ export async function POST(request: NextRequest) {
     });
 
     return NextResponse.json({ success: true, provider: 'gmail' });
-
   } catch (error) {
     console.error('Error sending email:', error);
     return NextResponse.json(
       { error: 'Internal server error processing email', details: (error as Error).message },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

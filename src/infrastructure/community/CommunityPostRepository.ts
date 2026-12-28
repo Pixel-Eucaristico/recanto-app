@@ -1,4 +1,12 @@
-import { collection, getDocs, limit, orderBy, query, where, type QueryConstraint } from 'firebase/firestore';
+import {
+  collection,
+  getDocs,
+  limit,
+  orderBy,
+  query,
+  where,
+  type QueryConstraint,
+} from 'firebase/firestore';
 import { db } from '@/shared/firebase/firebaseClient';
 import { BaseRepository } from '@/shared/firebase/BaseRepository';
 import { CommunityPost } from '@/domain/community/types';
@@ -62,7 +70,7 @@ export class CommunityPostRepository extends BaseRepository<CommunityPost> {
     const results: CommunityPost[] = [];
     for (let i = 0; i < unique.length; i += 10) {
       const batch = unique.slice(i, i + 10);
-      const found = await Promise.all(batch.map(id => this.get(id).catch(() => null)));
+      const found = await Promise.all(batch.map((id) => this.get(id).catch(() => null)));
       results.push(...found.filter((p): p is CommunityPost => p !== null));
     }
     return results;
@@ -82,9 +90,10 @@ export class CommunityPostRepository extends BaseRepository<CommunityPost> {
     const results: CommunityPost[] = [];
     for (let i = 0; i < trackIds.length; i += batchSize) {
       const batch = trackIds.slice(i, i + batchSize);
-      const filter = batch.length === 1
-        ? { field: 'visibility.track_id', operator: '==' as const, value: batch[0] }
-        : { field: 'visibility.track_id', operator: 'in' as const, value: batch };
+      const filter =
+        batch.length === 1
+          ? { field: 'visibility.track_id', operator: '==' as const, value: batch[0] }
+          : { field: 'visibility.track_id', operator: 'in' as const, value: batch };
       const page = await this.queryByFilters([filter], {
         orderByField: 'created_at',
         direction: 'desc',
@@ -127,7 +136,7 @@ export class CommunityPostRepository extends BaseRepository<CommunityPost> {
     if (cursor) constraints.push(where('created_at', '<', cursor));
     constraints.push(limit(pageSize));
     const snap = await getDocs(query(collection(db, 'community_posts'), ...constraints));
-    const items = snap.docs.map(d => ({ id: d.id, ...d.data() }) as CommunityPost);
+    const items = snap.docs.map((d) => ({ id: d.id, ...d.data() }) as CommunityPost);
     const nextCursor = items.length === pageSize ? items[items.length - 1].created_at : null;
     return { items, nextCursor };
   }

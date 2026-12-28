@@ -27,8 +27,14 @@ function formatRelative(iso: string): string {
 }
 
 export function ExitGuardModal({
-  readPercent, chapterTitle, chapterOrder, currentRef, lastBookmarkAt,
-  onClose, onExit, onSaveAndExit,
+  readPercent,
+  chapterTitle,
+  chapterOrder,
+  currentRef,
+  lastBookmarkAt,
+  onClose,
+  onExit,
+  onSaveAndExit,
 }: ExitGuardModalProps) {
   const stale = lastBookmarkAt
     ? `Última marcação ${formatRelative(lastBookmarkAt)}.`
@@ -48,7 +54,8 @@ export function ExitGuardModal({
             <p className="font-semibold text-base-content/80">Posição atual:</p>
             {chapterTitle && (
               <p className="text-base-content/70">
-                {chapterOrder ? `Cap. ${chapterOrder}: ` : ''}{chapterTitle}
+                {chapterOrder ? `Cap. ${chapterOrder}: ` : ''}
+                {chapterTitle}
               </p>
             )}
             {currentRef && (
@@ -66,11 +73,7 @@ export function ExitGuardModal({
           <button type="button" className="btn btn-ghost btn-sm text-error" onClick={onExit}>
             Sair sem salvar
           </button>
-          <button
-            type="button"
-            className="btn btn-primary btn-sm gap-1"
-            onClick={onSaveAndExit}
-          >
+          <button type="button" className="btn btn-primary btn-sm gap-1" onClick={onSaveAndExit}>
             <Bookmark className="w-3.5 h-3.5" /> Salvar e sair
           </button>
         </div>

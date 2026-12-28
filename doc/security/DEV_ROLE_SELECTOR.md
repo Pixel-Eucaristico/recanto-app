@@ -7,6 +7,7 @@
 **NUNCA altera o banco de dados!** ✅
 
 O DevRoleSelector agora funciona com **roles temporários** que:
+
 - ✅ **Não salvam no Firebase**
 - ✅ **Não alteram seu admin permanente**
 - ✅ **Resetam ao recarregar sem role temporário**
@@ -17,6 +18,7 @@ O DevRoleSelector agora funciona com **roles temporários** que:
 ## 🚀 Como Usar
 
 ### 1. **Testar outro role:**
+
 1. Expanda o DevRoleSelector (canto inferior direito)
 2. No select, escolha o role que quer testar (ex: "Recantiano")
 3. A página recarrega
@@ -24,12 +26,15 @@ O DevRoleSelector agora funciona com **roles temporários** que:
 5. 🔒 Seu role **admin** continua seguro no banco!
 
 ### 2. **Voltar ao Admin:**
+
 - **Opção 1:** Clique no botão **"Voltar ao Admin"** (🔄)
 - **Opção 2:** Selecione **"Admin"** no select
 - **Opção 3:** Recarregue sem role temporário
 
 ### 3. **Verificar Role Real:**
+
 Sempre mostra: `Role Real (DB): admin 🔒`
+
 - Este **NUNCA muda**
 - É seu role permanente no Firebase
 
@@ -58,6 +63,7 @@ Sempre mostra: `Role Real (DB): admin 🔒`
 ```
 
 ### Resetar:
+
 ```
 1. Clica "Voltar ao Admin" OU seleciona "Admin"
    ↓
@@ -79,6 +85,7 @@ Sempre mostra: `Role Real (DB): admin 🔒`
 ### ✅ Impossível perder admin porque:
 
 1. **Banco de dados nunca é alterado**
+
    ```typescript
    // ANTES (perigoso):
    await userService.update(user.id, { role: newRole }); // ❌
@@ -88,12 +95,14 @@ Sempre mostra: `Role Real (DB): admin 🔒`
    ```
 
 2. **DevRoleSelector sempre verifica admin real**
+
    ```typescript
    // Se existe role temporário = você é admin real
    // Se não existe E user.role = 'admin' = você é admin real
    ```
 
 3. **Firebase Rules validam role do banco**
+
    ```
    Mesmo testando como "recantiano", você pode:
    - Criar materiais (apenas admin pode)
@@ -113,6 +122,7 @@ Sempre mostra: `Role Real (DB): admin 🔒`
 ## 🎨 Interface Visual
 
 ### Quando NÃO está testando:
+
 ```
 🔧 ADMIN MODE
 ├─ Admin: williancustodioquintino@gmail.com
@@ -124,6 +134,7 @@ Sempre mostra: `Role Real (DB): admin 🔒`
 ```
 
 ### Quando está testando (ex: Recantiano):
+
 ```
 🔧 ADMIN MODE (Testando)
 ├─ Admin: williancustodioquintino@gmail.com
@@ -140,6 +151,7 @@ Sempre mostra: `Role Real (DB): admin 🔒`
 ## 🧪 Casos de Teste
 
 ### Teste 1: Sidebar de Recantiano
+
 ```
 1. Selecione: "Recantiano"
 2. Observe a sidebar
@@ -148,6 +160,7 @@ Sempre mostra: `Role Real (DB): admin 🔒`
 ```
 
 ### Teste 2: Sidebar de Missionário
+
 ```
 1. Selecione: "Missionário"
 2. Observe a sidebar
@@ -156,6 +169,7 @@ Sempre mostra: `Role Real (DB): admin 🔒`
 ```
 
 ### Teste 3: Sidebar de Benfeitor
+
 ```
 1. Selecione: "Benfeitor"
 2. Observe a sidebar
@@ -164,6 +178,7 @@ Sempre mostra: `Role Real (DB): admin 🔒`
 ```
 
 ### Teste 4: Verificar Admin Real
+
 ```
 1. Enquanto testa como "Recantiano"
 2. Abra Firebase Console
@@ -172,6 +187,7 @@ Sempre mostra: `Role Real (DB): admin 🔒`
 ```
 
 ### Teste 5: Resetar
+
 ```
 1. Teste como "Colaborador"
 2. Clique: "Voltar ao Admin"
@@ -184,11 +200,13 @@ Sempre mostra: `Role Real (DB): admin 🔒`
 ## ⚙️ Configurações
 
 ### localStorage Key:
+
 ```
 'dev_temp_role' = 'recantiano' | 'missionario' | 'pai' | 'colaborador' | 'benfeitor' | null
 ```
 
 ### Para limpar manualmente (DevTools Console):
+
 ```javascript
 localStorage.removeItem('dev_temp_role');
 location.reload();
@@ -199,8 +217,10 @@ location.reload();
 ## 🚨 Troubleshooting
 
 ### Problema: DevRoleSelector sumiu
+
 **Causa:** Você testou um role que não é admin
 **Solução:**
+
 ```javascript
 // Abra DevTools Console (F12)
 localStorage.removeItem('dev_temp_role');
@@ -209,19 +229,24 @@ location.reload();
 ```
 
 ### Problema: Não consigo voltar ao admin
+
 **Solução 1 (localStorage):**
+
 ```javascript
 localStorage.removeItem('dev_temp_role');
 location.reload();
 ```
 
 **Solução 2 (URL direta):**
+
 ```
 http://localhost:3000/app/dashboard?reset_dev_role=true
 ```
 
 ### Problema: Role temporário não aplica
+
 **Verificar:**
+
 1. Está em desenvolvimento? (`NODE_ENV !== 'production'`)
 2. Seu role real é admin? (Firebase Console)
 3. localStorage tem a chave? (DevTools → Application → localStorage)
@@ -230,20 +255,21 @@ http://localhost:3000/app/dashboard?reset_dev_role=true
 
 ## 📊 Comparação: Antes vs Agora
 
-| Aspecto | Antes (Perigoso) | Agora (Seguro) |
-|---------|------------------|----------------|
-| **Altera banco** | ✅ Sim (perigoso!) | ❌ Não (seguro!) |
-| **Perde admin** | ✅ Sim | ❌ Impossível |
-| **Recuperar** | Via Firebase Console | Automático |
-| **Testes de UX** | ✅ Funciona | ✅ Funciona |
-| **Produção** | Oculto | Oculto |
-| **Reset fácil** | ❌ Não | ✅ Um clique |
+| Aspecto          | Antes (Perigoso)     | Agora (Seguro)   |
+| ---------------- | -------------------- | ---------------- |
+| **Altera banco** | ✅ Sim (perigoso!)   | ❌ Não (seguro!) |
+| **Perde admin**  | ✅ Sim               | ❌ Impossível    |
+| **Recuperar**    | Via Firebase Console | Automático       |
+| **Testes de UX** | ✅ Funciona          | ✅ Funciona      |
+| **Produção**     | Oculto               | Oculto           |
+| **Reset fácil**  | ❌ Não               | ✅ Um clique     |
 
 ---
 
 ## 🎯 Resumo
 
 ### ✅ Vantagens do Novo Sistema:
+
 1. **100% seguro** - Nunca perde admin
 2. **Testes fáceis** - Troca role com 1 clique
 3. **Reset rápido** - Volta ao admin instantaneamente
@@ -251,6 +277,7 @@ http://localhost:3000/app/dashboard?reset_dev_role=true
 5. **Sem riscos** - Banco nunca é alterado
 
 ### 🔐 Garantias:
+
 - ✅ Role admin **permanente** no banco
 - ✅ Testes **temporários** apenas na UI
 - ✅ Firebase Rules validam **role real**

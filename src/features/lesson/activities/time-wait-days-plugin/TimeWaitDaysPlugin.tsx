@@ -28,10 +28,15 @@ const TimeWaitDaysPlugin: LessonComponent<TimeWaitDaysConfig> = {
       <label className="form-control">
         <span className="label-text text-xs mb-1">Dias de espera</span>
         <input
-          type="number" min={0}
+          type="number"
+          min={0}
           className="input input-bordered input-sm w-32"
           value={config.days}
-          onChange={e => onChange({ config: { days: Number(e.target.value) || 0 } as Partial<TimeWaitDaysConfig> })}
+          onChange={(e) =>
+            onChange({
+              config: { days: Number(e.target.value) || 0 } as Partial<TimeWaitDaysConfig>,
+            })
+          }
         />
       </label>
       <label className="form-control">
@@ -39,14 +44,25 @@ const TimeWaitDaysPlugin: LessonComponent<TimeWaitDaysConfig> = {
         <select
           className="select select-bordered select-sm"
           value={config.anchor ?? 'unlocked_at'}
-          onChange={e => onChange({ config: { anchor: e.target.value as TimeWaitDaysConfig['anchor'] } as Partial<TimeWaitDaysConfig> })}
+          onChange={(e) =>
+            onChange({
+              config: {
+                anchor: e.target.value as TimeWaitDaysConfig['anchor'],
+              } as Partial<TimeWaitDaysConfig>,
+            })
+          }
         >
           <option value="unlocked_at">Desde o desbloqueio</option>
           <option value="video_completed_at">Desde fim do vídeo</option>
         </select>
       </label>
       <label className="cursor-pointer flex items-center gap-2">
-        <input type="checkbox" className="checkbox checkbox-sm" checked={required} onChange={e => onChange({ required: e.target.checked })} />
+        <input
+          type="checkbox"
+          className="checkbox checkbox-sm"
+          checked={required}
+          onChange={(e) => onChange({ required: e.target.checked })}
+        />
         <span className="text-sm">Obrigatório</span>
       </label>
     </div>

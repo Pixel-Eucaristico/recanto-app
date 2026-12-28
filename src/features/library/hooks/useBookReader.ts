@@ -19,7 +19,10 @@ interface UseBookReaderResult {
  * Carrega livro pra leitura aplicando spoiler-cut quando houver aulas com `apply_spoiler=true`.
  * Lessons input fica vazio até integração com aula (step 9) — livro abre integral até lá.
  */
-export function useBookReader(bookId: string, lessons: SpoilerLessonInput[] = []): UseBookReaderResult {
+export function useBookReader(
+  bookId: string,
+  lessons: SpoilerLessonInput[] = [],
+): UseBookReaderResult {
   const [book, setBook] = useState<Book | null>(null);
   const [chapters, setChapters] = useState<BookChapter[]>([]);
   const [visibleUntil, setVisibleUntil] = useState<string | null>(null);

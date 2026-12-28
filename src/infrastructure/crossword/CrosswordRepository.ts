@@ -22,7 +22,9 @@ export class FirebaseCrosswordRepository
   }
 
   async findByLesson(lessonId: string): Promise<CrosswordPuzzle | null> {
-    const results = await this.queryByFilters([{ field: 'lesson_id', operator: '==', value: lessonId }]);
+    const results = await this.queryByFilters([
+      { field: 'lesson_id', operator: '==', value: lessonId },
+    ]);
     return results[0] ?? null;
   }
 

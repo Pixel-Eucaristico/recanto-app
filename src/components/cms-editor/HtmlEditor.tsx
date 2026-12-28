@@ -28,20 +28,22 @@ export function HtmlEditor({ value, onChange, placeholder, rows = 6 }: HtmlEdito
     const textToInsert = selectedText || placeholder;
 
     const newValue =
-      value.substring(0, start) +
-      openTag +
-      textToInsert +
-      closeTag +
-      value.substring(end);
+      value.substring(0, start) + openTag + textToInsert + closeTag + value.substring(end);
 
     onChange(newValue);
 
     // Reposicionar cursor
     setTimeout(() => {
       if (selectedText) {
-        textarea.setSelectionRange(start, start + openTag.length + textToInsert.length + closeTag.length);
+        textarea.setSelectionRange(
+          start,
+          start + openTag.length + textToInsert.length + closeTag.length,
+        );
       } else {
-        textarea.setSelectionRange(start + openTag.length, start + openTag.length + textToInsert.length);
+        textarea.setSelectionRange(
+          start + openTag.length,
+          start + openTag.length + textToInsert.length,
+        );
       }
       textarea.focus();
     }, 0);
@@ -75,11 +77,7 @@ export function HtmlEditor({ value, onChange, placeholder, rows = 6 }: HtmlEdito
     }
 
     const newValue =
-      value.substring(0, start) +
-      '<p>' +
-      selectedText +
-      '</p>' +
-      value.substring(end);
+      value.substring(0, start) + '<p>' + selectedText + '</p>' + value.substring(end);
 
     onChange(newValue);
 
@@ -172,7 +170,9 @@ export function HtmlEditor({ value, onChange, placeholder, rows = 6 }: HtmlEdito
       <textarea
         ref={textareaRef}
         className="textarea textarea-bordered w-full text-sm"
-        placeholder={placeholder || 'Digite seu texto aqui e use as ferramentas acima para formatar...'}
+        placeholder={
+          placeholder || 'Digite seu texto aqui e use as ferramentas acima para formatar...'
+        }
         value={value}
         onChange={(e) => onChange(e.target.value)}
         rows={rows}
@@ -193,7 +193,8 @@ export function HtmlEditor({ value, onChange, placeholder, rows = 6 }: HtmlEdito
       {/* Botão para mostrar/esconder HTML */}
       <div className="flex items-center justify-between">
         <div className="text-xs text-base-content/60">
-          💡 <strong>Dica:</strong> Selecione um texto no editor e clique nas ferramentas acima para formatar.
+          💡 <strong>Dica:</strong> Selecione um texto no editor e clique nas ferramentas acima para
+          formatar.
         </div>
         <button
           type="button"

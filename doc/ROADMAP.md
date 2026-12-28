@@ -2,8 +2,8 @@
 
 **Visão Geral:** Este roadmap combina o plano original e o refinado, garantindo clareza, foco no carisma do Recanto e detalhamento técnico. Mantemos as prioridades da Fase 1 (MVP Essencial) com entregas semanais, considerando sua carga horária (2h/dia M-F, 8h FDS).
 
-* **Repositório GitHub:** `https://github.com/WillianQuintino/recanto-app`
-* **Site (Vercel):** `https://recanto-app.vercel.app`
+- **Repositório GitHub:** `https://github.com/WillianQuintino/recanto-app`
+- **Site (Vercel):** `https://recanto-app.vercel.app`
 
 ---
 
@@ -17,6 +17,7 @@
 - **Firestore** para persistência de dados com RBAC (Role-Based Access Control)
 
 **Stack Atual:**
+
 - **Frontend:** Next.js 15, React 19, TypeScript
 - **Backend:** Firebase (Auth + Firestore + Storage)
 - **Styling:** Tailwind CSS v4, DaisyUI v5, Shadcn UI
@@ -191,48 +192,54 @@
 
 ## 📊 Resumo da Fase 1 (MVP)
 
-| Semana | Itens Planejados | Implementados | % Conclusão | Status |
-|--------|------------------|---------------|-------------|--------|
-| 1 | 8 | 4* | 50% | 🟡 Com substituições |
-| 2 | 8 | 5 | 62.5% | 🟡 UX a validar |
-| 3 | 6 | 6 | 100% | 🟢 Completo |
-| 4 | 8 | 5 | 62.5% | 🟡 UX a validar |
-| 5 | 7 | 5 | 71% | 🟡 WhatsApp pendente |
-| 6 | 8 | 5 | 62.5% | 🟡 UX a validar |
-| **TOTAL** | **45** | **30** | **~67%** | 🟡 **MVP Funcional** |
+| Semana    | Itens Planejados | Implementados | % Conclusão | Status               |
+| --------- | ---------------- | ------------- | ----------- | -------------------- |
+| 1         | 8                | 4*            | 50%         | 🟡 Com substituições |
+| 2         | 8                | 5             | 62.5%       | 🟡 UX a validar      |
+| 3         | 6                | 6             | 100%        | 🟢 Completo          |
+| 4         | 8                | 5             | 62.5%       | 🟡 UX a validar      |
+| 5         | 7                | 5             | 71%         | 🟡 WhatsApp pendente |
+| 6         | 8                | 5             | 62.5%       | 🟡 UX a validar      |
+| **TOTAL** | **45**           | **30**        | **~67%**    | 🟡 **MVP Funcional** |
 
-\* *Firebase/Firestore substituiu Supabase (equivalente funcional)*
+\* _Firebase/Firestore substituiu Supabase (equivalente funcional)_
 
 ---
 
 ## Fase 2: Expansão – Engajamento e Biblioteca (Semanas 7-12)
 
 ### Semana 7: Conteúdo e Acompanhamento Individual
+
 - [ ] Perfis de recantianos vinculados a missionários (✅ Estrutura pronta, aguarda população)
 - [ ] Conteúdo formativo adaptado (✅ Sistema implementado)
 - [ ] Registro de progresso e troca de mensagens (⚠️ Sistema de mensagens a implementar)
 
 ### Semana 8: Pais dos Recantianos e Biblioteca
+
 - [ ] Perfis para pais vinculados aos filhos (`filho_recantiano_id` já existe em `FirebaseUser`)
 - [ ] Calendário de atividades e progresso (com privacidade)
 - [ ] Biblioteca digital completa (upload, listagem, visualização, busca avançada)
 
 ### Semana 9: Refinamento de Conteúdo e UX
+
 - [ ] Edição/exclusão de materiais via dashboard admin
 - [ ] Melhorias na busca e categorização
 - [ ] Otimização de performance (lazy loading, image optimization)
 
 ### Semana 10: Dashboards e Relatórios
+
 - [ ] Visualizações de métricas (usuários ativos, doações, engajamento)
 - [ ] Relatórios dinâmicos de impacto para benfeitores
 - [ ] Formulário de feedback interno (`src/app/(app)/app/dashboard/feedback` criado)
 
 ### Semana 11: Automação e Documentação
+
 - [ ] Firebase Functions ou Vercel Edge Functions para tarefas recorrentes
 - [ ] Detalhar README.md e adicionar CONTRIBUTING.md
 - [ ] Pesquisa de próximos passos (PWA, mobile app)
 
 ### Semana 12: Lançamento Interno e Planejamento
+
 - [ ] Apresentar versão consolidada à comunidade interna
 - [ ] Coletar feedback e planejar próximo ciclo
 - [ ] Pequenas melhorias e correções baseadas em feedback
@@ -249,99 +256,102 @@
 
 **⚠️ Nota:** Estrutura de dashboard Omie já criada em `src/app/(app)/app/dashboard/omie`
 
-* **13.1 Pesquisa da API do Omie:**
-    * [ ] Ler a documentação da API do Omie para entender os endpoints de doações e benfeitores
-    * [ ] Mapear quais dados podemos buscar (ex: nome do doador, valor, data) e como eles se relacionam com Firestore
-    * [ ] Identificar os desafios de autenticação e os pré-requisitos técnicos
+- **13.1 Pesquisa da API do Omie:**
+  - [ ] Ler a documentação da API do Omie para entender os endpoints de doações e benfeitores
+  - [ ] Mapear quais dados podemos buscar (ex: nome do doador, valor, data) e como eles se relacionam com Firestore
+  - [ ] Identificar os desafios de autenticação e os pré-requisitos técnicos
 
-* **13.2 Configuração de um Ambiente de Teste:**
-    * [ ] Configurar ambiente de desenvolvimento separado para integração Omie
-    * [ ] Criar mock dos endpoints da API do Omie para testes
+- **13.2 Configuração de um Ambiente de Teste:**
+  - [ ] Configurar ambiente de desenvolvimento separado para integração Omie
+  - [ ] Criar mock dos endpoints da API do Omie para testes
 
-* **13.3 Design do Dashboard Avançado:**
-    * [ ] Desenhar interface do dashboard admin para exibir dados do Omie
+- **13.3 Design do Dashboard Avançado:**
+  - [ ] Desenhar interface do dashboard admin para exibir dados do Omie
 
 ### Semana 14: Desenvolvimento da Integração Omie (MVP)
 
-* **14.1 Implementação da Conexão com a API:**
-    * [ ] Configurar autenticação para API do Omie no backend
-    * [ ] Desenvolver lógica para buscar dados de doações e benfeitores via API
-    * [ ] Salvar dados relevantes no Firestore
+- **14.1 Implementação da Conexão com a API:**
+  - [ ] Configurar autenticação para API do Omie no backend
+  - [ ] Desenvolver lógica para buscar dados de doações e benfeitores via API
+  - [ ] Salvar dados relevantes no Firestore
 
-* **14.2 Atualização do Dashboard do Administrador:**
-    * [ ] Popular dashboard com dados reais de doações do Omie
-    * [ ] Desenvolver gráficos e relatórios dinâmicos
+- **14.2 Atualização do Dashboard do Administrador:**
+  - [ ] Popular dashboard com dados reais de doações do Omie
+  - [ ] Desenvolver gráficos e relatórios dinâmicos
 
 ### Semana 15: Gestão de Voluntários e Aprimoramento da Biblioteca
 
 **⚠️ Nota:** Entidade `Tarefa` já criada em `src/types/firebase-entities.ts`
 
-* **15.1 Módulo de Gestão de Voluntários:**
-    * [ ] Implementar `TarefaService` baseado em `BaseFirebaseService`
-    * [ ] Desenvolver interface admin para cadastrar tarefas
-    * [ ] Implementar área colaborador: `src/app/(app)/app/dashboard/tarefas`
+- **15.1 Módulo de Gestão de Voluntários:**
+  - [ ] Implementar `TarefaService` baseado em `BaseFirebaseService`
+  - [ ] Desenvolver interface admin para cadastrar tarefas
+  - [ ] Implementar área colaborador: `src/app/(app)/app/dashboard/tarefas`
 
-* **15.2 Aprimoramento da Biblioteca Digital:**
-    * [ ] Adicionar metadados avançados aos materiais (`author`, `year`, `keywords`)
-    * [ ] Implementar sistema de reviews e avaliações
-    * [ ] Sistema de busca fulltext (Algolia ou Typesense)
+- **15.2 Aprimoramento da Biblioteca Digital:**
+  - [ ] Adicionar metadados avançados aos materiais (`author`, `year`, `keywords`)
+  - [ ] Implementar sistema de reviews e avaliações
+  - [ ] Sistema de busca fulltext (Algolia ou Typesense)
 
 ### Semana 16: Engajamento com Amigos da Comunidade
 
-* **16.1 Módulo de Notícias e Atualizações Avançado:**
-    * [ ] Criar entidade `News` no Firestore
-    * [ ] Aprimorar módulo de notícias (imagens, vídeos, links externos)
-    * [ ] Sistema de categorização de notícias
+- **16.1 Módulo de Notícias e Atualizações Avançado:**
+  - [ ] Criar entidade `News` no Firestore
+  - [ ] Aprimorar módulo de notícias (imagens, vídeos, links externos)
+  - [ ] Sistema de categorização de notícias
 
-* **16.2 Módulo de Calendário de Eventos Abertos:**
-    * [ ] Desenvolver calendário público na página inicial
-    * [ ] Funcionalidade de inscrição online
-    * [ ] Sincronização bidirecional com Google Calendar
+- **16.2 Módulo de Calendário de Eventos Abertos:**
+  - [ ] Desenvolver calendário público na página inicial
+  - [ ] Funcionalidade de inscrição online
+  - [ ] Sincronização bidirecional com Google Calendar
 
 ### Semana 17: Experiência Interativa para Recantianos
 
 **⚠️ Nota:** Sistema de desafios já implementado (Semana 6)
 
-* **17.1 Módulo de Recursos Lúdicos e Desafios:**
-    * [x] Sistema de desafios gamificados (✅ Já implementado)
-    * [x] Funcionalidade de registro de conclusão (✅ `DesafioRegistro`)
-    * [ ] Sistema de pontos e ranking (⚠️ Implementar leaderboard)
-    * [ ] Badges e conquistas
+- **17.1 Módulo de Recursos Lúdicos e Desafios:**
+  - [x] Sistema de desafios gamificados (✅ Já implementado)
+  - [x] Funcionalidade de registro de conclusão (✅ `DesafioRegistro`)
+  - [ ] Sistema de pontos e ranking (⚠️ Implementar leaderboard)
+  - [ ] Badges e conquistas
 
-* **17.2 Fórum Moderado entre Recantianos:**
-    * [x] Sistema de moderação básico (✅ `is_approved` flag)
-    * [ ] Fórum exclusivo para recantianos (filtro por role)
-    * [ ] Interface de moderação para missionários
+- **17.2 Fórum Moderado entre Recantianos:**
+  - [x] Sistema de moderação básico (✅ `is_approved` flag)
+  - [ ] Fórum exclusivo para recantianos (filtro por role)
+  - [ ] Interface de moderação para missionários
 
 ### Semana 18: Lançamento Interno e Avaliação
 
-* **18.1 Finalização e Revisão:**
-    * [ ] Testes de ponta a ponta em todas funcionalidades da Fase 3
-    * [ ] Corrigir bugs e aprimorar experiência do usuário
-    * [ ] Implementar testes automatizados (Jest + React Testing Library)
+- **18.1 Finalização e Revisão:**
+  - [ ] Testes de ponta a ponta em todas funcionalidades da Fase 3
+  - [ ] Corrigir bugs e aprimorar experiência do usuário
+  - [ ] Implementar testes automatizados (Jest + React Testing Library)
 
-* **18.2 Lançamento Interno e Planejamento:**
-    * [ ] Apresentar plataforma consolidada para liderança
-    * [ ] Coletar feedback e avaliar resultados vs objetivos iniciais
-    * [ ] Planejar roadmap Fase 4 (Mobile, PWA, notificações push)
+- **18.2 Lançamento Interno e Planejamento:**
+  - [ ] Apresentar plataforma consolidada para liderança
+  - [ ] Coletar feedback e avaliar resultados vs objetivos iniciais
+  - [ ] Planejar roadmap Fase 4 (Mobile, PWA, notificações push)
 
 ---
 
 ## 🔧 Tarefas Técnicas Pendentes (Dívida Técnica)
 
 ### Alta Prioridade
+
 - [ ] **CI/CD:** Configurar GitHub Actions para testes automatizados e deploy
 - [ ] **WhatsApp Integration:** Implementar links pré-preenchidos (Fase 1 - Semana 5)
 - [ ] **UX Validation:** Testar citações diárias, PIX/QR Code, mensagens de gratidão
 - [ ] **Firestore Security Rules:** Revisar e fortalecer RBAC
 
 ### Média Prioridade
+
 - [ ] **Sistema de Mensagens:** Implementar chat missionário ↔ recantiano
 - [ ] **Biblioteca Digital:** Busca avançada e filtros
 - [ ] **Mobile Responsiveness:** Validar em dispositivos móveis
 - [ ] **Performance:** Otimizar imagens e lazy loading
 
 ### Baixa Prioridade
+
 - [ ] **Monorepo:** Avaliar migração para Turborepo/Nx se Tauri for priorizado
 - [ ] **Storybook:** Documentar componentes UI
 - [ ] **E2E Tests:** Implementar Playwright ou Cypress
@@ -360,6 +370,7 @@
 **Conclusão:** Manter Firebase/Firestore como CMS ao invés de migrar para Directus.
 
 **Justificativa Técnica:**
+
 - **Incompatibilidade:** Directus exige PostgreSQL (database-first), projeto atual usa Firestore (NoSQL)
 - **Trabalho de Migração:** Reescrita completa do backend (semanas de trabalho)
 - **Complexidade:** Perde simplicidade e integração nativa do Firebase
@@ -367,15 +378,16 @@
 
 **Opções Avaliadas:**
 
-| Opção | Descrição | Veredito |
-|-------|-----------|----------|
-| **Migrar para Directus + PostgreSQL** | Substituir todo backend | ❌ Não recomendado (trabalho enorme) |
-| **Híbrido (Firebase + Directus)** | Directus só para conteúdo | ⚖️ Possível mas aumenta complexidade |
-| **Firebase como CMS** | Usar Firestore + painel admin custom | ✅ **Recomendado** |
+| Opção                                 | Descrição                            | Veredito                             |
+| ------------------------------------- | ------------------------------------ | ------------------------------------ |
+| **Migrar para Directus + PostgreSQL** | Substituir todo backend              | ❌ Não recomendado (trabalho enorme) |
+| **Híbrido (Firebase + Directus)**     | Directus só para conteúdo            | ⚖️ Possível mas aumenta complexidade |
+| **Firebase como CMS**                 | Usar Firestore + painel admin custom | ✅ **Recomendado**                   |
 
 #### ✅ Solução Recomendada: Firebase CMS Custom
 
 **Arquitetura:**
+
 ```
 Frontend (Next.js):
   ├── Painel Admin CMS custom (DaisyUI)
@@ -390,6 +402,7 @@ Firestore Collections (como CMS):
 ```
 
 **Próximos Passos:**
+
 - [ ] Criar painel admin CMS no Next.js (`/app/dashboard/cms`)
 - [ ] Implementar CRUD visual para conteúdo
 - [ ] Usar DaisyUI para formulários de edição
@@ -404,11 +417,13 @@ Firestore Collections (como CMS):
 #### 🎥 Vídeos de Cursos
 
 **Opção 1: YouTube Unlisted (Público por Link)**
+
 - ✅ Gratuito e ilimitado
 - ✅ Fácil de incorporar (`<iframe>`)
 - ⚠️ Limitação: Qualquer um com o link pode ver
 
 **Opção 2: Firebase Storage (Privado Real)** ⭐ **Recomendado**
+
 - ✅ Controle total de permissões via Security Rules
 - ✅ URLs assinadas com expiração
 - ✅ 5GB grátis no plano Spark
@@ -424,6 +439,7 @@ const url = await getDownloadURL(videoRef); // URL expira em 1 hora
 ```
 
 **Firestore Security Rules:**
+
 ```javascript
 rules_version = '2';
 service firebase.storage {
@@ -442,18 +458,22 @@ service firebase.storage {
 #### 🎵 Músicas
 
 **Opção 1: SoundCloud Privado**
+
 - Upload como "Privado" e compartilha link secreto
 
 **Opção 2: Firebase Storage** ⭐ **Recomendado**
+
 - Mesmo esquema dos vídeos
 - Controle de acesso por role
 
 #### 🖼️ Imagens
 
 **❌ Imgur NÃO recomendado:**
+
 - Público por natureza, mesmo imagens "privadas" podem vazar
 
 **✅ Firebase Storage recomendado:**
+
 - Controle total de privacidade
 - URLs assinadas com expiração
 - Security Rules customizadas
@@ -538,6 +558,7 @@ Componentes:
 #### 📋 Tarefas
 
 **1. Estrutura de Diretórios**
+
 ```
 src/
 ├── components/
@@ -570,26 +591,27 @@ src/
 ```
 
 **2. Criar Tipos TypeScript (`src/types/cms-types.ts`)**
+
 ```typescript
 import { Role } from '@/features/auth/types/user';
 
 // Bloco de conteúdo em uma página
 export interface CMSBlock {
-  id: string;                      // ID único do bloco
-  modId: string;                   // ID do Mod (ex: "Hero", "Gallery")
-  props: Record<string, any>;      // Props dinâmicas do Mod
-  order: number;                   // Ordem de renderização
+  id: string; // ID único do bloco
+  modId: string; // ID do Mod (ex: "Hero", "Gallery")
+  props: Record<string, any>; // Props dinâmicas do Mod
+  order: number; // Ordem de renderização
 }
 
 // Página gerenciada pelo CMS
 export interface CMSPage {
   id: string;
-  slug: string;                    // URL da página (ex: "/sobre", "/")
+  slug: string; // URL da página (ex: "/sobre", "/")
   title: string;
   description?: string;
-  blocks: CMSBlock[];              // Array de blocos
+  blocks: CMSBlock[]; // Array de blocos
   is_published: boolean;
-  target_audience?: Role[];        // Controle de acesso (opcional)
+  target_audience?: Role[]; // Controle de acesso (opcional)
   seo?: {
     meta_title?: string;
     meta_description?: string;
@@ -601,21 +623,30 @@ export interface CMSPage {
 
 // Configuração de um Mod
 export interface ModConfig {
-  id: string;                      // ID único do Mod
-  name: string;                    // Nome amigável
+  id: string; // ID único do Mod
+  name: string; // Nome amigável
   description?: string;
-  icon?: string;                   // Ícone Lucide
+  icon?: string; // Ícone Lucide
   category: 'hero' | 'content' | 'chart' | 'gallery' | 'form' | 'testimonial' | 'cta' | 'other';
-  props: ModPropConfig[];          // Definição das props editáveis
-  preview?: string;                // URL de preview
+  props: ModPropConfig[]; // Definição das props editáveis
+  preview?: string; // URL de preview
 }
 
 // Configuração de uma prop de Mod
 export interface ModPropConfig {
-  key: string;                     // Nome da prop
-  label: string;                   // Label no editor
-  type: 'text' | 'textarea' | 'select' | 'number' | 'boolean' | 'json-editor' | 'image' | 'color' | 'date';
-  options?: string[];              // Para type="select"
+  key: string; // Nome da prop
+  label: string; // Label no editor
+  type:
+    | 'text'
+    | 'textarea'
+    | 'select'
+    | 'number'
+    | 'boolean'
+    | 'json-editor'
+    | 'image'
+    | 'color'
+    | 'date';
+  options?: string[]; // Para type="select"
   required?: boolean;
   defaultValue?: any;
   placeholder?: string;
@@ -624,6 +655,7 @@ export interface ModPropConfig {
 ```
 
 **3. Criar Services Firestore**
+
 ```typescript
 // src/services/firebase/ContentPageService.ts
 import { BaseFirebaseService } from './BaseFirebaseService';
@@ -648,7 +680,7 @@ class ContentPageService extends BaseFirebaseService<CMSPage> {
   // Listar páginas públicas (sem controle de acesso)
   async listPublic(): Promise<CMSPage[]> {
     const pages = await this.listPublished();
-    return pages.filter(p => !p.target_audience || p.target_audience.includes(null));
+    return pages.filter((p) => !p.target_audience || p.target_audience.includes(null));
   }
 }
 
@@ -675,6 +707,7 @@ export const modConfigService = new ModConfigService();
 ```
 
 **4. Criar Primeiro Mod: Hero**
+
 ```typescript
 // src/components/mods/Hero/Hero.tsx
 import Image from 'next/image';
@@ -740,45 +773,46 @@ export const HeroConfig: ModConfig = {
       label: 'Título Principal',
       type: 'text',
       required: true,
-      placeholder: 'Ex: Bem-vindo ao Recanto'
+      placeholder: 'Ex: Bem-vindo ao Recanto',
     },
     {
       key: 'subtitle',
       label: 'Subtítulo',
       type: 'textarea',
       required: true,
-      helpText: 'Texto descritivo abaixo do título'
+      helpText: 'Texto descritivo abaixo do título',
     },
     {
       key: 'theme',
       label: 'Tema de Cor',
       type: 'select',
       options: ['primary', 'secondary', 'accent'],
-      defaultValue: 'primary'
+      defaultValue: 'primary',
     },
     {
       key: 'imageUrl',
       label: 'Imagem',
       type: 'image',
-      helpText: 'URL da imagem ou upload'
+      helpText: 'URL da imagem ou upload',
     },
     {
       key: 'ctaText',
       label: 'Texto do Botão (CTA)',
       type: 'text',
-      placeholder: 'Ex: Saiba Mais'
+      placeholder: 'Ex: Saiba Mais',
     },
     {
       key: 'ctaLink',
       label: 'Link do Botão',
       type: 'text',
-      placeholder: 'Ex: /sobre'
-    }
-  ]
+      placeholder: 'Ex: /sobre',
+    },
+  ],
 };
 ```
 
 **5. Index Central dos Mods**
+
 ```typescript
 // src/components/mods/index.ts
 import Hero from './Hero/Hero';
@@ -804,6 +838,7 @@ export type ModId = keyof typeof ModComponents;
 ```
 
 **6. Renderizador Dinâmico de Páginas**
+
 ```typescript
 // src/app/(main)/[...slug]/page.tsx
 import { notFound } from 'next/navigation';
@@ -875,6 +910,7 @@ export async function generateMetadata({ params }: PageProps) {
 #### 🧪 Testes da Fase 4.0
 
 **Passo 1: Verificar Estrutura**
+
 ```bash
 # Listar arquivos criados
 ls src/components/mods/Hero
@@ -884,6 +920,7 @@ ls src/app/(main)/[...slug]/page.tsx
 ```
 
 **Passo 2: Criar Página de Teste no Firestore**
+
 ```typescript
 // Via Console do navegador em /app/dashboard
 import { contentPageService } from '@/services/firebase/ContentPageService';
@@ -901,28 +938,31 @@ const testPage = await contentPageService.create({
         subtitle: 'Sistema modular implementado com sucesso',
         theme: 'primary',
         ctaText: 'Voltar ao Início',
-        ctaLink: '/'
+        ctaLink: '/',
       },
-      order: 0
-    }
+      order: 0,
+    },
   ],
-  is_published: true
+  is_published: true,
 });
 
 console.log('Página criada:', testPage);
 ```
 
 **Passo 3: Verificar Firestore**
+
 - Abrir Firebase Console
 - Coleção `content_pages`
 - Confirmar documento criado
 
 **Passo 4: Acessar Página Renderizada**
+
 - Navegar para `http://localhost:3000/teste-cms`
 - Verificar Hero renderizado corretamente
 - Testar botão CTA
 
 **Passo 5: Testar Mod Isolado**
+
 ```typescript
 // Criar página: src/app/test-hero/page.tsx
 import Hero from '@/components/mods/Hero/Hero';
@@ -940,6 +980,7 @@ export default function TestHeroPage() {
   );
 }
 ```
+
 - Acessar `http://localhost:3000/test-hero`
 - Verificar todos os elementos
 
@@ -966,6 +1007,7 @@ export default function TestHeroPage() {
 #### 📋 Análise da Página Atual
 
 **Componentes atuais em `src/features/main/`:**
+
 1. Hero principal
 2. Seção de eventos recentes
 3. Seção sobre a comunidade
@@ -978,6 +1020,7 @@ export default function TestHeroPage() {
 **1. Criar Mods Necessários**
 
 **Mod: RecentEvents**
+
 ```typescript
 // src/components/mods/RecentEvents/RecentEvents.tsx
 import { eventService } from '@/services/firebase/EventService';
@@ -1037,6 +1080,7 @@ export const RecentEventsConfig: ModConfig = {
 ```
 
 **Mod: AboutSection**
+
 ```typescript
 // src/components/mods/AboutSection/AboutSection.tsx
 import Image from 'next/image';
@@ -1108,6 +1152,7 @@ export const AboutSectionConfig: ModConfig = {
 ```
 
 **Mod: CTASection** (Call-to-Action)
+
 ```typescript
 // src/components/mods/CTASection/CTASection.tsx
 interface CTASectionProps {
@@ -1169,6 +1214,7 @@ export const CTASectionConfig: ModConfig = {
 ```
 
 **2. Atualizar Index de Mods**
+
 ```typescript
 // src/components/mods/index.ts
 import Hero from './Hero/Hero';
@@ -1192,6 +1238,7 @@ export const ModConfigs = {
 ```
 
 **3. Criar Página CMS para Home**
+
 ```typescript
 // Script para popular Firestore (executar via Node.js ou console)
 const homePage = await contentPageService.create({
@@ -1208,9 +1255,9 @@ const homePage = await contentPageService.create({
         theme: 'primary',
         imageUrl: 'https://images.unsplash.com/photo-1438032005730-c779502df39b',
         ctaText: 'Conheça Nossa História',
-        ctaLink: '/sobre'
+        ctaLink: '/sobre',
       },
-      order: 0
+      order: 0,
     },
     {
       id: 'home-about',
@@ -1220,9 +1267,9 @@ const homePage = await contentPageService.create({
         content: '<p>O Recanto do Amor Misericordioso é uma comunidade católica...</p>',
         imageUrl: 'https://images.unsplash.com/photo-1507692049790-de58290a4334',
         ctaText: 'Saiba Mais',
-        ctaLink: '/sobre'
+        ctaLink: '/sobre',
       },
-      order: 1
+      order: 1,
     },
     {
       id: 'home-events',
@@ -1230,9 +1277,9 @@ const homePage = await contentPageService.create({
       props: {
         title: 'Próximos Encontros',
         maxEvents: 3,
-        showPastEvents: false
+        showPastEvents: false,
       },
-      order: 2
+      order: 2,
     },
     {
       id: 'home-cta',
@@ -1244,21 +1291,22 @@ const homePage = await contentPageService.create({
         primaryBtnLink: '/doacoes',
         secondaryBtnText: 'Entre em Contato',
         secondaryBtnLink: '/contatos',
-        theme: 'accent'
+        theme: 'accent',
       },
-      order: 3
-    }
+      order: 3,
+    },
   ],
   is_published: true,
   seo: {
     meta_title: 'Recanto do Amor Misericordioso | Comunidade Católica',
     meta_description: 'Comunidade católica de formação e compaixão inspirada em Mateus 18:33',
-    og_image: 'https://recanto-app.vercel.app/og-image.jpg'
-  }
+    og_image: 'https://recanto-app.vercel.app/og-image.jpg',
+  },
 });
 ```
 
 **4. Desativar Página Antiga (Temporariamente)**
+
 ```typescript
 // Renomear src/app/(main)/page.tsx para page.tsx.old
 // A nova rota [...slug]/page.tsx vai capturar o "/"
@@ -1267,6 +1315,7 @@ const homePage = await contentPageService.create({
 #### 🧪 Testes da Fase 4.1
 
 **Teste 1: Verificar Mods Criados**
+
 ```bash
 ls src/components/mods/RecentEvents
 ls src/components/mods/AboutSection
@@ -1274,11 +1323,13 @@ ls src/components/mods/CTASection
 ```
 
 **Teste 2: Popular Firestore**
+
 - Executar script de criação da página home
 - Verificar no Firebase Console collection `content_pages`
 - Confirmar documento com slug `/`
 
 **Teste 3: Acessar Home Nova**
+
 - `npm run dev`
 - Navegar para `http://localhost:3000/`
 - Verificar renderização de todos os blocos:
@@ -1288,12 +1339,14 @@ ls src/components/mods/CTASection
   - [ ] CTA final com 2 botões
 
 **Teste 4: Responsividade**
+
 - Testar em desktop (1920x1080)
 - Testar em tablet (768px)
 - Testar em mobile (375px)
 - Verificar imagens carregando corretamente
 
 **Teste 5: SEO**
+
 - Inspecionar `<head>` com DevTools
 - Verificar `<title>`, `<meta description>`, Open Graph tags
 
@@ -1319,6 +1372,7 @@ ls src/components/mods/CTASection
 #### 📋 Análise da Página Atual
 
 **Seções identificadas:**
+
 1. Hero interno (título + breadcrumb)
 2. História da comunidade (texto + imagens)
 3. Missão e visão
@@ -1330,6 +1384,7 @@ ls src/components/mods/CTASection
 **1. Criar Novos Mods**
 
 **Mod: InternalHero**
+
 ```typescript
 // src/components/mods/InternalHero/InternalHero.tsx
 interface InternalHeroProps {
@@ -1389,6 +1444,7 @@ export const InternalHeroConfig: ModConfig = {
 ```
 
 **Mod: ValuesGrid**
+
 ```typescript
 // src/components/mods/ValuesGrid/ValuesGrid.tsx
 interface Value {
@@ -1447,6 +1503,7 @@ export const ValuesGridConfig: ModConfig = {
 ```
 
 **Mod: TeamGrid**
+
 ```typescript
 // src/components/mods/TeamGrid/TeamGrid.tsx
 import Image from 'next/image';
@@ -1520,6 +1577,7 @@ export const TeamGridConfig: ModConfig = {
 ```
 
 **2. Criar Página /sobre no Firestore**
+
 ```typescript
 const aboutPage = await contentPageService.create({
   slug: '/sobre',
@@ -1532,11 +1590,11 @@ const aboutPage = await contentPageService.create({
         title: 'Sobre Nós',
         breadcrumbs: [
           { label: 'Início', href: '/' },
-          { label: 'Sobre', href: '/sobre' }
+          { label: 'Sobre', href: '/sobre' },
         ],
-        backgroundImage: 'https://images.unsplash.com/photo-1507692049790-de58290a4334'
+        backgroundImage: 'https://images.unsplash.com/photo-1507692049790-de58290a4334',
       },
-      order: 0
+      order: 0,
     },
     {
       id: 'about-history',
@@ -1544,18 +1602,18 @@ const aboutPage = await contentPageService.create({
       props: {
         title: 'Nossa História',
         content: '<p>O Recanto do Amor Misericordioso nasceu em...</p>',
-        imageUrl: 'https://images.unsplash.com/photo-1438032005730-c779502df39b'
+        imageUrl: 'https://images.unsplash.com/photo-1438032005730-c779502df39b',
       },
-      order: 1
+      order: 1,
     },
     {
       id: 'about-mission',
       modId: 'AboutSection',
       props: {
         title: 'Missão e Visão',
-        content: '<p><strong>Missão:</strong> Promover...</p><p><strong>Visão:</strong> Ser...</p>'
+        content: '<p><strong>Missão:</strong> Promover...</p><p><strong>Visão:</strong> Ser...</p>',
       },
-      order: 2
+      order: 2,
     },
     {
       id: 'about-values',
@@ -1565,10 +1623,10 @@ const aboutPage = await contentPageService.create({
         values: [
           { icon: '❤️', title: 'Compaixão', description: 'Inspirados em Mateus 18:33' },
           { icon: '🙏', title: 'Oração', description: 'Vida de oração constante' },
-          { icon: '📖', title: 'Formação', description: 'Crescimento espiritual contínuo' }
-        ]
+          { icon: '📖', title: 'Formação', description: 'Crescimento espiritual contínuo' },
+        ],
       },
-      order: 3
+      order: 3,
     },
     {
       id: 'about-team',
@@ -1576,20 +1634,29 @@ const aboutPage = await contentPageService.create({
       props: {
         title: 'Equipe de Coordenação',
         members: [
-          { name: 'Pe. João', role: 'Coordenador', photo: 'https://randomuser.me/api/portraits/men/1.jpg' },
-          { name: 'Maria Silva', role: 'Secretária', photo: 'https://randomuser.me/api/portraits/women/1.jpg' }
-        ]
+          {
+            name: 'Pe. João',
+            role: 'Coordenador',
+            photo: 'https://randomuser.me/api/portraits/men/1.jpg',
+          },
+          {
+            name: 'Maria Silva',
+            role: 'Secretária',
+            photo: 'https://randomuser.me/api/portraits/women/1.jpg',
+          },
+        ],
       },
-      order: 4
-    }
+      order: 4,
+    },
   ],
-  is_published: true
+  is_published: true,
 });
 ```
 
 #### 🧪 Testes da Fase 4.2
 
 **Checklist de Testes:**
+
 - [ ] Acessar `http://localhost:3000/sobre`
 - [ ] Verificar Hero interno com breadcrumb
 - [ ] Verificar seções de história e missão
@@ -1609,7 +1676,9 @@ const aboutPage = await contentPageService.create({
 ---
 
 ### Fase 4.3: Migrar /espritualidade (Semana 22)
+
 ### Fase 4.4: Migrar /doacoes (Semana 22)
+
 ### Fase 4.5: Migrar /contatos (Semana 23)
 
 **Estrutura similar às fases anteriores, criando Mods específicos conforme necessário.**
@@ -1625,6 +1694,7 @@ const aboutPage = await contentPageService.create({
 **Semana 24: Editor de Páginas**
 
 **1. Lista de Páginas CMS**
+
 ```typescript
 // src/app/(app)/app/dashboard/admin/cms/page.tsx
 'use client';
@@ -1709,6 +1779,7 @@ export default function CMSPagesListPage() {
 ```
 
 **2. Editor de Página Individual**
+
 ```typescript
 // src/app/(app)/app/dashboard/admin/cms/[pageId]/page.tsx
 'use client';
@@ -2027,11 +2098,13 @@ export default function CMSPageEditorPage() {
 ```
 
 **Semana 25: Gerenciador de Mods**
+
 - Interface para visualizar Mods disponíveis
 - Preview de cada Mod
 - Documentação inline das props
 
 **Semana 26: CLI Opcional**
+
 - Script Node.js para adicionar Mods de um repositório
 - Comando: `npm run cms-add <ModName>`
 - Download automático de arquivos + instalação de dependências
@@ -2039,6 +2112,7 @@ export default function CMSPageEditorPage() {
 #### 🧪 Testes da Fase 4.6
 
 **Checklist de Testes:**
+
 - [ ] Acessar `/app/dashboard/admin/cms`
 - [ ] Criar nova página via interface
 - [ ] Adicionar blocos (Hero, AboutSection, etc.)
@@ -2066,14 +2140,14 @@ export default function CMSPageEditorPage() {
 
 ## 📊 Resumo da Fase 4 (CMS Modular)
 
-| Semana | Foco | Mods Criados | Status |
-|--------|------|--------------|--------|
-| 19 | Setup Inicial | Hero | ⚪ Planejado |
-| 20 | Home (/) | RecentEvents, AboutSection, CTASection | ⚪ Planejado |
-| 21 | Sobre (/sobre) | InternalHero, ValuesGrid, TeamGrid | ⚪ Planejado |
-| 22 | Espiritualidade + Doações | Mods específicos | ⚪ Planejado |
-| 23 | Contatos | ContactForm, MapSection | ⚪ Planejado |
-| 24-26 | Editor Admin + CLI | - | ⚪ Planejado |
+| Semana | Foco                      | Mods Criados                           | Status       |
+| ------ | ------------------------- | -------------------------------------- | ------------ |
+| 19     | Setup Inicial             | Hero                                   | ⚪ Planejado |
+| 20     | Home (/)                  | RecentEvents, AboutSection, CTASection | ⚪ Planejado |
+| 21     | Sobre (/sobre)            | InternalHero, ValuesGrid, TeamGrid     | ⚪ Planejado |
+| 22     | Espiritualidade + Doações | Mods específicos                       | ⚪ Planejado |
+| 23     | Contatos                  | ContactForm, MapSection                | ⚪ Planejado |
+| 24-26  | Editor Admin + CLI        | -                                      | ⚪ Planejado |
 
 **Total de Mods Planejados:** ~15 componentes reutilizáveis
 
@@ -2082,6 +2156,7 @@ export default function CMSPageEditorPage() {
 ## 📝 Observações sobre o CMS Modular
 
 ### Vantagens
+
 1. ✅ **Reutilização:** Mods usados em múltiplas páginas
 2. ✅ **Escalabilidade:** Adicionar Mods sem tocar em código existente
 3. ✅ **Manutenibilidade:** Conteúdo gerenciado no Firestore, não em arquivos
@@ -2090,12 +2165,14 @@ export default function CMSPageEditorPage() {
 6. ✅ **SEO:** Metadata configurável por página
 
 ### Desvantagens / Cuidados
+
 1. ⚠️ **Curva de Aprendizado:** Equipe precisa entender sistema de Mods
 2. ⚠️ **Performance:** Server Components ajudam, mas atenção ao bundle size
 3. ⚠️ **Validação:** Props precisam ser validadas (Zod no futuro)
 4. ⚠️ **Testes:** Cada Mod precisa de testes unitários
 
 ### Roadmap Futuro (Pós-Fase 4)
+
 - [ ] Versionamento de páginas (histórico de edições)
 - [ ] Preview de páginas antes de publicar
 - [ ] A/B testing de variações de página
@@ -2117,12 +2194,12 @@ export default function CMSPageEditorPage() {
 
 ## 🎯 Status Geral do Projeto
 
-| Fase | Status | Progresso | Observações |
-|------|--------|-----------|-------------|
-| **Fase 1 (MVP)** | 🟢 | ~67% | Core funcional, UX a validar |
-| **Fase 2 (Expansão)** | ⚪ | 0% | Estruturas prontas, aguarda implementação |
-| **Fase 3 (Maturidade)** | ⚪ | 5% | Entidades criadas, falta integração |
-| **Fase 4 (CMS Modular)** | ⚪ | 0% | Planejamento completo, aguarda implementação |
+| Fase                     | Status | Progresso | Observações                                  |
+| ------------------------ | ------ | --------- | -------------------------------------------- |
+| **Fase 1 (MVP)**         | 🟢     | ~67%      | Core funcional, UX a validar                 |
+| **Fase 2 (Expansão)**    | ⚪     | 0%        | Estruturas prontas, aguarda implementação    |
+| **Fase 3 (Maturidade)**  | ⚪     | 5%        | Entidades criadas, falta integração          |
+| **Fase 4 (CMS Modular)** | ⚪     | 0%        | Planejamento completo, aguarda implementação |
 
 **Última Atualização:** 2025-11-15
 

@@ -22,7 +22,11 @@ export class FirebaseStudentMindMapRepository implements IStudentMindMapReposito
 
   async upsert(data: Omit<StudentMindMap, 'id'>): Promise<StudentMindMap> {
     const id = docId(data.user_id, data.template_id);
-    await setDoc(doc(db, this.collectionName, id), { ...data, updated_at: new Date().toISOString() }, { merge: true });
+    await setDoc(
+      doc(db, this.collectionName, id),
+      { ...data, updated_at: new Date().toISOString() },
+      { merge: true },
+    );
     return { id, ...data };
   }
 }

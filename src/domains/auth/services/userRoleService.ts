@@ -1,4 +1,4 @@
-import { database } from '@/lib/firebase'; 
+import { database } from '@/lib/firebase';
 import { ref, set, get, child } from 'firebase/database';
 import { Role } from '@/features/auth/types/user';
 
@@ -30,7 +30,7 @@ const userRoleService = {
     try {
       const dbRef = ref(database);
       const snapshot = await get(child(dbRef, `users/${userId}/role`));
-      
+
       if (snapshot.exists()) {
         return snapshot.val() as Role;
       } else {
@@ -60,7 +60,7 @@ const userRoleService = {
    */
   async isAdmin(userId: string): Promise<boolean> {
     return await this.hasRole(userId, 'admin');
-  }
+  },
 };
 
 export default userRoleService;

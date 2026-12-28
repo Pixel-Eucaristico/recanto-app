@@ -24,11 +24,11 @@ export function usePoll(pollId: string | null, userId: string | null) {
     setError(null);
     communityPostRepository
       .get(pollId)
-      .then(p => {
+      .then((p) => {
         if (!active) return;
         setPost(p);
       })
-      .catch(err => {
+      .catch((err) => {
         if (!active) return;
         setError(err instanceof Error ? err.message : String(err));
       })
@@ -54,7 +54,7 @@ export function usePoll(pollId: string | null, userId: string | null) {
 
   const userVote: string | null = useMemo(() => {
     if (!userId) return null;
-    return votes.find(v => v.user_id === userId)?.option_id ?? null;
+    return votes.find((v) => v.user_id === userId)?.option_id ?? null;
   }, [votes, userId]);
 
   const isClosed = useMemo(() => (post ? PollEntity.isClosed(post) : false), [post]);

@@ -31,7 +31,7 @@ export function CategoryFilter({
             placeholder="Buscar por título, autor ou tag..."
             className="input input-bordered input-sm join-item flex-1 w-full"
             value={search}
-            onChange={e => onChangeSearch(e.target.value)}
+            onChange={(e) => onChangeSearch(e.target.value)}
           />
           {search && (
             <button
@@ -56,7 +56,7 @@ export function CategoryFilter({
           >
             Todos
           </button>
-          {categories.map(c => (
+          {categories.map((c) => (
             <button
               key={c.id}
               type="button"

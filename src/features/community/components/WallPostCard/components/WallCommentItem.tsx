@@ -21,7 +21,16 @@ interface WallCommentItemProps {
   onReplied: () => void;
 }
 
-export function WallCommentItem({ node, postId, userId, userName, locked, canComment, depth, onReplied }: WallCommentItemProps) {
+export function WallCommentItem({
+  node,
+  postId,
+  userId,
+  userName,
+  locked,
+  canComment,
+  depth,
+  onReplied,
+}: WallCommentItemProps) {
   const [replyOpen, setReplyOpen] = useState(false);
   const indent = Math.min(depth, 4);
 
@@ -35,7 +44,11 @@ export function WallCommentItem({ node, postId, userId, userName, locked, canCom
         <RichContent markdown={node.body} className="text-sm" />
         {canComment && !locked && (
           <div className="flex justify-end">
-            <button type="button" className="btn btn-ghost btn-xs gap-1" onClick={() => setReplyOpen(v => !v)}>
+            <button
+              type="button"
+              className="btn btn-ghost btn-xs gap-1"
+              onClick={() => setReplyOpen((v) => !v)}
+            >
               <Reply className="w-3.5 h-3.5" />
               {replyOpen ? 'Cancelar' : 'Responder'}
             </button>
@@ -47,7 +60,10 @@ export function WallCommentItem({ node, postId, userId, userName, locked, canCom
             parentReplyId={node.id}
             userId={userId}
             userName={userName}
-            onReplied={() => { setReplyOpen(false); onReplied(); }}
+            onReplied={() => {
+              setReplyOpen(false);
+              onReplied();
+            }}
             onCancel={() => setReplyOpen(false)}
           />
         )}
@@ -55,7 +71,7 @@ export function WallCommentItem({ node, postId, userId, userName, locked, canCom
 
       {node.children.length > 0 && (
         <ul className="space-y-2 mt-2">
-          {node.children.map(child => (
+          {node.children.map((child) => (
             <WallCommentItem
               key={child.id}
               node={child}

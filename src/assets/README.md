@@ -8,10 +8,10 @@
 
 Separar arquivos estáticos e configurações do restante da lógica da aplicação oferece:
 
-* **Centralização**: ajustes em um só lugar (ex: rotas, temas, caminhos)
-* **Organização visual**: diretórios limpos e fáceis de navegar
-* **Redução de duplicações**: evita constantes `import` repetidos ou valores fixos espalhados
-* **Escalabilidade**: novas rotas, ícones ou assets são adicionados de forma padronizada
+- **Centralização**: ajustes em um só lugar (ex: rotas, temas, caminhos)
+- **Organização visual**: diretórios limpos e fáceis de navegar
+- **Redução de duplicações**: evita constantes `import` repetidos ou valores fixos espalhados
+- **Escalabilidade**: novas rotas, ícones ou assets são adicionados de forma padronizada
 
 ---
 
@@ -48,7 +48,7 @@ Essa pasta abriga tudo que **não muda em tempo de execução** e é **carregado
 ### Exemplo de import:
 
 ```tsx
-import Logo from "@/assets/images/logo.png";
+import Logo from '@/assets/images/logo.png';
 <img src={Logo} alt="Logo" />;
 ```
 
@@ -66,18 +66,18 @@ Contém arquivos com **valores fixos, constantes globais e rotas nomeadas**.
 // config/routes.ts
 
 export const ROUTES = {
-  HOME: "/",
-  LOGIN: "/login",
-  DASHBOARD: "/dashboard",
-  PRODUCTS: "/products",
+  HOME: '/',
+  LOGIN: '/login',
+  DASHBOARD: '/dashboard',
+  PRODUCTS: '/products',
 };
 ```
 
 ➡️ Agora, ao invés de usar `/dashboard` em todo lugar, você usa:
 
 ```tsx
-import { ROUTES } from "@/config/routes";
-<Link to={ROUTES.DASHBOARD}>Ir para dashboard</Link>
+import { ROUTES } from '@/config/routes';
+<Link to={ROUTES.DASHBOARD}>Ir para dashboard</Link>;
 ```
 
 ---
@@ -87,7 +87,7 @@ import { ROUTES } from "@/config/routes";
 ```ts
 // config/constants.ts
 
-export const APP_NAME = "Meu App";
+export const APP_NAME = 'Meu App';
 export const API_TIMEOUT = 10000;
 ```
 
@@ -95,9 +95,9 @@ export const API_TIMEOUT = 10000;
 
 ```ts
 export const COLORS = {
-  primary: "#1e40af",
-  secondary: "#facc15",
-  background: "#f9fafb",
+  primary: '#1e40af',
+  secondary: '#facc15',
+  background: '#f9fafb',
 };
 ```
 
@@ -121,13 +121,13 @@ const apiUrl = import.meta.env.VITE_API_URL;
 
 ## 🎯 Benefícios dessa organização
 
-| Vantagem            | Benefício                                                      |
-| ------------------- | -------------------------------------------------------------- |
-| 📦 Reutilização     | Imagens, rotas e cores centralizadas                           |
-| 🔄 Escalabilidade   | Novos arquivos e configurações seguem o padrão                 |
-| 🧠 Clareza          | Equipe sabe exatamente onde encontrar ícones, rotas ou valores |
+| Vantagem             | Benefício                                                      |
+| -------------------- | -------------------------------------------------------------- |
+| 📦 Reutilização      | Imagens, rotas e cores centralizadas                           |
+| 🔄 Escalabilidade    | Novos arquivos e configurações seguem o padrão                 |
+| 🧠 Clareza           | Equipe sabe exatamente onde encontrar ícones, rotas ou valores |
 | ✨ Limpeza de código | Nada de strings hardcoded nos componentes                      |
-| 📁 Estrutura limpa  | Separação clara entre lógica, estilo e recursos                |
+| 📁 Estrutura limpa   | Separação clara entre lógica, estilo e recursos                |
 
 ---
 
@@ -135,6 +135,6 @@ const apiUrl = import.meta.env.VITE_API_URL;
 
 A organização em `assets/` e `config/` permite que você:
 
-* Tenha **rotas nomeadas**, **cores globais**, e **constantes** em um só lugar
-* Trabalhe com **imagens e ícones reutilizáveis** facilmente
-* Mantenha a aplicação **modular, previsível e bem estruturada**
+- Tenha **rotas nomeadas**, **cores globais**, e **constantes** em um só lugar
+- Trabalhe com **imagens e ícones reutilizáveis** facilmente
+- Mantenha a aplicação **modular, previsível e bem estruturada**

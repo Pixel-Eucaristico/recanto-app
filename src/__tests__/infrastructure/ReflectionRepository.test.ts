@@ -12,10 +12,18 @@ const mockQueryByFilters = jest.fn();
 jest.mock('@/shared/firebase/BaseRepository', () => ({
   BaseRepository: class {
     protected collectionName: string;
-    constructor(name: string) { this.collectionName = name; }
-    queryByFilters(...args: unknown[]) { return mockQueryByFilters(...args); }
-    get() { return Promise.resolve(null); }
-    delete() { return Promise.resolve(); }
+    constructor(name: string) {
+      this.collectionName = name;
+    }
+    queryByFilters(...args: unknown[]) {
+      return mockQueryByFilters(...args);
+    }
+    get() {
+      return Promise.resolve(null);
+    }
+    delete() {
+      return Promise.resolve();
+    }
   },
 }));
 
@@ -50,7 +58,7 @@ describe('findByTracks', () => {
     await repo.findByTracks(['t-a', 't-b', 't-c'], { batchSize: 1 });
 
     expect(mockQueryByFilters).toHaveBeenCalledTimes(3);
-    const operators = mockQueryByFilters.mock.calls.map(c => c[0][0].operator);
+    const operators = mockQueryByFilters.mock.calls.map((c) => c[0][0].operator);
     expect(operators).toEqual(['==', '==', '==']);
   });
 
@@ -88,7 +96,7 @@ describe('findByTracks', () => {
     const result = await repo.findByTracks(['t-a', 't-b', 't-c'], { batchSize: 1, limitCount: 2 });
 
     // Cada batch respeita o limite isolado; sem o corte final voltariam 3.
-    expect(result.map(r => r.id)).toEqual(['r2', 'r3']);
+    expect(result.map((r) => r.id)).toEqual(['r2', 'r3']);
   });
 });
 

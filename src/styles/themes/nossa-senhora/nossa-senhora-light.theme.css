@@ -1,12 +1,12 @@
 @plugin "daisyui/theme" {
-  name: "nossa-senhora-light";
+  name: 'nossa-senhora-light';
   default: false;
   prefersdark: false;
   color-scheme: light;
 
   /* Fontes */
-  --font-title: "Playfair Display", "EB Garamond", serif;
-  --font-body: "Open Sans", "Lato", "Roboto", sans-serif;
+  --font-title: 'Playfair Display', 'EB Garamond', serif;
+  --font-body: 'Open Sans', 'Lato', 'Roboto', sans-serif;
 
   /* Paleta personalizada */
   --color-base-100: oklch(0.9759 0.0232 82.12);
@@ -15,7 +15,7 @@
   --color-base-content: oklch(0.165 0.0564 258.52);
 
   --color-primary: oklch(0.2038 0.0927 262.75);
-  --color-primary-content:  oklch(0.97 0.01 95); 
+  --color-primary-content: oklch(0.97 0.01 95);
 
   --color-secondary: oklch(0.83 0.18 90);
   --color-secondary-content: oklch(0.15 0.02 30);

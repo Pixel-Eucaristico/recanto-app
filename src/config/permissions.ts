@@ -4,7 +4,7 @@ export { FEATURE_CATEGORIES, FEATURES_INFO, type FeatureInfo } from './featuresI
 import { FEATURES_INFO } from './featuresInfo';
 
 export function getFeatureInfo(featureId: string) {
-  return FEATURES_INFO.find(f => f.id === featureId);
+  return FEATURES_INFO.find((f) => f.id === featureId);
 }
 
 export function getFeaturesByCategory() {
@@ -16,5 +16,5 @@ export function getFeaturesByCategory() {
   return grouped;
 }
 
-export const AVAILABLE_FEATURES = FEATURES_INFO.map(f => f.id);
-export type Feature = typeof AVAILABLE_FEATURES[number];
+export const AVAILABLE_FEATURES = FEATURES_INFO.map((f) => f.id);
+export type Feature = (typeof AVAILABLE_FEATURES)[number];

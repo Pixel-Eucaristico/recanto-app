@@ -29,7 +29,9 @@ export default function EnvStatusPage() {
     }
   }
 
-  useEffect(() => { load(); }, []);
+  useEffect(() => {
+    load();
+  }, []);
 
   return (
     <div className="min-h-screen bg-base-200 p-6 space-y-6">
@@ -39,7 +41,9 @@ export default function EnvStatusPage() {
             <Shield className="w-8 h-8 text-primary" />
           </div>
           <div className="flex-1">
-            <h1 className="text-2xl font-bold text-base-content">Status das variáveis de ambiente</h1>
+            <h1 className="text-2xl font-bold text-base-content">
+              Status das variáveis de ambiente
+            </h1>
             <p className="text-base-content/60 text-sm">
               Valida via zod ({'@t3-oss/env-nextjs'}) — server-only nunca vaza pro client.
             </p>

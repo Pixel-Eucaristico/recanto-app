@@ -1,9 +1,9 @@
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-import { NextResponse } from "next/server";
-import { sessionService } from "@/domains/auth/services/sessionService";
-import { adminAuth } from "@/domains/auth/services/firebaseAdmin";
+import { NextResponse } from 'next/server';
+import { sessionService } from '@/domains/auth/services/sessionService';
+import { adminAuth } from '@/domains/auth/services/firebaseAdmin';
 
 export async function GET() {
   const token = await sessionService.get();

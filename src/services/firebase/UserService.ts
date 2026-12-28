@@ -52,7 +52,7 @@ class UserService extends BaseFirebaseService<FirebaseUser> {
    */
   async vincularRecantianoAMissionario(
     recantianoId: string,
-    missionarioId: string
+    missionarioId: string,
   ): Promise<FirebaseUser | null> {
     return this.update(recantianoId, {
       missionario_responsavel_id: missionarioId,
@@ -62,10 +62,7 @@ class UserService extends BaseFirebaseService<FirebaseUser> {
   /**
    * Vincula pai a filho recantiano
    */
-  async vincularPaiAFilho(
-    paiId: string,
-    filhoRecantianoId: string
-  ): Promise<FirebaseUser | null> {
+  async vincularPaiAFilho(paiId: string, filhoRecantianoId: string): Promise<FirebaseUser | null> {
     return this.update(paiId, {
       filho_recantiano_id: filhoRecantianoId,
     } as Partial<FirebaseUser>);

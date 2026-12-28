@@ -37,31 +37,39 @@ export function useWritingsFilters(writings: StudentWriting[]): WritingsFiltersS
   const filtered = useMemo(() => {
     let list = writings;
 
-    if (trackFilter !== 'all') list = list.filter(w => w.track_id === trackFilter);
-    if (kindFilter !== 'all') list = list.filter(w => w.kind === kindFilter);
-    if (statusFilter !== 'all') list = list.filter(w => w.status === statusFilter);
-    if (from) list = list.filter(w => w.created_at.slice(0, 10) >= from);
-    if (to) list = list.filter(w => w.created_at.slice(0, 10) <= to);
+    if (trackFilter !== 'all') list = list.filter((w) => w.track_id === trackFilter);
+    if (kindFilter !== 'all') list = list.filter((w) => w.kind === kindFilter);
+    if (statusFilter !== 'all') list = list.filter((w) => w.status === statusFilter);
+    if (from) list = list.filter((w) => w.created_at.slice(0, 10) >= from);
+    if (to) list = list.filter((w) => w.created_at.slice(0, 10) <= to);
 
     if (search.trim()) {
       const q = search.trim().toLowerCase();
-      list = list.filter(w =>
-        w.content.toLowerCase().includes(q)
-        || (w.title ?? '').toLowerCase().includes(q)
-        || w.student_name.toLowerCase().includes(q)
-        || w.lesson_title.toLowerCase().includes(q));
+      list = list.filter(
+        (w) =>
+          w.content.toLowerCase().includes(q) ||
+          (w.title ?? '').toLowerCase().includes(q) ||
+          w.student_name.toLowerCase().includes(q) ||
+          w.lesson_title.toLowerCase().includes(q),
+      );
     }
 
     return list;
   }, [writings, trackFilter, kindFilter, statusFilter, search, from, to]);
 
   return {
-    trackFilter, setTrackFilter,
-    kindFilter, setKindFilter,
-    statusFilter, setStatusFilter,
-    search, setSearch,
-    from, setFrom,
-    to, setTo,
+    trackFilter,
+    setTrackFilter,
+    kindFilter,
+    setKindFilter,
+    statusFilter,
+    setStatusFilter,
+    search,
+    setSearch,
+    from,
+    setFrom,
+    to,
+    setTo,
     filtered,
   };
 }

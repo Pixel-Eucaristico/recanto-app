@@ -4,7 +4,8 @@ import { BookOpen } from 'lucide-react';
 export const heroWithAnimationConfig: ModConfig = {
   id: 'HeroWithAnimation',
   name: 'Hero com Animação',
-  description: 'Seção hero de página inteira com imagem de fundo, animação Lottie e ícone sobreposto',
+  description:
+    'Seção hero de página inteira com imagem de fundo, animação Lottie e ícone sobreposto',
   category: 'hero',
   icon: BookOpen,
   defaultProps: {

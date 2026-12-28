@@ -58,7 +58,7 @@ export function TracksInProgress({ tracks }: TracksInProgressProps) {
 
       {agrupar ? (
         <div className="space-y-4">
-          {grupos.map(g => (
+          {grupos.map((g) => (
             <div key={g.tipo}>
               <h3 className="text-xs font-medium text-base-content/50 uppercase tracking-wide mb-2">
                 {g.tipo === '__outros__' ? 'Outros' : g.tipo}
@@ -75,11 +75,9 @@ export function TracksInProgress({ tracks }: TracksInProgressProps) {
         <button
           type="button"
           className="btn btn-ghost btn-sm w-full mt-2"
-          onClick={() => setExpandido(v => !v)}
+          onClick={() => setExpandido((v) => !v)}
         >
-          {expandido
-            ? 'Mostrar menos'
-            : `Ver todos os ${tracks.length} cursos`}
+          {expandido ? 'Mostrar menos' : `Ver todos os ${tracks.length} cursos`}
         </button>
       )}
     </section>
@@ -89,7 +87,7 @@ export function TracksInProgress({ tracks }: TracksInProgressProps) {
 function TrackGrid({ tracks }: { tracks: TrackProgressSummary[] }) {
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-3">
-      {tracks.map(t => (
+      {tracks.map((t) => (
         <Link
           key={t.track.id}
           href={`/app/dashboard/formation/${t.track.id}`}
@@ -116,7 +114,9 @@ function TrackGrid({ tracks }: { tracks: TrackProgressSummary[] }) {
 
             <div className="flex items-center justify-between text-xs text-base-content/60">
               <span>{formatProgressCount(t.progress)}</span>
-              <span className="font-semibold text-primary">{formatProgressPercent(t.progress)}</span>
+              <span className="font-semibold text-primary">
+                {formatProgressPercent(t.progress)}
+              </span>
             </div>
 
             {/* Sem total do currículo não há barra — uma barra cheia mentiria. */}

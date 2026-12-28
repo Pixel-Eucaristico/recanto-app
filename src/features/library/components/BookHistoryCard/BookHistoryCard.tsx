@@ -1,7 +1,14 @@
 'use client';
 
 import Link from 'next/link';
-import { BookOpen, Bookmark, Highlighter, MessageSquare, Calendar, CheckCircle } from 'lucide-react';
+import {
+  BookOpen,
+  Bookmark,
+  Highlighter,
+  MessageSquare,
+  Calendar,
+  CheckCircle,
+} from 'lucide-react';
 import { BookReadingProgress } from '@/domain/library/types';
 
 interface BookHistoryCardProps {
@@ -10,9 +17,15 @@ interface BookHistoryCardProps {
 
 export function BookHistoryCard({ progress }: BookHistoryCardProps) {
   const {
-    book_id, book_title, book_cover_url,
-    percent, started_at, completed_at, last_ref,
-    highlights_count = 0, notes_count = 0,
+    book_id,
+    book_title,
+    book_cover_url,
+    percent,
+    started_at,
+    completed_at,
+    last_ref,
+    highlights_count = 0,
+    notes_count = 0,
   } = progress;
 
   const title = book_title ?? 'Livro';
@@ -20,7 +33,11 @@ export function BookHistoryCard({ progress }: BookHistoryCardProps) {
 
   function fmtDate(iso?: string) {
     if (!iso) return null;
-    return new Date(iso).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' });
+    return new Date(iso).toLocaleDateString('pt-BR', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+    });
   }
 
   return (
@@ -79,12 +96,14 @@ export function BookHistoryCard({ progress }: BookHistoryCardProps) {
           <div className="flex flex-wrap gap-2">
             {highlights_count > 0 && (
               <span className="flex items-center gap-1 text-[10px] text-warning badge badge-warning badge-outline badge-sm">
-                <Highlighter className="w-2.5 h-2.5" /> {highlights_count} destaque{highlights_count > 1 ? 's' : ''}
+                <Highlighter className="w-2.5 h-2.5" /> {highlights_count} destaque
+                {highlights_count > 1 ? 's' : ''}
               </span>
             )}
             {notes_count > 0 && (
               <span className="flex items-center gap-1 text-[10px] badge badge-info badge-outline badge-sm">
-                <MessageSquare className="w-2.5 h-2.5" /> {notes_count} nota{notes_count > 1 ? 's' : ''}
+                <MessageSquare className="w-2.5 h-2.5" /> {notes_count} nota
+                {notes_count > 1 ? 's' : ''}
               </span>
             )}
             {last_ref && (

@@ -43,7 +43,7 @@ class ContentPageService extends BaseFirebaseService<CMSPage> {
   async listPublic(): Promise<CMSPage[]> {
     const pages = await this.listPublished();
     // Filtra páginas sem target_audience ou que incluem null (público)
-    return pages.filter(p => !p.target_audience || p.target_audience.includes(null));
+    return pages.filter((p) => !p.target_audience || p.target_audience.includes(null));
   }
 
   /**
@@ -55,7 +55,7 @@ class ContentPageService extends BaseFirebaseService<CMSPage> {
   async slugExists(slug: string, excludeId?: string): Promise<boolean> {
     const pages = await this.queryByField('slug', slug);
     if (excludeId) {
-      return pages.some(p => p.id !== excludeId);
+      return pages.some((p) => p.id !== excludeId);
     }
     return pages.length > 0;
   }

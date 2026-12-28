@@ -15,7 +15,13 @@ interface MobileBottomBarProps {
 }
 
 export function MobileBottomBar({
-  fontLevel, readPercent, progress, chapters, changeFontLevel, onOpenDrawer, onContinue,
+  fontLevel,
+  readPercent,
+  progress,
+  chapters,
+  changeFontLevel,
+  onOpenDrawer,
+  onContinue,
 }: MobileBottomBarProps) {
   const showContinue = progress && progress.last_chapter_order > (chapters[0]?.order ?? 1);
 
@@ -61,7 +67,7 @@ export function MobileBottomBar({
             max={35}
             step={1}
             value={fontLevel}
-            onChange={e => changeFontLevel(Number(e.target.value))}
+            onChange={(e) => changeFontLevel(Number(e.target.value))}
             className="range range-xs range-primary flex-1 min-w-0"
             aria-label="Tamanho da fonte"
           />

@@ -1,10 +1,5 @@
 export type QuestionKind =
-  | 'multiple_choice'
-  | 'true_false'
-  | 'fill_blank'
-  | 'matching'
-  | 'sequence'
-  | 'classify';
+  'multiple_choice' | 'true_false' | 'fill_blank' | 'matching' | 'sequence' | 'classify';
 
 export interface QuizOption {
   id: string;

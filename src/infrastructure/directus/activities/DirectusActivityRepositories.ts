@@ -34,9 +34,9 @@ function composedId(...parts: string[]): string {
   return parts.join('_');
 }
 
-class DirectusLessonActivityRepository<T extends { id: string; lesson_id: string }>
-  extends DirectusRepository<T>
-{
+class DirectusLessonActivityRepository<
+  T extends { id: string; lesson_id: string },
+> extends DirectusRepository<T> {
   constructor(collection: string) {
     super(collection);
   }

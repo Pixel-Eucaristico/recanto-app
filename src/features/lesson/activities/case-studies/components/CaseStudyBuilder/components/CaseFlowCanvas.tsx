@@ -2,9 +2,15 @@
 
 import { Plus } from 'lucide-react';
 import {
-  ReactFlow, Background, Controls, MiniMap,
-  type Edge, type Node, type Connection,
-  type OnNodesChange, type OnEdgesChange,
+  ReactFlow,
+  Background,
+  Controls,
+  MiniMap,
+  type Edge,
+  type Node,
+  type Connection,
+  type OnNodesChange,
+  type OnEdgesChange,
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
 import { nodeTypes } from './CaseFlowNode';
@@ -24,15 +30,24 @@ interface CaseFlowCanvasProps {
 }
 
 export function CaseFlowCanvas({
-  nodes, edges, onNodesChange, onEdgesChange, onConnect,
-  onNodeDragStop, onEdgeClick, onEdgeDoubleClick, onEdgesDelete, onAddNode,
+  nodes,
+  edges,
+  onNodesChange,
+  onEdgesChange,
+  onConnect,
+  onNodeDragStop,
+  onEdgeClick,
+  onEdgeDoubleClick,
+  onEdgesDelete,
+  onAddNode,
 }: CaseFlowCanvasProps) {
   return (
     <div className="card bg-base-100 border border-base-300">
       <div className="card-body p-0 gap-0">
         <div className="flex items-center justify-between p-3 border-b border-base-300">
           <div className="text-sm text-base-content/70">
-            Arraste nós • Conecte ⬇→⬆ • Duplo-clique na seta: editar texto • Ctrl+clique na seta: remover
+            Arraste nós • Conecte ⬇→⬆ • Duplo-clique na seta: editar texto • Ctrl+clique na seta:
+            remover
           </div>
           <button className="btn btn-primary btn-sm gap-1" onClick={onAddNode}>
             <Plus className="w-4 h-4" /> Adicionar nó
@@ -57,7 +72,10 @@ export function CaseFlowCanvas({
             <Background />
             <Controls />
             <MiniMap
-              style={{ background: 'var(--color-base-200)', border: '1px solid var(--color-base-300)' }}
+              style={{
+                background: 'var(--color-base-200)',
+                border: '1px solid var(--color-base-300)',
+              }}
               nodeColor={() => 'var(--color-primary)'}
               maskColor="color-mix(in oklch, var(--color-base-300) 60%, transparent)"
             />

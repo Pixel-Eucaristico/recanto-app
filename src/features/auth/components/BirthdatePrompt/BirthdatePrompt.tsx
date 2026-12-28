@@ -59,8 +59,8 @@ export function BirthdatePrompt() {
           <CalendarHeart className="w-12 h-12 text-primary" />
           <h3 className="font-bold text-lg">Complete seu perfil</h3>
           <p className="text-base-content/80 text-sm">
-            Pra liberar conteúdos com classificação indicativa, informe sua data de nascimento.
-            Você pode alterar a qualquer momento no perfil.
+            Pra liberar conteúdos com classificação indicativa, informe sua data de nascimento. Você
+            pode alterar a qualquer momento no perfil.
           </p>
         </div>
 
@@ -72,18 +72,32 @@ export function BirthdatePrompt() {
             type="date"
             className="input input-bordered"
             value={birthdate}
-            onChange={e => setBirthdate(e.target.value)}
+            onChange={(e) => setBirthdate(e.target.value)}
             max={new Date().toISOString().split('T')[0]}
           />
         </div>
 
-        {error && <div className="alert alert-error mt-3 text-sm"><span>{error}</span></div>}
+        {error && (
+          <div className="alert alert-error mt-3 text-sm">
+            <span>{error}</span>
+          </div>
+        )}
 
         <div className="modal-action justify-end gap-2">
-          <button type="button" className="btn btn-ghost btn-sm" onClick={handleRemindLater} disabled={saving}>
+          <button
+            type="button"
+            className="btn btn-ghost btn-sm"
+            onClick={handleRemindLater}
+            disabled={saving}
+          >
             Lembrar depois
           </button>
-          <button type="button" className="btn btn-primary btn-sm" onClick={handleSave} disabled={saving}>
+          <button
+            type="button"
+            className="btn btn-primary btn-sm"
+            onClick={handleSave}
+            disabled={saving}
+          >
             {saving ? 'Salvando...' : 'Salvar'}
           </button>
         </div>

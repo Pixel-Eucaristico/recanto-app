@@ -7,7 +7,7 @@ export class SequenceEntity {
     q.items?.forEach((it, i) => {
       if (!it.text?.trim()) errors.push(`Item ${i + 1}: texto vazio.`);
     });
-    const ids = (q.items ?? []).map(i => i.id);
+    const ids = (q.items ?? []).map((i) => i.id);
     if (new Set(ids).size !== ids.length) errors.push('Itens com IDs duplicados.');
     return errors;
   }

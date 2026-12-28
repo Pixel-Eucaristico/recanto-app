@@ -6,14 +6,7 @@ export interface DirectusEntity {
 }
 
 export type DirectusFilterOperator =
-  | '_eq'
-  | '_neq'
-  | '_lt'
-  | '_lte'
-  | '_gt'
-  | '_gte'
-  | '_contains'
-  | '_in';
+  '_eq' | '_neq' | '_lt' | '_lte' | '_gt' | '_gte' | '_contains' | '_in';
 
 export type DirectusFilter = Record<string, Partial<Record<DirectusFilterOperator, unknown>>>;
 
@@ -33,7 +26,10 @@ function encodeAdvancedFilter(filters: DirectusFilter): string {
   for (const [field, operators] of Object.entries(filters)) {
     for (const [operator, value] of Object.entries(operators)) {
       if (value === undefined) continue;
-      params.set(`filter[${field}][${operator}]`, Array.isArray(value) ? value.join(',') : String(value));
+      params.set(
+        `filter[${field}][${operator}]`,
+        Array.isArray(value) ? value.join(',') : String(value),
+      );
     }
   }
 
@@ -50,7 +46,10 @@ export class DirectusRepository<T extends DirectusEntity> implements Repository<
     const payload = {
       id: crypto.randomUUID(),
       ...data,
-      created_at: 'created_at' in data ? (data as { created_at?: string }).created_at : new Date().toISOString(),
+      created_at:
+        'created_at' in data
+          ? (data as { created_at?: string }).created_at
+          : new Date().toISOString(),
     };
 
     return this.client.request<T>(`/items/${this.collection}`, {

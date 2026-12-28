@@ -33,8 +33,9 @@ export function CanonicalRefPicker({ citation, onChange, onRemove }: CanonicalRe
 
   function reloadBooks() {
     setLoadingBooks(true);
-    return libraryService.listCatalog({ onlyPublished: false })
-      .then(list => {
+    return libraryService
+      .listCatalog({ onlyPublished: false })
+      .then((list) => {
         setBooks(list);
         return list;
       })
@@ -43,26 +44,31 @@ export function CanonicalRefPicker({ citation, onChange, onRemove }: CanonicalRe
 
   // Load all books once (admin context — não filtra por publicado)
   useEffect(() => {
-    reloadBooks().catch(e => setError(e instanceof Error ? e.message : String(e)));
+    reloadBooks().catch((e) => setError(e instanceof Error ? e.message : String(e)));
   }, []);
 
   // Load chapters when book changes
   useEffect(() => {
-    if (!citation.book_id) { setChapters([]); return; }
+    if (!citation.book_id) {
+      setChapters([]);
+      return;
+    }
     setLoadingChapters(true);
-    libraryService.listChapters(citation.book_id)
+    libraryService
+      .listChapters(citation.book_id)
       .then(setChapters)
-      .catch(e => setError(e instanceof Error ? e.message : String(e)))
+      .catch((e) => setError(e instanceof Error ? e.message : String(e)))
       .finally(() => setLoadingChapters(false));
   }, [citation.book_id]);
 
-  const activeBook = books.find(b => b.id === citation.book_id);
+  const activeBook = books.find((b) => b.id === citation.book_id);
 
   // Sort chapters by order, only `chapter` kind for ref picking
   const bodyChapters = useMemo(
-    () => [...chapters]
-      .filter(c => (c.kind ?? 'chapter') === 'chapter')
-      .sort((a, b) => a.order - b.order),
+    () =>
+      [...chapters]
+        .filter((c) => (c.kind ?? 'chapter') === 'chapter')
+        .sort((a, b) => a.order - b.order),
     [chapters],
   );
 
@@ -70,9 +76,10 @@ export function CanonicalRefPicker({ citation, onChange, onRemove }: CanonicalRe
   const endParsed = CanonicalRefEntity.tryParse(citation.end_ref);
 
   // Validation: end must be >= start
-  const rangeError = startParsed && endParsed && CanonicalRefEntity.compare(startParsed, endParsed) > 0
-    ? 'O fim do trecho não pode ser anterior ao início.'
-    : null;
+  const rangeError =
+    startParsed && endParsed && CanonicalRefEntity.compare(startParsed, endParsed) > 0
+      ? 'O fim do trecho não pode ser anterior ao início.'
+      : null;
 
   return (
     <div className="card bg-base-100 border border-base-300">
@@ -89,7 +96,11 @@ export function CanonicalRefPicker({ citation, onChange, onRemove }: CanonicalRe
           )}
         </div>
 
-        {error && <div className="alert alert-error text-xs"><span>{error}</span></div>}
+        {error && (
+          <div className="alert alert-error text-xs">
+            <span>{error}</span>
+          </div>
+        )}
 
         {/* Book selector + create */}
         <div className="flex flex-col gap-1.5">
@@ -98,13 +109,22 @@ export function CanonicalRefPicker({ citation, onChange, onRemove }: CanonicalRe
             <select
               className="select select-bordered select-sm flex-1 min-w-0"
               value={citation.book_id}
-              onChange={e => onChange({ ...citation, book_id: e.target.value, start_ref: undefined, end_ref: undefined, until_ref: undefined })}
+              onChange={(e) =>
+                onChange({
+                  ...citation,
+                  book_id: e.target.value,
+                  start_ref: undefined,
+                  end_ref: undefined,
+                  until_ref: undefined,
+                })
+              }
               disabled={loadingBooks}
             >
               <option value="">— escolha um livro —</option>
-              {books.map(b => (
+              {books.map((b) => (
                 <option key={b.id} value={b.id}>
-                  {b.title}{b.author ? ` — ${b.author}` : ''}
+                  {b.title}
+                  {b.author ? ` — ${b.author}` : ''}
                 </option>
               ))}
             </select>
@@ -153,64 +173,75 @@ export function CanonicalRefPicker({ citation, onChange, onRemove }: CanonicalRe
               label="Início (capítulo:parágrafo)"
               value={citation.start_ref ?? ''}
               chapters={bodyChapters}
-              onChange={v => onChange({ ...citation, start_ref: v || undefined })}
+              onChange={(v) => onChange({ ...citation, start_ref: v || undefined })}
               placeholder="ex: 1 ou 1:5"
             />
             <RefField
               label="Fim (capítulo:parágrafo)"
               value={citation.end_ref ?? ''}
               chapters={bodyChapters}
-              onChange={v => onChange({ ...citation, end_ref: v || undefined })}
+              onChange={(v) => onChange({ ...citation, end_ref: v || undefined })}
               placeholder="ex: 1:12"
             />
           </div>
         )}
 
         {/* Lista de capítulos — só os que estão DENTRO da seleção exata */}
-        {citation.book_id && !loadingChapters && bodyChapters.length > 0 && (startParsed || endParsed) && (() => {
-          // Lógica precisa: se só start, mostra a partir dele; se só end, até ele;
-          // se ambos, range; mas SEM defaults pra primeiro/último chapter (evita listar tudo)
-          let inRange: BookChapter[] = [];
-          let label = '';
-          if (startParsed && endParsed) {
-            inRange = bodyChapters.filter(c => c.order >= startParsed.chapter && c.order <= endParsed.chapter);
-            label = startParsed.chapter !== endParsed.chapter
-              ? `Cap. ${startParsed.chapter}–${endParsed.chapter}`
-              : `Cap. ${startParsed.chapter}`;
-          } else if (startParsed) {
-            // Só início: mostra apenas o capítulo de início
-            inRange = bodyChapters.filter(c => c.order === startParsed.chapter);
-            label = `Cap. ${startParsed.chapter} (defina o fim pra ver mais)`;
-          } else if (endParsed) {
-            // Só fim: mostra apenas o capítulo de fim
-            inRange = bodyChapters.filter(c => c.order === endParsed.chapter);
-            label = `Cap. ${endParsed.chapter} (defina o início pra ver mais)`;
-          }
-          if (inRange.length === 0) return null;
-          return (
-            <div className="text-xs">
-              <p className="font-medium text-base-content/70 py-1">
-                {inRange.length} capítulo{inRange.length === 1 ? '' : 's'} ({label}) — lápis edita texto
-              </p>
-              <ul className="mt-1 space-y-1">
-                {inRange.map(c => (
-                  <li key={c.id} className="flex items-center gap-2 p-1.5 rounded bg-base-200/40">
-                    <span className="badge badge-outline badge-xs shrink-0">Cap. {c.order}</span>
-                    <span className="flex-1 truncate text-sm">{c.title}</span>
-                    <button
-                      type="button"
-                      className="btn btn-ghost btn-xs"
-                      onClick={() => { setEditingChapter(c); setChapterEditorOpen(true); }}
-                      title="Editar capítulo"
-                    >
-                      <Pencil className="w-3.5 h-3.5" />
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          );
-        })()}
+        {citation.book_id &&
+          !loadingChapters &&
+          bodyChapters.length > 0 &&
+          (startParsed || endParsed) &&
+          (() => {
+            // Lógica precisa: se só start, mostra a partir dele; se só end, até ele;
+            // se ambos, range; mas SEM defaults pra primeiro/último chapter (evita listar tudo)
+            let inRange: BookChapter[] = [];
+            let label = '';
+            if (startParsed && endParsed) {
+              inRange = bodyChapters.filter(
+                (c) => c.order >= startParsed.chapter && c.order <= endParsed.chapter,
+              );
+              label =
+                startParsed.chapter !== endParsed.chapter
+                  ? `Cap. ${startParsed.chapter}–${endParsed.chapter}`
+                  : `Cap. ${startParsed.chapter}`;
+            } else if (startParsed) {
+              // Só início: mostra apenas o capítulo de início
+              inRange = bodyChapters.filter((c) => c.order === startParsed.chapter);
+              label = `Cap. ${startParsed.chapter} (defina o fim pra ver mais)`;
+            } else if (endParsed) {
+              // Só fim: mostra apenas o capítulo de fim
+              inRange = bodyChapters.filter((c) => c.order === endParsed.chapter);
+              label = `Cap. ${endParsed.chapter} (defina o início pra ver mais)`;
+            }
+            if (inRange.length === 0) return null;
+            return (
+              <div className="text-xs">
+                <p className="font-medium text-base-content/70 py-1">
+                  {inRange.length} capítulo{inRange.length === 1 ? '' : 's'} ({label}) — lápis edita
+                  texto
+                </p>
+                <ul className="mt-1 space-y-1">
+                  {inRange.map((c) => (
+                    <li key={c.id} className="flex items-center gap-2 p-1.5 rounded bg-base-200/40">
+                      <span className="badge badge-outline badge-xs shrink-0">Cap. {c.order}</span>
+                      <span className="flex-1 truncate text-sm">{c.title}</span>
+                      <button
+                        type="button"
+                        className="btn btn-ghost btn-xs"
+                        onClick={() => {
+                          setEditingChapter(c);
+                          setChapterEditorOpen(true);
+                        }}
+                        title="Editar capítulo"
+                      >
+                        <Pencil className="w-3.5 h-3.5" />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            );
+          })()}
 
         {rangeError && (
           <div className="alert alert-warning text-xs gap-1">
@@ -225,14 +256,17 @@ export function CanonicalRefPicker({ citation, onChange, onRemove }: CanonicalRe
             type="checkbox"
             className="checkbox checkbox-sm"
             checked={citation.apply_spoiler ?? false}
-            onChange={e => onChange({
-              ...citation,
-              apply_spoiler: e.target.checked || undefined,
-              until_ref: e.target.checked ? (citation.until_ref ?? citation.end_ref) : undefined,
-            })}
+            onChange={(e) =>
+              onChange({
+                ...citation,
+                apply_spoiler: e.target.checked || undefined,
+                until_ref: e.target.checked ? (citation.until_ref ?? citation.end_ref) : undefined,
+              })
+            }
           />
           <span className="text-xs">
-            Aplicar gate de spoiler — só libera o livro até o fim do trecho enquanto a aula não for concluída
+            Aplicar gate de spoiler — só libera o livro até o fim do trecho enquanto a aula não for
+            concluída
           </span>
         </label>
 
@@ -242,29 +276,33 @@ export function CanonicalRefPicker({ citation, onChange, onRemove }: CanonicalRe
             label="Liberar até (default = fim do trecho)"
             value={citation.until_ref ?? ''}
             chapters={bodyChapters}
-            onChange={v => onChange({ ...citation, until_ref: v || undefined })}
+            onChange={(v) => onChange({ ...citation, until_ref: v || undefined })}
             placeholder={citation.end_ref ?? 'ex: 3:18'}
           />
         )}
 
         {/* Optional note */}
         <label className="form-control">
-          <span className="label-text text-xs mb-1">Nota do formador (opcional, exibida acima do trecho)</span>
+          <span className="label-text text-xs mb-1">
+            Nota do formador (opcional, exibida acima do trecho)
+          </span>
           <input
             className="input input-bordered input-sm"
             value={citation.note ?? ''}
             placeholder="ex: Leia atentamente — base para a reflexão de hoje"
-            onChange={e => onChange({ ...citation, note: e.target.value || undefined })}
+            onChange={(e) => onChange({ ...citation, note: e.target.value || undefined })}
           />
         </label>
 
         {/* Preview ref */}
         {activeBook && (citation.start_ref || citation.end_ref) && (
           <p className="text-[11px] text-base-content/60">
-            Trecho: <code className="bg-base-200 px-1 rounded">{citation.start_ref ?? 'início'}</code>
+            Trecho:{' '}
+            <code className="bg-base-200 px-1 rounded">{citation.start_ref ?? 'início'}</code>
             {' → '}
             <code className="bg-base-200 px-1 rounded">{citation.end_ref ?? 'fim'}</code>
-            {' de '}<strong>{activeBook.title}</strong>
+            {' de '}
+            <strong>{activeBook.title}</strong>
           </p>
         )}
       </div>
@@ -274,9 +312,15 @@ export function CanonicalRefPicker({ citation, onChange, onRemove }: CanonicalRe
           userId={user.id}
           book={null}
           onClose={() => setCreateOpen(false)}
-          onSaved={async newBook => {
+          onSaved={async (newBook) => {
             await reloadBooks();
-            onChange({ ...citation, book_id: newBook.id, start_ref: undefined, end_ref: undefined, until_ref: undefined });
+            onChange({
+              ...citation,
+              book_id: newBook.id,
+              start_ref: undefined,
+              end_ref: undefined,
+              until_ref: undefined,
+            });
             setCreateOpen(false);
           }}
         />
@@ -299,8 +343,11 @@ export function CanonicalRefPicker({ citation, onChange, onRemove }: CanonicalRe
           bookId={citation.book_id}
           bookTitle={activeBook.title}
           chapter={editingChapter}
-          onClose={() => { setChapterEditorOpen(false); setEditingChapter(null); }}
-          onSaved={savedChapter => {
+          onClose={() => {
+            setChapterEditorOpen(false);
+            setEditingChapter(null);
+          }}
+          onSaved={(savedChapter) => {
             libraryService.listChapters(citation.book_id).then(setChapters);
             // Se foi novo (sem editingChapter), aponta start_ref pro cap recém-criado
             if (!editingChapter) {
@@ -350,7 +397,8 @@ function AddChapterModal({ bookId, bookTitle, chapter, onClose, onSaved }: AddCh
               <X className="w-5 h-5 hidden sm:inline" />
             </button>
             <h3 className="font-bold text-sm sm:text-base truncate">
-              {chapter ? `Editar capítulo ${chapter.order}` : 'Novo capítulo'} em &quot;{bookTitle}&quot;
+              {chapter ? `Editar capítulo ${chapter.order}` : 'Novo capítulo'} em &quot;{bookTitle}
+              &quot;
             </h3>
           </div>
         </div>
@@ -403,7 +451,10 @@ function QuickBookCreateModal({ userId, book, onClose, onSaved }: QuickBookCreat
 
   async function handleSaveBook() {
     setErr(null);
-    if (!title.trim()) { setErr('Título obrigatório.'); return; }
+    if (!title.trim()) {
+      setErr('Título obrigatório.');
+      return;
+    }
     setSaving(true);
     try {
       const saved = await libraryService.saveBook({
@@ -444,7 +495,8 @@ function QuickBookCreateModal({ userId, book, onClose, onSaved }: QuickBookCreat
   }
 
   // Modal width adapts based on step
-  const widthClass = step === 'chapter-edit' ? 'max-w-4xl' : (step === 'chapters' ? 'max-w-2xl' : 'max-w-md');
+  const widthClass =
+    step === 'chapter-edit' ? 'max-w-4xl' : step === 'chapters' ? 'max-w-2xl' : 'max-w-md';
 
   return (
     <div className="modal modal-open">
@@ -456,7 +508,10 @@ function QuickBookCreateModal({ userId, book, onClose, onSaved }: QuickBookCreat
                 type="button"
                 className="btn btn-ghost btn-sm btn-circle"
                 onClick={() => {
-                  if (step === 'chapter-edit') { setStep('chapters'); setActiveChapter(null); }
+                  if (step === 'chapter-edit') {
+                    setStep('chapters');
+                    setActiveChapter(null);
+                  }
                   // 'chapters' step não volta ao 'book' — livro já foi criado
                 }}
                 disabled={step === 'chapters'}
@@ -485,14 +540,18 @@ function QuickBookCreateModal({ userId, book, onClose, onSaved }: QuickBookCreat
                   : 'Cria um livro rascunho. Após salvar, você pode adicionar capítulos com texto da apostila.'}
               </p>
 
-              {err && <div className="alert alert-error text-sm"><span>{err}</span></div>}
+              {err && (
+                <div className="alert alert-error text-sm">
+                  <span>{err}</span>
+                </div>
+              )}
 
               <div className="flex flex-col gap-1.5">
                 <span className="label-text text-xs font-medium">Título *</span>
                 <input
                   className="input input-bordered input-sm"
                   value={title}
-                  onChange={e => setTitle(e.target.value)}
+                  onChange={(e) => setTitle(e.target.value)}
                   placeholder="Ex: Filoteia"
                   autoFocus
                 />
@@ -502,13 +561,17 @@ function QuickBookCreateModal({ userId, book, onClose, onSaved }: QuickBookCreat
                 <input
                   className="input input-bordered input-sm"
                   value={author}
-                  onChange={e => setAuthor(e.target.value)}
+                  onChange={(e) => setAuthor(e.target.value)}
                   placeholder="Ex: São Francisco de Sales"
                 />
               </div>
               <div className="flex flex-col gap-1.5">
                 <span className="label-text text-xs font-medium">Idioma</span>
-                <select className="select select-bordered select-sm" value={language} onChange={e => setLanguage(e.target.value)}>
+                <select
+                  className="select select-bordered select-sm"
+                  value={language}
+                  onChange={(e) => setLanguage(e.target.value)}
+                >
                   <option value="pt">Português</option>
                   <option value="en">English</option>
                   <option value="es">Español</option>
@@ -523,13 +586,13 @@ function QuickBookCreateModal({ userId, book, onClose, onSaved }: QuickBookCreat
                   label="Capa (opcional)"
                   folder="library/covers"
                   value={coverUrl}
-                  onChange={url => setCoverUrl(url || '')}
+                  onChange={(url) => setCoverUrl(url || '')}
                 />
                 <ImageUpload
                   label="Contracapa (opcional)"
                   folder="library/covers"
                   value={backCoverUrl}
-                  onChange={url => setBackCoverUrl(url || '')}
+                  onChange={(url) => setBackCoverUrl(url || '')}
                 />
               </div>
 
@@ -549,14 +612,23 @@ function QuickBookCreateModal({ userId, book, onClose, onSaved }: QuickBookCreat
             <div className="space-y-3">
               <div className="alert alert-success text-sm">
                 <Check className="w-4 h-4" />
-                <span>Livro &quot;{createdBook.title}&quot; criado! Adicione capítulos com o texto da apostila ou conclua e adicione depois.</span>
+                <span>
+                  Livro &quot;{createdBook.title}&quot; criado! Adicione capítulos com o texto da
+                  apostila ou conclua e adicione depois.
+                </span>
               </div>
 
               <ChapterListPanel
                 chapters={chaptersAdmin.chapters}
-                onCreate={() => { setActiveChapter(null); setStep('chapter-edit'); }}
-                onEdit={ch => { setActiveChapter(ch); setStep('chapter-edit'); }}
-                onDelete={ch => chaptersAdmin.deleteChapter(ch.order)}
+                onCreate={() => {
+                  setActiveChapter(null);
+                  setStep('chapter-edit');
+                }}
+                onEdit={(ch) => {
+                  setActiveChapter(ch);
+                  setStep('chapter-edit');
+                }}
+                onDelete={(ch) => chaptersAdmin.deleteChapter(ch.order)}
               />
             </div>
           )}
@@ -568,7 +640,10 @@ function QuickBookCreateModal({ userId, book, onClose, onSaved }: QuickBookCreat
               defaultOrder={chaptersAdmin.chapters.length + 1}
               saving={chaptersAdmin.saving}
               onSave={handleSaveChapter}
-              onCancel={() => { setStep('chapters'); setActiveChapter(null); }}
+              onCancel={() => {
+                setStep('chapters');
+                setActiveChapter(null);
+              }}
             />
           )}
         </div>
@@ -576,7 +651,14 @@ function QuickBookCreateModal({ userId, book, onClose, onSaved }: QuickBookCreat
         <div className="modal-action shrink-0 mt-3">
           {step === 'book' && (
             <>
-              <button type="button" className="btn btn-ghost btn-sm" onClick={onClose} disabled={saving}>Cancelar</button>
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm"
+                onClick={onClose}
+                disabled={saving}
+              >
+                Cancelar
+              </button>
               <button
                 type="button"
                 className="btn btn-primary btn-sm gap-1"
@@ -584,7 +666,7 @@ function QuickBookCreateModal({ userId, book, onClose, onSaved }: QuickBookCreat
                 disabled={saving || !title.trim()}
               >
                 <Save className="w-4 h-4" />
-                {saving ? 'Salvando...' : (isEdit ? 'Salvar livro' : 'Criar e adicionar capítulos')}
+                {saving ? 'Salvando...' : isEdit ? 'Salvar livro' : 'Criar e adicionar capítulos'}
               </button>
             </>
           )}
@@ -623,22 +705,32 @@ function RefField({ label, value, chapters, onChange, placeholder }: RefFieldPro
     setParagraph(p?.paragraph?.toString() ?? '');
   }, [value]);
 
-  const activeChapter = chapter !== null ? chapters.find(c => c.order === chapter) : undefined;
+  const activeChapter = chapter !== null ? chapters.find((c) => c.order === chapter) : undefined;
   const maxParagraph = activeChapter
-    ? activeChapter.blocks.filter(b => b.kind === 'paragraph' || b.kind === 'quote').length
+    ? activeChapter.blocks.filter((b) => b.kind === 'paragraph' || b.kind === 'quote').length
     : 0;
 
   function commit(ch: number | null, par: string) {
-    if (ch === null) { onChange(''); return; }
+    if (ch === null) {
+      onChange('');
+      return;
+    }
     const trimmed = par.trim();
-    if (!trimmed) { onChange(`${ch}`); return; }
+    if (!trimmed) {
+      onChange(`${ch}`);
+      return;
+    }
     // Clamp 1..maxParagraph
     const n = Math.max(1, Math.min(maxParagraph || 1, Number(trimmed) || 1));
     onChange(`${ch}:${n}`);
   }
 
   function handleParagraphChange(raw: string) {
-    if (!raw) { setParagraph(''); commit(chapter, ''); return; }
+    if (!raw) {
+      setParagraph('');
+      commit(chapter, '');
+      return;
+    }
     const n = Math.max(1, Math.min(maxParagraph || 1, Number(raw) || 1));
     const clamped = String(n);
     setParagraph(clamped);
@@ -654,12 +746,14 @@ function RefField({ label, value, chapters, onChange, placeholder }: RefFieldPro
         <select
           className="select select-bordered select-sm flex-1"
           value={chapter ?? ''}
-          onChange={e => {
+          onChange={(e) => {
             const c = e.target.value ? Number(e.target.value) : null;
             setChapter(c);
             // Reset paragraph se exceder novo chapter
-            const newCh = c !== null ? chapters.find(x => x.order === c) : undefined;
-            const newMax = newCh ? newCh.blocks.filter(b => b.kind === 'paragraph' || b.kind === 'quote').length : 0;
+            const newCh = c !== null ? chapters.find((x) => x.order === c) : undefined;
+            const newMax = newCh
+              ? newCh.blocks.filter((b) => b.kind === 'paragraph' || b.kind === 'quote').length
+              : 0;
             const currentP = Number(paragraph);
             if (currentP > newMax && newMax > 0) {
               const clamped = String(newMax);
@@ -671,7 +765,7 @@ function RefField({ label, value, chapters, onChange, placeholder }: RefFieldPro
           }}
         >
           <option value="">— cap —</option>
-          {chapters.map(c => (
+          {chapters.map((c) => (
             <option key={c.id} value={c.order}>
               Cap. {c.order}: {c.title}
             </option>
@@ -685,12 +779,13 @@ function RefField({ label, value, chapters, onChange, placeholder }: RefFieldPro
           min={1}
           max={maxParagraph || undefined}
           disabled={chapter === null}
-          onChange={e => handleParagraphChange(e.target.value)}
+          onChange={(e) => handleParagraphChange(e.target.value)}
         />
       </div>
       {activeChapter && (
         <p className={`text-[10px] mt-0.5 ${overLimit ? 'text-error' : 'text-base-content/40'}`}>
-          {maxParagraph} parágrafo{maxParagraph === 1 ? '' : 's'} no cap. {chapter} ({chapter}:1–{chapter}:{maxParagraph || 1})
+          {maxParagraph} parágrafo{maxParagraph === 1 ? '' : 's'} no cap. {chapter} ({chapter}:1–
+          {chapter}:{maxParagraph || 1})
         </p>
       )}
     </div>

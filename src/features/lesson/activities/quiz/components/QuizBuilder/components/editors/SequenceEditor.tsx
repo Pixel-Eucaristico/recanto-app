@@ -16,14 +16,20 @@ export function SequenceEditor({ question, onChange }: SequenceEditorProps) {
 
   return (
     <div className="space-y-2">
-      <p className="text-xs text-base-content/60">Itens na ORDEM correta (o player embaralha para o aluno).</p>
+      <p className="text-xs text-base-content/60">
+        Itens na ORDEM correta (o player embaralha para o aluno).
+      </p>
       {question.items.map((it, i) => (
         <div key={it.id} className="flex items-center gap-2">
           <span className="badge badge-ghost">{i + 1}</span>
           <input
             className="input input-bordered input-sm flex-1"
             value={it.text}
-            onChange={e => setItems(question.items.map((ii, idx) => (idx === i ? { ...ii, text: e.target.value } : ii)))}
+            onChange={(e) =>
+              setItems(
+                question.items.map((ii, idx) => (idx === i ? { ...ii, text: e.target.value } : ii)),
+              )
+            }
             placeholder={`Item ${i + 1}`}
           />
           <button

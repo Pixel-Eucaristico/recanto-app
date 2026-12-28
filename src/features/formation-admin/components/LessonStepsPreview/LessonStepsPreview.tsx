@@ -25,7 +25,7 @@ export function LessonStepsPreview({ lesson }: Props) {
     );
   }
 
-  const required = components.filter(c => c.required).length;
+  const required = components.filter((c) => c.required).length;
   const optional = components.length - required;
 
   return (
@@ -37,12 +37,14 @@ export function LessonStepsPreview({ lesson }: Props) {
           </h3>
           <div className="flex gap-1">
             <span className="badge badge-warning badge-xs">{required} obrigatória(s)</span>
-            {optional > 0 && <span className="badge badge-ghost badge-xs">{optional} opcional(is)</span>}
+            {optional > 0 && (
+              <span className="badge badge-ghost badge-xs">{optional} opcional(is)</span>
+            )}
           </div>
         </div>
 
         <ul className="space-y-1.5">
-          {components.map(inst => {
+          {components.map((inst) => {
             const plugin = getLessonComponent(inst.kind);
             if (!plugin) {
               return (
@@ -72,7 +74,8 @@ export function LessonStepsPreview({ lesson }: Props) {
         </ul>
 
         <p className="text-[11px] text-base-content/50 italic">
-          Aluno destrava próxima aula só com as obrigatórias concluídas. Opcionais aparecem mas não bloqueiam.
+          Aluno destrava próxima aula só com as obrigatórias concluídas. Opcionais aparecem mas não
+          bloqueiam.
         </p>
       </div>
     </div>

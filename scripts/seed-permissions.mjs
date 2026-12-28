@@ -21,37 +21,70 @@ if (existsSync('.env')) dotenv.config({ path: '.env' });
 const DEFAULT_ROLE_PERMISSIONS = {
   admin: ['*'],
   missionario: [
-    'read:content', 'create:content', 'update:content',
-    'read:calendar', 'manage:calendar',
-    'read:forum', 'create:forum_topic', 'create:forum_post',
-    'manage:followup', 'manage:challenges',
-    'read:formation', 'complete:formation', 'manage:formation', 'review:formation',
-    'log:habits', 'read:prayer',
-    'read:community', 'post:community', 'manage:community',
-    'read:library', 'manage:library', 'download:library',
+    'read:content',
+    'create:content',
+    'update:content',
+    'read:calendar',
+    'manage:calendar',
+    'read:forum',
+    'create:forum_topic',
+    'create:forum_post',
+    'manage:followup',
+    'manage:challenges',
+    'read:formation',
+    'complete:formation',
+    'manage:formation',
+    'review:formation',
+    'log:habits',
+    'read:prayer',
+    'read:community',
+    'post:community',
+    'manage:community',
+    'read:library',
+    'manage:library',
+    'download:library',
   ],
   recantiano: [
-    'read:content', 'read:calendar',
-    'read:forum', 'create:forum_post',
-    'read:formation', 'complete:formation',
-    'log:habits', 'read:prayer',
-    'read:community', 'post:community',
-    'read:library', 'download:library',
+    'read:content',
+    'read:calendar',
+    'read:forum',
+    'create:forum_post',
+    'read:formation',
+    'complete:formation',
+    'log:habits',
+    'read:prayer',
+    'read:community',
+    'post:community',
+    'read:library',
+    'download:library',
   ],
   pai: [
-    'read:content', 'read:calendar', 'read:parent_zone',
-    'read:formation', 'log:habits', 'read:prayer',
-    'read:community', 'post:community',
-    'read:library', 'download:library',
+    'read:content',
+    'read:calendar',
+    'read:parent_zone',
+    'read:formation',
+    'log:habits',
+    'read:prayer',
+    'read:community',
+    'post:community',
+    'read:library',
+    'download:library',
   ],
   colaborador: [
-    'read:content', 'read:calendar', 'read:formation',
-    'log:habits', 'read:prayer',
-    'read:community', 'post:community',
+    'read:content',
+    'read:calendar',
+    'read:formation',
+    'log:habits',
+    'read:prayer',
+    'read:community',
+    'post:community',
     'read:library',
   ],
   benfeitor: [
-    'read:content', 'read:gratitude_corner', 'read:formation', 'read:prayer',
+    'read:content',
+    'read:gratitude_corner',
+    'read:formation',
+    'read:prayer',
     'read:community',
     'read:library',
   ],
@@ -63,7 +96,7 @@ function hasCredentials() {
   return Boolean(
     process.env.FIREBASE_PROJECT_ID &&
     process.env.FIREBASE_CLIENT_EMAIL &&
-    process.env.FIREBASE_PRIVATE_KEY
+    process.env.FIREBASE_PRIVATE_KEY,
   );
 }
 
@@ -112,7 +145,7 @@ async function run() {
   console.log(`[seed-permissions] Done. ${updated} roles processed.`);
 }
 
-run().catch(err => {
+run().catch((err) => {
   console.error('[seed-permissions] Failed:', err.message);
   process.exit(1);
 });

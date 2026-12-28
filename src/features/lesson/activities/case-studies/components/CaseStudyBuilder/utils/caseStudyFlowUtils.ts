@@ -25,7 +25,10 @@ export function buildInitialState(initial?: CaseStudy | null): {
     const savedPositions = initial.positions ?? {};
     const positions: Record<string, { x: number; y: number }> = {};
     ids.forEach((id, i) => {
-      positions[id] = savedPositions[id] ?? { x: 80 + (i % 3) * 260, y: 80 + Math.floor(i / 3) * 200 };
+      positions[id] = savedPositions[id] ?? {
+        x: 80 + (i % 3) * 260,
+        y: 80 + Math.floor(i / 3) * 200,
+      };
     });
     return { nodes: initial.nodes, startId: initial.start_node_id || ids[0], positions };
   }
@@ -36,7 +39,14 @@ export function buildInitialState(initial?: CaseStudy | null): {
   const choiceB = gid('c');
   return {
     nodes: {
-      [startId]: { id: startId, text: '', choices: [{ id: choiceA, label: '', next_node_id: endId }, { id: choiceB, label: '', next_node_id: endId }] },
+      [startId]: {
+        id: startId,
+        text: '',
+        choices: [
+          { id: choiceA, label: '', next_node_id: endId },
+          { id: choiceB, label: '', next_node_id: endId },
+        ],
+      },
       [endId]: { id: endId, text: '', is_end: true, feedback: '' },
     },
     startId,

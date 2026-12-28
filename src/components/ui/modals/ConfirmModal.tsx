@@ -22,7 +22,7 @@ export function ConfirmModal({
   message,
   confirmText = 'Confirmar',
   cancelText = 'Cancelar',
-  type = 'danger'
+  type = 'danger',
 }: ConfirmModalProps) {
   if (!isOpen) return null;
 
@@ -47,9 +47,7 @@ export function ConfirmModal({
     <div className="modal modal-open">
       <div className="modal-box">
         {/* Icon */}
-        <div className="flex justify-center mb-4">
-          {iconMap[type]}
-        </div>
+        <div className="flex justify-center mb-4">{iconMap[type]}</div>
 
         {/* Title */}
         <h3 className="font-bold text-lg text-center mb-2">{title}</h3>

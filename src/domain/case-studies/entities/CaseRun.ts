@@ -12,7 +12,12 @@ export class CaseRunEntity {
     };
   }
 
-  static withChoice(path: CaseStep[], nodeId: string, choiceId: string, nextNodeId: string): CaseStep[] {
+  static withChoice(
+    path: CaseStep[],
+    nodeId: string,
+    choiceId: string,
+    nextNodeId: string,
+  ): CaseStep[] {
     const updated = [...path];
     const last = updated[updated.length - 1];
     if (last && last.node_id === nodeId) {

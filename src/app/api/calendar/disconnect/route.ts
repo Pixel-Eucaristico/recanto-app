@@ -42,13 +42,10 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({
       success: true,
-      message: 'Google Calendar desconectado com sucesso'
+      message: 'Google Calendar desconectado com sucesso',
     });
   } catch (error) {
     console.error('❌ [Calendar Disconnect] Erro:', error);
-    return NextResponse.json(
-      { error: 'Failed to disconnect' },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'Failed to disconnect' }, { status: 500 });
   }
 }

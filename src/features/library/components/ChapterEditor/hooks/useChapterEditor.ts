@@ -2,8 +2,13 @@
 
 import React, { useEffect, useMemo, useState, useRef } from 'react';
 import type {
-  BookChapter, BookSectionKind, BookReference, BookGlossaryTerm,
-  BookCredits, BookFootnote, CitationStyle,
+  BookChapter,
+  BookSectionKind,
+  BookReference,
+  BookGlossaryTerm,
+  BookCredits,
+  BookFootnote,
+  CitationStyle,
 } from '@/domain/library/types';
 import { BookEntity } from '@/domain/library/entities/Book';
 import { BlockMarkdownEntity } from '@/domain/library/entities/BlockMarkdown';
@@ -63,7 +68,15 @@ function snapshotFromChapter(chapter: BookChapter | null, defaultOrder: number):
   };
 }
 
-export function useChapterEditor({ bookId, chapter, defaultOrder, saving, onSave, onCancel, existingChapters = [] }: UseChapterEditorOptions) {
+export function useChapterEditor({
+  bookId,
+  chapter,
+  defaultOrder,
+  saving,
+  onSave,
+  onCancel,
+  existingChapters = [],
+}: UseChapterEditorOptions) {
   const initial = snapshotFromChapter(chapter, defaultOrder);
   // Quando user troca kind pra singleton existente, este state guarda o ID
   // pra preservar no save (evita criar duplicado)
@@ -104,7 +117,9 @@ export function useChapterEditor({ bookId, chapter, defaultOrder, saving, onSave
           restoredTs = parsed.ts;
         }
       }
-    } catch { /* parse fail — usa snap */ }
+    } catch {
+      /* parse fail — usa snap */
+    }
     const data = restored ?? snap;
     setTitle(data.title);
     setSubtitle(data.subtitle);
@@ -133,7 +148,7 @@ export function useChapterEditor({ bookId, chapter, defaultOrder, saving, onSave
       setLoadedExistingId(null);
       return;
     }
-    const existing = existingChapters.find(c => BookEntity.kindOf(c) === newKind);
+    const existing = existingChapters.find((c) => BookEntity.kindOf(c) === newKind);
     if (!existing) {
       setLoadedExistingId(null);
       return;
@@ -178,7 +193,18 @@ export function useChapterEditor({ bookId, chapter, defaultOrder, saving, onSave
   const [draftRestored, setDraftRestored] = useState<{ ts: number } | null>(null);
 
   // Atualiza refs em cada render (sync, sem trigger de re-render)
-  latestRef.current = { title, subtitle, order, kind, markdown, footnotes, references, citationStyle, glossaryTerms, credits };
+  latestRef.current = {
+    title,
+    subtitle,
+    order,
+    kind,
+    markdown,
+    footnotes,
+    references,
+    citationStyle,
+    glossaryTerms,
+    credits,
+  };
   baselineRef.current = baseline;
 
   function scheduleSave() {
@@ -191,13 +217,18 @@ export function useChapterEditor({ bookId, chapter, defaultOrder, saving, onSave
         const blocks = BlockMarkdownEntity.parse(latestRef.current.markdown);
         const renumbered = BookEntity.renumberFootnotes(blocks, latestRef.current.footnotes);
         const newMarkdown = BlockMarkdownEntity.stringify(renumbered.blocks);
-        const fnChanged = JSON.stringify(renumbered.footnotes) !== JSON.stringify(latestRef.current.footnotes)
-          || newMarkdown !== latestRef.current.markdown;
+        const fnChanged =
+          JSON.stringify(renumbered.footnotes) !== JSON.stringify(latestRef.current.footnotes) ||
+          newMarkdown !== latestRef.current.markdown;
         if (fnChanged) {
           // Atualiza state + ref (sem dispatch reentrante via wrapped setter)
           setMarkdown(newMarkdown);
           setFootnotes(renumbered.footnotes);
-          latestRef.current = { ...latestRef.current, markdown: newMarkdown, footnotes: renumbered.footnotes };
+          latestRef.current = {
+            ...latestRef.current,
+            markdown: newMarkdown,
+            footnotes: renumbered.footnotes,
+          };
         }
 
         const equal = JSON.stringify(latestRef.current) === JSON.stringify(baselineRef.current);
@@ -206,11 +237,14 @@ export function useChapterEditor({ bookId, chapter, defaultOrder, saving, onSave
           setDraftStatus('idle');
           return;
         }
-        localStorage.setItem(draftKey, JSON.stringify({
-          baseline: baselineRef.current,
-          draft: latestRef.current,
-          ts: Date.now(),
-        }));
+        localStorage.setItem(
+          draftKey,
+          JSON.stringify({
+            baseline: baselineRef.current,
+            draft: latestRef.current,
+            ts: Date.now(),
+          }),
+        );
         setDraftStatus('saved');
         if (savedTimerRef.current) clearTimeout(savedTimerRef.current);
         savedTimerRef.current = setTimeout(() => setDraftStatus('idle'), 2000);
@@ -223,7 +257,11 @@ export function useChapterEditor({ bookId, chapter, defaultOrder, saving, onSave
   function clearDraft() {
     if (typeof window === 'undefined') return;
     if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
-    try { localStorage.removeItem(draftKey); } catch { /* ignore */ }
+    try {
+      localStorage.removeItem(draftKey);
+    } catch {
+      /* ignore */
+    }
     setDraftRestored(null);
   }
 
@@ -249,8 +287,12 @@ export function useChapterEditor({ bookId, chapter, defaultOrder, saving, onSave
   }
 
   // Setters wrapped — chamam o setter original + scheduleSave
-  const wrapSetter = <T,>(set: React.Dispatch<React.SetStateAction<T>>) =>
-    (v: React.SetStateAction<T>) => { set(v); scheduleSave(); };
+  const wrapSetter =
+    <T>(set: React.Dispatch<React.SetStateAction<T>>) =>
+    (v: React.SetStateAction<T>) => {
+      set(v);
+      scheduleSave();
+    };
 
   const setTitleS = wrapSetter(setTitle);
   const setSubtitleS = wrapSetter(setSubtitle);
@@ -264,11 +306,18 @@ export function useChapterEditor({ bookId, chapter, defaultOrder, saving, onSave
 
   // beforeunload — apenas registra/desregistra na primeira mudança via ref
   // Sem useEffect: usa registro direto no window (lazy)
-  if (typeof window !== 'undefined' && isDirty && !(window as Window & { __chapterEditorUnloadGuard?: boolean }).__chapterEditorUnloadGuard) {
+  if (
+    typeof window !== 'undefined' &&
+    isDirty &&
+    !(window as Window & { __chapterEditorUnloadGuard?: boolean }).__chapterEditorUnloadGuard
+  ) {
     const handler = (e: BeforeUnloadEvent) => {
       // Re-checa dirty no momento — usuário pode ter salvo
       const stillDirty = JSON.stringify(latestRef.current) !== JSON.stringify(baselineRef.current);
-      if (stillDirty) { e.preventDefault(); e.returnValue = ''; }
+      if (stillDirty) {
+        e.preventDefault();
+        e.returnValue = '';
+      }
     };
     window.addEventListener('beforeunload', handler);
     (window as Window & { __chapterEditorUnloadGuard?: boolean }).__chapterEditorUnloadGuard = true;
@@ -276,12 +325,21 @@ export function useChapterEditor({ bookId, chapter, defaultOrder, saving, onSave
 
   const previewBlocks = useMemo(() => {
     const blocks = BlockMarkdownEntity.parse(markdown);
-    return BookEntity.numberChapter({ id: '', book_id: bookId, order, title, blocks, created_at: '' }).blocks;
+    return BookEntity.numberChapter({
+      id: '',
+      book_id: bookId,
+      order,
+      title,
+      blocks,
+      created_at: '',
+    }).blocks;
   }, [markdown, bookId, order, title]);
 
   /** Fallback insert at end of markdown (used by FootnotePanel when toolbar isn't available) */
   function insertFootnoteMarker(marker: string) {
-    setMarkdown(prev => prev.endsWith(' ') || prev.length === 0 ? prev + marker : prev + ' ' + marker);
+    setMarkdown((prev) =>
+      prev.endsWith(' ') || prev.length === 0 ? prev + marker : prev + ' ' + marker,
+    );
   }
 
   /**
@@ -290,31 +348,27 @@ export function useChapterEditor({ bookId, chapter, defaultOrder, saving, onSave
    * The toolbar then inserts [^N] at the cursor position itself.
    */
   function reserveFootnoteNumber(): number {
-    const next = footnotes.length > 0
-      ? Math.max(...footnotes.map(f => f.number)) + 1
-      : 1;
+    const next = footnotes.length > 0 ? Math.max(...footnotes.map((f) => f.number)) + 1 : 1;
     const newNote: BookFootnote = {
       id: `fn_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
       number: next,
       anchor_block_id: '',
       content: '',
     };
-    setFootnotes(prev => [...prev, newNote]);
+    setFootnotes((prev) => [...prev, newNote]);
     return next;
   }
 
   /** Cria footnote já com conteúdo. Retorna o número atribuído. */
   function createFootnoteWithContent(content: string): number {
-    const next = footnotes.length > 0
-      ? Math.max(...footnotes.map(f => f.number)) + 1
-      : 1;
+    const next = footnotes.length > 0 ? Math.max(...footnotes.map((f) => f.number)) + 1 : 1;
     const newNote: BookFootnote = {
       id: `fn_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
       number: next,
       anchor_block_id: '',
       content,
     };
-    setFootnotes(prev => [...prev, newNote]);
+    setFootnotes((prev) => [...prev, newNote]);
     return next;
   }
 
@@ -323,34 +377,61 @@ export function useChapterEditor({ bookId, chapter, defaultOrder, saving, onSave
 
     // Validation by section kind
     if (kind === 'bibliography') {
-      if (references.length === 0) { setError('Bibliografia precisa de pelo menos uma referência.'); return; }
+      if (references.length === 0) {
+        setError('Bibliografia precisa de pelo menos uma referência.');
+        return;
+      }
     } else if (kind === 'glossary') {
-      if (glossaryTerms.length === 0) { setError('Glossário precisa de pelo menos um termo.'); return; }
+      if (glossaryTerms.length === 0) {
+        setError('Glossário precisa de pelo menos um termo.');
+        return;
+      }
     } else if (kind === 'credits') {
-      if (!credits.title?.trim() && !credits.authors?.length) { setError('Créditos precisam de título ou autor.'); return; }
+      if (!credits.title?.trim() && !credits.authors?.length) {
+        setError('Créditos precisam de título ou autor.');
+        return;
+      }
     } else {
       const blocks = BlockMarkdownEntity.parse(markdown);
-      if (blocks.length === 0) { setError('Seção vazia. Adicione pelo menos um parágrafo.'); return; }
+      if (blocks.length === 0) {
+        setError('Seção vazia. Adicione pelo menos um parágrafo.');
+        return;
+      }
     }
 
     try {
-      const blocks = (kind === 'bibliography' || kind === 'glossary' || kind === 'credits')
-        ? []
-        : BlockMarkdownEntity.parse(markdown);
+      const blocks =
+        kind === 'bibliography' || kind === 'glossary' || kind === 'credits'
+          ? []
+          : BlockMarkdownEntity.parse(markdown);
 
       await onSave({
         // Passa id quando editando OU quando carregou singleton existente — evita duplicar
         id: chapter?.id ?? loadedExistingId ?? undefined,
-        book_id: bookId, order, title,
+        book_id: bookId,
+        order,
+        title,
         subtitle: subtitle || undefined,
-        kind, blocks,
+        kind,
+        blocks,
         footnotes: footnotes.length ? footnotes : undefined,
         references: kind === 'bibliography' ? references : undefined,
         citation_style: kind === 'bibliography' ? citationStyle : undefined,
         glossary_terms: kind === 'glossary' ? glossaryTerms : undefined,
         credits: kind === 'credits' ? credits : undefined,
       });
-      const newBaseline: Baseline = { title, subtitle, order, kind, markdown, footnotes, references, citationStyle, glossaryTerms, credits };
+      const newBaseline: Baseline = {
+        title,
+        subtitle,
+        order,
+        kind,
+        markdown,
+        footnotes,
+        references,
+        citationStyle,
+        glossaryTerms,
+        credits,
+      };
       setBaseline(newBaseline);
       setMode('view');
       clearDraft(); // Salvou — limpa rascunho
@@ -360,7 +441,10 @@ export function useChapterEditor({ bookId, chapter, defaultOrder, saving, onSave
   }
 
   function handleBack() {
-    if (isDirty) { setConfirmDiscard(true); return; }
+    if (isDirty) {
+      setConfirmDiscard(true);
+      return;
+    }
     clearDraft(); // Sem mudanças — limpa rascunho residual
     onCancel();
   }
@@ -372,23 +456,35 @@ export function useChapterEditor({ bookId, chapter, defaultOrder, saving, onSave
   }
 
   return {
-    title, setTitle: setTitleS,
-    subtitle, setSubtitle: setSubtitleS,
-    order, setOrder: setOrderS,
-    kind, setKind: handleKindChange,
-    markdown, setMarkdown: setMarkdownS,
-    footnotes, setFootnotes: setFootnotesS,
-    references, setReferences: setReferencesS,
-    citationStyle, setCitationStyle: setCitationStyleS,
-    glossaryTerms, setGlossaryTerms: setGlossaryTermsS,
-    credits, setCredits: setCreditsS,
+    title,
+    setTitle: setTitleS,
+    subtitle,
+    setSubtitle: setSubtitleS,
+    order,
+    setOrder: setOrderS,
+    kind,
+    setKind: handleKindChange,
+    markdown,
+    setMarkdown: setMarkdownS,
+    footnotes,
+    setFootnotes: setFootnotesS,
+    references,
+    setReferences: setReferencesS,
+    citationStyle,
+    setCitationStyle: setCitationStyleS,
+    glossaryTerms,
+    setGlossaryTerms: setGlossaryTermsS,
+    credits,
+    setCredits: setCreditsS,
     insertFootnoteMarker,
     reserveFootnoteNumber,
     createFootnoteWithContent,
-    mode, setMode,
+    mode,
+    setMode,
     isDirty,
     error,
-    confirmDiscard, setConfirmDiscard,
+    confirmDiscard,
+    setConfirmDiscard,
     previewBlocks,
     handleSave,
     handleBack,

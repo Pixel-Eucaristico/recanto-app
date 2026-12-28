@@ -18,7 +18,10 @@ import { communityPostRepository } from '@/infrastructure/community/CommunityPos
 import { communityReplyRepository } from '@/infrastructure/community/CommunityReplyRepository';
 import { contentGrantRepository } from '@/infrastructure/content-access/ContentGrantRepository';
 import { contentPageService } from '@/services/firebase/ContentPageService';
-import { crosswordRepository, crosswordResultRepository } from '@/infrastructure/crossword/CrosswordRepository';
+import {
+  crosswordRepository,
+  crosswordResultRepository,
+} from '@/infrastructure/crossword/CrosswordRepository';
 import { eventService } from '@/services/firebase/EventService';
 import { flashcardDeckRepository } from '@/infrastructure/flashcards/FlashcardDeckRepository';
 import { flashcardReviewRepository } from '@/infrastructure/flashcards/FlashcardReviewRepository';
@@ -32,7 +35,10 @@ import { modConfigService } from '@/services/firebase/ModConfigService';
 import { moduleRepository } from '@/infrastructure/formation/ModuleRepository';
 import { notificationRepository } from '@/infrastructure/notifications/NotificationRepository';
 import { pollVoteRepository } from '@/infrastructure/community/PollVoteRepository';
-import { prayerIntentionRepository, prayerLogRepository } from '@/infrastructure/prayer/PrayerRepository';
+import {
+  prayerIntentionRepository,
+  prayerLogRepository,
+} from '@/infrastructure/prayer/PrayerRepository';
 import { progressRepository } from '@/infrastructure/formation/ProgressRepository';
 import { quizRepository } from '@/infrastructure/quiz/QuizRepository';
 import { reflectionRepository } from '@/infrastructure/spiritual-notebook/ReflectionRepository';
@@ -41,7 +47,10 @@ import { trackRepository } from '@/infrastructure/formation/TrackRepository';
 import { trackTypeRepository } from '@/infrastructure/formation/TrackTypeRepository';
 import { userService } from '@/services/firebase/UserService';
 import { videoWatchSessionRepository } from '@/infrastructure/video-player/VideoWatchSessionRepository';
-import { wordSearchRepository, wordSearchResultRepository } from '@/infrastructure/word-search/WordSearchRepository';
+import {
+  wordSearchRepository,
+  wordSearchResultRepository,
+} from '@/infrastructure/word-search/WordSearchRepository';
 
 function asContract<T>(implementation: unknown): T {
   return implementation as T;
@@ -58,7 +67,7 @@ const cmsPages = {
   getPublished: contentPageService.listPublished.bind(contentPageService),
   getMenuPages: async (): Promise<CMSPage[]> => {
     const pages = await contentPageService.listPublished();
-    return pages.filter(page => page.show_in_menu);
+    return pages.filter((page) => page.show_in_menu);
   },
 };
 
@@ -80,7 +89,10 @@ const cmsMenu = {
     const config = await menuConfigService.get();
     return config ? [config] : [];
   },
-  update: async (_id: string, data: Partial<Omit<MenuConfig, 'id'>>): Promise<MenuConfig | null> => {
+  update: async (
+    _id: string,
+    data: Partial<Omit<MenuConfig, 'id'>>,
+  ): Promise<MenuConfig | null> => {
     const current = await menuConfigService.get();
     if (!current) return null;
     return menuConfigService.save({ ...current, ...data });
@@ -107,11 +119,12 @@ const contentGrants = {
   list: contentGrantRepository.list.bind(contentGrantRepository),
   update: contentGrantRepository.update.bind(contentGrantRepository),
   delete: contentGrantRepository.delete.bind(contentGrantRepository),
-  findByUser: async (userId: string) => contentGrantRepository.queryByFilters([
-    { field: 'user_id', operator: '==', value: userId },
-  ]),
-  findByContent: (contentType: Parameters<typeof contentGrantRepository.listForContent>[1], contentId: string) =>
-    contentGrantRepository.listForContent(contentId, contentType),
+  findByUser: async (userId: string) =>
+    contentGrantRepository.queryByFilters([{ field: 'user_id', operator: '==', value: userId }]),
+  findByContent: (
+    contentType: Parameters<typeof contentGrantRepository.listForContent>[1],
+    contentId: string,
+  ) => contentGrantRepository.listForContent(contentId, contentType),
   findUserGrant: (
     userId: string,
     contentType: Parameters<typeof contentGrantRepository.findOne>[2],

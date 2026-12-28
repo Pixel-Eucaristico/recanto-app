@@ -1,9 +1,13 @@
 'use client';
 
 import type {
-  QuizQuestion, QuestionKind,
-  MultipleChoiceQuestion, FillBlankQuestion,
-  MatchingQuestion, SequenceQuestion, ClassifyQuestion,
+  QuizQuestion,
+  QuestionKind,
+  MultipleChoiceQuestion,
+  FillBlankQuestion,
+  MatchingQuestion,
+  SequenceQuestion,
+  ClassifyQuestion,
 } from '@/domain/quiz/types';
 import { MultipleChoiceEditor } from './editors/MultipleChoiceEditor';
 import { FillBlankEditor } from './editors/FillBlankEditor';
@@ -19,7 +23,13 @@ interface KindEditorProps {
 export function KindEditor({ question, onChange }: KindEditorProps) {
   const kind: QuestionKind = question.kind ?? 'multiple_choice';
   if (kind === 'multiple_choice' || kind === 'true_false')
-    return <MultipleChoiceEditor question={question as MultipleChoiceQuestion} onChange={onChange} locked={kind === 'true_false'} />;
+    return (
+      <MultipleChoiceEditor
+        question={question as MultipleChoiceQuestion}
+        onChange={onChange}
+        locked={kind === 'true_false'}
+      />
+    );
   if (kind === 'fill_blank')
     return <FillBlankEditor question={question as FillBlankQuestion} onChange={onChange} />;
   if (kind === 'matching')

@@ -52,7 +52,10 @@ export interface WritingsResult {
 const SCOPE_LIMIT = 300;
 
 const EMPTY_COUNTS: WritingsCounts = {
-  total: 0, pendingReview: 0, reviewed: 0, drafts: 0,
+  total: 0,
+  pendingReview: 0,
+  reviewed: 0,
+  drafts: 0,
   byKind: { reflection: 0, forum_post: 0, forum_reply: 0, mind_map: 0 },
   byTrack: [],
 };
@@ -72,16 +75,36 @@ export class StudentWritingsService {
     const tracks = await this.getScopeTracks(viewerId, isAdmin);
     if (tracks.length === 0) return emptyResult();
 
-    const trackById = new Map(tracks.map(t => [t.id, t] as const));
+    const trackById = new Map(tracks.map((t) => [t.id, t] as const));
     const student = await userService.get(studentId).catch(() => null);
     const studentName = displayName(student, studentId);
     const warnings: string[] = [];
 
     const [reflections, posts, replies, versions] = await Promise.all([
-      guard(() => reflectionRepository.findByUser(studentId), 'reflexões', warnings, [] as Reflection[]),
-      guard(() => communityPostRepository.findByUser(studentId, 100), 'perguntas do fórum', warnings, [] as CommunityPost[]),
-      guard(() => communityReplyRepository.findByUser(studentId, 100), 'respostas do fórum', warnings, [] as CommunityReply[]),
-      guard(() => contentVersionService.listByUser(studentId), 'histórico de edições', warnings, [] as ContentVersion[]),
+      guard(
+        () => reflectionRepository.findByUser(studentId),
+        'reflexões',
+        warnings,
+        [] as Reflection[],
+      ),
+      guard(
+        () => communityPostRepository.findByUser(studentId, 100),
+        'perguntas do fórum',
+        warnings,
+        [] as CommunityPost[],
+      ),
+      guard(
+        () => communityReplyRepository.findByUser(studentId, 100),
+        'respostas do fórum',
+        warnings,
+        [] as CommunityReply[],
+      ),
+      guard(
+        () => contentVersionService.listByUser(studentId),
+        'histórico de edições',
+        warnings,
+        [] as ContentVersion[],
+      ),
     ]);
 
     const versionCounts = countVersionsByTarget(versions);
@@ -101,16 +124,20 @@ export class StudentWritingsService {
 
     // Replies não carregam escopo — resolve pelo post pai e descarta o que estiver fora.
     const parentPosts = await guard(
-      () => communityPostRepository.findByIds(replies.map(r => r.post_id)),
-      'posts das respostas', warnings, [] as CommunityPost[],
+      () => communityPostRepository.findByIds(replies.map((r) => r.post_id)),
+      'posts das respostas',
+      warnings,
+      [] as CommunityPost[],
     );
-    const postById = new Map(parentPosts.map(p => [p.id, p] as const));
+    const postById = new Map(parentPosts.map((p) => [p.id, p] as const));
 
     for (const reply of replies) {
       const parent = postById.get(reply.post_id);
       const trackId = scopeTrackId(parent?.visibility);
       if (!trackId || !trackById.has(trackId)) continue;
-      writings.push(replyToWriting(reply, parent!, studentName, trackById.get(trackId)!, versionCounts));
+      writings.push(
+        replyToWriting(reply, parent!, studentName, trackById.get(trackId)!, versionCounts),
+      );
     }
 
     const filtered = applyFilter(sortByDateDesc(writings), filter);
@@ -143,31 +170,41 @@ export class StudentWritingsService {
     if (tracks.length === 0) return emptyResult();
 
     const scoped = filter?.trackIds?.length
-      ? tracks.filter(t => filter.trackIds!.includes(t.id))
+      ? tracks.filter((t) => filter.trackIds!.includes(t.id))
       : tracks;
     if (scoped.length === 0) return { ...emptyResult(), tracks };
 
-    const trackById = new Map(tracks.map(t => [t.id, t] as const));
-    const trackIds = scoped.map(t => t.id);
+    const trackById = new Map(tracks.map((t) => [t.id, t] as const));
+    const trackIds = scoped.map((t) => t.id);
     const opts = { batchSize: batchSizeFor(isAdmin), limitCount: SCOPE_LIMIT };
     const warnings: string[] = [];
 
     const [reflections, posts] = await Promise.all([
-      guard(() => reflectionRepository.findByTracks(trackIds, opts), 'reflexões', warnings, [] as Reflection[]),
-      guard(() => communityPostRepository.findByTrackIds(trackIds, opts), 'posts do fórum', warnings, [] as CommunityPost[]),
+      guard(
+        () => reflectionRepository.findByTracks(trackIds, opts),
+        'reflexões',
+        warnings,
+        [] as Reflection[],
+      ),
+      guard(
+        () => communityPostRepository.findByTrackIds(trackIds, opts),
+        'posts do fórum',
+        warnings,
+        [] as CommunityPost[],
+      ),
     ]);
 
     const truncated = reflections.length >= SCOPE_LIMIT || posts.length >= SCOPE_LIMIT;
 
     const names = await this.resolveNames([
-      ...reflections.map(r => r.user_id),
-      ...posts.map(p => p.created_by),
+      ...reflections.map((r) => r.user_id),
+      ...posts.map((p) => p.created_by),
     ]);
 
     const writings: StudentWriting[] = [
-      ...reflections.map(r => reflectionToWriting(r, names.get(r.user_id) ?? r.user_id)),
+      ...reflections.map((r) => reflectionToWriting(r, names.get(r.user_id) ?? r.user_id)),
       ...posts
-        .map(p => {
+        .map((p) => {
           const trackId = scopeTrackId(p.visibility);
           const track = trackId ? trackById.get(trackId) : undefined;
           return track ? postToWriting(p, names.get(p.created_by) ?? p.created_by, track) : null;
@@ -176,7 +213,13 @@ export class StudentWritingsService {
     ];
 
     const filtered = applyFilter(sortByDateDesc(writings), filter);
-    return { tracks, writings: filtered, counts: buildCounts(filtered, trackById), truncated, warnings };
+    return {
+      tracks,
+      writings: filtered,
+      counts: buildCounts(filtered, trackById),
+      truncated,
+      warnings,
+    };
   }
 
   /** Reflexões aguardando revisão nas trilhas do viewer. */
@@ -190,16 +233,21 @@ export class StudentWritingsService {
     if (tracks.length === 0) return [];
 
     const ids = input.trackIds?.length
-      ? tracks.filter(t => input.trackIds!.includes(t.id)).map(t => t.id)
-      : tracks.map(t => t.id);
+      ? tracks.filter((t) => input.trackIds!.includes(t.id)).map((t) => t.id)
+      : tracks.map((t) => t.id);
     if (ids.length === 0) return [];
 
     const pending = await reflectionRepository
-      .findByTracksAndStatus(ids, 'submitted', { batchSize: batchSizeFor(isAdmin), limitCount: SCOPE_LIMIT })
+      .findByTracksAndStatus(ids, 'submitted', {
+        batchSize: batchSizeFor(isAdmin),
+        limitCount: SCOPE_LIMIT,
+      })
       .catch(() => [] as Reflection[]); // badge/contador: falhar silencioso é aceitável
 
-    const names = await this.resolveNames(pending.map(r => r.user_id));
-    return sortByDateDesc(pending.map(r => reflectionToWriting(r, names.get(r.user_id) ?? r.user_id)));
+    const names = await this.resolveNames(pending.map((r) => r.user_id));
+    return sortByDateDesc(
+      pending.map((r) => reflectionToWriting(r, names.get(r.user_id) ?? r.user_id)),
+    );
   }
 
   /** Contagem pro badge de "aguardando revisão". */
@@ -213,7 +261,7 @@ export class StudentWritingsService {
     const collectionName = targetCollectionFor(kind);
     if (!collectionName) return [];
     const versions = await contentVersionService.listByTarget(collectionName, docId);
-    return versions.map(v => ({
+    return versions.map((v) => ({
       id: v.id,
       created_at: v.created_at,
       label: v.label ?? 'Edição',
@@ -228,10 +276,12 @@ export class StudentWritingsService {
   private async resolveNames(userIds: string[]): Promise<Map<string, string>> {
     const unique = Array.from(new Set(userIds.filter(Boolean)));
     const out = new Map<string, string>();
-    await Promise.all(unique.map(async uid => {
-      const user = await userService.get(uid).catch(() => null);
-      out.set(uid, displayName(user, uid));
-    }));
+    await Promise.all(
+      unique.map(async (uid) => {
+        const user = await userService.get(uid).catch(() => null);
+        out.set(uid, displayName(user, uid));
+      }),
+    );
     return out;
   }
 }
@@ -419,9 +469,10 @@ function versionText(targetCollection: string, payload: unknown): string {
   if (field) return readString(payload, field) ?? '';
 
   if (targetCollection === 'student_mind_maps') {
-    const nodes = (payload as { nodes?: Array<{ label?: string; data?: { label?: string } }> })?.nodes;
+    const nodes = (payload as { nodes?: Array<{ label?: string; data?: { label?: string } }> })
+      ?.nodes;
     if (Array.isArray(nodes)) {
-      const labels = nodes.map(n => n.label ?? n.data?.label).filter(Boolean);
+      const labels = nodes.map((n) => n.label ?? n.data?.label).filter(Boolean);
       if (labels.length > 0) return labels.join(' · ');
     }
     return '(mapa mental)';
@@ -432,7 +483,8 @@ function versionText(targetCollection: string, payload: unknown): string {
 
 function sortByDateDesc(list: StudentWriting[]): StudentWriting[] {
   return [...list].sort((a, b) =>
-    (b.updated_at ?? b.created_at).localeCompare(a.updated_at ?? a.created_at));
+    (b.updated_at ?? b.created_at).localeCompare(a.updated_at ?? a.created_at),
+  );
 }
 
 function applyFilter(list: StudentWriting[], filter?: WritingsFilter): StudentWriting[] {
@@ -440,27 +492,29 @@ function applyFilter(list: StudentWriting[], filter?: WritingsFilter): StudentWr
   let out = list;
 
   if (filter.trackIds?.length) {
-    out = out.filter(w => w.track_id && filter.trackIds!.includes(w.track_id));
+    out = out.filter((w) => w.track_id && filter.trackIds!.includes(w.track_id));
   }
   if (filter.kinds?.length) {
-    out = out.filter(w => filter.kinds!.includes(w.kind));
+    out = out.filter((w) => filter.kinds!.includes(w.kind));
   }
   if (filter.statuses?.length) {
-    out = out.filter(w => w.status !== undefined && filter.statuses!.includes(w.status));
+    out = out.filter((w) => w.status !== undefined && filter.statuses!.includes(w.status));
   }
   if (filter.from) {
-    out = out.filter(w => w.created_at.slice(0, 10) >= filter.from!);
+    out = out.filter((w) => w.created_at.slice(0, 10) >= filter.from!);
   }
   if (filter.to) {
-    out = out.filter(w => w.created_at.slice(0, 10) <= filter.to!);
+    out = out.filter((w) => w.created_at.slice(0, 10) <= filter.to!);
   }
   if (filter.search?.trim()) {
     const q = filter.search.trim().toLowerCase();
-    out = out.filter(w =>
-      w.content.toLowerCase().includes(q)
-      || (w.title ?? '').toLowerCase().includes(q)
-      || w.student_name.toLowerCase().includes(q)
-      || w.lesson_title.toLowerCase().includes(q));
+    out = out.filter(
+      (w) =>
+        w.content.toLowerCase().includes(q) ||
+        (w.title ?? '').toLowerCase().includes(q) ||
+        w.student_name.toLowerCase().includes(q) ||
+        w.lesson_title.toLowerCase().includes(q),
+    );
   }
   return out;
 }
@@ -470,11 +524,16 @@ function buildCounts(
   trackById: Map<string, FormationTrack>,
 ): WritingsCounts {
   const byKind: Record<WritingKind, number> = {
-    reflection: 0, forum_post: 0, forum_reply: 0, mind_map: 0,
+    reflection: 0,
+    forum_post: 0,
+    forum_reply: 0,
+    mind_map: 0,
   };
   const perTrack = new Map<string, { total: number; pending: number }>();
 
-  let pendingReview = 0, reviewed = 0, drafts = 0;
+  let pendingReview = 0,
+    reviewed = 0,
+    drafts = 0;
 
   for (const w of list) {
     byKind[w.kind] += 1;

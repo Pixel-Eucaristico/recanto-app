@@ -17,17 +17,25 @@ interface TrackCardProps {
 
 export function TrackCard({ track, completedLessons, totalLessons, userRole }: TrackCardProps) {
   const accessible = Track.isAccessibleByRole(track, userRole);
-  const progressPercent = totalLessons > 0 ? Math.round((completedLessons / totalLessons) * 100) : 0;
+  const progressPercent =
+    totalLessons > 0 ? Math.round((completedLessons / totalLessons) * 100) : 0;
   const gallery = track.gallery_images ?? [];
   const hasGallery = gallery.length >= 2;
 
   return (
-    <div className={`card bg-base-100 shadow-lg border border-base-300 transition-all hover:shadow-xl ${!accessible ? 'opacity-60' : ''}`}>
+    <div
+      className={`card bg-base-100 shadow-lg border border-base-300 transition-all hover:shadow-xl ${!accessible ? 'opacity-60' : ''}`}
+    >
       {hasGallery ? (
         <div className="relative">
           <figure className="hover-gallery h-40 w-full overflow-hidden rounded-t-2xl">
             {gallery.slice(0, 10).map((src, i) => (
-              <img key={`${src}-${i}`} src={src} alt={`${track.title} ${i + 1}`} className="object-cover w-full h-full" />
+              <img
+                key={`${src}-${i}`}
+                src={src}
+                alt={`${track.title} ${i + 1}`}
+                className="object-cover w-full h-full"
+              />
             ))}
           </figure>
           {!accessible && (
@@ -49,9 +57,7 @@ export function TrackCard({ track, completedLessons, totalLessons, userRole }: T
 
       <div className="card-body gap-2">
         <div className="flex items-center gap-2 flex-wrap">
-          <span className="badge badge-outline badge-sm">
-            {TRACK_TYPE_LABELS[track.type]}
-          </span>
+          <span className="badge badge-outline badge-sm">{TRACK_TYPE_LABELS[track.type]}</span>
           <AgeRatingBadge rating={track.age_rating ?? 'L'} size="sm" />
           {!accessible && <span className="badge badge-error badge-sm">Bloqueado</span>}
         </div>
@@ -62,16 +68,25 @@ export function TrackCard({ track, completedLessons, totalLessons, userRole }: T
         {totalLessons > 0 && (
           <div className="mt-2 space-y-1">
             <div className="flex justify-between text-xs text-base-content/60">
-              <span>{completedLessons} de {totalLessons} aulas</span>
+              <span>
+                {completedLessons} de {totalLessons} aulas
+              </span>
               <span>{progressPercent}%</span>
             </div>
-            <progress className="progress progress-primary w-full" value={progressPercent} max={100} />
+            <progress
+              className="progress progress-primary w-full"
+              value={progressPercent}
+              max={100}
+            />
           </div>
         )}
 
         <div className="card-actions justify-end mt-2">
           {accessible ? (
-            <Link href={`/app/dashboard/formation/${track.id}`} className="btn btn-primary btn-sm gap-1">
+            <Link
+              href={`/app/dashboard/formation/${track.id}`}
+              className="btn btn-primary btn-sm gap-1"
+            >
               {progressPercent > 0 ? 'Continuar' : 'Iniciar'}
               <ChevronRight className="w-4 h-4" />
             </Link>

@@ -27,7 +27,9 @@ export function useNotebookHistory() {
         if (!cancelled) setLoading(false);
       }
     })();
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, [userId]);
 
   return { reflections, loading, error };

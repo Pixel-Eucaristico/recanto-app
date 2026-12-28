@@ -29,7 +29,10 @@ function build(overrides: Partial<StudentWriting> = {}): StudentWriting {
   };
 }
 
-function renderCard(writing: StudentWriting, props: Partial<Parameters<typeof WritingCard>[0]> = {}) {
+function renderCard(
+  writing: StudentWriting,
+  props: Partial<Parameters<typeof WritingCard>[0]> = {},
+) {
   const onOpenHistory = jest.fn();
   const onReview = jest.fn();
   render(
@@ -109,8 +112,10 @@ describe('WritingCard', () => {
 
   it('linka pra aula quando há href', () => {
     renderCard(build());
-    expect(screen.getByRole('link', { name: /Abrir aula/i }))
-      .toHaveAttribute('href', '/app/dashboard/formation/t-a/l1');
+    expect(screen.getByRole('link', { name: /Abrir aula/i })).toHaveAttribute(
+      'href',
+      '/app/dashboard/formation/t-a/l1',
+    );
   });
 
   it('omite o link quando não há aula associada', () => {

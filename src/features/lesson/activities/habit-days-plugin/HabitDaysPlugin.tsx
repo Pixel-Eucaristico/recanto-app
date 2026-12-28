@@ -32,7 +32,9 @@ const HabitDaysPlugin: LessonComponent<HabitDaysConfig> = {
         <input
           className="input input-bordered input-sm"
           value={config.habit_id}
-          onChange={e => onChange({ config: { habit_id: e.target.value } as Partial<HabitDaysConfig> })}
+          onChange={(e) =>
+            onChange({ config: { habit_id: e.target.value } as Partial<HabitDaysConfig> })
+          }
           placeholder="habit_id"
         />
       </label>
@@ -40,25 +42,42 @@ const HabitDaysPlugin: LessonComponent<HabitDaysConfig> = {
         <label className="form-control">
           <span className="label-text text-xs mb-1">Dias mínimos</span>
           <input
-            type="number" min={1}
+            type="number"
+            min={1}
             className="input input-bordered input-sm"
             value={config.min_days}
-            onChange={e => onChange({ config: { min_days: Number(e.target.value) || 1 } as Partial<HabitDaysConfig> })}
+            onChange={(e) =>
+              onChange({
+                config: { min_days: Number(e.target.value) || 1 } as Partial<HabitDaysConfig>,
+              })
+            }
           />
         </label>
         <label className="form-control">
           <span className="label-text text-xs mb-1">Janela (dias)</span>
           <input
-            type="number" min={0}
+            type="number"
+            min={0}
             className="input input-bordered input-sm"
             value={config.window_days ?? ''}
-            onChange={e => onChange({ config: { window_days: e.target.value ? Number(e.target.value) : undefined } as Partial<HabitDaysConfig> })}
+            onChange={(e) =>
+              onChange({
+                config: {
+                  window_days: e.target.value ? Number(e.target.value) : undefined,
+                } as Partial<HabitDaysConfig>,
+              })
+            }
             placeholder="auto"
           />
         </label>
       </div>
       <label className="cursor-pointer flex items-center gap-2">
-        <input type="checkbox" className="checkbox checkbox-sm" checked={required} onChange={e => onChange({ required: e.target.checked })} />
+        <input
+          type="checkbox"
+          className="checkbox checkbox-sm"
+          checked={required}
+          onChange={(e) => onChange({ required: e.target.checked })}
+        />
         <span className="text-sm">Obrigatório</span>
       </label>
     </div>
@@ -83,9 +102,7 @@ const HabitDaysPlugin: LessonComponent<HabitDaysConfig> = {
     const cutoff = new Date(Date.now() - windowDays * 86400000).toISOString().slice(0, 10);
 
     const logs = await habitLogRepository.findByUserAndHabit(ctx.userId, config.habit_id);
-    const inWindow = new Set(
-      logs.map(l => l.log_date).filter(d => d >= cutoff),
-    );
+    const inWindow = new Set(logs.map((l) => l.log_date).filter((d) => d >= cutoff));
     return inWindow.size >= config.min_days;
   },
 

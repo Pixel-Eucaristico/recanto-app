@@ -8,15 +8,15 @@
 
 Aplicações grandes precisam manter:
 
-* **Visual padronizado**
-* **Escalabilidade no design**
-* **Manutenção simplificada**
+- **Visual padronizado**
+- **Escalabilidade no design**
+- **Manutenção simplificada**
 
 Estilos misturados e sem padrão (inline, global, por componente, diferentes sintaxes) causam:
 
-* Conflitos de CSS
-* Temas inconsistentes
-* Dificuldade para manutenção ou refatoração
+- Conflitos de CSS
+- Temas inconsistentes
+- Dificuldade para manutenção ou refatoração
 
 ---
 
@@ -24,9 +24,9 @@ Estilos misturados e sem padrão (inline, global, por componente, diferentes sin
 
 ### ✅ O que são **SCSS Modules**?
 
-* Escopam o CSS por componente (evitam conflitos)
-* Permitem **nomes reutilizáveis** (como `.container`) sem sobrescrever outros estilos
-* Têm **autocompletar e verificação de tipos** no TypeScript (com bibliotecas como `typed-scss-modules`)
+- Escopam o CSS por componente (evitam conflitos)
+- Permitem **nomes reutilizáveis** (como `.container`) sem sobrescrever outros estilos
+- Têm **autocompletar e verificação de tipos** no TypeScript (com bibliotecas como `typed-scss-modules`)
 
 ---
 
@@ -92,7 +92,7 @@ body {
 Esse arquivo é importado uma única vez, geralmente no `App.tsx` ou no `_app.tsx` (caso use Next.js):
 
 ```tsx
-import "@/styles/global.scss";
+import '@/styles/global.scss';
 ```
 
 ---
@@ -101,7 +101,7 @@ import "@/styles/global.scss";
 
 ```tsx
 // Button.tsx
-import styles from "./Button.module.scss";
+import styles from './Button.module.scss';
 
 export const Button = ({ children }) => {
   return <button className={styles.primary}>{children}</button>;
@@ -153,7 +153,7 @@ E aplicar dinamicamente via classes no `<body>` ou com `:root`.
 
 Um sistema de estilo consistente com SCSS Modules:
 
-* Mantém a aplicação padronizada e bonita
-* Separa estilos de forma clara por componente
-* Permite trocas rápidas de tema e design tokens
-* Ajuda a evitar bugs visuais e conflitos de CSS
+- Mantém a aplicação padronizada e bonita
+- Separa estilos de forma clara por componente
+- Permite trocas rápidas de tema e design tokens
+- Ajuda a evitar bugs visuais e conflitos de CSS

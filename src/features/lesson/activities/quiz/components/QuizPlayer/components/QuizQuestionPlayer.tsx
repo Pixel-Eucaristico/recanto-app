@@ -1,9 +1,13 @@
 'use client';
 
 import type {
-  QuizQuestion, QuestionAnswer,
-  MultipleChoiceQuestion, FillBlankQuestion,
-  MatchingQuestion, SequenceQuestion, ClassifyQuestion,
+  QuizQuestion,
+  QuestionAnswer,
+  MultipleChoiceQuestion,
+  FillBlankQuestion,
+  MatchingQuestion,
+  SequenceQuestion,
+  ClassifyQuestion,
 } from '@/domain/quiz/types';
 import { FillBlankPlayer } from '../../FillBlankQuestion';
 import { MatchingPlayer } from '../../MatchingQuestion';
@@ -18,7 +22,12 @@ interface QuizQuestionPlayerProps {
   onChange: (v: QuestionAnswer) => void;
 }
 
-export function QuizQuestionPlayer({ question, answer, revealed, onChange }: QuizQuestionPlayerProps) {
+export function QuizQuestionPlayer({
+  question,
+  answer,
+  revealed,
+  onChange,
+}: QuizQuestionPlayerProps) {
   const kind = question.kind ?? 'multiple_choice';
 
   if (kind === 'multiple_choice' || kind === 'true_false') {
@@ -49,7 +58,11 @@ export function QuizQuestionPlayer({ question, answer, revealed, onChange }: Qui
     return (
       <MatchingPlayer
         question={question as MatchingQuestion}
-        value={typeof answer === 'object' && !Array.isArray(answer) ? (answer as Record<string, string>) : {}}
+        value={
+          typeof answer === 'object' && !Array.isArray(answer)
+            ? (answer as Record<string, string>)
+            : {}
+        }
         onChange={onChange}
         disabled={revealed}
         feedback={revealed}
@@ -73,7 +86,11 @@ export function QuizQuestionPlayer({ question, answer, revealed, onChange }: Qui
     return (
       <ClassifyPlayer
         question={question as ClassifyQuestion}
-        value={typeof answer === 'object' && !Array.isArray(answer) ? (answer as Record<string, string>) : {}}
+        value={
+          typeof answer === 'object' && !Array.isArray(answer)
+            ? (answer as Record<string, string>)
+            : {}
+        }
         onChange={onChange}
         disabled={revealed}
         feedback={revealed}

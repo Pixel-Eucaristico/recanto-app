@@ -27,7 +27,7 @@ class MaterialService extends BaseFirebaseService<Material> {
    */
   async getMaterialsByRole(role: Role): Promise<Material[]> {
     return this.queryWithFilters([
-      { field: 'target_audience', operator: 'array-contains', value: role }
+      { field: 'target_audience', operator: 'array-contains', value: role },
     ]);
   }
 

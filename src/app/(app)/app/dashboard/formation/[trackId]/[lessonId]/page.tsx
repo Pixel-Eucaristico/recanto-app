@@ -4,7 +4,13 @@ import { use } from 'react';
 import Link from 'next/link';
 import { Lock, PlayCircle } from 'lucide-react';
 import { BackButton } from '@/shared/components/BackButton';
-import { LessonHeader, LessonVideoSection, LessonTabs, LessonSidebar, useLessonPage } from '@/features/lesson';
+import {
+  LessonHeader,
+  LessonVideoSection,
+  LessonTabs,
+  LessonSidebar,
+  useLessonPage,
+} from '@/features/lesson';
 import { useCurrentUser } from '@/shared/hooks/useCurrentUser';
 import { UnlockRuleEngine } from '@/domain/formation/entities/UnlockRuleEngine';
 
@@ -15,7 +21,11 @@ interface Props {
 export default function LessonPage({ params }: Props) {
   const { trackId, lessonId } = use(params);
   const user = useCurrentUser();
-  const { data, loading, error, refreshProgress } = useLessonPage(trackId, lessonId, user?.id ?? null);
+  const { data, loading, error, refreshProgress } = useLessonPage(
+    trackId,
+    lessonId,
+    user?.id ?? null,
+  );
 
   if (!user) return <div className="p-6">Faça login pra acessar a aula.</div>;
 
@@ -31,7 +41,9 @@ export default function LessonPage({ params }: Props) {
   if (error || !data) {
     return (
       <div className="p-6">
-        <div className="alert alert-error"><span>{error ?? 'Aula não encontrada.'}</span></div>
+        <div className="alert alert-error">
+          <span>{error ?? 'Aula não encontrada.'}</span>
+        </div>
       </div>
     );
   }
@@ -52,8 +64,10 @@ export default function LessonPage({ params }: Props) {
             <h1 className="text-xl font-bold text-base-content">{lesson.title}</h1>
             <p className="text-sm text-base-content/70">Esta aula ainda não está disponível.</p>
             <ul className="text-sm space-y-1">
-              {unlockResult.blockedBy.map(b => (
-                <li key={b} className="text-warning">• {UnlockRuleEngine.blockerLabel(b)}</li>
+              {unlockResult.blockedBy.map((b) => (
+                <li key={b} className="text-warning">
+                  • {UnlockRuleEngine.blockerLabel(b)}
+                </li>
               ))}
             </ul>
             {prev && (
@@ -98,7 +112,8 @@ export default function LessonPage({ params }: Props) {
                 </div>
                 <h3 className="font-bold text-base-content">Conteúdo bloqueado</h3>
                 <p className="text-sm text-base-content/70 max-w-md">
-                  Termine de assistir o vídeo acima para liberar a apostila, atividades, caderno e demais recursos desta aula.
+                  Termine de assistir o vídeo acima para liberar a apostila, atividades, caderno e
+                  demais recursos desta aula.
                 </p>
               </div>
             </div>

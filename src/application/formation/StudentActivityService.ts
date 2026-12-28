@@ -56,25 +56,31 @@ export class StudentActivityService {
       return { tracks: [], events: [], counts: EMPTY_COUNTS, warnings: [] };
     }
 
-    const trackById = new Map(tracks.map(t => [t.id, t] as const));
+    const trackById = new Map(tracks.map((t) => [t.id, t] as const));
     const warnings: string[] = [];
 
     // Progresso define o escopo: quais aulas do aluno pertencem às trilhas do viewer.
     const allProgress = await guard(
-      () => progressRepository.findByUser(studentId), 'progresso', warnings, [] as LessonProgress[],
+      () => progressRepository.findByUser(studentId),
+      'progresso',
+      warnings,
+      [] as LessonProgress[],
     );
-    const scoped = allProgress.filter(p => trackById.has(p.track_id));
+    const scoped = allProgress.filter((p) => trackById.has(p.track_id));
     if (scoped.length === 0) {
       return { tracks, events: [], counts: EMPTY_COUNTS, warnings };
     }
 
-    const trackByLesson = new Map(scoped.map(p => [p.lesson_id, p.track_id] as const));
+    const trackByLesson = new Map(scoped.map((p) => [p.lesson_id, p.track_id] as const));
     const lessonIds = Array.from(trackByLesson.keys());
 
     const lessons = await guard(
-      () => lessonRepository.findByIds(lessonIds), 'aulas', warnings, [] as FormationLesson[],
+      () => lessonRepository.findByIds(lessonIds),
+      'aulas',
+      warnings,
+      [] as FormationLesson[],
     );
-    const lessonById = new Map(lessons.map(l => [l.id, l] as const));
+    const lessonById = new Map(lessons.map((l) => [l.id, l] as const));
 
     /** Contexto comum de um evento ancorado numa aula. */
     const ctxOf = (lessonId: string) => {
@@ -91,18 +97,40 @@ export class StudentActivityService {
       Boolean(lessonId) && trackByLesson.has(lessonId!);
 
     const [
-      attempts, crosswords, wordSearches, flashcards, cases, videoSessions,
-      reflections, posts, replies,
+      attempts,
+      crosswords,
+      wordSearches,
+      flashcards,
+      cases,
+      videoSessions,
+      reflections,
+      posts,
+      replies,
     ] = await Promise.all([
       guard(() => attemptRepository.findByUser(studentId), 'quizzes', warnings, []),
       guard(() => crosswordResultRepository.findByUser(studentId), 'cruzadinhas', warnings, []),
       guard(() => wordSearchResultRepository.findByUser(studentId), 'caça-palavras', warnings, []),
       guard(() => flashcardReviewRepository.findByUser(studentId), 'flashcards', warnings, []),
       guard(() => caseRunRepository.findByUser(studentId), 'estudos de caso', warnings, []),
-      guard(() => videoWatchSessionRepository.findByUser(studentId), 'sessões de vídeo', warnings, []),
+      guard(
+        () => videoWatchSessionRepository.findByUser(studentId),
+        'sessões de vídeo',
+        warnings,
+        [],
+      ),
       guard(() => reflectionRepository.findByUser(studentId), 'reflexões', warnings, []),
-      guard(() => communityPostRepository.findByUser(studentId, 100), 'perguntas do fórum', warnings, [] as CommunityPost[]),
-      guard(() => communityReplyRepository.findByUser(studentId, 100), 'respostas do fórum', warnings, []),
+      guard(
+        () => communityPostRepository.findByUser(studentId, 100),
+        'perguntas do fórum',
+        warnings,
+        [] as CommunityPost[],
+      ),
+      guard(
+        () => communityReplyRepository.findByUser(studentId, 100),
+        'respostas do fórum',
+        warnings,
+        [],
+      ),
     ]);
 
     const events: StudentActivityEvent[] = [];
@@ -111,13 +139,21 @@ export class StudentActivityService {
     for (const p of scoped) {
       if (p.completed_at) {
         events.push({
-          key: `lesson_completed:${p.id}`, kind: 'lesson_completed', at: p.completed_at,
-          ...ctxOf(p.lesson_id), title: 'Concluiu a aula', outcome: 'success',
+          key: `lesson_completed:${p.id}`,
+          kind: 'lesson_completed',
+          at: p.completed_at,
+          ...ctxOf(p.lesson_id),
+          title: 'Concluiu a aula',
+          outcome: 'success',
         });
       } else if (p.unlocked_at) {
         events.push({
-          key: `lesson_unlocked:${p.id}`, kind: 'lesson_unlocked', at: p.unlocked_at,
-          ...ctxOf(p.lesson_id), title: 'Aula liberada', outcome: 'neutral',
+          key: `lesson_unlocked:${p.id}`,
+          kind: 'lesson_unlocked',
+          at: p.unlocked_at,
+          ...ctxOf(p.lesson_id),
+          title: 'Aula liberada',
+          outcome: 'neutral',
         });
       }
     }
@@ -126,7 +162,9 @@ export class StudentActivityService {
     for (const s of videoSessions) {
       if (!inScope(s.lesson_id)) continue;
       events.push({
-        key: `video_watch:${s.id}`, kind: 'video_watch', at: s.started_at,
+        key: `video_watch:${s.id}`,
+        kind: 'video_watch',
+        at: s.started_at,
         ...ctxOf(s.lesson_id),
         title: s.ended_at ? 'Assistiu o vídeo' : 'Começou a assistir',
         detail: formatWatchDetail(s.seconds_watched),
@@ -138,7 +176,10 @@ export class StudentActivityService {
     for (const a of attempts) {
       if (!inScope(a.lesson_id)) continue;
       events.push({
-        key: `quiz:${a.id}`, kind: 'quiz', at: a.attempted_at, ...ctxOf(a.lesson_id),
+        key: `quiz:${a.id}`,
+        kind: 'quiz',
+        at: a.attempted_at,
+        ...ctxOf(a.lesson_id),
         title: a.passed ? 'Passou no quiz' : 'Tentou o quiz',
         detail: `${a.score}%`,
         outcome: a.passed ? 'success' : 'fail',
@@ -148,23 +189,36 @@ export class StudentActivityService {
     for (const r of crosswords) {
       if (!inScope(r.lesson_id)) continue;
       events.push({
-        key: `crossword:${r.id}`, kind: 'crossword', at: r.completed_at, ...ctxOf(r.lesson_id),
-        title: 'Fez a cruzadinha', detail: `${r.score}%`, outcome: scoreOutcome(r.score),
+        key: `crossword:${r.id}`,
+        kind: 'crossword',
+        at: r.completed_at,
+        ...ctxOf(r.lesson_id),
+        title: 'Fez a cruzadinha',
+        detail: `${r.score}%`,
+        outcome: scoreOutcome(r.score),
       });
     }
 
     for (const r of wordSearches) {
       if (!inScope(r.lesson_id)) continue;
       events.push({
-        key: `word_search:${r.id}`, kind: 'word_search', at: r.completed_at, ...ctxOf(r.lesson_id),
-        title: 'Fez o caça-palavras', detail: `${r.score}%`, outcome: scoreOutcome(r.score),
+        key: `word_search:${r.id}`,
+        kind: 'word_search',
+        at: r.completed_at,
+        ...ctxOf(r.lesson_id),
+        title: 'Fez o caça-palavras',
+        detail: `${r.score}%`,
+        outcome: scoreOutcome(r.score),
       });
     }
 
     for (const r of flashcards) {
       if (!inScope(r.lesson_id)) continue;
       events.push({
-        key: `flashcards:${r.id}`, kind: 'flashcards', at: r.reviewed_at, ...ctxOf(r.lesson_id),
+        key: `flashcards:${r.id}`,
+        kind: 'flashcards',
+        at: r.reviewed_at,
+        ...ctxOf(r.lesson_id),
         title: 'Revisou os flashcards',
         detail: `${r.correct_count} acerto${r.correct_count === 1 ? '' : 's'} · ${r.score}%`,
         outcome: scoreOutcome(r.score),
@@ -174,8 +228,12 @@ export class StudentActivityService {
     for (const r of cases) {
       if (!inScope(r.lesson_id)) continue;
       events.push({
-        key: `case_study:${r.id}`, kind: 'case_study', at: r.run_at, ...ctxOf(r.lesson_id),
-        title: 'Resolveu o estudo de caso', outcome: 'neutral',
+        key: `case_study:${r.id}`,
+        kind: 'case_study',
+        at: r.run_at,
+        ...ctxOf(r.lesson_id),
+        title: 'Resolveu o estudo de caso',
+        outcome: 'neutral',
       });
     }
 
@@ -183,10 +241,13 @@ export class StudentActivityService {
     for (const r of reflections) {
       if (!trackById.has(r.track_id)) continue;
       events.push({
-        key: `reflection:${r.id}`, kind: 'reflection',
+        key: `reflection:${r.id}`,
+        kind: 'reflection',
         at: r.submitted_at ?? r.updated_at ?? r.created_at,
-        track_id: r.track_id, track_title: r.track_title,
-        lesson_id: r.lesson_id, lesson_title: r.lesson_title,
+        track_id: r.track_id,
+        track_title: r.track_title,
+        lesson_id: r.lesson_id,
+        lesson_title: r.lesson_title,
         title: reflectionTitle(r.status),
         detail: excerpt(r.content),
         outcome: r.status === 'reviewed' ? 'success' : 'neutral',
@@ -199,30 +260,44 @@ export class StudentActivityService {
       if (!trackId || !trackById.has(trackId)) continue;
       const lessonId = scopeLessonId(p.visibility);
       events.push({
-        key: `forum_post:${p.id}`, kind: 'forum_post', at: p.created_at,
-        track_id: trackId, track_title: trackById.get(trackId)!.title,
-        lesson_id: lessonId, lesson_title: lessonId ? (lessonById.get(lessonId)?.title ?? '(aula)') : 'Trilha',
-        title: 'Perguntou no fórum', detail: p.title || excerpt(p.body), outcome: 'neutral',
+        key: `forum_post:${p.id}`,
+        kind: 'forum_post',
+        at: p.created_at,
+        track_id: trackId,
+        track_title: trackById.get(trackId)!.title,
+        lesson_id: lessonId,
+        lesson_title: lessonId ? (lessonById.get(lessonId)?.title ?? '(aula)') : 'Trilha',
+        title: 'Perguntou no fórum',
+        detail: p.title || excerpt(p.body),
+        outcome: 'neutral',
         href: `/app/dashboard/forum?post=${encodeURIComponent(p.id)}`,
       });
     }
 
     if (replies.length > 0) {
       const parents = await guard(
-        () => communityPostRepository.findByIds(replies.map(r => r.post_id)),
-        'posts das respostas', warnings, [] as CommunityPost[],
+        () => communityPostRepository.findByIds(replies.map((r) => r.post_id)),
+        'posts das respostas',
+        warnings,
+        [] as CommunityPost[],
       );
-      const postById = new Map(parents.map(p => [p.id, p] as const));
+      const postById = new Map(parents.map((p) => [p.id, p] as const));
       for (const reply of replies) {
         const parent = postById.get(reply.post_id);
         const trackId = scopeTrackId(parent?.visibility);
         if (!trackId || !trackById.has(trackId)) continue;
         const lessonId = scopeLessonId(parent!.visibility);
         events.push({
-          key: `forum_reply:${reply.id}`, kind: 'forum_reply', at: reply.created_at,
-          track_id: trackId, track_title: trackById.get(trackId)!.title,
-          lesson_id: lessonId, lesson_title: lessonId ? (lessonById.get(lessonId)?.title ?? '(aula)') : 'Trilha',
-          title: 'Respondeu no fórum', detail: excerpt(reply.body), outcome: 'neutral',
+          key: `forum_reply:${reply.id}`,
+          kind: 'forum_reply',
+          at: reply.created_at,
+          track_id: trackId,
+          track_title: trackById.get(trackId)!.title,
+          lesson_id: lessonId,
+          lesson_title: lessonId ? (lessonById.get(lessonId)?.title ?? '(aula)') : 'Trilha',
+          title: 'Respondeu no fórum',
+          detail: excerpt(reply.body),
+          outcome: 'neutral',
           href: `/app/dashboard/forum?post=${encodeURIComponent(reply.post_id)}`,
         });
       }
@@ -231,30 +306,42 @@ export class StudentActivityService {
     // ─── Hábitos ──────────────────────────────────────────────────────────
     // HabitLog não tem lesson_id. Só entram os hábitos que as aulas do escopo
     // referenciam — senão o formador veria hábitos de cursos que não acompanha.
-    const scopedHabitIds = new Set(lessons.flatMap(l => l.habit_ids ?? []));
+    const scopedHabitIds = new Set(lessons.flatMap((l) => l.habit_ids ?? []));
     if (scopedHabitIds.size > 0) {
       const logs = await guard(
-        () => habitLogRepository.findByUser(studentId), 'hábitos', warnings, [],
+        () => habitLogRepository.findByUser(studentId),
+        'hábitos',
+        warnings,
+        [],
       );
-      const relevant = logs.filter(log => scopedHabitIds.has(log.habit_id));
+      const relevant = logs.filter((log) => scopedHabitIds.has(log.habit_id));
       if (relevant.length > 0) {
-        const habits = await guard(() => habitRepository.listAll(), 'lista de hábitos', warnings, []);
-        const habitById = new Map(habits.map(h => [h.id, h] as const));
+        const habits = await guard(
+          () => habitRepository.listAll(),
+          'lista de hábitos',
+          warnings,
+          [],
+        );
+        const habitById = new Map(habits.map((h) => [h.id, h] as const));
         for (const log of relevant) {
           events.push({
-            key: `habit_log:${log.id}`, kind: 'habit_log', at: log.logged_at,
-            track_id: null, track_title: 'Hábitos', lesson_id: null, lesson_title: '—',
+            key: `habit_log:${log.id}`,
+            kind: 'habit_log',
+            at: log.logged_at,
+            track_id: null,
+            track_title: 'Hábitos',
+            lesson_id: null,
+            lesson_title: '—',
             title: `Registrou: ${habitById.get(log.habit_id)?.title ?? 'hábito'}`,
-            detail: log.log_date, outcome: 'success',
+            detail: log.log_date,
+            outcome: 'success',
             href: '/app/dashboard/habits',
           });
         }
       }
     }
 
-    const sorted = events
-      .filter(e => Boolean(e.at))
-      .sort((a, b) => b.at.localeCompare(a.at));
+    const sorted = events.filter((e) => Boolean(e.at)).sort((a, b) => b.at.localeCompare(a.at));
 
     return { tracks, events: sorted, counts: buildCounts(sorted), warnings };
   }

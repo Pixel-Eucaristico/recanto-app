@@ -4,90 +4,90 @@ import { tv } from 'tailwind-variants';
 
 const button = tv({
   slots: {
-    base: "btn",
-    themeController: "theme-controller",
+    base: 'btn',
+    themeController: 'theme-controller',
   },
   variants: {
     size: {
       xs: {
-        base: "btn-xs",
+        base: 'btn-xs',
       },
       sm: {
-        base: "btn-sm",
+        base: 'btn-sm',
       },
       md: {
-        base: "",
+        base: '',
       },
       lg: {
-        base: "btn-lg",
+        base: 'btn-lg',
       },
       xl: {
-        base: "btn-xl",
+        base: 'btn-xl',
       },
     },
     color: {
       neutral: {
-        base: "btn-neutral",
+        base: 'btn-neutral',
       },
       primary: {
-        base: "btn-primary",
+        base: 'btn-primary',
       },
       secondary: {
-        base: "btn-secondary",
+        base: 'btn-secondary',
       },
       accent: {
-        base: "btn-accent",
+        base: 'btn-accent',
       },
       info: {
-        base: "btn-info",
+        base: 'btn-info',
       },
       success: {
-        base: "btn-success",
+        base: 'btn-success',
       },
       warning: {
-        base: "btn-warning",
+        base: 'btn-warning',
       },
       error: {
-        base: "btn-error",
+        base: 'btn-error',
       },
     },
     style: {
       soft: {
-        base: "btn-soft",
+        base: 'btn-soft',
       },
       outline: {
-        base: "btn-outline",
+        base: 'btn-outline',
       },
       dash: {
-        base: "btn-dash",
+        base: 'btn-dash',
       },
       ghost: {
-        base: "btn-ghost",
+        base: 'btn-ghost',
       },
       link: {
-        base: "btn-link",
+        base: 'btn-link',
       },
     },
     behavior: {
       active: {
-        base: "btn-active",
+        base: 'btn-active',
       },
       disabled: {
-        base: "btn-disabled",
+        base: 'btn-disabled',
       },
     },
     modifier: {
       wide: {
-        base: "btn-wide",
+        base: 'btn-wide',
       },
       block: {
-        base: "btn-block",
+        base: 'btn-block',
       },
       square: {
-        base: "btn-square",
+        base: 'btn-square',
       },
       circle: {
-        base: "btn-circle",
+        base: 'btn-circle',
       },
     },
   },

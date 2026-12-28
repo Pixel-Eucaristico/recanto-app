@@ -31,8 +31,7 @@ function build(overrides?: {
   };
 
   const findById = jest.fn(async (id: string) => tracks[id] ?? null);
-  const findByIds = jest.fn(async (ids: string[]) =>
-    ids.map(id => modules[id]).filter(Boolean));
+  const findByIds = jest.fn(async (ids: string[]) => ids.map((id) => modules[id]).filter(Boolean));
 
   const service = new FormationService(
     { findById } as never,

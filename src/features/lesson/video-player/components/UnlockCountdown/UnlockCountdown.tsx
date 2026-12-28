@@ -29,7 +29,9 @@ function formatRemaining(ms: number): string {
 }
 
 export function UnlockCountdown({ startedAt, unlockAfterHours }: UnlockCountdownProps) {
-  const [remaining, setRemaining] = useState<number | null>(() => calcRemaining(startedAt, unlockAfterHours));
+  const [remaining, setRemaining] = useState<number | null>(() =>
+    calcRemaining(startedAt, unlockAfterHours),
+  );
 
   useEffect(() => {
     if (remaining === null || remaining === 0) return;
@@ -54,7 +56,9 @@ export function UnlockCountdown({ startedAt, unlockAfterHours }: UnlockCountdown
       <Clock className="w-5 h-5" />
       <div>
         <span className="font-medium">Próxima etapa em {formatRemaining(remaining)}</span>
-        <p className="text-xs opacity-80 mt-0.5">Use este tempo para orar e assimilar o conteúdo.</p>
+        <p className="text-xs opacity-80 mt-0.5">
+          Use este tempo para orar e assimilar o conteúdo.
+        </p>
       </div>
     </div>
   );

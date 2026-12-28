@@ -14,10 +14,7 @@ export async function POST(request: NextRequest) {
 
     // Validate required fields
     if (!formData.name || !formData.email || !formData.subject || !formData.message) {
-      return NextResponse.json(
-        { error: 'Missing required fields' },
-        { status: 400 }
-      );
+      return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
     }
 
     // Create submission in Firestore
@@ -53,9 +50,6 @@ export async function POST(request: NextRequest) {
     });
   } catch (error) {
     console.error('Error submitting contact form:', error);
-    return NextResponse.json(
-      { error: 'Failed to submit contact form' },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'Failed to submit contact form' }, { status: 500 });
   }
 }

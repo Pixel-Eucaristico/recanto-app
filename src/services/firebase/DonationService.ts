@@ -33,7 +33,7 @@ class DonationService extends BaseFirebaseService<Donation> {
   async getTotalByPeriod(startDate: string, endDate: string): Promise<number> {
     const allDonations = await this.list();
     const filtered = allDonations.filter(
-      donation => donation.date >= startDate && donation.date <= endDate
+      (donation) => donation.date >= startDate && donation.date <= endDate,
     );
     return filtered.reduce((total, donation) => total + donation.value, 0);
   }

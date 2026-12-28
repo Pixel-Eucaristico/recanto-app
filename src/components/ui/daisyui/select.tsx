@@ -1,24 +1,24 @@
-"use client";
+'use client';
 
-import * as React from "react";
-import { cn } from "@/lib/utils";
+import * as React from 'react';
+import { cn } from '@/lib/utils';
 
-export interface SelectProps extends Omit<React.SelectHTMLAttributes<HTMLSelectElement>, "size"> {
-  variant?: "primary" | "secondary" | "accent" | "info" | "success" | "warning" | "error" | "ghost";
-  size?: "xs" | "sm" | "md" | "lg";
+export interface SelectProps extends Omit<React.SelectHTMLAttributes<HTMLSelectElement>, 'size'> {
+  variant?: 'primary' | 'secondary' | 'accent' | 'info' | 'success' | 'warning' | 'error' | 'ghost';
+  size?: 'xs' | 'sm' | 'md' | 'lg';
   bordered?: boolean;
 }
 
 const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
-  ({ className, variant, size = "md", bordered = true, children, ...props }, ref) => {
+  ({ className, variant, size = 'md', bordered = true, children, ...props }, ref) => {
     return (
       <select
         className={cn(
-          "select",
-          bordered && "select-bordered",
+          'select',
+          bordered && 'select-bordered',
           variant && `select-${variant}`,
           size && `select-${size}`,
-          className
+          className,
         )}
         ref={ref}
         {...props}
@@ -26,8 +26,8 @@ const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
         {children}
       </select>
     );
-  }
+  },
 );
-Select.displayName = "Select";
+Select.displayName = 'Select';
 
 export { Select };

@@ -26,7 +26,8 @@ export default function LibraryHistoryPage() {
             <div>
               <h1 className="text-xl md:text-2xl font-bold text-base-content">Meu Histórico</h1>
               <p className="text-base-content/60 text-xs md:text-sm">
-                {total} {total === 1 ? 'livro' : 'livros'} · {completed.length} concluído{completed.length !== 1 ? 's' : ''}
+                {total} {total === 1 ? 'livro' : 'livros'} · {completed.length} concluído
+                {completed.length !== 1 ? 's' : ''}
               </p>
             </div>
           </div>
@@ -36,8 +37,16 @@ export default function LibraryHistoryPage() {
         </div>
       </header>
 
-      {loading && <div className="alert alert-info text-sm"><span>Carregando histórico...</span></div>}
-      {error && <div className="alert alert-error text-sm"><span>{error}</span></div>}
+      {loading && (
+        <div className="alert alert-info text-sm">
+          <span>Carregando histórico...</span>
+        </div>
+      )}
+      {error && (
+        <div className="alert alert-error text-sm">
+          <span>{error}</span>
+        </div>
+      )}
 
       {!loading && !error && total === 0 && (
         <div className="card bg-base-100 border border-base-300">
@@ -66,7 +75,7 @@ function HistorySection({ title, items }: { title: string; items: BookReadingPro
         {title} <span className="text-base-content/40">({items.length})</span>
       </h2>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-        {items.map(p => (
+        {items.map((p) => (
           <BookHistoryCard key={p.id} progress={p} />
         ))}
       </div>

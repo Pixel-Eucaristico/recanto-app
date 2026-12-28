@@ -8,7 +8,10 @@ import { moduleRepository } from '@/infrastructure/formation/ModuleRepository';
 import { lessonRepository } from '@/infrastructure/formation/LessonRepository';
 import { trackTypeRepository } from '@/infrastructure/formation/TrackTypeRepository';
 import type {
-  FormationTrack, FormationModule, FormationLesson, FormationTrackType,
+  FormationTrack,
+  FormationModule,
+  FormationLesson,
+  FormationTrackType,
 } from '@/domain/formation/types';
 
 // ─── Track ────────────────────────────────────────────────────────────────────
@@ -185,7 +188,10 @@ export class FormationAdminService {
     if (!opts?.skipTrackUpdate) {
       const track = await trackRepository.findById(mod.track_id);
       if (track) {
-        await trackRepository.updateModuleOrder(mod.track_id, track.module_ids.filter(id => id !== moduleId));
+        await trackRepository.updateModuleOrder(
+          mod.track_id,
+          track.module_ids.filter((id) => id !== moduleId),
+        );
       }
     }
     await moduleRepository.remove(moduleId);
@@ -292,7 +298,10 @@ export class FormationAdminService {
     if (!lesson) return;
     const mod = await moduleRepository.findById(lesson.module_id);
     if (mod) {
-      await moduleRepository.updateLessonOrder(lesson.module_id, mod.lesson_ids.filter(id => id !== lessonId));
+      await moduleRepository.updateLessonOrder(
+        lesson.module_id,
+        mod.lesson_ids.filter((id) => id !== lessonId),
+      );
     }
     await lessonRepository.remove(lessonId);
   }

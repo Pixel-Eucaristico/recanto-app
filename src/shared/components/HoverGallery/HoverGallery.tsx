@@ -23,19 +23,18 @@ interface HoverGalleryProps {
   objectFit?: 'cover' | 'contain';
 }
 
-export function HoverGallery({ images, className = 'w-full h-full', objectFit = 'cover' }: HoverGalleryProps) {
+export function HoverGallery({
+  images,
+  className = 'w-full h-full',
+  objectFit = 'cover',
+}: HoverGalleryProps) {
   if (images.length === 0) return null;
   const fitClass = objectFit === 'cover' ? 'object-cover' : 'object-contain';
 
   return (
     <div className={`hover-gallery ${className}`}>
       {images.map((img, idx) => (
-        <img
-          key={idx}
-          src={img.src}
-          alt={img.alt}
-          className={`w-full h-full ${fitClass}`}
-        />
+        <img key={idx} src={img.src} alt={img.alt} className={`w-full h-full ${fitClass}`} />
       ))}
     </div>
   );

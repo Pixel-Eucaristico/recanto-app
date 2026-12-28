@@ -1,6 +1,7 @@
 # 🗓️ Como Conectar o Google Calendar (Guia Rápido)
 
 ## 🎯 Objetivo
+
 Permitir que eventos criados no sistema sincronizem automaticamente com o Google Calendar (e vice-versa), **SEM DUPLICAÇÃO**.
 
 ---
@@ -62,12 +63,13 @@ Permitir que eventos criados no sistema sincronizem automaticamente com o Google
 4. Nome: `Recanto Calendar`
 
 5. **IMPORTANTE - URIs de redirecionamento autorizados:**
-   
+
    Clique em **"+ ADICIONAR URI"** e cole EXATAMENTE:
+
    ```
    http://localhost:3000/api/calendar/callback
    ```
-   
+
    (Depois que fizer deploy, adicione também a URL de produção)
 
 6. Clique em **"CRIAR"**
@@ -155,6 +157,7 @@ npm run dev
 9. Clique em **"Continuar"**
 
 ✅ **Confirmação**: Você voltou para a Agenda e apareceram 2 novos botões:
+
 - "Importar do Google"
 - "Exportar para Google"
 
@@ -202,18 +205,23 @@ npm run dev
 ## 🐛 PROBLEMAS COMUNS
 
 ### ❌ "redirect_uri_mismatch"
+
 **Solução**: Verifique se a URI no Google Cloud é EXATAMENTE:
+
 ```
 http://localhost:3000/api/calendar/callback
 ```
 
 ### ❌ "Access blocked: This app's request is invalid"
+
 **Solução**: Adicione os escopos do calendar na tela de consentimento
 
 ### ❌ "invalid_client"
+
 **Solução**: Verifique se copiou o Client ID e Secret corretamente
 
 ### ❌ Botão "Conectar" não aparece
+
 **Solução**: Reinicie o servidor com `npm run dev`
 
 ---
@@ -221,6 +229,7 @@ http://localhost:3000/api/calendar/callback
 ## 🎉 PRONTO!
 
 Agora você pode:
+
 - ✅ Criar eventos no sistema e sincronizar com Google
 - ✅ Importar eventos do Google para o sistema
 - ✅ Tudo sem duplicação!

@@ -28,8 +28,8 @@ export interface CallToActionProps {
  * Perfeito para CTAs, convites, inscrições
  */
 export function CallToAction({
-  title = "",
-  description = "",
+  title = '',
+  description = '',
   buttons = [],
   titleColor = 'primary',
   titleSize = 'xl',

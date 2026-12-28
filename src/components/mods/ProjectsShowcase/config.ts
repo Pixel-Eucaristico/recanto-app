@@ -7,9 +7,9 @@ export const ProjectsShowcaseConfig: ModConfig = {
   category: 'content',
   icon: 'LayoutGrid',
   defaultProps: {
-    title: "",
-    subtitle: "",
-    projects: "[]",
+    title: '',
+    subtitle: '',
+    projects: '[]',
     bgColor: 'base-100',
   },
   fields: [

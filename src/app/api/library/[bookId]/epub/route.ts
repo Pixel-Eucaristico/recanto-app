@@ -63,10 +63,7 @@ async function userHasProgress(userId: string, bookId: string): Promise<boolean>
   return snap.exists;
 }
 
-export async function GET(
-  req: NextRequest,
-  { params }: { params: Promise<{ bookId: string }> },
-) {
+export async function GET(req: NextRequest, { params }: { params: Promise<{ bookId: string }> }) {
   const user = await verifyRequest(req);
   if (!user) return NextResponse.json({ error: 'Não autorizado' }, { status: 401 });
 
@@ -102,7 +99,11 @@ export async function GET(
   );
   if (!accessDecision.allowed) {
     return NextResponse.json(
-      { error: 'Acesso bloqueado por classificação ou grupo.', reason: accessDecision.reason, minAge: accessDecision.minAge },
+      {
+        error: 'Acesso bloqueado por classificação ou grupo.',
+        reason: accessDecision.reason,
+        minAge: accessDecision.minAge,
+      },
       { status: 403 },
     );
   }

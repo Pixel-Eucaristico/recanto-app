@@ -19,7 +19,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { LucideIcon } from 'lucide-react';
-import { Role } from "@/features/auth/types/user";
+import { Role } from '@/features/auth/types/user';
 
 export interface AppRoute {
   name: string;
@@ -36,7 +36,7 @@ export const appRoutes: AppRoute[] = [
     name: 'Voltar para o Site',
     href: '/',
     icon: ArrowLeft,
-    roles: ['admin', 'missionario', 'recantiano', 'pai', 'colaborador', 'benfeitor']
+    roles: ['admin', 'missionario', 'recantiano', 'pai', 'colaborador', 'benfeitor'],
   },
   {
     name: 'Minha Jornada',
@@ -81,48 +81,48 @@ export const appRoutes: AppRoute[] = [
     href: '/app/dashboard/formation',
     icon: BookOpen,
     roles: ['admin', 'missionario', 'recantiano', 'pai', 'colaborador', 'benfeitor'],
-    requiredFeature: 'read:formation'
+    requiredFeature: 'read:formation',
   },
   {
     name: 'Fórum',
     href: '/app/dashboard/forum',
     icon: MessageCircle,
     roles: ['admin', 'missionario', 'recantiano', 'pai', 'colaborador', 'benfeitor'],
-    requiredFeature: 'read:community'
+    requiredFeature: 'read:community',
   },
   {
     name: 'Biblioteca',
     href: '/app/dashboard/library',
     icon: Library,
     roles: ['admin', 'missionario', 'recantiano', 'pai', 'colaborador', 'benfeitor'],
-    requiredFeature: 'read:library'
+    requiredFeature: 'read:library',
   },
   {
     name: 'Meus Desafios',
     href: '/app/dashboard/challenges',
     icon: Award,
-    roles: ['recantiano']
+    roles: ['recantiano'],
   },
   {
     name: 'Agenda',
     href: '/app/dashboard/schedule',
     icon: Calendar,
     roles: ['admin', 'missionario'],
-    requiredFeature: 'read:calendar'
+    requiredFeature: 'read:calendar',
   },
   {
     name: 'Gerenciar Site',
     href: '/app/dashboard/cms',
     icon: FileEdit,
     roles: ['admin'],
-    requiredFeature: 'manage:cms'
+    requiredFeature: 'manage:cms',
   },
   {
     name: 'Admin',
     href: '/app/dashboard/admin',
     icon: UserCog,
     roles: ['admin'],
-    requiredFeature: 'manage:users'
+    requiredFeature: 'manage:users',
   },
   /*
   {

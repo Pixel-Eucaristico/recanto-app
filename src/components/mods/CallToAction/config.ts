@@ -40,7 +40,8 @@ export const callToActionConfig: ModConfig = {
           style: 'secondary',
         },
       ],
-      description: 'Use os botões +/- para adicionar ou remover botões. Configure texto, link e estilo visualmente.',
+      description:
+        'Use os botões +/- para adicionar ou remover botões. Configure texto, link e estilo visualmente.',
     },
     {
       name: 'titleColor',

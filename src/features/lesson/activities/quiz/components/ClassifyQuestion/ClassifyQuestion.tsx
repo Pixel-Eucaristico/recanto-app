@@ -15,7 +15,13 @@ interface ClassifyPlayerProps {
 /**
  * Para MVP acessível: cada card tem botões por bucket (select). Dnd real virá em Feature 8.
  */
-export function ClassifyPlayer({ question, value, onChange, disabled, feedback }: ClassifyPlayerProps) {
+export function ClassifyPlayer({
+  question,
+  value,
+  onChange,
+  disabled,
+  feedback,
+}: ClassifyPlayerProps) {
   function assign(cardId: string, bucketId: string) {
     if (disabled) return;
     onChange({ ...value, [cardId]: bucketId });
@@ -23,7 +29,7 @@ export function ClassifyPlayer({ question, value, onChange, disabled, feedback }
 
   function isCorrect(cardId: string): boolean | null {
     if (!feedback) return null;
-    const card = question.cards.find(c => c.id === cardId);
+    const card = question.cards.find((c) => c.id === cardId);
     if (!card) return null;
     return value[cardId] === card.bucket_id;
   }
@@ -32,22 +38,26 @@ export function ClassifyPlayer({ question, value, onChange, disabled, feedback }
     <div className="space-y-3">
       <div className="flex flex-wrap gap-2 text-xs text-base-content/60">
         Categorias:
-        {question.buckets.map(b => (
-          <span key={b.id} className="badge badge-outline">{b.label}</span>
+        {question.buckets.map((b) => (
+          <span key={b.id} className="badge badge-outline">
+            {b.label}
+          </span>
         ))}
       </div>
 
       <div className="space-y-2">
-        {question.cards.map(card => {
+        {question.cards.map((card) => {
           const picked = value[card.id];
           const correct = isCorrect(card.id);
           return (
             <div
               key={card.id}
               className={`p-3 rounded-lg border ${
-                correct === true ? 'border-success bg-success/10' :
-                correct === false ? 'border-error bg-error/10' :
-                'border-base-300'
+                correct === true
+                  ? 'border-success bg-success/10'
+                  : correct === false
+                    ? 'border-error bg-error/10'
+                    : 'border-base-300'
               }`}
             >
               <div className="flex items-center justify-between gap-2 mb-2">
@@ -56,7 +66,7 @@ export function ClassifyPlayer({ question, value, onChange, disabled, feedback }
                 {correct === false && <X className="w-4 h-4 text-error" />}
               </div>
               <div className="flex flex-wrap gap-1">
-                {question.buckets.map(b => (
+                {question.buckets.map((b) => (
                   <button
                     key={b.id}
                     type="button"

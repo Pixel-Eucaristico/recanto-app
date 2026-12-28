@@ -28,11 +28,15 @@ export function WatchProgressBar({
   const pct = Math.min(100, Math.max(0, watchPercent));
   const reached =
     pct >= minWatchPercent ||
-    (minWatchSeconds && minWatchSeconds > 0 && watchSeconds !== undefined && watchSeconds >= minWatchSeconds);
+    (minWatchSeconds &&
+      minWatchSeconds > 0 &&
+      watchSeconds !== undefined &&
+      watchSeconds >= minWatchSeconds);
 
-  const positionPct = durationSeconds && durationSeconds > 0 && lastPositionSeconds !== undefined
-    ? Math.min(100, Math.max(0, (lastPositionSeconds / durationSeconds) * 100))
-    : null;
+  const positionPct =
+    durationSeconds && durationSeconds > 0 && lastPositionSeconds !== undefined
+      ? Math.min(100, Math.max(0, (lastPositionSeconds / durationSeconds) * 100))
+      : null;
 
   const showRewatch = reached && positionPct !== null;
 
@@ -43,7 +47,8 @@ export function WatchProgressBar({
           Assistido {watchSeconds !== undefined ? formatTime(watchSeconds) : ''} ({pct.toFixed(1)}%)
         </span>
         <span className={reached ? 'text-success font-medium' : ''}>
-          Mín. {minWatchPercent}%{minWatchSeconds && minWatchSeconds > 0 ? ` ou ${formatTime(minWatchSeconds)}` : ''}
+          Mín. {minWatchPercent}%
+          {minWatchSeconds && minWatchSeconds > 0 ? ` ou ${formatTime(minWatchSeconds)}` : ''}
         </span>
       </div>
 

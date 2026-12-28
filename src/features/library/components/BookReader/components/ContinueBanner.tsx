@@ -18,7 +18,9 @@ export function ContinueBanner({ progress, onDismiss, onContinue }: ContinueBann
         {progress.last_ref && ` — ref. ${progress.last_ref}`}
       </span>
       <div className="flex gap-2">
-        <button type="button" className="btn btn-xs btn-ghost" onClick={onDismiss}>Ignorar</button>
+        <button type="button" className="btn btn-xs btn-ghost" onClick={onDismiss}>
+          Ignorar
+        </button>
         <button type="button" className="btn btn-xs btn-info gap-1" onClick={onContinue}>
           <BookMarked className="w-3 h-3" /> Continuar
         </button>

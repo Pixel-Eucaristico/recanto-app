@@ -4,9 +4,16 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, GraduationCap, Plus, X, Tag } from 'lucide-react';
 import {
-  TrackList, TrackForm, ModuleList, ModuleForm, LessonList, LessonForm,
+  TrackList,
+  TrackForm,
+  ModuleList,
+  ModuleForm,
+  LessonList,
+  LessonForm,
   TrackTypeManager,
-  useTracksAdmin, useModulesAdmin, useLessonsAdmin,
+  useTracksAdmin,
+  useModulesAdmin,
+  useLessonsAdmin,
 } from '@/features/formation-admin';
 import { useAccess } from '@/shared/hooks/useAccess';
 import type { FormationTrack, FormationModule, FormationLesson } from '@/domain/formation/types';
@@ -36,7 +43,9 @@ export default function AdminFormationPage() {
   if (!canManage) {
     return (
       <div className="p-6">
-        <div className="alert alert-error"><span>Sem permissão pra gerenciar formação.</span></div>
+        <div className="alert alert-error">
+          <span>Sem permissão pra gerenciar formação.</span>
+        </div>
       </div>
     );
   }
@@ -64,7 +73,10 @@ export default function AdminFormationPage() {
               <button
                 type="button"
                 className="btn btn-primary btn-sm gap-1"
-                onClick={() => { setEditingTrack(null); setView('track-form'); }}
+                onClick={() => {
+                  setEditingTrack(null);
+                  setView('track-form');
+                }}
               >
                 <Plus className="w-4 h-4" /> Nova trilha
               </button>
@@ -75,18 +87,37 @@ export default function AdminFormationPage() {
         {/* Breadcrumbs */}
         {(view === 'modules' || view === 'lessons' || view === 'lesson-form') && activeTrack && (
           <div className="text-xs text-base-content/60 mt-2 flex items-center gap-1 flex-wrap">
-            <button type="button" className="link link-hover" onClick={() => { setView('tracks'); setActiveTrack(null); setActiveModule(null); }}>
+            <button
+              type="button"
+              className="link link-hover"
+              onClick={() => {
+                setView('tracks');
+                setActiveTrack(null);
+                setActiveModule(null);
+              }}
+            >
               Trilhas
             </button>
             <span>›</span>
-            <button type="button" className="link link-hover" onClick={() => { setView('modules'); setActiveModule(null); }}>
+            <button
+              type="button"
+              className="link link-hover"
+              onClick={() => {
+                setView('modules');
+                setActiveModule(null);
+              }}
+            >
               {activeTrack.title}
             </button>
             {(view === 'lessons' || view === 'lesson-form') && activeModule && (
               <>
                 <span>›</span>
                 {view === 'lesson-form' ? (
-                  <button type="button" className="link link-hover" onClick={() => setView('lessons')}>
+                  <button
+                    type="button"
+                    className="link link-hover"
+                    onClick={() => setView('lessons')}
+                  >
                     {activeModule.title}
                   </button>
                 ) : (
@@ -105,20 +136,41 @@ export default function AdminFormationPage() {
       </header>
 
       <div className="bg-base-100 border border-base-300 rounded-2xl shadow-sm p-3 md:p-5">
-        {tracksAdmin.error && <div className="alert alert-error text-sm mb-2"><span>{tracksAdmin.error}</span></div>}
-        {modulesAdmin.error && <div className="alert alert-error text-sm mb-2"><span>{modulesAdmin.error}</span></div>}
-        {lessonsAdmin.error && <div className="alert alert-error text-sm mb-2"><span>{lessonsAdmin.error}</span></div>}
-
-        {view === 'tracks' && (
-          tracksAdmin.loading
-            ? <div className="alert alert-info text-sm"><span>Carregando trilhas...</span></div>
-            : <TrackList
-                tracks={tracksAdmin.tracks}
-                onEdit={t => { setEditingTrack(t); setView('track-form'); }}
-                onOpenModules={t => { setActiveTrack(t); setView('modules'); }}
-                onDelete={t => setDeleteTrackTarget(t)}
-              />
+        {tracksAdmin.error && (
+          <div className="alert alert-error text-sm mb-2">
+            <span>{tracksAdmin.error}</span>
+          </div>
         )}
+        {modulesAdmin.error && (
+          <div className="alert alert-error text-sm mb-2">
+            <span>{modulesAdmin.error}</span>
+          </div>
+        )}
+        {lessonsAdmin.error && (
+          <div className="alert alert-error text-sm mb-2">
+            <span>{lessonsAdmin.error}</span>
+          </div>
+        )}
+
+        {view === 'tracks' &&
+          (tracksAdmin.loading ? (
+            <div className="alert alert-info text-sm">
+              <span>Carregando trilhas...</span>
+            </div>
+          ) : (
+            <TrackList
+              tracks={tracksAdmin.tracks}
+              onEdit={(t) => {
+                setEditingTrack(t);
+                setView('track-form');
+              }}
+              onOpenModules={(t) => {
+                setActiveTrack(t);
+                setView('modules');
+              }}
+              onDelete={(t) => setDeleteTrackTarget(t)}
+            />
+          ))}
 
         {view === 'track-types' && (
           <div className="space-y-3">
@@ -147,7 +199,10 @@ export default function AdminFormationPage() {
               setView('tracks');
               setEditingTrack(null);
             }}
-            onCancel={() => { setView('tracks'); setEditingTrack(null); }}
+            onCancel={() => {
+              setView('tracks');
+              setEditingTrack(null);
+            }}
           />
         )}
 
@@ -156,16 +211,28 @@ export default function AdminFormationPage() {
             <button
               type="button"
               className="btn btn-ghost btn-sm gap-1"
-              onClick={() => { setView('tracks'); setActiveTrack(null); }}
+              onClick={() => {
+                setView('tracks');
+                setActiveTrack(null);
+              }}
             >
               <ArrowLeft className="w-4 h-4" /> Voltar para trilhas
             </button>
             <ModuleList
               modules={modulesAdmin.modules}
-              onCreate={() => { setEditingModule(null); setModuleFormOpen(true); }}
-              onEdit={m => { setEditingModule(m); setModuleFormOpen(true); }}
-              onOpenLessons={m => { setActiveModule(m); setView('lessons'); }}
-              onDelete={m => setDeleteModuleTarget(m)}
+              onCreate={() => {
+                setEditingModule(null);
+                setModuleFormOpen(true);
+              }}
+              onEdit={(m) => {
+                setEditingModule(m);
+                setModuleFormOpen(true);
+              }}
+              onOpenLessons={(m) => {
+                setActiveModule(m);
+                setView('lessons');
+              }}
+              onDelete={(m) => setDeleteModuleTarget(m)}
             />
           </div>
         )}
@@ -175,15 +242,24 @@ export default function AdminFormationPage() {
             <button
               type="button"
               className="btn btn-ghost btn-sm gap-1"
-              onClick={() => { setView('modules'); setActiveModule(null); }}
+              onClick={() => {
+                setView('modules');
+                setActiveModule(null);
+              }}
             >
               <ArrowLeft className="w-4 h-4" /> Voltar para módulos
             </button>
             <LessonList
               lessons={lessonsAdmin.lessons}
-              onCreate={() => { setActiveLesson(null); setView('lesson-form'); }}
-              onEdit={l => { setActiveLesson(l); setView('lesson-form'); }}
-              onDelete={l => setDeleteLessonTarget(l)}
+              onCreate={() => {
+                setActiveLesson(null);
+                setView('lesson-form');
+              }}
+              onEdit={(l) => {
+                setActiveLesson(l);
+                setView('lesson-form');
+              }}
+              onDelete={(l) => setDeleteLessonTarget(l)}
             />
           </div>
         )}
@@ -194,12 +270,15 @@ export default function AdminFormationPage() {
             moduleId={activeModule.id}
             defaultOrder={lessonsAdmin.lessons.length + 1}
             saving={lessonsAdmin.saving}
-            onSave={async input => {
+            onSave={async (input) => {
               await lessonsAdmin.save(input);
               setView('lessons');
               setActiveLesson(null);
             }}
-            onCancel={() => { setView('lessons'); setActiveLesson(null); }}
+            onCancel={() => {
+              setView('lessons');
+              setActiveLesson(null);
+            }}
           />
         )}
       </div>
@@ -211,8 +290,13 @@ export default function AdminFormationPage() {
           trackId={activeTrack.id}
           defaultOrder={modulesAdmin.modules.length + 1}
           saving={modulesAdmin.saving}
-          onSave={async input => { await modulesAdmin.save(input); }}
-          onClose={() => { setModuleFormOpen(false); setEditingModule(null); }}
+          onSave={async (input) => {
+            await modulesAdmin.save(input);
+          }}
+          onClose={() => {
+            setModuleFormOpen(false);
+            setEditingModule(null);
+          }}
         />
       )}
 
@@ -257,7 +341,13 @@ export default function AdminFormationPage() {
   );
 }
 
-function ConfirmDeleteModal({ title, message, onCancel, onConfirm, saving }: {
+function ConfirmDeleteModal({
+  title,
+  message,
+  onCancel,
+  onConfirm,
+  saving,
+}: {
   title: string;
   message: string;
   onCancel: () => void;
@@ -275,8 +365,20 @@ function ConfirmDeleteModal({ title, message, onCancel, onConfirm, saving }: {
         </div>
         <p className="text-sm text-base-content/70">{message}</p>
         <div className="modal-action">
-          <button type="button" className="btn btn-ghost btn-sm" onClick={onCancel} disabled={saving}>Cancelar</button>
-          <button type="button" className="btn btn-error btn-sm" onClick={onConfirm} disabled={saving}>
+          <button
+            type="button"
+            className="btn btn-ghost btn-sm"
+            onClick={onCancel}
+            disabled={saving}
+          >
+            Cancelar
+          </button>
+          <button
+            type="button"
+            className="btn btn-error btn-sm"
+            onClick={onConfirm}
+            disabled={saving}
+          >
             {saving ? 'Removendo...' : 'Remover'}
           </button>
         </div>

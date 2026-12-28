@@ -9,7 +9,7 @@ export function isAuthenticated(): boolean {
   if (typeof window === 'undefined') {
     return false;
   }
-  
+
   // Verifica se existe um token no localStorage
   const session = localStorage.getItem('session');
   return !!session;
@@ -30,6 +30,6 @@ export function getSession(): string | null {
   if (typeof window === 'undefined') {
     return null;
   }
-  
+
   return localStorage.getItem('session');
 }

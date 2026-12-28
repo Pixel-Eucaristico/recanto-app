@@ -89,7 +89,7 @@ async function run() {
   console.log(`[seed-habits] Done. ${created} created, ${skipped} skipped.`);
 }
 
-run().catch(err => {
+run().catch((err) => {
   console.error('[seed-habits] Failed:', err.message);
   process.exit(1);
 });

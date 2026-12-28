@@ -39,7 +39,9 @@ export function useBookReader({ userId, bookId, chapters, initialRef }: UseBookR
   const [showExitGuard, setShowExitGuard] = useState(false);
   const [commentTarget, setCommentTarget] = useState<string | null>(null);
   const [completing, setCompleting] = useState(false);
-  const [requestedChapterMounts, setRequestedChapterMounts] = useState<Set<number>>(() => new Set());
+  const [requestedChapterMounts, setRequestedChapterMounts] = useState<Set<number>>(
+    () => new Set(),
+  );
 
   const chapterRefs = useRef<Map<number, HTMLElement>>(new Map());
   const activeRefForChapter = useRef<Map<number, string>>(new Map());
@@ -52,8 +54,15 @@ export function useBookReader({ userId, bookId, chapters, initialRef }: UseBookR
     useReadingProgress(userId, bookId);
 
   const {
-    highlights, comments, highlightsForRef, commentsForRef,
-    addHighlight, removeHighlight, addComment, updateComment, removeComment,
+    highlights,
+    comments,
+    highlightsForRef,
+    commentsForRef,
+    addHighlight,
+    removeHighlight,
+    addComment,
+    updateComment,
+    removeComment,
     error: annotationError,
   } = useBookAnnotations(userId, bookId);
 
@@ -65,7 +74,8 @@ export function useBookReader({ userId, bookId, chapters, initialRef }: UseBookR
   function changeFontLevel(v: number) {
     const clamped = Math.min(35, Math.max(0, v));
     setFontLevel(clamped);
-    if (typeof window !== 'undefined') localStorage.setItem('book-reader-font-level', String(clamped));
+    if (typeof window !== 'undefined')
+      localStorage.setItem('book-reader-font-level', String(clamped));
   }
 
   async function handleComplete() {
@@ -75,7 +85,7 @@ export function useBookReader({ userId, bookId, chapters, initialRef }: UseBookR
   }
 
   const requestChapterMount = useCallback((order: number) => {
-    setRequestedChapterMounts(prev => {
+    setRequestedChapterMounts((prev) => {
       if (prev.has(order)) return prev;
       const next = new Set(prev);
       next.add(order);
@@ -83,9 +93,12 @@ export function useBookReader({ userId, bookId, chapters, initialRef }: UseBookR
     });
   }, []);
 
-  const isChapterMountRequested = useCallback((order: number) => {
-    return requestedChapterMounts.has(order);
-  }, [requestedChapterMounts]);
+  const isChapterMountRequested = useCallback(
+    (order: number) => {
+      return requestedChapterMounts.has(order);
+    },
+    [requestedChapterMounts],
+  );
 
   const runPendingScroll = useCallback((attempts = 18) => {
     const target = pendingScrollTarget.current;
@@ -126,7 +139,7 @@ export function useBookReader({ userId, bookId, chapters, initialRef }: UseBookR
       continueModalShown.current = true;
       setShowContinueModal(true);
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [progress?.id]);
 
   useEffect(() => {
@@ -142,9 +155,9 @@ export function useBookReader({ userId, bookId, chapters, initialRef }: UseBookR
     const refs = chapterRefs.current;
     if (refs.size === 0) return;
     const observer = new IntersectionObserver(
-      entries => {
+      (entries) => {
         const visible = entries
-          .filter(e => e.isIntersecting)
+          .filter((e) => e.isIntersecting)
           .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
         if (visible[0]) {
           const order = Number(visible[0].target.getAttribute('data-chapter-order'));
@@ -159,32 +172,41 @@ export function useBookReader({ userId, bookId, chapters, initialRef }: UseBookR
       },
       { rootMargin: '-20% 0px -60% 0px', threshold: [0, 0.25, 0.5, 1] },
     );
-    refs.forEach(el => observer.observe(el));
+    refs.forEach((el) => observer.observe(el));
     return () => observer.disconnect();
   }, [chapters.length, updatePosition]);
 
-  const jumpToChapter = useCallback((order: number) => {
-    setDrawerOpen(false);
-    requestChapterMount(order);
-    pendingScrollTarget.current = { kind: 'chapter', chapterOrder: order };
-    runPendingScroll();
-  }, [requestChapterMount, runPendingScroll]);
+  const jumpToChapter = useCallback(
+    (order: number) => {
+      setDrawerOpen(false);
+      requestChapterMount(order);
+      pendingScrollTarget.current = { kind: 'chapter', chapterOrder: order };
+      runPendingScroll();
+    },
+    [requestChapterMount, runPendingScroll],
+  );
 
-  const jumpToHeading = useCallback((chapterOrder: number, blockId: string) => {
-    setDrawerOpen(false);
-    requestChapterMount(chapterOrder);
-    pendingScrollTarget.current = { kind: 'heading', chapterOrder, blockId };
-    runPendingScroll();
-  }, [requestChapterMount, runPendingScroll]);
+  const jumpToHeading = useCallback(
+    (chapterOrder: number, blockId: string) => {
+      setDrawerOpen(false);
+      requestChapterMount(chapterOrder);
+      pendingScrollTarget.current = { kind: 'heading', chapterOrder, blockId };
+      runPendingScroll();
+    },
+    [requestChapterMount, runPendingScroll],
+  );
 
-  const jumpToRef = useCallback((ref: string) => {
-    const parsed = CanonicalRefEntity.tryParse(ref);
-    if (!parsed) return;
-    setDrawerOpen(false);
-    requestChapterMount(parsed.chapter);
-    pendingScrollTarget.current = { kind: 'ref', chapterOrder: parsed.chapter, ref };
-    runPendingScroll();
-  }, [requestChapterMount, runPendingScroll]);
+  const jumpToRef = useCallback(
+    (ref: string) => {
+      const parsed = CanonicalRefEntity.tryParse(ref);
+      if (!parsed) return;
+      setDrawerOpen(false);
+      requestChapterMount(parsed.chapter);
+      pendingScrollTarget.current = { kind: 'ref', chapterOrder: parsed.chapter, ref };
+      runPendingScroll();
+    },
+    [requestChapterMount, runPendingScroll],
+  );
 
   const continueSaved = useCallback(() => {
     setShowContinueBanner(false);
@@ -196,7 +218,11 @@ export function useBookReader({ userId, bookId, chapters, initialRef }: UseBookR
         return;
       }
       requestChapterMount(parsed.chapter);
-      pendingScrollTarget.current = { kind: 'ref', chapterOrder: parsed.chapter, ref: progress.last_ref };
+      pendingScrollTarget.current = {
+        kind: 'ref',
+        chapterOrder: parsed.chapter,
+        ref: progress.last_ref,
+      };
       runPendingScroll();
       return;
     }
@@ -230,7 +256,8 @@ export function useBookReader({ userId, bookId, chapters, initialRef }: UseBookR
   async function handleSaveAndExit() {
     // Salva ponto MAIS PROFUNDO alcançado (não posição atual de scroll)
     const targetChapter = maxChapterReached.current || activeChapter || 1;
-    const targetRef = maxRefReached.current ?? activeRefForChapter.current.get(targetChapter) ?? null;
+    const targetRef =
+      maxRefReached.current ?? activeRefForChapter.current.get(targetChapter) ?? null;
     await saveBookmark(targetRef, targetChapter, chapters.length);
     router.push('/app/dashboard/library');
   }
@@ -269,24 +296,45 @@ export function useBookReader({ userId, bookId, chapters, initialRef }: UseBookR
   // Ponto MAIS PROFUNDO alcançado na leitura (não o atualmente visível) — usado pelo modal
   const currentRef = maxRefReached.current;
   const maxChapterOrder = maxChapterReached.current || activeChapter || 0;
-  const currentChapter = chapters.find(c => c.order === maxChapterOrder) ?? null;
+  const currentChapter = chapters.find((c) => c.order === maxChapterOrder) ?? null;
 
   return {
-    drawerOpen, setDrawerOpen,
+    drawerOpen,
+    setDrawerOpen,
     activeChapter,
     currentRef,
     currentChapter,
-    fontLevel, fontPx, changeFontLevel,
-    showContinueBanner, setShowContinueBanner,
-    showContinueModal, setShowContinueModal,
-    showExitGuard, setShowExitGuard,
-    commentTarget, setCommentTarget,
+    fontLevel,
+    fontPx,
+    changeFontLevel,
+    showContinueBanner,
+    setShowContinueBanner,
+    showContinueModal,
+    setShowContinueModal,
+    showExitGuard,
+    setShowExitGuard,
+    commentTarget,
+    setCommentTarget,
     completing,
     readPercent,
-    progress, bookmarkError, saveBookmark, completeReading,
-    highlights, comments, commentsForRef, highlightsForRef, tagsForRef,
-    addHighlight, removeHighlight, addComment, updateComment, removeComment,
-    tags, tagsForChapter, addTag, removeTag,
+    progress,
+    bookmarkError,
+    saveBookmark,
+    completeReading,
+    highlights,
+    comments,
+    commentsForRef,
+    highlightsForRef,
+    tagsForRef,
+    addHighlight,
+    removeHighlight,
+    addComment,
+    updateComment,
+    removeComment,
+    tags,
+    tagsForChapter,
+    addTag,
+    removeTag,
     annotationError,
     jumpToChapter,
     jumpToHeading,

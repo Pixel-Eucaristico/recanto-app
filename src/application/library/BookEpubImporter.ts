@@ -1,5 +1,11 @@
 import JSZip from 'jszip';
-import type { BookBlock, BookChapter, BookCredits, BookFootnote, BookSectionKind } from '@/domain/library/types';
+import type {
+  BookBlock,
+  BookChapter,
+  BookCredits,
+  BookFootnote,
+  BookSectionKind,
+} from '@/domain/library/types';
 import { BlockMarkdownEntity } from '@/domain/library/entities/BlockMarkdown';
 
 type ManifestItem = {
@@ -61,7 +67,11 @@ function parseXml(source: string, label: string): Document {
   return doc;
 }
 
-function textOf(parent: Document | Element, localName: string, namespace = DC_NS): string | undefined {
+function textOf(
+  parent: Document | Element,
+  localName: string,
+  namespace = DC_NS,
+): string | undefined {
   const fromNs = parent.getElementsByTagNameNS(namespace, localName)[0];
   const fromPlain = parent.getElementsByTagName(localName)[0];
   return (fromNs ?? fromPlain)?.textContent?.trim() || undefined;
@@ -90,7 +100,10 @@ function dirname(path: string): string {
 
 function basenameWithoutExt(path: string): string {
   const name = path.split('/').pop() ?? path;
-  return name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ').trim();
+  return name
+    .replace(/\.[^.]+$/, '')
+    .replace(/[-_]+/g, ' ')
+    .trim();
 }
 
 function normalizeWhitespace(value: string): string {
@@ -146,12 +159,18 @@ function inlineMarkdown(node: Node, ctx: XhtmlConversionContext): string {
     if (footnoteId && ctx.footnoteById.has(footnoteId)) {
       return `[^${reserveFootnoteNumber(ctx, footnoteId)}]`;
     }
-    const childText = Array.from(el.childNodes).map(node => inlineMarkdown(node, ctx)).filter(Boolean).join(' ');
+    const childText = Array.from(el.childNodes)
+      .map((node) => inlineMarkdown(node, ctx))
+      .filter(Boolean)
+      .join(' ');
     const text = normalizeWhitespace(childText);
     return href && text ? `[${text}](${href})` : text;
   }
 
-  const childText = Array.from(el.childNodes).map(node => inlineMarkdown(node, ctx)).filter(Boolean).join(' ');
+  const childText = Array.from(el.childNodes)
+    .map((node) => inlineMarkdown(node, ctx))
+    .filter(Boolean)
+    .join(' ');
   const text = normalizeWhitespace(childText);
   if (!text) return '';
   if (tag === 'strong' || tag === 'b') return `**${text}**`;
@@ -161,15 +180,20 @@ function inlineMarkdown(node: Node, ctx: XhtmlConversionContext): string {
 }
 
 function elementText(el: Element, ctx: XhtmlConversionContext): string {
-  return normalizeWhitespace(Array.from(el.childNodes).map(node => inlineMarkdown(node, ctx)).filter(Boolean).join(' '));
+  return normalizeWhitespace(
+    Array.from(el.childNodes)
+      .map((node) => inlineMarkdown(node, ctx))
+      .filter(Boolean)
+      .join(' '),
+  );
 }
 
 function listMarkdown(el: Element, ctx: XhtmlConversionContext): string {
   const ordered = el.localName.toLowerCase() === 'ol';
   return Array.from(el.children)
-    .filter(child => child.localName.toLowerCase() === 'li')
+    .filter((child) => child.localName.toLowerCase() === 'li')
     .map((li, index) => `${ordered ? `${index + 1}.` : '-'} ${elementText(li, ctx)}`)
-    .filter(line => line.trim().length > 2)
+    .filter((line) => line.trim().length > 2)
     .join('\n');
 }
 
@@ -178,17 +202,20 @@ function escapeTableCell(value: string): string {
 }
 
 function tableMarkdown(el: Element, ctx: XhtmlConversionContext): string {
-  const rows = Array.from(el.getElementsByTagName('tr')).map(row => (
-    Array.from(row.children)
-      .filter(cell => ['td', 'th'].includes(cell.localName.toLowerCase()))
-      .map(cell => escapeTableCell(elementText(cell, ctx)))
-  )).filter(row => row.some(cell => cell.length > 0));
+  const rows = Array.from(el.getElementsByTagName('tr'))
+    .map((row) =>
+      Array.from(row.children)
+        .filter((cell) => ['td', 'th'].includes(cell.localName.toLowerCase()))
+        .map((cell) => escapeTableCell(elementText(cell, ctx))),
+    )
+    .filter((row) => row.some((cell) => cell.length > 0));
 
   if (rows.length === 0) return '';
-  const width = Math.max(...rows.map(row => row.length));
-  const normalizedRows = rows.map(row => Array.from({ length: width }, (_, i) => row[i] ?? ''));
-  const firstRowIsHeader = Array.from(el.getElementsByTagName('tr')[0]?.children ?? [])
-    .some(cell => cell.localName.toLowerCase() === 'th');
+  const width = Math.max(...rows.map((row) => row.length));
+  const normalizedRows = rows.map((row) => Array.from({ length: width }, (_, i) => row[i] ?? ''));
+  const firstRowIsHeader = Array.from(el.getElementsByTagName('tr')[0]?.children ?? []).some(
+    (cell) => cell.localName.toLowerCase() === 'th',
+  );
   const header = firstRowIsHeader
     ? normalizedRows[0]
     : normalizedRows[0].map((_, index) => `Coluna ${index + 1}`);
@@ -197,7 +224,7 @@ function tableMarkdown(el: Element, ctx: XhtmlConversionContext): string {
   return [
     `| ${header.join(' | ')} |`,
     `| ${header.map(() => '---').join(' | ')} |`,
-    ...body.map(row => `| ${row.join(' | ')} |`),
+    ...body.map((row) => `| ${row.join(' | ')} |`),
   ].join('\n');
 }
 
@@ -217,9 +244,14 @@ function elementToMarkdown(el: Element, ctx: XhtmlConversionContext): string[] {
   }
 
   if (tag === 'blockquote') {
-    const lines = Array.from(el.children).flatMap(child => elementToMarkdown(child, ctx));
+    const lines = Array.from(el.children).flatMap((child) => elementToMarkdown(child, ctx));
     const fallback = lines.length > 0 ? lines : [elementText(el, ctx)];
-    return fallback.filter(Boolean).map(line => line.split('\n').map(part => `> ${part}`).join('\n'));
+    return fallback.filter(Boolean).map((line) =>
+      line
+        .split('\n')
+        .map((part) => `> ${part}`)
+        .join('\n'),
+    );
   }
 
   if (tag === 'ul' || tag === 'ol') {
@@ -248,7 +280,7 @@ function elementToMarkdown(el: Element, ctx: XhtmlConversionContext): string[] {
     return [`![${escapeMarkdown(alt)}](${src})`];
   }
 
-  return Array.from(el.children).flatMap(child => elementToMarkdown(child, ctx));
+  return Array.from(el.children).flatMap((child) => elementToMarkdown(child, ctx));
 }
 
 function isFootnoteElement(el: Element): boolean {
@@ -257,12 +289,15 @@ function isFootnoteElement(el: Element): boolean {
     attr(el, 'type'),
     attr(el, 'role'),
     attr(el, 'class'),
-  ].filter(Boolean).join(' ').toLowerCase();
+  ]
+    .filter(Boolean)
+    .join(' ')
+    .toLowerCase();
   return /\b(doc-)?(footnote|endnote|note)\b/.test(semanticType);
 }
 
 function removeBacklinks(el: Element): void {
-  Array.from(el.getElementsByTagName('a')).forEach(anchor => {
+  Array.from(el.getElementsByTagName('a')).forEach((anchor) => {
     const href = attr(anchor, 'href') ?? '';
     const rel = attr(anchor, 'rel') ?? '';
     if (href.startsWith('#') || /\bbacklink\b/i.test(rel)) anchor.remove();
@@ -278,28 +313,36 @@ function collectFootnoteMap(body: Element): Map<string, string> {
     if (!id) continue;
     const clone = el.cloneNode(true) as Element;
     removeBacklinks(clone);
-    const markdown = Array.from(clone.children).flatMap(child => elementToMarkdown(child, emptyCtx)).join('\n\n');
+    const markdown = Array.from(clone.children)
+      .flatMap((child) => elementToMarkdown(child, emptyCtx))
+      .join('\n\n');
     const content = markdown || elementText(clone, emptyCtx);
     if (content) map.set(id, content);
   }
-  candidates.forEach(el => el.remove());
+  candidates.forEach((el) => el.remove());
   return map;
 }
 
-function parseXhtmlToChapterContent(source: string): { blocks: BookBlock[]; footnotes: BookFootnote[] } {
+function parseXhtmlToChapterContent(source: string): {
+  blocks: BookBlock[];
+  footnotes: BookFootnote[];
+} {
   const doc = parseXml(source, 'Documento XHTML do EPUB');
-  const body = doc.getElementsByTagNameNS(XHTML_NS, 'body')[0] ?? doc.getElementsByTagName('body')[0];
+  const body =
+    doc.getElementsByTagNameNS(XHTML_NS, 'body')[0] ?? doc.getElementsByTagName('body')[0];
   if (!body) return { blocks: [], footnotes: [] };
 
   const ctx: XhtmlConversionContext = {
     footnoteById: collectFootnoteMap(body),
     usedFootnotes: new Map(),
   };
-  const markdown = Array.from(body.children).flatMap(child => elementToMarkdown(child, ctx)).join('\n\n');
+  const markdown = Array.from(body.children)
+    .flatMap((child) => elementToMarkdown(child, ctx))
+    .join('\n\n');
   const blocks = BlockMarkdownEntity.parse(markdown);
   const footnotes = Array.from(ctx.usedFootnotes.entries()).map(([sourceId, number]) => {
     const marker = `[^${number}]`;
-    const anchorBlock = blocks.find(block => block.content.includes(marker));
+    const anchorBlock = blocks.find((block) => block.content.includes(marker));
     return {
       id: `fn_import_${number}_${sourceId.replace(/[^a-zA-Z0-9_-]/g, '') || 'note'}`,
       number,
@@ -312,7 +355,8 @@ function parseXhtmlToChapterContent(source: string): { blocks: BookBlock[]; foot
 
 function inferChapterKind(title: string, order: number): BookSectionKind {
   const normalized = title.toLocaleLowerCase('pt-BR');
-  if (order === 1 && /^(cr[ée]ditos|ficha|folha de rosto|copyright)/.test(normalized)) return 'credits';
+  if (order === 1 && /^(cr[ée]ditos|ficha|folha de rosto|copyright)/.test(normalized))
+    return 'credits';
   if (/^pref[áa]cio/.test(normalized)) return 'preface';
   if (/^introdu[cç][aã]o/.test(normalized)) return 'introduction';
   if (/^bibliografia|refer[êe]ncias/.test(normalized)) return 'bibliography';
@@ -329,7 +373,7 @@ type NavigationTitle = {
 };
 
 function firstHeadingTitle(blocks: BookBlock[], fallback: string): NavigationTitle {
-  const firstHeading = blocks.find(block => block.kind === 'heading' && block.content.trim());
+  const firstHeading = blocks.find((block) => block.kind === 'heading' && block.content.trim());
   return {
     title: firstHeading?.content.trim() || fallback,
     level: firstHeading?.heading_level ?? 1,
@@ -352,19 +396,22 @@ function removeDuplicatedLeadingTitle(blocks: BookBlock[], title: string): BookB
 }
 
 function hasSemanticType(doc: Document, type: string): boolean {
-  return Array.from(doc.getElementsByTagName('*')).some(el => (
-    attr(el, 'epub:type')?.split(/\s+/).includes(type)
-  ));
+  return Array.from(doc.getElementsByTagName('*')).some((el) =>
+    attr(el, 'epub:type')?.split(/\s+/).includes(type),
+  );
 }
 
 function textByClass(doc: Document, className: string): string | undefined {
-  const el = Array.from(doc.getElementsByTagName('*')).find(node => (
-    (attr(node, 'class') ?? '').split(/\s+/).includes(className)
-  ));
+  const el = Array.from(doc.getElementsByTagName('*')).find((node) =>
+    (attr(node, 'class') ?? '').split(/\s+/).includes(className),
+  );
   return normalizeWhitespace(el?.textContent ?? '') || undefined;
 }
 
-function parseTitlePageCredits(source: string, fallback: Pick<ImportedBookDraft, 'title' | 'author' | 'year'>): BookCredits | null {
+function parseTitlePageCredits(
+  source: string,
+  fallback: Pick<ImportedBookDraft, 'title' | 'author' | 'year'>,
+): BookCredits | null {
   const doc = parseXml(source, 'Página de rosto XHTML do EPUB');
   if (!hasSemanticType(doc, 'titlepage')) return null;
 
@@ -400,10 +447,11 @@ function parseManifest(opf: Document): Map<string, ManifestItem> {
 
 function parseSpineIds(opf: Document): string[] {
   const itemrefs = Array.from(opf.getElementsByTagNameNS(OPF_NS, 'itemref'));
-  const plainItemrefs = itemrefs.length > 0 ? itemrefs : Array.from(opf.getElementsByTagName('itemref'));
+  const plainItemrefs =
+    itemrefs.length > 0 ? itemrefs : Array.from(opf.getElementsByTagName('itemref'));
   return plainItemrefs
-    .filter(item => attr(item, 'linear') !== 'no')
-    .map(item => attr(item, 'idref'))
+    .filter((item) => attr(item, 'linear') !== 'no')
+    .map((item) => attr(item, 'idref'))
     .filter((id): id is string => !!id);
 }
 
@@ -416,7 +464,12 @@ function normalizeDuplicatePart(value: string | undefined): string {
     .trim();
 }
 
-function buildDuplicateKey(input: { title: string; author?: string; isbn?: string; year?: number }): string {
+function buildDuplicateKey(input: {
+  title: string;
+  author?: string;
+  isbn?: string;
+  year?: number;
+}): string {
   if (input.isbn) return `isbn:${normalizeDuplicatePart(input.isbn)}`;
   return [
     'book',
@@ -431,7 +484,9 @@ async function hashArrayBuffer(buffer: ArrayBuffer): Promise<string> {
   if (!subtle) return fallbackFileFingerprint(buffer);
   const digest = await subtle.digest('SHA-256', buffer);
   const bytes = new Uint8Array(digest);
-  return `sha256:${Array.from(bytes).map(byte => byte.toString(16).padStart(2, '0')).join('')}`;
+  return `sha256:${Array.from(bytes)
+    .map((byte) => byte.toString(16).padStart(2, '0'))
+    .join('')}`;
 }
 
 function fallbackFileFingerprint(buffer: ArrayBuffer): string {
@@ -448,27 +503,39 @@ function fileNameFromPath(path: string, fallback: string): string {
   return path.split('/').pop()?.trim() || fallback;
 }
 
-function findCoverItem(opf: Document, manifest: Map<string, ManifestItem>): ManifestItem | undefined {
+function findCoverItem(
+  opf: Document,
+  manifest: Map<string, ManifestItem>,
+): ManifestItem | undefined {
   const metas = Array.from(opf.getElementsByTagNameNS(OPF_NS, 'meta'));
   const plainMetas = metas.length > 0 ? metas : Array.from(opf.getElementsByTagName('meta'));
-  const coverMeta = plainMetas.find(meta => attr(meta, 'name')?.toLowerCase() === 'cover');
+  const coverMeta = plainMetas.find((meta) => attr(meta, 'name')?.toLowerCase() === 'cover');
   const coverId = attr(coverMeta, 'content');
   if (coverId && manifest.has(coverId)) return manifest.get(coverId);
 
-  return Array.from(manifest.values()).find(item => item.properties.includes('cover-image'))
-    ?? Array.from(manifest.values()).find(item => (
-      item.mediaType.startsWith('image/')
-      && /(^|[/_-])cover([._-]|$)|capa|front/i.test(item.href)
-      && !/back|contra|verso|rear/i.test(item.href)
-    ));
+  return (
+    Array.from(manifest.values()).find((item) => item.properties.includes('cover-image')) ??
+    Array.from(manifest.values()).find(
+      (item) =>
+        item.mediaType.startsWith('image/') &&
+        /(^|[/_-])cover([._-]|$)|capa|front/i.test(item.href) &&
+        !/back|contra|verso|rear/i.test(item.href),
+    )
+  );
 }
 
-function findBackCoverItem(manifest: Map<string, ManifestItem>, coverItem?: ManifestItem): ManifestItem | undefined {
-  return Array.from(manifest.values()).find(item => (
-    item.id !== coverItem?.id
-    && item.mediaType.startsWith('image/')
-    && /back[-_ ]?cover|contracapa|contra[-_ ]?capa|quarta|verso|rear/i.test(`${item.id} ${item.href}`)
-  ));
+function findBackCoverItem(
+  manifest: Map<string, ManifestItem>,
+  coverItem?: ManifestItem,
+): ManifestItem | undefined {
+  return Array.from(manifest.values()).find(
+    (item) =>
+      item.id !== coverItem?.id &&
+      item.mediaType.startsWith('image/') &&
+      /back[-_ ]?cover|contracapa|contra[-_ ]?capa|quarta|verso|rear/i.test(
+        `${item.id} ${item.href}`,
+      ),
+  );
 }
 
 async function readImageDraft(
@@ -494,7 +561,7 @@ async function parseNavigationTitles(
   basePath: string,
 ): Promise<Map<string, NavigationTitle>> {
   const titles = new Map<string, NavigationTitle>();
-  const navItem = Array.from(manifest.values()).find(item => item.properties.includes('nav'));
+  const navItem = Array.from(manifest.values()).find((item) => item.properties.includes('nav'));
   if (navItem) {
     const navPath = joinZipPath(basePath, navItem.href);
     const source = await zip.file(navPath)?.async('string');
@@ -503,25 +570,32 @@ async function parseNavigationTitles(
       const navBase = dirname(navPath);
       const walkList = (list: Element, level: number) => {
         Array.from(list.children)
-          .filter(child => child.localName.toLowerCase() === 'li')
-          .forEach(li => {
-            const anchor = Array.from(li.children).find(child => child.localName.toLowerCase() === 'a');
+          .filter((child) => child.localName.toLowerCase() === 'li')
+          .forEach((li) => {
+            const anchor = Array.from(li.children).find(
+              (child) => child.localName.toLowerCase() === 'a',
+            );
             const href = attr(anchor, 'href');
             const text = normalizeWhitespace(anchor?.textContent ?? '');
-            if (href && text) titles.set(stripFragment(joinZipPath(navBase, href)), { title: text, level });
+            if (href && text)
+              titles.set(stripFragment(joinZipPath(navBase, href)), { title: text, level });
             Array.from(li.children)
-              .filter(child => child.localName.toLowerCase() === 'ol')
-              .forEach(child => walkList(child, Math.min(6, level + 1)));
+              .filter((child) => child.localName.toLowerCase() === 'ol')
+              .forEach((child) => walkList(child, Math.min(6, level + 1)));
           });
       };
       Array.from(doc.getElementsByTagName('nav'))
-        .filter(nav => (attr(nav, 'epub:type') ?? '').split(/\s+/).includes('toc'))
-        .flatMap(nav => Array.from(nav.children).filter(child => child.localName.toLowerCase() === 'ol'))
-        .forEach(list => walkList(list, 1));
+        .filter((nav) => (attr(nav, 'epub:type') ?? '').split(/\s+/).includes('toc'))
+        .flatMap((nav) =>
+          Array.from(nav.children).filter((child) => child.localName.toLowerCase() === 'ol'),
+        )
+        .forEach((list) => walkList(list, 1));
     }
   }
 
-  const ncxItem = Array.from(manifest.values()).find(item => item.mediaType === 'application/x-dtbncx+xml');
+  const ncxItem = Array.from(manifest.values()).find(
+    (item) => item.mediaType === 'application/x-dtbncx+xml',
+  );
   if (ncxItem) {
     const ncxPath = joinZipPath(basePath, ncxItem.href);
     const source = await zip.file(ncxPath)?.async('string');
@@ -536,12 +610,12 @@ async function parseNavigationTitles(
           titles.set(stripFragment(joinZipPath(ncxBase, src)), { title: text, level });
         }
         Array.from(point.children)
-          .filter(child => child.localName.toLowerCase() === 'navpoint')
-          .forEach(child => walkPoint(child, Math.min(6, level + 1)));
+          .filter((child) => child.localName.toLowerCase() === 'navpoint')
+          .forEach((child) => walkPoint(child, Math.min(6, level + 1)));
       };
       Array.from(doc.getElementsByTagName('navMap')[0]?.children ?? [])
-        .filter(child => child.localName.toLowerCase() === 'navpoint')
-        .forEach(point => walkPoint(point, 1));
+        .filter((child) => child.localName.toLowerCase() === 'navpoint')
+        .forEach((point) => walkPoint(point, 1));
     }
   }
 
@@ -578,11 +652,18 @@ export class BookEpubImporter {
     const title = textOf(opf, 'title') ?? basenameWithoutExt(file.name) ?? 'Livro importado';
     const language = textOf(opf, 'language') ?? 'pt';
     const identifiers = Array.from(opf.getElementsByTagNameNS(DC_NS, 'identifier'));
-    const plainIdentifiers = identifiers.length > 0 ? identifiers : Array.from(opf.getElementsByTagName('identifier'));
-    const sourceIdentifier = plainIdentifiers.map(el => el.textContent?.trim() ?? '').find(Boolean);
-    const isbn = plainIdentifiers.map(el => el.textContent?.trim() ?? '').find(value => /97[89][0-9Xx-]{10,}/.test(value));
+    const plainIdentifiers =
+      identifiers.length > 0 ? identifiers : Array.from(opf.getElementsByTagName('identifier'));
+    const sourceIdentifier = plainIdentifiers
+      .map((el) => el.textContent?.trim() ?? '')
+      .find(Boolean);
+    const isbn = plainIdentifiers
+      .map((el) => el.textContent?.trim() ?? '')
+      .find((value) => /97[89][0-9Xx-]{10,}/.test(value));
     const dateText = textOf(opf, 'date');
-    const year = dateText?.match(/\b(\d{4})\b/) ? Number(dateText.match(/\b(\d{4})\b/)![1]) : undefined;
+    const year = dateText?.match(/\b(\d{4})\b/)
+      ? Number(dateText.match(/\b(\d{4})\b/)![1])
+      : undefined;
     const coverItem = findCoverItem(opf, manifest);
     const backCoverItem = findBackCoverItem(manifest, coverItem);
     const [coverImage, backCoverImage] = await Promise.all([
@@ -605,7 +686,11 @@ export class BookEpubImporter {
         continue;
       }
 
-      const credits = parseTitlePageCredits(source, { title, author: textOf(opf, 'creator'), year });
+      const credits = parseTitlePageCredits(source, {
+        title,
+        author: textOf(opf, 'creator'),
+        year,
+      });
       if (credits) {
         chapters.push({
           order: chapters.length + 1,
@@ -625,7 +710,8 @@ export class BookEpubImporter {
 
       const order = chapters.length + 1;
       const fallbackTitle = basenameWithoutExt(path) || `Capítulo ${order}`;
-      const navigationTitle = navigationTitles.get(path) ?? firstHeadingTitle(blocks, fallbackTitle);
+      const navigationTitle =
+        navigationTitles.get(path) ?? firstHeadingTitle(blocks, fallbackTitle);
       const chapterTitle = navigationTitle.title;
       const contentBlocks = removeDuplicatedLeadingTitle(blocks, chapterTitle);
       chapters.push({
@@ -639,7 +725,9 @@ export class BookEpubImporter {
     }
 
     if (spineIds.length > maxChapters) {
-      warnings.push(`O EPUB tem ${spineIds.length} itens no spine; foram importados os primeiros ${maxChapters}.`);
+      warnings.push(
+        `O EPUB tem ${spineIds.length} itens no spine; foram importados os primeiros ${maxChapters}.`,
+      );
     }
     if (chapters.length === 0) throw new Error('Nenhum capítulo textual foi encontrado no EPUB.');
 

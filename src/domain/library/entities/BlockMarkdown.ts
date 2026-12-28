@@ -120,7 +120,7 @@ export class BlockMarkdownEntity {
 
   /** Serializa blocos de volta em markdown (preservando estrutura). */
   static stringify(blocks: BookBlock[]): string {
-    const parts = blocks.map(b => {
+    const parts = blocks.map((b) => {
       switch (b.kind) {
         case 'heading': {
           const level = Math.min(6, Math.max(1, b.heading_level ?? 2));
@@ -129,7 +129,10 @@ export class BlockMarkdownEntity {
         case 'paragraph':
           return b.content;
         case 'quote':
-          return b.content.split('\n').map(l => `> ${l}`).join('\n');
+          return b.content
+            .split('\n')
+            .map((l) => `> ${l}`)
+            .join('\n');
         case 'list':
           return b.content;
         case 'code':

@@ -3,16 +3,16 @@ import { FormationTrack, ModuleWithProgress, TrackType } from '@/domain/formatio
 
 export const TRACK_TYPE_LABELS: Record<TrackType, string> = {
   'pre-vocacional': 'Pré-vocacional',
-  'vocacional': 'Vocacional',
-  'etapas': 'As 3 Etapas',
-  'continua': 'Formação Contínua',
+  vocacional: 'Vocacional',
+  etapas: 'As 3 Etapas',
+  continua: 'Formação Contínua',
 };
 
 export const TRACK_TYPE_DESCRIPTIONS: Record<TrackType, string> = {
   'pre-vocacional': 'O despertar do sentido — Aberto a interessados',
-  'vocacional': 'O discernimento da compaixão — Para quem iniciou a Experiência Carismática',
-  'etapas': 'Encarnação, Crucificação, Eucaristia — Para membros em formação específica',
-  'continua': 'O alimento diário — Para missionários e consagrados',
+  vocacional: 'O discernimento da compaixão — Para quem iniciou a Experiência Carismática',
+  etapas: 'Encarnação, Crucificação, Eucaristia — Para membros em formação específica',
+  continua: 'O alimento diário — Para missionários e consagrados',
 };
 
 export class Track {
@@ -55,7 +55,7 @@ export class Track {
     // Achata em ordem global (track → módulo → aula)
     const flat: { moduleIdx: number; lessonId: string; completed: boolean }[] = [];
     modules.forEach((m, mi) => {
-      m.lessons.forEach(l => {
+      m.lessons.forEach((l) => {
         flat.push({
           moduleIdx: mi,
           lessonId: l.lesson.id,
@@ -66,7 +66,7 @@ export class Track {
 
     if (flat.length === 0) return modules;
 
-    let currentIdx = flat.findIndex(x => !x.completed);
+    let currentIdx = flat.findIndex((x) => !x.completed);
     if (currentIdx === -1) currentIdx = flat.length - 1; // todas concluídas → última
 
     const allowed = new Set<string>();
@@ -76,10 +76,10 @@ export class Track {
     }
 
     return modules
-      .map(m => ({
+      .map((m) => ({
         ...m,
-        lessons: m.lessons.filter(l => allowed.has(l.lesson.id)),
+        lessons: m.lessons.filter((l) => allowed.has(l.lesson.id)),
       }))
-      .filter(m => m.lessons.length > 0);
+      .filter((m) => m.lessons.length > 0);
   }
 }

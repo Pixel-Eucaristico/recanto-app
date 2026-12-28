@@ -4,7 +4,8 @@ export class CommunityCategoryEntity {
   static validate(c: CommunityCategory): string[] {
     const errors: string[] = [];
     if (!c.name || c.name.trim().length === 0) errors.push('Nome vazio.');
-    if (!c.slug || !/^[a-z0-9-]+$/.test(c.slug)) errors.push('Slug precisa ter só letras minúsculas, números e hífen.');
+    if (!c.slug || !/^[a-z0-9-]+$/.test(c.slug))
+      errors.push('Slug precisa ter só letras minúsculas, números e hífen.');
     return errors;
   }
 
@@ -29,13 +30,18 @@ export class CommunityCategoryEntity {
   ): CommunityCategory | null {
     if (visibility.scope === 'lesson') {
       const match = categories.find(
-        c => c.course_track_id === visibility.track_id && c.course_lesson_id === visibility.lesson_id,
+        (c) =>
+          c.course_track_id === visibility.track_id && c.course_lesson_id === visibility.lesson_id,
       );
       if (match) return match;
     }
-    if (visibility.scope === 'track' || visibility.scope === 'lesson' || visibility.scope === 'module') {
+    if (
+      visibility.scope === 'track' ||
+      visibility.scope === 'lesson' ||
+      visibility.scope === 'module'
+    ) {
       const trackId = visibility.scope === 'track' ? visibility.track_id : visibility.track_id;
-      const match = categories.find(c => c.course_track_id === trackId && !c.course_lesson_id);
+      const match = categories.find((c) => c.course_track_id === trackId && !c.course_lesson_id);
       if (match) return match;
     }
     return null;

@@ -9,7 +9,14 @@ interface CategoryCardProps {
   onClick: () => void;
 }
 
-export function CategoryCard({ name, description, count, icon, automatic, onClick }: CategoryCardProps) {
+export function CategoryCard({
+  name,
+  description,
+  count,
+  icon,
+  automatic,
+  onClick,
+}: CategoryCardProps) {
   return (
     <button
       type="button"

@@ -1,10 +1,10 @@
-"use client";
+'use client';
 
-import { motion } from "framer-motion";
-import Lottie from "lottie-react";
-import Image from "next/image";
-import givingAnim from "@/assets/animations/saving-the-money.json";
-import donationAnim from "@/assets/animations/donate.json";
+import { motion } from 'framer-motion';
+import Lottie from 'lottie-react';
+import Image from 'next/image';
+import givingAnim from '@/assets/animations/saving-the-money.json';
+import donationAnim from '@/assets/animations/donate.json';
 
 export default function DonationsPage() {
   return (
@@ -33,8 +33,7 @@ export default function DonationsPage() {
             transition={{ delay: 0.3 }}
             className="mt-4 text-lg md:text-xl text-secondary max-w-xl drop-shadow"
           >
-            Cada gesto é uma semente que floresce em vidas transformadas. Seja
-            providência!
+            Cada gesto é uma semente que floresce em vidas transformadas. Seja providência!
           </motion.p>
         </div>
       </section>
@@ -45,9 +44,9 @@ export default function DonationsPage() {
           Por que o seu SIM faz a diferença?
         </motion.h2>
         <motion.p className="mt-4 text-lg text-justify">
-          Aqui no Recanto do Amor Misericordioso vivemos o chamado de Jesus
-          (Mateus 18:33), oferecendo educação, cura e sentido para crianças e
-          famílias. Sua doação é um ato de compaixão e esperança.
+          Aqui no Recanto do Amor Misericordioso vivemos o chamado de Jesus (Mateus 18:33),
+          oferecendo educação, cura e sentido para crianças e famílias. Sua doação é um ato de
+          compaixão e esperança.
         </motion.p>
       </section>
 
@@ -59,13 +58,13 @@ export default function DonationsPage() {
         <motion.div className="grid md:grid-cols-2 gap-8">
           {[
             {
-              label: "Doação Mensal",
-              desc: "Torne‑se benfeitor e sustente nossos projetos com generosidade constante.",
+              label: 'Doação Mensal',
+              desc: 'Torne‑se benfeitor e sustente nossos projetos com generosidade constante.',
               anim: donationAnim,
             },
             {
-              label: "Doação Única",
-              desc: "Contribua com o valor que desejar. Cada ajuda é bem-vinda e faz diferença.",
+              label: 'Doação Única',
+              desc: 'Contribua com o valor que desejar. Cada ajuda é bem-vinda e faz diferença.',
               anim: givingAnim,
             },
           ].map((opt) => (
@@ -88,20 +87,17 @@ export default function DonationsPage() {
           Sua Confiança é Nosso Tesouro
         </motion.h3>
         <p>
-          A Associação Padre Pio Angelotti, entidade responsável pelo Recanto,
-          administra cada recurso com integridade e transparência, em prol da
-          compaixão e educação contínua.
+          A Associação Padre Pio Angelotti, entidade responsável pelo Recanto, administra cada
+          recurso com integridade e transparência, em prol da compaixão e educação contínua.
         </p>
       </section>
 
       {/* Oração */}
       <section className="card py-16 px-6 bg-base-100 max-w-4xl text-center">
-        <motion.h3 className="text-2xl font-semibold text-secondary mb-4">
-          Orar é Amar
-        </motion.h3>
+        <motion.h3 className="text-2xl font-semibold text-secondary mb-4">Orar é Amar</motion.h3>
         <p className="mb-6">
-          A sua intercessão nos fortalece. Ore conosco pelos nossos
-          missionários, recantianos e famílias.
+          A sua intercessão nos fortalece. Ore conosco pelos nossos missionários, recantianos e
+          famílias.
         </p>
         <button className="btn btn-outline">Enviar Intenção de Oração</button>
       </section>

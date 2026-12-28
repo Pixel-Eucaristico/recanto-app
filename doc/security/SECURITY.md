@@ -14,12 +14,15 @@ Este projeto implementa **segurança em camadas** (Defense in Depth):
 ## 🛡️ Camadas de Segurança
 
 ### 1. Firebase Authentication (Camada 1)
+
 **O que faz:**
+
 - Gera tokens JWT invioláveis
 - Valida identidade do usuário
 - Tokens expiram automaticamente
 
 **Proteção:**
+
 ```typescript
 // Usuário não autenticado não consegue nem fazer requisições
 const user = await authService.login(email, password);
@@ -27,7 +30,9 @@ const user = await authService.login(email, password);
 ```
 
 ### 2. Firebase Rules (Camada 2 - PRINCIPAL)
+
 **O que faz:**
+
 - Valida TODAS as operações no banco de dados
 - Verifica role diretamente no banco (não no frontend)
 - Executado no servidor (impossível burlar)
@@ -55,24 +60,29 @@ const user = await authService.login(email, password);
 ```
 
 **Proteção:**
+
 - ✅ Admin pode criar materiais
 - ❌ Recantiano não pode criar materiais (mesmo alterando role no frontend)
 - ✅ Missionário pode criar acompanhamentos
 - ❌ Benfeitor não pode criar acompanhamentos
 
 ### 3. Frontend Protection (Camada 3 - UX)
+
 **O que faz:**
+
 - Esconde UI baseado no role
 - Melhora experiência do usuário
 - Previne tentativas acidentais
 
 **NÃO É SEGURANÇA REAL:**
+
 ```typescript
 // Pode ser burlado no DevTools
 const userHasPermission = allowedRoles.includes(user.role);
 ```
 
 **Mas Firebase Rules bloqueiam:**
+
 ```typescript
 // Mesmo alterando role no frontend, Firebase recusa:
 await materialService.create({ title: 'Hack' });
@@ -80,7 +90,9 @@ await materialService.create({ title: 'Hack' });
 ```
 
 ### 4. Type Safety (Camada 4)
+
 **O que faz:**
+
 - TypeScript previne erros de tipo
 - Interfaces garantem estrutura correta
 - Zod valida dados em runtime
@@ -90,6 +102,7 @@ await materialService.create({ title: 'Hack' });
 ## 🎯 Fluxo de Segurança Completo
 
 ### Tentativa de Acesso Normal (Admin):
+
 ```
 1. Login com Google
    ↓
@@ -107,6 +120,7 @@ await materialService.create({ title: 'Hack' });
 ```
 
 ### Tentativa de Ataque (Usuário Malicioso):
+
 ```
 1. Login como 'recantiano'
    ↓
@@ -132,12 +146,14 @@ await materialService.create({ title: 'Hack' });
 ## 🔒 Garantias de Segurança
 
 ### ✅ Impossível de Burlar:
+
 1. **Criar dados sem permissão** - Firebase Rules bloqueiam
 2. **Ler dados sem autenticação** - Firebase requer auth token
 3. **Modificar role próprio** - Apenas admin pode alterar roles
 4. **Falsificar token JWT** - Criptografia Firebase
 
 ### ⚠️ Pontos de Atenção:
+
 1. **Variáveis de ambiente** - Nunca commitar `.env.local`
 2. **Firebase Admin credentials** - Nunca expor private key
 3. **Validação de entrada** - Sempre usar Zod nos formulários
@@ -148,6 +164,7 @@ await materialService.create({ title: 'Hack' });
 ## 📝 Checklist de Segurança
 
 ### Implementado ✅
+
 - [x] Firebase Authentication (JWT)
 - [x] Firebase Rules aplicadas e testadas
 - [x] Role-based access control (RBAC)
@@ -158,6 +175,7 @@ await materialService.create({ title: 'Hack' });
 - [x] Middleware básico
 
 ### Recomendado para Produção 🔜
+
 - [ ] Rate limiting (Firebase App Check)
 - [ ] Logging de tentativas de acesso
 - [ ] 2FA para admins
@@ -171,6 +189,7 @@ await materialService.create({ title: 'Hack' });
 ## 🧪 Como Testar a Segurança
 
 ### 1. Teste de Manipulação de Role:
+
 ```javascript
 // 1. Login como recantiano
 // 2. Abra DevTools Console
@@ -185,6 +204,7 @@ location.reload();
 ```
 
 ### 2. Teste de Acesso Sem Autenticação:
+
 ```javascript
 // 1. Logout
 // 2. Tente acessar /app/dashboard diretamente
@@ -192,6 +212,7 @@ location.reload();
 ```
 
 ### 3. Teste de Firebase Rules:
+
 ```javascript
 // 1. Login como benfeitor
 // 2. Tente criar acompanhamento (apenas missionário/admin)
@@ -203,6 +224,7 @@ location.reload();
 ## 🚨 Cenários de Emergência
 
 ### Se descobrir vulnerabilidade:
+
 1. **Imediato:** Desabilitar Firebase Rules problemáticas
 2. **Comunicar:** Notificar equipe técnica
 3. **Patch:** Corrigir e testar
@@ -210,6 +232,7 @@ location.reload();
 5. **Auditoria:** Verificar se foi explorada
 
 ### Contatos de Segurança:
+
 - Admin: williancustodioquintino@gmail.com
 - Firebase Console: https://console.firebase.google.com
 

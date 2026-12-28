@@ -26,13 +26,7 @@ export interface FormationTrackType {
 export type ProgressStatus = 'locked' | 'unlocked' | 'in_progress' | 'completed';
 
 export type UnlockBlocker =
-  | 'video'
-  | 'time_lock'
-  | 'reflection'
-  | 'quiz'
-  | 'forum'
-  | 'habits'
-  | 'previous_lesson';
+  'video' | 'time_lock' | 'reflection' | 'quiz' | 'forum' | 'habits' | 'previous_lesson';
 
 // ─── Entidades de dados ────────────────────────────────────────────────────
 
@@ -107,7 +101,9 @@ export interface FormationLesson {
   requires_crossword?: boolean;
   requires_mind_map?: boolean;
   /** Ordem de exibição das atividades pra o aluno. */
-  activity_order?: Array<'quiz' | 'flashcards' | 'case_study' | 'word_search' | 'crossword' | 'mind_map'>;
+  activity_order?: Array<
+    'quiz' | 'flashcards' | 'case_study' | 'word_search' | 'crossword' | 'mind_map'
+  >;
   apostila_content?: string;
   material_ids: string[];
   quiz_id?: string;

@@ -12,11 +12,13 @@
 ### Definir Role de Usuário
 
 **Firebase Console (Recomendado):**
+
 1. console.firebase.google.com
 2. Firestore → users → [user-id]
 3. Editar campo `role`
 
 **Cloud Function (Produção):**
+
 ```typescript
 export const setUserRole = functions.https.onCall(async (data, context) => {
   // Verificar se caller é admin

@@ -1,7 +1,9 @@
 jest.mock('@/infrastructure/formation/TrackRepository', () => ({ trackRepository: {} }));
 jest.mock('@/infrastructure/formation/ProgressRepository', () => ({ progressRepository: {} }));
 jest.mock('@/infrastructure/formation/LessonRepository', () => ({ lessonRepository: {} }));
-jest.mock('@/infrastructure/enrollment/TrackEnrollmentRepository', () => ({ trackEnrollmentRepository: {} }));
+jest.mock('@/infrastructure/enrollment/TrackEnrollmentRepository', () => ({
+  trackEnrollmentRepository: {},
+}));
 jest.mock('@/application/formation/FormationService', () => ({ formationService: {} }));
 jest.mock('@/services/firebase', () => ({ userService: {} }));
 

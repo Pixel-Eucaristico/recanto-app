@@ -1,4 +1,7 @@
-import { progressRepository, IProgressRepository } from '@/infrastructure/formation/ProgressRepository';
+import {
+  progressRepository,
+  IProgressRepository,
+} from '@/infrastructure/formation/ProgressRepository';
 import { VideoSession } from '@/domain/video-player/types';
 import { VideoSessionEntity } from '@/domain/video-player/entities/VideoSession';
 import { LessonProgress } from '@/domain/formation/types';

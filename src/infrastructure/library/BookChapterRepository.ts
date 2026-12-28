@@ -1,5 +1,13 @@
 import {
-  doc, getDoc, setDoc, deleteDoc, addDoc, collection, query, where, getDocs,
+  doc,
+  getDoc,
+  setDoc,
+  deleteDoc,
+  addDoc,
+  collection,
+  query,
+  where,
+  getDocs,
 } from 'firebase/firestore';
 import { db } from '@/shared/firebase/firebaseClient';
 import { BookChapter } from '@/domain/library/types';
@@ -19,7 +27,7 @@ function deepStripUndefined(value: unknown): unknown {
   if (value === undefined) return undefined;
   if (value === null) return null;
   if (Array.isArray(value)) {
-    return value.map(v => deepStripUndefined(v)).filter(v => v !== undefined);
+    return value.map((v) => deepStripUndefined(v)).filter((v) => v !== undefined);
   }
   if (typeof value === 'object') {
     const out: Record<string, unknown> = {};
@@ -70,10 +78,8 @@ export class BookChapterRepository {
   }
 
   async findByBook(bookId: string): Promise<BookChapter[]> {
-    const snap = await getDocs(
-      query(collection(db, COLLECTION), where('book_id', '==', bookId)),
-    );
-    const list = snap.docs.map(d => ({ id: d.id, ...(d.data() as Omit<BookChapter, 'id'>) }));
+    const snap = await getDocs(query(collection(db, COLLECTION), where('book_id', '==', bookId)));
+    const list = snap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<BookChapter, 'id'>) }));
     return [...list].sort((a, b) => a.order - b.order);
   }
 
@@ -93,9 +99,13 @@ export class BookChapterRepository {
     }
     // Fallback: query por book_id + order (caso ID dessincronizou após migration)
     const snap = await getDocs(
-      query(collection(db, COLLECTION), where('book_id', '==', bookId), where('order', '==', order)),
+      query(
+        collection(db, COLLECTION),
+        where('book_id', '==', bookId),
+        where('order', '==', order),
+      ),
     );
-    await Promise.all(snap.docs.map(d => deleteDoc(d.ref)));
+    await Promise.all(snap.docs.map((d) => deleteDoc(d.ref)));
   }
 
   /** Apaga capítulo pelo ID do documento (mais confiável quando ID conhecido). */
@@ -104,10 +114,8 @@ export class BookChapterRepository {
   }
 
   async deleteAllByBook(bookId: string): Promise<void> {
-    const snap = await getDocs(
-      query(collection(db, COLLECTION), where('book_id', '==', bookId)),
-    );
-    await Promise.all(snap.docs.map(d => deleteDoc(d.ref)));
+    const snap = await getDocs(query(collection(db, COLLECTION), where('book_id', '==', bookId)));
+    await Promise.all(snap.docs.map((d) => deleteDoc(d.ref)));
   }
 }
 

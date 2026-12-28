@@ -4,8 +4,13 @@ import { useState } from 'react';
 import Link from 'next/link';
 import ReactMarkdown from 'react-markdown';
 import {
-  CornerDownRight, ExternalLink, History, MessageCircle,
-  Network, PenLine, Send,
+  CornerDownRight,
+  ExternalLink,
+  History,
+  MessageCircle,
+  Network,
+  PenLine,
+  Send,
 } from 'lucide-react';
 import type { StudentWriting, WritingKind } from '@/domain/formation/writings';
 import { WRITING_KIND_LABELS } from '@/domain/formation/writings';
@@ -25,9 +30,10 @@ export function WritingCard({ writing, hideStudent, onOpenHistory, onReview }: W
   const [expanded, setExpanded] = useState(false);
 
   const isLong = writing.content.length > COLLAPSE_THRESHOLD;
-  const shown = isLong && !expanded
-    ? `${writing.content.slice(0, COLLAPSE_THRESHOLD).trimEnd()}…`
-    : writing.content;
+  const shown =
+    isLong && !expanded
+      ? `${writing.content.slice(0, COLLAPSE_THRESHOLD).trimEnd()}…`
+      : writing.content;
 
   const canReview = writing.kind === 'reflection' && writing.status === 'submitted';
 
@@ -51,9 +57,7 @@ export function WritingCard({ writing, hideStudent, onOpenHistory, onReview }: W
           <StatusBadge writing={writing} />
         </div>
 
-        {writing.title && (
-          <p className="text-sm font-medium text-base-content">{writing.title}</p>
-        )}
+        {writing.title && <p className="text-sm font-medium text-base-content">{writing.title}</p>}
 
         {/* `break-words` + rolagem própria: markdown livre do aluno pode ter tabela,
             bloco de código ou URL longa, que estouravam a página no mobile. */}
@@ -65,7 +69,7 @@ export function WritingCard({ writing, hideStudent, onOpenHistory, onReview }: W
           <button
             type="button"
             className="btn btn-ghost btn-xs self-start"
-            onClick={() => setExpanded(v => !v)}
+            onClick={() => setExpanded((v) => !v)}
           >
             {expanded ? 'Mostrar menos' : 'Ler tudo'}
           </button>
@@ -73,14 +77,17 @@ export function WritingCard({ writing, hideStudent, onOpenHistory, onReview }: W
 
         {writing.review_notes && (
           <div className="bg-base-200 rounded-lg p-3">
-            <div className="text-xs font-semibold text-base-content/60 mb-1">Comentário do formador</div>
+            <div className="text-xs font-semibold text-base-content/60 mb-1">
+              Comentário do formador
+            </div>
             <p className="text-sm text-base-content/80">{writing.review_notes}</p>
           </div>
         )}
 
         <div className="flex items-center gap-1 flex-wrap pt-1">
           <span className="text-[10px] text-base-content/40 mr-auto">
-            {WRITING_KIND_LABELS[writing.kind]} · {formatDate(writing.updated_at ?? writing.created_at)}
+            {WRITING_KIND_LABELS[writing.kind]} ·{' '}
+            {formatDate(writing.updated_at ?? writing.created_at)}
           </span>
 
           {writing.version_count > 0 && (
@@ -144,5 +151,9 @@ function formatDate(iso: string): string {
   if (days === 0) return 'hoje';
   if (days === 1) return 'ontem';
   if (days < 7) return `${days} dias atrás`;
-  return new Date(iso).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' });
+  return new Date(iso).toLocaleDateString('pt-BR', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+  });
 }

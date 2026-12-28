@@ -8,7 +8,7 @@ export class MatchingEntity {
       if (!p.left?.trim()) errors.push(`Par ${i + 1}: coluna esquerda vazia.`);
       if (!p.right?.trim()) errors.push(`Par ${i + 1}: coluna direita vazia.`);
     });
-    const ids = (q.pairs ?? []).map(p => p.id);
+    const ids = (q.pairs ?? []).map((p) => p.id);
     if (new Set(ids).size !== ids.length) errors.push('Pares com IDs duplicados.');
     return errors;
   }

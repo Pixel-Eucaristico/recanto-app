@@ -58,13 +58,21 @@ export function LazyChapter({
   }, [mounted, preloadMargin]);
 
   if (mounted) {
-    return <div ref={ref} data-chapter-lazy={chapterId}>{children}</div>;
+    return (
+      <div ref={ref} data-chapter-lazy={chapterId}>
+        {children}
+      </div>
+    );
   }
   return (
     <div
       ref={ref}
       data-chapter-lazy={chapterId}
-      style={{ minHeight: estimatedHeight, contentVisibility: 'auto', containIntrinsicSize: `auto ${estimatedHeight}px` }}
+      style={{
+        minHeight: estimatedHeight,
+        contentVisibility: 'auto',
+        containIntrinsicSize: `auto ${estimatedHeight}px`,
+      }}
       aria-hidden="true"
     />
   );

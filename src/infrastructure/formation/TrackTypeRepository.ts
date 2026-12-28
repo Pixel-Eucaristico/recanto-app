@@ -5,7 +5,10 @@ export interface ITrackTypeRepository {
   findAll(): Promise<FormationTrackType[]>;
   findById(id: string): Promise<FormationTrackType | null>;
   create(data: Omit<FormationTrackType, 'id'>): Promise<FormationTrackType>;
-  update(id: string, data: Partial<Omit<FormationTrackType, 'id'>>): Promise<FormationTrackType | null>;
+  update(
+    id: string,
+    data: Partial<Omit<FormationTrackType, 'id'>>,
+  ): Promise<FormationTrackType | null>;
   remove(id: string): Promise<void>;
 }
 
@@ -30,7 +33,10 @@ export class FirebaseTrackTypeRepository
     return super.create({ ...data, created_at: new Date().toISOString() });
   }
 
-  async update(id: string, data: Partial<Omit<FormationTrackType, 'id'>>): Promise<FormationTrackType | null> {
+  async update(
+    id: string,
+    data: Partial<Omit<FormationTrackType, 'id'>>,
+  ): Promise<FormationTrackType | null> {
     return super.update(id, data);
   }
 

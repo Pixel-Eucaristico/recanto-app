@@ -37,70 +37,81 @@ export function useReflection(ctx: LessonContext | null) {
         if (!cancelled) setLoading(false);
       }
     })();
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, [userId, lessonId]);
 
-  const saveDraft = useCallback(async (content: string) => {
-    if (!ctx || !user) return;
-    setSaving(true);
-    setError(null);
-    try {
-      const saved = await reflectionService.saveDraft({
-        userId: user.id,
-        ...ctx,
-        content,
-      });
-      setReflection(saved);
-      return saved;
-    } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
-      throw err;
-    } finally {
-      setSaving(false);
-    }
-  }, [ctx, user]);
-
-  const submit = useCallback(async (content?: string) => {
-    if (!ctx || !user) return;
-    setSaving(true);
-    setError(null);
-    try {
-      let target = reflection;
-      if (content !== undefined) {
-        target = await reflectionService.saveDraft({
+  const saveDraft = useCallback(
+    async (content: string) => {
+      if (!ctx || !user) return;
+      setSaving(true);
+      setError(null);
+      try {
+        const saved = await reflectionService.saveDraft({
           userId: user.id,
           ...ctx,
           content,
         });
-        setReflection(target);
+        setReflection(saved);
+        return saved;
+      } catch (err) {
+        setError(err instanceof Error ? err.message : String(err));
+        throw err;
+      } finally {
+        setSaving(false);
       }
-      if (!target) return;
-      const submitted = await reflectionService.submit(target.id);
-      setReflection(submitted);
-      return submitted;
-    } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
-      throw err;
-    } finally {
-      setSaving(false);
-    }
-  }, [reflection, ctx, user]);
+    },
+    [ctx, user],
+  );
 
-  const addNote = useCallback(async (content: string) => {
-    if (!reflection || !user) return;
-    setSaving(true);
-    setError(null);
-    try {
-      const updated = await reflectionService.addPostReviewNote(reflection.id, user.id, content);
-      setReflection(updated);
-      return updated;
-    } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
-      throw err;
-    } finally {
-      setSaving(false);
-    }
-  }, [reflection, user]);
+  const submit = useCallback(
+    async (content?: string) => {
+      if (!ctx || !user) return;
+      setSaving(true);
+      setError(null);
+      try {
+        let target = reflection;
+        if (content !== undefined) {
+          target = await reflectionService.saveDraft({
+            userId: user.id,
+            ...ctx,
+            content,
+          });
+          setReflection(target);
+        }
+        if (!target) return;
+        const submitted = await reflectionService.submit(target.id);
+        setReflection(submitted);
+        return submitted;
+      } catch (err) {
+        setError(err instanceof Error ? err.message : String(err));
+        throw err;
+      } finally {
+        setSaving(false);
+      }
+    },
+    [reflection, ctx, user],
+  );
+
+  const addNote = useCallback(
+    async (content: string) => {
+      if (!reflection || !user) return;
+      setSaving(true);
+      setError(null);
+      try {
+        const updated = await reflectionService.addPostReviewNote(reflection.id, user.id, content);
+        setReflection(updated);
+        return updated;
+      } catch (err) {
+        setError(err instanceof Error ? err.message : String(err));
+        throw err;
+      } finally {
+        setSaving(false);
+      }
+    },
+    [reflection, user],
+  );
 
   return { reflection, loading, error, saving, saveDraft, submit, addNote };
 }

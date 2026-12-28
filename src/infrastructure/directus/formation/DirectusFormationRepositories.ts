@@ -78,13 +78,13 @@ export class DirectusTrackRepository
     const published = await this.findPublished();
     if (role === 'admin') return published;
     return published.filter(
-      track => track.required_roles.length === 0 || track.required_roles.includes(role),
+      (track) => track.required_roles.length === 0 || track.required_roles.includes(role),
     );
   }
 
   async findByFormator(userId: string): Promise<FormationTrack[]> {
     const tracks = await this.findAll();
-    return tracks.filter(track => track.formator_ids?.includes(userId));
+    return tracks.filter((track) => track.formator_ids?.includes(userId));
   }
 
   remove(id: string): Promise<void> {
@@ -114,7 +114,7 @@ export class DirectusModuleRepository
 
   async findByIds(ids: string[]): Promise<FormationModule[]> {
     if (ids.length === 0) return [];
-    const modules = await Promise.all(ids.map(id => this.get(id)));
+    const modules = await Promise.all(ids.map((id) => this.get(id)));
     return modules.filter((module): module is FormationModule => Boolean(module));
   }
 
@@ -145,7 +145,7 @@ export class DirectusLessonRepository
 
   async findByIds(ids: string[]): Promise<FormationLesson[]> {
     if (ids.length === 0) return [];
-    const lessons = await Promise.all(ids.map(id => this.get(id)));
+    const lessons = await Promise.all(ids.map((id) => this.get(id)));
     return lessons.filter((lesson): lesson is FormationLesson => Boolean(lesson));
   }
 
@@ -180,7 +180,7 @@ export class DirectusProgressRepository
 
   async findByTracks(trackIds: string[]): Promise<LessonProgress[]> {
     if (trackIds.length === 0) return [];
-    const all = await Promise.all(trackIds.map(trackId => this.findByTrack(trackId)));
+    const all = await Promise.all(trackIds.map((trackId) => this.findByTrack(trackId)));
     return all.flat();
   }
 

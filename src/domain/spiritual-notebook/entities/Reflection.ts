@@ -1,4 +1,8 @@
-import { Reflection, ReflectionStatus, ReflectionValidation } from '@/domain/spiritual-notebook/types';
+import {
+  Reflection,
+  ReflectionStatus,
+  ReflectionValidation,
+} from '@/domain/spiritual-notebook/types';
 
 export const REFLECTION_MIN_LENGTH = 100;
 export const REFLECTION_MAX_LENGTH = 5000;
@@ -29,9 +33,12 @@ export class ReflectionEntity {
 
   static statusLabel(status: ReflectionStatus): string {
     switch (status) {
-      case 'draft': return 'Rascunho';
-      case 'submitted': return 'Enviada';
-      case 'reviewed': return 'Revisada';
+      case 'draft':
+        return 'Rascunho';
+      case 'submitted':
+        return 'Enviada';
+      case 'reviewed':
+        return 'Revisada';
     }
   }
 
@@ -41,7 +48,7 @@ export class ReflectionEntity {
   }
 
   static newDraft(
-    params: Omit<Reflection, 'id' | 'status' | 'created_at'>
+    params: Omit<Reflection, 'id' | 'status' | 'created_at'>,
   ): Omit<Reflection, 'id'> {
     return {
       ...params,

@@ -37,7 +37,8 @@ const REFLECTIONS_TEMPLATE = [
     module_title: 'O Despertar do Sentido',
     track_id: 'track-pre-vocacional',
     track_title: 'Pré-vocacional',
-    content: 'Ao assistir esta aula compreendi que vocação não é profissão — é resposta a um chamado do Senhor. Percebi que muitas vezes procurei meu caminho sem antes perguntar a Deus qual o plano Dele para mim. Hoje, em silêncio, me dispus a escutar. Senti paz ao reconhecer que o chamado não é sobre mim, mas sobre aquilo que Deus quer realizar por meu meio.',
+    content:
+      'Ao assistir esta aula compreendi que vocação não é profissão — é resposta a um chamado do Senhor. Percebi que muitas vezes procurei meu caminho sem antes perguntar a Deus qual o plano Dele para mim. Hoje, em silêncio, me dispus a escutar. Senti paz ao reconhecer que o chamado não é sobre mim, mas sobre aquilo que Deus quer realizar por meu meio.',
     status: 'reviewed',
     daysAgo: 12,
     review_notes: 'Belíssima reflexão. Continue nesta disposição de escuta — ela é o fundamento.',
@@ -48,7 +49,8 @@ const REFLECTIONS_TEMPLATE = [
     module_title: 'O Despertar do Sentido',
     track_id: 'track-pre-vocacional',
     track_title: 'Pré-vocacional',
-    content: 'O silêncio me desconforta. Tentei ficar 10 minutos sem telefone e já me senti ansioso. Mas quando consegui permanecer, escutei algo que normalmente não ouço: o que há dentro de mim. Me dei conta de quantas preocupações carrego sem perceber. Preciso exercitar mais esse silêncio — não como vazio, mas como espaço para Deus falar.',
+    content:
+      'O silêncio me desconforta. Tentei ficar 10 minutos sem telefone e já me senti ansioso. Mas quando consegui permanecer, escutei algo que normalmente não ouço: o que há dentro de mim. Me dei conta de quantas preocupações carrego sem perceber. Preciso exercitar mais esse silêncio — não como vazio, mas como espaço para Deus falar.',
     status: 'submitted',
     daysAgo: 4,
   },
@@ -58,7 +60,8 @@ const REFLECTIONS_TEMPLATE = [
     module_title: 'Vida de Oração',
     track_id: 'track-vocacional',
     track_title: 'Vocacional',
-    content: 'Rascunho inicial. Tentando estruturar minha regra de vida com base no que vi na aula: oração da manhã (5min), exame de consciência à noite (5min), rosário nos domingos. Ainda preciso refinar — sinto que deveria incluir algo comunitário.',
+    content:
+      'Rascunho inicial. Tentando estruturar minha regra de vida com base no que vi na aula: oração da manhã (5min), exame de consciência à noite (5min), rosário nos domingos. Ainda preciso refinar — sinto que deveria incluir algo comunitário.',
     status: 'draft',
     daysAgo: 1,
   },
@@ -66,7 +69,7 @@ const REFLECTIONS_TEMPLATE = [
 
 async function findUsersWithRole(roles) {
   const snap = await db.collection('users').where('role', 'in', roles).get();
-  return snap.docs.map(d => ({ id: d.id, ...d.data() }));
+  return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
 }
 
 async function seedForUser(user) {
@@ -108,10 +111,14 @@ async function seed() {
   for (const u of users) {
     await seedForUser(u);
   }
-  console.log(`\n[seed-notebook] done. ${users.length * REFLECTIONS_TEMPLATE.length} reflections written.`);
+  console.log(
+    `\n[seed-notebook] done. ${users.length * REFLECTIONS_TEMPLATE.length} reflections written.`,
+  );
 }
 
-seed().then(() => process.exit(0)).catch(err => {
-  console.error('[seed-notebook] failed:', err);
-  process.exit(1);
-});
+seed()
+  .then(() => process.exit(0))
+  .catch((err) => {
+    console.error('[seed-notebook] failed:', err);
+    process.exit(1);
+  });

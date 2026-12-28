@@ -3,28 +3,69 @@
 import { useEffect, useState } from 'react';
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import {
-  Bold, Italic, Strikethrough, Heading1, Heading2, Heading3, Heading4, Heading5, Heading6,
-  List, ListOrdered, Quote, Code, Undo, Redo, ImagePlus, Asterisk, BookMarked,
-  AlignLeft, AlignCenter, AlignRight, Table,
-  Rows3, Columns3, Trash2, Heading,
-  ArrowUpFromLine, ArrowDownFromLine, ArrowLeftFromLine, ArrowRightFromLine,
+  Bold,
+  Italic,
+  Strikethrough,
+  Heading1,
+  Heading2,
+  Heading3,
+  Heading4,
+  Heading5,
+  Heading6,
+  List,
+  ListOrdered,
+  Quote,
+  Code,
+  Undo,
+  Redo,
+  ImagePlus,
+  Asterisk,
+  BookMarked,
+  AlignLeft,
+  AlignCenter,
+  AlignRight,
+  Table,
+  Rows3,
+  Columns3,
+  Trash2,
+  Heading,
+  ArrowUpFromLine,
+  ArrowDownFromLine,
+  ArrowLeftFromLine,
+  ArrowRightFromLine,
 } from 'lucide-react';
 import {
-  $getSelection, $isRangeSelection, $insertNodes, $createParagraphNode, $getRoot,
-  FORMAT_TEXT_COMMAND, FORMAT_ELEMENT_COMMAND, UNDO_COMMAND, REDO_COMMAND,
+  $getSelection,
+  $isRangeSelection,
+  $insertNodes,
+  $createParagraphNode,
+  $getRoot,
+  FORMAT_TEXT_COMMAND,
+  FORMAT_ELEMENT_COMMAND,
+  UNDO_COMMAND,
+  REDO_COMMAND,
   type LexicalNode,
   type ElementFormatType,
   $isElementNode,
 } from 'lexical';
 import { $setBlocksType } from '@lexical/selection';
-import { $createHeadingNode, $isHeadingNode, $isQuoteNode, $createQuoteNode } from '@lexical/rich-text';
+import {
+  $createHeadingNode,
+  $isHeadingNode,
+  $isQuoteNode,
+  $createQuoteNode,
+} from '@lexical/rich-text';
 import { $isListNode } from '@lexical/list';
 import { INSERT_ORDERED_LIST_COMMAND, INSERT_UNORDERED_LIST_COMMAND } from '@lexical/list';
 import {
   INSERT_TABLE_COMMAND,
-  $isTableCellNode, $isTableNode, $getTableNodeFromLexicalNodeOrThrow,
-  $insertTableRow__EXPERIMENTAL, $insertTableColumn__EXPERIMENTAL,
-  $deleteTableRow__EXPERIMENTAL, $deleteTableColumn__EXPERIMENTAL,
+  $isTableCellNode,
+  $isTableNode,
+  $getTableNodeFromLexicalNodeOrThrow,
+  $insertTableRow__EXPERIMENTAL,
+  $insertTableColumn__EXPERIMENTAL,
+  $deleteTableRow__EXPERIMENTAL,
+  $deleteTableColumn__EXPERIMENTAL,
   TableCellHeaderStates,
 } from '@lexical/table';
 import { $findMatchingParent } from '@lexical/utils';
@@ -111,10 +152,22 @@ export function Toolbar({ onRequestFootnote, onRequestCitation }: ToolbarProps =
       editorState.read(() => {
         const sel = $getSelection();
         const next = {
-          bold: false, italic: false, strikethrough: false, code: false,
-          h1: false, h2: false, h3: false, h4: false, h5: false, h6: false,
-          quote: false, ul: false, ol: false,
-          alignLeft: false, alignCenter: false, alignRight: false,
+          bold: false,
+          italic: false,
+          strikethrough: false,
+          code: false,
+          h1: false,
+          h2: false,
+          h3: false,
+          h4: false,
+          h5: false,
+          h6: false,
+          quote: false,
+          ul: false,
+          ol: false,
+          alignLeft: false,
+          alignCenter: false,
+          alignRight: false,
         };
 
         // Scan documento pra detectar máximo heading level usado
@@ -151,9 +204,8 @@ export function Toolbar({ onRequestFootnote, onRequestCitation }: ToolbarProps =
             setCellIsHeader(false);
           }
 
-          const elementNode = anchorNode.getKey() === 'root'
-            ? anchorNode
-            : anchorNode.getTopLevelElementOrThrow();
+          const elementNode =
+            anchorNode.getKey() === 'root' ? anchorNode : anchorNode.getTopLevelElementOrThrow();
 
           if ($isHeadingNode(elementNode)) {
             const tag = elementNode.getTag();
@@ -311,69 +363,179 @@ export function Toolbar({ onRequestFootnote, onRequestCitation }: ToolbarProps =
 
   return (
     <div className="border-b border-base-300 bg-base-200">
-    <div className="flex flex-wrap gap-1 p-1">
-      <ToolbarButton title="Negrito" active={active.bold} onClick={() => editor.dispatchCommand(FORMAT_TEXT_COMMAND, 'bold')}><Bold className="w-3.5 h-3.5" /></ToolbarButton>
-      <ToolbarButton title="Itálico" active={active.italic} onClick={() => editor.dispatchCommand(FORMAT_TEXT_COMMAND, 'italic')}><Italic className="w-3.5 h-3.5" /></ToolbarButton>
-      <ToolbarButton title="Riscado" active={active.strikethrough} onClick={() => editor.dispatchCommand(FORMAT_TEXT_COMMAND, 'strikethrough')}><Strikethrough className="w-3.5 h-3.5" /></ToolbarButton>
-      <span className="border-r border-base-300 mx-1" />
-      <ToolbarButton title="Título 1" active={active.h1} onClick={() => applyHeading('h1')}><Heading1 className="w-3.5 h-3.5" /></ToolbarButton>
-      <ToolbarButton title="Título 2" active={active.h2} onClick={() => applyHeading('h2')}><Heading2 className="w-3.5 h-3.5" /></ToolbarButton>
-      <ToolbarButton title="Título 3" active={active.h3} onClick={() => applyHeading('h3')}><Heading3 className="w-3.5 h-3.5" /></ToolbarButton>
-      {showH4 && <ToolbarButton title="Título 4" active={active.h4} onClick={() => applyHeading('h4')}><Heading4 className="w-3.5 h-3.5" /></ToolbarButton>}
-      {showH5 && <ToolbarButton title="Título 5" active={active.h5} onClick={() => applyHeading('h5')}><Heading5 className="w-3.5 h-3.5" /></ToolbarButton>}
-      {showH6 && <ToolbarButton title="Título 6" active={active.h6} onClick={() => applyHeading('h6')}><Heading6 className="w-3.5 h-3.5" /></ToolbarButton>}
-      <span className="border-r border-base-300 mx-1" />
-      <ToolbarButton title="Alinhar à esquerda" active={active.alignLeft} onClick={() => applyAlign('left')}><AlignLeft className="w-3.5 h-3.5" /></ToolbarButton>
-      <ToolbarButton title="Centralizar" active={active.alignCenter} onClick={() => applyAlign('center')}><AlignCenter className="w-3.5 h-3.5" /></ToolbarButton>
-      <ToolbarButton title="Alinhar à direita" active={active.alignRight} onClick={() => applyAlign('right')}><AlignRight className="w-3.5 h-3.5" /></ToolbarButton>
-      <span className="border-r border-base-300 mx-1" />
-      <ToolbarButton title="Lista" active={active.ul} onClick={() => editor.dispatchCommand(INSERT_UNORDERED_LIST_COMMAND, undefined)}><List className="w-3.5 h-3.5" /></ToolbarButton>
-      <ToolbarButton title="Lista numerada" active={active.ol} onClick={() => editor.dispatchCommand(INSERT_ORDERED_LIST_COMMAND, undefined)}><ListOrdered className="w-3.5 h-3.5" /></ToolbarButton>
-      <ToolbarButton title="Citação" active={active.quote} onClick={applyQuote}><Quote className="w-3.5 h-3.5" /></ToolbarButton>
-      <ToolbarButton title="Código" active={active.code} onClick={() => editor.dispatchCommand(FORMAT_TEXT_COMMAND, 'code')}><Code className="w-3.5 h-3.5" /></ToolbarButton>
-      <ToolbarButton title="Inserir tabela" onClick={insertTable}><Table className="w-3.5 h-3.5" /></ToolbarButton>
-      <ToolbarButton title="Inserir imagem" onClick={() => setImageOpen(true)}><ImagePlus className="w-3.5 h-3.5" /></ToolbarButton>
-      {onRequestFootnote && (
-        <ToolbarButton title="Inserir nota de rodapé" onClick={insertFootnoteAtCursor}>
-          <Asterisk className="w-3.5 h-3.5" />
+      <div className="flex flex-wrap gap-1 p-1">
+        <ToolbarButton
+          title="Negrito"
+          active={active.bold}
+          onClick={() => editor.dispatchCommand(FORMAT_TEXT_COMMAND, 'bold')}
+        >
+          <Bold className="w-3.5 h-3.5" />
         </ToolbarButton>
-      )}
-      {onRequestCitation && (
-        <ToolbarButton title="Citar referência da bibliografia" onClick={openCitationPicker}>
-          <BookMarked className="w-3.5 h-3.5" />
+        <ToolbarButton
+          title="Itálico"
+          active={active.italic}
+          onClick={() => editor.dispatchCommand(FORMAT_TEXT_COMMAND, 'italic')}
+        >
+          <Italic className="w-3.5 h-3.5" />
         </ToolbarButton>
-      )}
-      <span className="border-r border-base-300 mx-1" />
-      <ToolbarButton title="Desfazer" onClick={() => editor.dispatchCommand(UNDO_COMMAND, undefined)}><Undo className="w-3.5 h-3.5" /></ToolbarButton>
-      <ToolbarButton title="Refazer" onClick={() => editor.dispatchCommand(REDO_COMMAND, undefined)}><Redo className="w-3.5 h-3.5" /></ToolbarButton>
+        <ToolbarButton
+          title="Riscado"
+          active={active.strikethrough}
+          onClick={() => editor.dispatchCommand(FORMAT_TEXT_COMMAND, 'strikethrough')}
+        >
+          <Strikethrough className="w-3.5 h-3.5" />
+        </ToolbarButton>
+        <span className="border-r border-base-300 mx-1" />
+        <ToolbarButton title="Título 1" active={active.h1} onClick={() => applyHeading('h1')}>
+          <Heading1 className="w-3.5 h-3.5" />
+        </ToolbarButton>
+        <ToolbarButton title="Título 2" active={active.h2} onClick={() => applyHeading('h2')}>
+          <Heading2 className="w-3.5 h-3.5" />
+        </ToolbarButton>
+        <ToolbarButton title="Título 3" active={active.h3} onClick={() => applyHeading('h3')}>
+          <Heading3 className="w-3.5 h-3.5" />
+        </ToolbarButton>
+        {showH4 && (
+          <ToolbarButton title="Título 4" active={active.h4} onClick={() => applyHeading('h4')}>
+            <Heading4 className="w-3.5 h-3.5" />
+          </ToolbarButton>
+        )}
+        {showH5 && (
+          <ToolbarButton title="Título 5" active={active.h5} onClick={() => applyHeading('h5')}>
+            <Heading5 className="w-3.5 h-3.5" />
+          </ToolbarButton>
+        )}
+        {showH6 && (
+          <ToolbarButton title="Título 6" active={active.h6} onClick={() => applyHeading('h6')}>
+            <Heading6 className="w-3.5 h-3.5" />
+          </ToolbarButton>
+        )}
+        <span className="border-r border-base-300 mx-1" />
+        <ToolbarButton
+          title="Alinhar à esquerda"
+          active={active.alignLeft}
+          onClick={() => applyAlign('left')}
+        >
+          <AlignLeft className="w-3.5 h-3.5" />
+        </ToolbarButton>
+        <ToolbarButton
+          title="Centralizar"
+          active={active.alignCenter}
+          onClick={() => applyAlign('center')}
+        >
+          <AlignCenter className="w-3.5 h-3.5" />
+        </ToolbarButton>
+        <ToolbarButton
+          title="Alinhar à direita"
+          active={active.alignRight}
+          onClick={() => applyAlign('right')}
+        >
+          <AlignRight className="w-3.5 h-3.5" />
+        </ToolbarButton>
+        <span className="border-r border-base-300 mx-1" />
+        <ToolbarButton
+          title="Lista"
+          active={active.ul}
+          onClick={() => editor.dispatchCommand(INSERT_UNORDERED_LIST_COMMAND, undefined)}
+        >
+          <List className="w-3.5 h-3.5" />
+        </ToolbarButton>
+        <ToolbarButton
+          title="Lista numerada"
+          active={active.ol}
+          onClick={() => editor.dispatchCommand(INSERT_ORDERED_LIST_COMMAND, undefined)}
+        >
+          <ListOrdered className="w-3.5 h-3.5" />
+        </ToolbarButton>
+        <ToolbarButton title="Citação" active={active.quote} onClick={applyQuote}>
+          <Quote className="w-3.5 h-3.5" />
+        </ToolbarButton>
+        <ToolbarButton
+          title="Código"
+          active={active.code}
+          onClick={() => editor.dispatchCommand(FORMAT_TEXT_COMMAND, 'code')}
+        >
+          <Code className="w-3.5 h-3.5" />
+        </ToolbarButton>
+        <ToolbarButton title="Inserir tabela" onClick={insertTable}>
+          <Table className="w-3.5 h-3.5" />
+        </ToolbarButton>
+        <ToolbarButton title="Inserir imagem" onClick={() => setImageOpen(true)}>
+          <ImagePlus className="w-3.5 h-3.5" />
+        </ToolbarButton>
+        {onRequestFootnote && (
+          <ToolbarButton title="Inserir nota de rodapé" onClick={insertFootnoteAtCursor}>
+            <Asterisk className="w-3.5 h-3.5" />
+          </ToolbarButton>
+        )}
+        {onRequestCitation && (
+          <ToolbarButton title="Citar referência da bibliografia" onClick={openCitationPicker}>
+            <BookMarked className="w-3.5 h-3.5" />
+          </ToolbarButton>
+        )}
+        <span className="border-r border-base-300 mx-1" />
+        <ToolbarButton
+          title="Desfazer"
+          onClick={() => editor.dispatchCommand(UNDO_COMMAND, undefined)}
+        >
+          <Undo className="w-3.5 h-3.5" />
+        </ToolbarButton>
+        <ToolbarButton
+          title="Refazer"
+          onClick={() => editor.dispatchCommand(REDO_COMMAND, undefined)}
+        >
+          <Redo className="w-3.5 h-3.5" />
+        </ToolbarButton>
 
-      {imageOpen && (
-        <MediaPickerModal
-          mode="insert"
-          accept="image"
-          folder="library/inline"
-          onConfirm={({ url, alt }) => insertImageMarkdown(url, alt)}
-          onClose={() => setImageOpen(false)}
-        />
-      )}
-    </div>
-
-    {inTable && (
-      <div className="flex flex-wrap gap-1 p-1 border-t border-base-300 bg-base-300/40">
-        <span className="text-[10px] uppercase font-bold opacity-50 self-center px-1">Tabela</span>
-        <ToolbarButton title="Linha acima" onClick={insertRowAbove}><ArrowUpFromLine className="w-3.5 h-3.5" /></ToolbarButton>
-        <ToolbarButton title="Linha abaixo" onClick={insertRowBelow}><ArrowDownFromLine className="w-3.5 h-3.5" /></ToolbarButton>
-        <ToolbarButton title="Remover linha" onClick={deleteRow}><Rows3 className="w-3.5 h-3.5 text-error" /></ToolbarButton>
-        <span className="border-r border-base-300 mx-1" />
-        <ToolbarButton title="Coluna à esquerda" onClick={insertColLeft}><ArrowLeftFromLine className="w-3.5 h-3.5" /></ToolbarButton>
-        <ToolbarButton title="Coluna à direita" onClick={insertColRight}><ArrowRightFromLine className="w-3.5 h-3.5" /></ToolbarButton>
-        <ToolbarButton title="Remover coluna" onClick={deleteCol}><Columns3 className="w-3.5 h-3.5 text-error" /></ToolbarButton>
-        <span className="border-r border-base-300 mx-1" />
-        <ToolbarButton title={cellIsHeader ? 'Remover cabeçalho da linha' : 'Marcar linha como cabeçalho'} active={cellIsHeader} onClick={toggleHeader}><Heading className="w-3.5 h-3.5" /></ToolbarButton>
-        <span className="border-r border-base-300 mx-1" />
-        <ToolbarButton title="Remover tabela" onClick={deleteTable}><Trash2 className="w-3.5 h-3.5 text-error" /></ToolbarButton>
+        {imageOpen && (
+          <MediaPickerModal
+            mode="insert"
+            accept="image"
+            folder="library/inline"
+            onConfirm={({ url, alt }) => insertImageMarkdown(url, alt)}
+            onClose={() => setImageOpen(false)}
+          />
+        )}
       </div>
-    )}
+
+      {inTable && (
+        <div className="flex flex-wrap gap-1 p-1 border-t border-base-300 bg-base-300/40">
+          <span className="text-[10px] uppercase font-bold opacity-50 self-center px-1">
+            Tabela
+          </span>
+          <ToolbarButton title="Linha acima" onClick={insertRowAbove}>
+            <ArrowUpFromLine className="w-3.5 h-3.5" />
+          </ToolbarButton>
+          <ToolbarButton title="Linha abaixo" onClick={insertRowBelow}>
+            <ArrowDownFromLine className="w-3.5 h-3.5" />
+          </ToolbarButton>
+          <ToolbarButton title="Remover linha" onClick={deleteRow}>
+            <Rows3 className="w-3.5 h-3.5 text-error" />
+          </ToolbarButton>
+          <span className="border-r border-base-300 mx-1" />
+          <ToolbarButton title="Coluna à esquerda" onClick={insertColLeft}>
+            <ArrowLeftFromLine className="w-3.5 h-3.5" />
+          </ToolbarButton>
+          <ToolbarButton title="Coluna à direita" onClick={insertColRight}>
+            <ArrowRightFromLine className="w-3.5 h-3.5" />
+          </ToolbarButton>
+          <ToolbarButton title="Remover coluna" onClick={deleteCol}>
+            <Columns3 className="w-3.5 h-3.5 text-error" />
+          </ToolbarButton>
+          <span className="border-r border-base-300 mx-1" />
+          <ToolbarButton
+            title={cellIsHeader ? 'Remover cabeçalho da linha' : 'Marcar linha como cabeçalho'}
+            active={cellIsHeader}
+            onClick={toggleHeader}
+          >
+            <Heading className="w-3.5 h-3.5" />
+          </ToolbarButton>
+          <span className="border-r border-base-300 mx-1" />
+          <ToolbarButton title="Remover tabela" onClick={deleteTable}>
+            <Trash2 className="w-3.5 h-3.5 text-error" />
+          </ToolbarButton>
+        </div>
+      )}
     </div>
   );
 }

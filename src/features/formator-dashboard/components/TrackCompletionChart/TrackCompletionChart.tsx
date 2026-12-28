@@ -30,18 +30,20 @@ const MAX_BARS = 8;
  * permitir clicar, enquanto o filtro de trilha ficava dois cards abaixo.
  */
 export function TrackCompletionChart({
-  byTrack, onSelectTrack, selectedTrackId,
+  byTrack,
+  onSelectTrack,
+  selectedTrackId,
 }: TrackCompletionChartProps) {
   /** Só trilhas com total de currículo conhecido têm taxa comparável. */
   const dados = useMemo(() => {
     const comTaxa = byTrack
-      .filter(b => b.rate !== null)
+      .filter((b) => b.rate !== null)
       .sort((a, b) => (b.rate ?? 0) - (a.rate ?? 0));
 
     const visiveis = comTaxa.slice(0, MAX_BARS);
     const resto = comTaxa.slice(MAX_BARS);
 
-    const linhas = visiveis.map(b => ({
+    const linhas = visiveis.map((b) => ({
       id: b.track.id,
       nome: b.track.title,
       taxa: b.rate ?? 0,
@@ -64,70 +66,79 @@ export function TrackCompletionChart({
     return linhas;
   }, [byTrack]);
 
-  const semTaxa = byTrack.length - dados.filter(d => d.id !== '__outras__').length;
+  const semTaxa = byTrack.length - dados.filter((d) => d.id !== '__outras__').length;
 
-  const buildOption = useCallback((theme: ChartTheme): EChartsOption => {
-    // ECharts desenha o eixo Y de baixo para cima; inverte pra maior taxa no topo.
-    const ordenado = [...dados].reverse();
+  const buildOption = useCallback(
+    (theme: ChartTheme): EChartsOption => {
+      // ECharts desenha o eixo Y de baixo para cima; inverte pra maior taxa no topo.
+      const ordenado = [...dados].reverse();
 
-    return {
-      grid: { left: 4, right: 44, top: 4, bottom: 4, containLabel: true },
-      tooltip: {
-        trigger: 'item',
-        backgroundColor: theme.surface,
-        borderColor: theme.grid,
-        textStyle: { color: theme.ink, fontSize: 12 },
-        formatter: (p: unknown) => {
-          const item = p as { dataIndex: number };
-          const d = ordenado[item.dataIndex];
-          // Valor primeiro, rótulo depois — quem passa o mouse já sabe a categoria.
-          return `<strong>${d.taxa}%</strong> concluído<br/>${d.alunos} aluno(s) · ${d.concluidas} aulas`;
-        },
-      },
-      xAxis: {
-        type: 'value',
-        max: 100,
-        axisLabel: { color: theme.inkMuted, fontSize: 10, formatter: '{value}%' },
-        splitLine: { lineStyle: { color: theme.grid, width: 1, type: 'solid' } },
-        axisLine: { show: false },
-        axisTick: { show: false },
-      },
-      yAxis: {
-        type: 'category',
-        data: ordenado.map(d => d.nome),
-        axisLabel: { color: theme.inkMuted, fontSize: 11, width: 130, overflow: 'truncate' },
-        axisLine: { lineStyle: { color: theme.grid } },
-        axisTick: { show: false },
-      },
-      series: [{
-        type: 'bar',
-        // Teto de espessura: barra cheia no slot fica pesada.
-        barMaxWidth: 18,
-        data: ordenado.map(d => ({
-          value: d.taxa,
-          itemStyle: {
-            // Ênfase: a trilha em foco mantém a cor; as outras recuam.
-            color: !selectedTrackId || selectedTrackId === d.id ? theme.palette[0] : theme.muted,
-            // Ponta arredondada só no fim da barra; base fica reta.
-            borderRadius: [0, 4, 4, 0],
+      return {
+        grid: { left: 4, right: 44, top: 4, bottom: 4, containLabel: true },
+        tooltip: {
+          trigger: 'item',
+          backgroundColor: theme.surface,
+          borderColor: theme.grid,
+          textStyle: { color: theme.ink, fontSize: 12 },
+          formatter: (p: unknown) => {
+            const item = p as { dataIndex: number };
+            const d = ordenado[item.dataIndex];
+            // Valor primeiro, rótulo depois — quem passa o mouse já sabe a categoria.
+            return `<strong>${d.taxa}%</strong> concluído<br/>${d.alunos} aluno(s) · ${d.concluidas} aulas`;
           },
-        })),
-        label: {
-          show: true,
-          position: 'right',
-          formatter: '{c}%',
-          color: theme.inkMuted,
-          fontSize: 10,
         },
-      }],
-      animationDuration: 240,
-    };
-  }, [dados, selectedTrackId]);
+        xAxis: {
+          type: 'value',
+          max: 100,
+          axisLabel: { color: theme.inkMuted, fontSize: 10, formatter: '{value}%' },
+          splitLine: { lineStyle: { color: theme.grid, width: 1, type: 'solid' } },
+          axisLine: { show: false },
+          axisTick: { show: false },
+        },
+        yAxis: {
+          type: 'category',
+          data: ordenado.map((d) => d.nome),
+          axisLabel: { color: theme.inkMuted, fontSize: 11, width: 130, overflow: 'truncate' },
+          axisLine: { lineStyle: { color: theme.grid } },
+          axisTick: { show: false },
+        },
+        series: [
+          {
+            type: 'bar',
+            // Teto de espessura: barra cheia no slot fica pesada.
+            barMaxWidth: 18,
+            data: ordenado.map((d) => ({
+              value: d.taxa,
+              itemStyle: {
+                // Ênfase: a trilha em foco mantém a cor; as outras recuam.
+                color:
+                  !selectedTrackId || selectedTrackId === d.id ? theme.palette[0] : theme.muted,
+                // Ponta arredondada só no fim da barra; base fica reta.
+                borderRadius: [0, 4, 4, 0],
+              },
+            })),
+            label: {
+              show: true,
+              position: 'right',
+              formatter: '{c}%',
+              color: theme.inkMuted,
+              fontSize: 10,
+            },
+          },
+        ],
+        animationDuration: 240,
+      };
+    },
+    [dados, selectedTrackId],
+  );
 
-  const handleClick = useCallback((nome: string) => {
-    const achado = dados.find(d => d.nome === nome);
-    if (achado && achado.id !== '__outras__') onSelectTrack?.(achado.id);
-  }, [dados, onSelectTrack]);
+  const handleClick = useCallback(
+    (nome: string) => {
+      const achado = dados.find((d) => d.nome === nome);
+      if (achado && achado.id !== '__outras__') onSelectTrack?.(achado.id);
+    },
+    [dados, onSelectTrack],
+  );
 
   return (
     <ChartCard
@@ -143,7 +154,7 @@ export function TrackCompletionChart({
         { key: 'concluidas', label: 'Aulas concluídas', numeric: true },
         { key: 'taxa', label: 'Conclusão', numeric: true },
       ]}
-      rows={dados.map(d => ({
+      rows={dados.map((d) => ({
         nome: d.nome,
         alunos: d.alunos,
         concluidas: d.concluidas,

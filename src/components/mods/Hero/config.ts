@@ -16,14 +16,14 @@ export const HeroConfig: ModConfig = {
       label: 'Título Principal',
       type: 'text',
       required: true,
-      placeholder: 'Ex: Bem-vindo ao Recanto'
+      placeholder: 'Ex: Bem-vindo ao Recanto',
     },
     {
       name: 'subtitle',
       label: 'Subtítulo',
       type: 'textarea',
       required: true,
-      description: 'Texto descritivo abaixo do título'
+      description: 'Texto descritivo abaixo do título',
     },
     {
       name: 'theme',
@@ -35,13 +35,13 @@ export const HeroConfig: ModConfig = {
         { value: 'accent', label: 'Destaque (muda com o tema)' },
       ],
       default: 'primary',
-      description: 'Cor semântica que se adapta ao tema escolhido'
+      description: 'Cor semântica que se adapta ao tema escolhido',
     },
     {
       name: 'imageUrl',
       label: 'Imagem',
       type: 'url',
-      description: 'URL da imagem'
+      description: 'URL da imagem',
     },
     {
       name: 'imageOpacity',
@@ -56,7 +56,7 @@ export const HeroConfig: ModConfig = {
         { value: '10', label: 'Muito Transparente (10%)' },
       ],
       default: '40',
-      description: 'Quanto a imagem fica destacada (menor = mais suave)'
+      description: 'Quanto a imagem fica destacada (menor = mais suave)',
     },
     {
       name: 'ctaText',
@@ -64,7 +64,7 @@ export const HeroConfig: ModConfig = {
       type: 'text',
       required: false,
       placeholder: 'Ex: Saiba Mais',
-      description: 'Deixe em branco se não quiser mostrar botão'
+      description: 'Deixe em branco se não quiser mostrar botão',
     },
     {
       name: 'ctaLink',
@@ -72,7 +72,7 @@ export const HeroConfig: ModConfig = {
       type: 'text',
       required: false,
       placeholder: 'Ex: /sobre',
-      description: 'URL para onde o botão vai levar'
-    }
-  ]
+      description: 'URL para onde o botão vai levar',
+    },
+  ],
 };

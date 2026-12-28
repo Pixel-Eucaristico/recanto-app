@@ -1,5 +1,12 @@
 import {
-  doc, addDoc, updateDoc, getDocs, getCountFromServer, query, where, collection,
+  doc,
+  addDoc,
+  updateDoc,
+  getDocs,
+  getCountFromServer,
+  query,
+  where,
+  collection,
 } from 'firebase/firestore';
 import { db } from '@/shared/firebase/firebaseClient';
 import { VideoWatchSession } from '@/domain/video-player/types';
@@ -22,7 +29,10 @@ export class VideoWatchSessionRepository {
     await updateDoc(doc(db, COLLECTION, id), stripUndefined(patch));
   }
 
-  async end(id: string, finalState: { max_position_seconds: number; seconds_watched: number }): Promise<void> {
+  async end(
+    id: string,
+    finalState: { max_position_seconds: number; seconds_watched: number },
+  ): Promise<void> {
     await updateDoc(doc(db, COLLECTION, id), {
       ...finalState,
       ended_at: new Date().toISOString(),
@@ -37,15 +47,16 @@ export class VideoWatchSessionRepository {
         where('lesson_id', '==', lessonId),
       ),
     );
-    return snap.docs.map(d => ({ id: d.id, ...(d.data() as Omit<VideoWatchSession, 'id'>) }));
+    return snap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<VideoWatchSession, 'id'>) }));
   }
 
   /** Todas as sessões de vídeo do aluno — histórico do formador. */
   async findByUser(userId: string): Promise<VideoWatchSession[]> {
-    const snap = await getDocs(
-      query(collection(db, COLLECTION), where('user_id', '==', userId)),
-    );
-    const all = snap.docs.map(d => ({ id: d.id, ...(d.data() as Omit<VideoWatchSession, 'id'>) }));
+    const snap = await getDocs(query(collection(db, COLLECTION), where('user_id', '==', userId)));
+    const all = snap.docs.map((d) => ({
+      id: d.id,
+      ...(d.data() as Omit<VideoWatchSession, 'id'>),
+    }));
     return all.sort((a, b) => b.started_at.localeCompare(a.started_at));
   }
 

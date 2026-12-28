@@ -7,8 +7,15 @@ import { useAccess } from '@/shared/hooks/useAccess';
 import { LoadingCard } from '@/shared/components/LoadingCard';
 import { EmptyState } from '@/shared/components/EmptyState';
 import {
-  JourneyHero, ContinueCard, TracksInProgress, BookShelf,
-  RecentAnnotations, CreatorView, QuickAccess, ForumActivity, ActivityHistory,
+  JourneyHero,
+  ContinueCard,
+  TracksInProgress,
+  BookShelf,
+  RecentAnnotations,
+  CreatorView,
+  QuickAccess,
+  ForumActivity,
+  ActivityHistory,
   useJourneyData,
 } from '@/features/journey';
 
@@ -19,12 +26,20 @@ export default function JourneyPage() {
 
   const viewerId = user?.id;
   useEffect(() => {
-    if (!viewerId || !isFormatorLike) { setPendingReviews(0); return; }
+    if (!viewerId || !isFormatorLike) {
+      setPendingReviews(0);
+      return;
+    }
     let cancelled = false;
-    studentWritingsService.countPendingReviews(viewerId, isAdmin)
-      .then(n => { if (!cancelled) setPendingReviews(n); })
+    studentWritingsService
+      .countPendingReviews(viewerId, isAdmin)
+      .then((n) => {
+        if (!cancelled) setPendingReviews(n);
+      })
       .catch(() => {});
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, [viewerId, isFormatorLike, isAdmin]);
 
   if (!user) return <div className="p-6">Faça login pra ver sua jornada.</div>;
@@ -39,7 +54,9 @@ export default function JourneyPage() {
     <div className="min-h-screen bg-base-200 p-3 sm:p-6">
       <div className="max-w-3xl lg:max-w-5xl mx-auto space-y-3 sm:space-y-4">
         {journey.error && (
-          <div className="alert alert-error text-sm"><span>{journey.error}</span></div>
+          <div className="alert alert-error text-sm">
+            <span>{journey.error}</span>
+          </div>
         )}
 
         <JourneyHero
@@ -64,7 +81,11 @@ export default function JourneyPage() {
               />
             )}
 
-            <QuickAccess canHabits={canHabits} canNotebook={canNotebook} canChallenges={canChallenges} />
+            <QuickAccess
+              canHabits={canHabits}
+              canNotebook={canNotebook}
+              canChallenges={canChallenges}
+            />
 
             {isCreator && <CreatorView pendingReviews={pendingReviews} />}
 

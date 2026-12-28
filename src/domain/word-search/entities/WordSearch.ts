@@ -38,7 +38,7 @@ export class WordSearchEntity {
   }
 
   static minGridSize(words: string[]): number {
-    const longest = Math.max(0, ...words.map(w => norm(w).length));
+    const longest = Math.max(0, ...words.map((w) => norm(w).length));
     return Math.max(longest + 2, 10);
   }
 
@@ -47,7 +47,7 @@ export class WordSearchEntity {
    * Tenta múltiplas vezes por palavra; se não couber, lança erro.
    */
   static generate(words: string[], size: number): { grid: string[]; placements: WordPlacement[] } {
-    const normalized = words.map(norm).filter(w => w.length >= 2);
+    const normalized = words.map(norm).filter((w) => w.length >= 2);
     const grid: (string | null)[][] = Array.from({ length: size }, () => Array(size).fill(null));
     const placements: WordPlacement[] = [];
 
@@ -75,7 +75,10 @@ export class WordSearchEntity {
           const r = row + dir.dr * i;
           const c = col + dir.dc * i;
           const existing = grid[r][c];
-          if (existing !== null && existing !== word[i]) { fits = false; break; }
+          if (existing !== null && existing !== word[i]) {
+            fits = false;
+            break;
+          }
         }
         if (!fits) continue;
 
@@ -88,12 +91,16 @@ export class WordSearchEntity {
       }
 
       if (!placed) {
-        throw new Error(`Não foi possível encaixar "${word}" no grid ${size}×${size}. Aumente o tamanho.`);
+        throw new Error(
+          `Não foi possível encaixar "${word}" no grid ${size}×${size}. Aumente o tamanho.`,
+        );
       }
     }
 
     // Preencher células vazias + retornar como array de strings (linha por linha)
-    const finalGrid: string[] = grid.map(row => row.map(cell => cell ?? randomLetter()).join(''));
+    const finalGrid: string[] = grid.map((row) =>
+      row.map((cell) => cell ?? randomLetter()).join(''),
+    );
     return { grid: finalGrid, placements };
   }
 
@@ -114,13 +121,14 @@ export class WordSearchEntity {
     for (const p of placements) {
       if (p.word.length !== cells.length) continue;
       // Verifica se os cells percorrem exatamente p.row/p.col + direction * i (ou reverso)
-      const dir = DIRECTIONS.find(d => d.kind === p.direction)!;
-      const forwardMatch = cells.every((cell, i) =>
-        cell.row === p.row + dir.dr * i && cell.col === p.col + dir.dc * i,
+      const dir = DIRECTIONS.find((d) => d.kind === p.direction)!;
+      const forwardMatch = cells.every(
+        (cell, i) => cell.row === p.row + dir.dr * i && cell.col === p.col + dir.dc * i,
       );
-      const reverseMatch = cells.every((cell, i) =>
-        cell.row === p.row + dir.dr * (p.word.length - 1 - i) &&
-        cell.col === p.col + dir.dc * (p.word.length - 1 - i),
+      const reverseMatch = cells.every(
+        (cell, i) =>
+          cell.row === p.row + dir.dr * (p.word.length - 1 - i) &&
+          cell.col === p.col + dir.dc * (p.word.length - 1 - i),
       );
       if (forwardMatch || reverseMatch) return p.word;
     }

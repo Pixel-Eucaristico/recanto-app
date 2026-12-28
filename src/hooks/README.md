@@ -8,9 +8,9 @@
 
 Ganchos personalizados (ou **custom hooks**) são funções do React que:
 
-* Começam com `use`
-* Podem usar outros hooks (como `useState`, `useEffect`, `useReducer`, etc.)
-* Encapsulam **lógica reutilizável** que seria repetida em vários componentes
+- Começam com `use`
+- Podem usar outros hooks (como `useState`, `useEffect`, `useReducer`, etc.)
+- Encapsulam **lógica reutilizável** que seria repetida em vários componentes
 
 Eles ajudam a separar **lógica de apresentação** da **lógica de negócio**.
 
@@ -38,7 +38,7 @@ Cada arquivo exporta um hook responsável por **uma única tarefa ou comportamen
 ### `hooks/useAuth.ts` — Hook para autenticação
 
 ```ts
-import { useAppSelector } from "@/store/hooks";
+import { useAppSelector } from '@/store/hooks';
 
 export const useAuth = () => {
   const user = useAppSelector((state) => state.auth.user);
@@ -53,7 +53,7 @@ export const useAuth = () => {
 ### `hooks/useDebounce.ts` — Hook para controle de debounce
 
 ```ts
-import { useEffect, useState } from "react";
+import { useEffect, useState } from 'react';
 
 export const useDebounce = <T>(value: T, delay = 300): T => {
   const [debounced, setDebounced] = useState(value);
@@ -72,8 +72,8 @@ export const useDebounce = <T>(value: T, delay = 300): T => {
 ### `hooks/useFetch.ts` — Hook genérico para chamadas à API
 
 ```ts
-import { useEffect, useState } from "react";
-import apiClient from "@/services/apiClient";
+import { useEffect, useState } from 'react';
+import apiClient from '@/services/apiClient';
 
 export function useFetch<T>(url: string) {
   const [data, setData] = useState<T | null>(null);
@@ -99,7 +99,7 @@ export function useFetch<T>(url: string) {
 Em qualquer componente React onde você precisa reutilizar lógica:
 
 ```tsx
-import { useAuth } from "@/hooks/useAuth";
+import { useAuth } from '@/hooks/useAuth';
 
 const Dashboard = () => {
   const { user, isAuthenticated } = useAuth();
@@ -125,10 +125,10 @@ const Dashboard = () => {
 
 ## 📌 Dicas práticas
 
-* 🔤 Sempre comece com `use` (ex: `useForm`, `useUserPermissions`, `useTheme`)
-* 💡 Nomeie com clareza e propósito
-* 🧪 Teste a lógica de hooks críticos com [React Testing Library](https://testing-library.com/docs/react-testing-library/api/) + `@testing-library/react-hooks`
-* 📦 Compartilhe hooks entre projetos com uma **mini biblioteca interna**, se for o caso
+- 🔤 Sempre comece com `use` (ex: `useForm`, `useUserPermissions`, `useTheme`)
+- 💡 Nomeie com clareza e propósito
+- 🧪 Teste a lógica de hooks críticos com [React Testing Library](https://testing-library.com/docs/react-testing-library/api/) + `@testing-library/react-hooks`
+- 📦 Compartilhe hooks entre projetos com uma **mini biblioteca interna**, se for o caso
 
 ---
 
@@ -136,6 +136,6 @@ const Dashboard = () => {
 
 Usar hooks personalizados significa:
 
-* Separar lógica de negócio do visual
-* Reaproveitar comportamentos complexos com poucas linhas
-* Manter componentes mais limpos, concisos e fáceis de testar
+- Separar lógica de negócio do visual
+- Reaproveitar comportamentos complexos com poucas linhas
+- Manter componentes mais limpos, concisos e fáceis de testar

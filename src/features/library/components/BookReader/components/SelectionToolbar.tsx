@@ -17,7 +17,10 @@ export function SelectionToolbar({ x, y, onSelectColor, onDismiss }: SelectionTo
       data-selection-toolbar=""
       className="fixed z-50 flex items-center gap-1 bg-base-100 border border-base-300 rounded-lg shadow-xl px-2 py-1.5 -translate-x-1/2 -translate-y-full"
       style={{ left: x, top: y }}
-      onMouseDown={e => { e.preventDefault(); e.stopPropagation(); }}
+      onMouseDown={(e) => {
+        e.preventDefault();
+        e.stopPropagation();
+      }}
     >
       <span className="text-[10px] text-base-content/50 mr-1">Destacar:</span>
       {selectionColorConfig.map(({ color, cls, label }) => (

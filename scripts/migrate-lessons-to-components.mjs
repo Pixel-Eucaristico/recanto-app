@@ -18,7 +18,9 @@ if (existsSync('.env')) dotenv.config({ path: '.env' });
 
 const DRY_RUN = process.argv.includes('--dry-run');
 
-function instanceId(kind) { return `mig_${kind}`; }
+function instanceId(kind) {
+  return `mig_${kind}`;
+}
 
 function buildComponentsFromFlags(lesson) {
   const out = [];
@@ -47,10 +49,22 @@ function buildComponentsFromFlags(lesson) {
     });
   }
   if (lesson.requires_reflection) {
-    out.push({ id: instanceId('reflection'), kind: 'reflection', required: true, order: order++, config: { require_submitted: true } });
+    out.push({
+      id: instanceId('reflection'),
+      kind: 'reflection',
+      required: true,
+      order: order++,
+      config: { require_submitted: true },
+    });
   }
   if (lesson.requires_quiz) {
-    out.push({ id: instanceId('quiz'), kind: 'quiz', required: true, order: order++, config: { quiz_id: lesson.quiz_id ?? null } });
+    out.push({
+      id: instanceId('quiz'),
+      kind: 'quiz',
+      required: true,
+      order: order++,
+      config: { quiz_id: lesson.quiz_id ?? null },
+    });
   }
   if (lesson.requires_forum_post) {
     out.push({
@@ -61,11 +75,46 @@ function buildComponentsFromFlags(lesson) {
       config: { prompt: lesson.forum_prompt ?? null, min_posts: 1 },
     });
   }
-  if (lesson.requires_flashcards) out.push({ id: instanceId('flashcards'), kind: 'flashcards', required: true, order: order++, config: {} });
-  if (lesson.requires_case_study) out.push({ id: instanceId('case_study'), kind: 'case_study', required: true, order: order++, config: {} });
-  if (lesson.requires_word_search) out.push({ id: instanceId('word_search'), kind: 'word_search', required: true, order: order++, config: { min_score: 100 } });
-  if (lesson.requires_crossword) out.push({ id: instanceId('crossword'), kind: 'crossword', required: true, order: order++, config: { min_score: 100 } });
-  if (lesson.requires_mind_map) out.push({ id: instanceId('mind_map'), kind: 'mind_map', required: false, order: order++, config: {} });
+  if (lesson.requires_flashcards)
+    out.push({
+      id: instanceId('flashcards'),
+      kind: 'flashcards',
+      required: true,
+      order: order++,
+      config: {},
+    });
+  if (lesson.requires_case_study)
+    out.push({
+      id: instanceId('case_study'),
+      kind: 'case_study',
+      required: true,
+      order: order++,
+      config: {},
+    });
+  if (lesson.requires_word_search)
+    out.push({
+      id: instanceId('word_search'),
+      kind: 'word_search',
+      required: true,
+      order: order++,
+      config: { min_score: 100 },
+    });
+  if (lesson.requires_crossword)
+    out.push({
+      id: instanceId('crossword'),
+      kind: 'crossword',
+      required: true,
+      order: order++,
+      config: { min_score: 100 },
+    });
+  if (lesson.requires_mind_map)
+    out.push({
+      id: instanceId('mind_map'),
+      kind: 'mind_map',
+      required: false,
+      order: order++,
+      config: {},
+    });
 
   for (const habitId of lesson.habit_ids ?? []) {
     out.push({
@@ -78,7 +127,7 @@ function buildComponentsFromFlags(lesson) {
   }
 
   // Limpa nulls (Firestore aceita null mas vamos preferir omitir)
-  return out.map(inst => ({
+  return out.map((inst) => ({
     ...inst,
     config: Object.fromEntries(
       Object.entries(inst.config).filter(([, v]) => v !== null && v !== undefined),
@@ -137,7 +186,9 @@ async function main() {
       continue;
     }
     if (DRY_RUN) {
-      console.log(`[dry] ${lesson.id} → ${components.length} components: ${components.map(c => c.kind).join(',')}`);
+      console.log(
+        `[dry] ${lesson.id} → ${components.length} components: ${components.map((c) => c.kind).join(',')}`,
+      );
     } else {
       await doc.ref.update({ components, updated_at: new Date().toISOString() });
       console.log(`[ok] ${lesson.id} → ${components.length} components`);
@@ -148,7 +199,7 @@ async function main() {
   console.log(`[migrate] resumo: migrated=${migrated} skipped=${skipped} empty=${empty}`);
 }
 
-main().catch(e => {
+main().catch((e) => {
   console.error('[migrate] erro:', e);
   process.exit(1);
 });

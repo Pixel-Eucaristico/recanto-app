@@ -16,13 +16,13 @@ interface HeroProps {
  * Usado em páginas principais para destacar conteúdo importante
  */
 export default function Hero({
-  title = "",
-  subtitle = "",
+  title = '',
+  subtitle = '',
   theme = 'primary',
   imageUrl,
   imageOpacity = '40',
   ctaText,
-  ctaLink
+  ctaLink,
 }: HeroProps) {
   // Não renderizar se não tiver conteúdo essencial
   if (!title && !subtitle) {

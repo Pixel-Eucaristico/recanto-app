@@ -27,7 +27,7 @@ export function HabitTableRow({ entry, days, now, toggling, onToggle }: HabitTab
         </div>
         <span className="text-[10px] text-base-content/50">janela {graceDays + 1}d</span>
       </td>
-      {days.map(d => {
+      {days.map((d) => {
         const done = loggedDays.has(d.dateKey);
         const clickable = !d.isFuture && isWithinGrace(d.dateKey, graceDays, now);
         const busy = toggling === `${habit.id}_${d.dateKey}`;

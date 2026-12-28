@@ -45,65 +45,71 @@ export function ActivityWeeksChart({ events, weeks = DEFAULT_WEEKS }: ActivityWe
     for (const e of events) {
       const chave = formatDayKey(e.at);
       // Busca linear em 12 baldes é mais barata que montar índice.
-      const balde = baldes.find(b => chave >= b.inicioKey && chave <= b.fimKey);
+      const balde = baldes.find((b) => chave >= b.inicioKey && chave <= b.fimKey);
       if (balde) balde.total += 1;
     }
 
     return baldes;
   }, [events, weeks]);
 
-  const temAlgum = dados.some(d => d.total > 0);
-  const pico = Math.max(...dados.map(d => d.total));
+  const temAlgum = dados.some((d) => d.total > 0);
+  const pico = Math.max(...dados.map((d) => d.total));
 
-  const buildOption = useCallback((theme: ChartTheme): EChartsOption => ({
-    grid: { left: 4, right: 8, top: 16, bottom: 4, containLabel: true },
-    tooltip: {
-      trigger: 'axis',
-      axisPointer: { type: 'shadow' },
-      backgroundColor: theme.surface,
-      borderColor: theme.grid,
-      textStyle: { color: theme.ink, fontSize: 12 },
-      formatter: (params: unknown) => {
-        const lista = params as Array<{ dataIndex: number }>;
-        const d = dados[lista[0].dataIndex];
-        return `<strong>${d.total}</strong> atividade(s)<br/>semana de ${d.rotulo}`;
-      },
-    },
-    xAxis: {
-      type: 'category',
-      data: dados.map(d => d.rotulo),
-      axisLabel: { color: theme.inkMuted, fontSize: 10, interval: Math.floor(weeks / 6) },
-      axisLine: { lineStyle: { color: theme.grid } },
-      axisTick: { show: false },
-    },
-    yAxis: {
-      type: 'value',
-      minInterval: 1,
-      axisLabel: { color: theme.inkMuted, fontSize: 10 },
-      splitLine: { lineStyle: { color: theme.grid, width: 1, type: 'solid' } },
-    },
-    series: [{
-      type: 'bar',
-      barMaxWidth: 20,
-      data: dados.map(d => ({
-        value: d.total,
-        itemStyle: {
-          // Ênfase na semana de pico — o resto fica recessivo.
-          color: d.total === pico && pico > 0 ? theme.palette[0] : theme.muted,
-          borderRadius: [4, 4, 0, 0],
+  const buildOption = useCallback(
+    (theme: ChartTheme): EChartsOption => ({
+      grid: { left: 4, right: 8, top: 16, bottom: 4, containLabel: true },
+      tooltip: {
+        trigger: 'axis',
+        axisPointer: { type: 'shadow' },
+        backgroundColor: theme.surface,
+        borderColor: theme.grid,
+        textStyle: { color: theme.ink, fontSize: 12 },
+        formatter: (params: unknown) => {
+          const lista = params as Array<{ dataIndex: number }>;
+          const d = dados[lista[0].dataIndex];
+          return `<strong>${d.total}</strong> atividade(s)<br/>semana de ${d.rotulo}`;
         },
-      })),
-      // Rótulo só no pico: número em toda coluna vira ruído.
-      label: {
-        show: true,
-        position: 'top',
-        color: theme.inkMuted,
-        fontSize: 10,
-        formatter: (p: { value: number }) => (p.value === pico && pico > 0 ? String(p.value) : ''),
       },
-    }],
-    animationDuration: 240,
-  }), [dados, pico, weeks]);
+      xAxis: {
+        type: 'category',
+        data: dados.map((d) => d.rotulo),
+        axisLabel: { color: theme.inkMuted, fontSize: 10, interval: Math.floor(weeks / 6) },
+        axisLine: { lineStyle: { color: theme.grid } },
+        axisTick: { show: false },
+      },
+      yAxis: {
+        type: 'value',
+        minInterval: 1,
+        axisLabel: { color: theme.inkMuted, fontSize: 10 },
+        splitLine: { lineStyle: { color: theme.grid, width: 1, type: 'solid' } },
+      },
+      series: [
+        {
+          type: 'bar',
+          barMaxWidth: 20,
+          data: dados.map((d) => ({
+            value: d.total,
+            itemStyle: {
+              // Ênfase na semana de pico — o resto fica recessivo.
+              color: d.total === pico && pico > 0 ? theme.palette[0] : theme.muted,
+              borderRadius: [4, 4, 0, 0],
+            },
+          })),
+          // Rótulo só no pico: número em toda coluna vira ruído.
+          label: {
+            show: true,
+            position: 'top',
+            color: theme.inkMuted,
+            fontSize: 10,
+            formatter: (p: { value: number }) =>
+              p.value === pico && pico > 0 ? String(p.value) : '',
+          },
+        },
+      ],
+      animationDuration: 240,
+    }),
+    [dados, pico, weeks],
+  );
 
   return (
     <ChartCard
@@ -113,7 +119,7 @@ export function ActivityWeeksChart({ events, weeks = DEFAULT_WEEKS }: ActivityWe
         { key: 'semana', label: 'Semana de' },
         { key: 'total', label: 'Atividades', numeric: true },
       ]}
-      rows={temAlgum ? dados.map(d => ({ semana: d.rotulo, total: d.total })) : []}
+      rows={temAlgum ? dados.map((d) => ({ semana: d.rotulo, total: d.total })) : []}
       emptyLabel="Nenhuma atividade registrada no período."
     >
       <EChart buildOption={buildOption} height={180} ariaLabel="Atividades por semana" />

@@ -33,7 +33,12 @@ export function BackButton({
   }
 
   return (
-    <button type="button" onClick={handleClick} className={className} aria-label={typeof children === 'string' ? children : 'Voltar'}>
+    <button
+      type="button"
+      onClick={handleClick}
+      className={className}
+      aria-label={typeof children === 'string' ? children : 'Voltar'}
+    >
       <ArrowLeft className="w-4 h-4" />
       {!iconOnly && children}
     </button>

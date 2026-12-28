@@ -27,7 +27,7 @@ const components: Components = {
         <a
           href={href}
           className="link link-primary"
-          onClick={e => {
+          onClick={(e) => {
             e.preventDefault();
             const target = document.getElementById(href.slice(1));
             if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -53,7 +53,13 @@ const components: Components = {
       );
     }
     return (
-      <a href={href} target="_blank" rel="noopener noreferrer" className="link link-primary" {...props}>
+      <a
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="link link-primary"
+        {...props}
+      >
         {children}
       </a>
     );
@@ -61,14 +67,7 @@ const components: Components = {
   img: ({ src, alt, ...props }) => {
     const finalSrc = typeof src === 'string' && src.length > 0 ? src : undefined;
     if (!finalSrc) return null;
-    return (
-      <img
-        src={finalSrc}
-        alt={alt ?? ''}
-        className="max-w-full rounded-xl my-3"
-        {...props}
-      />
-    );
+    return <img src={finalSrc} alt={alt ?? ''} className="max-w-full rounded-xl my-3" {...props} />;
   },
   video: ({ src, title, ...props }) => {
     const finalSrc = typeof src === 'string' && src.length > 0 ? src : undefined;
@@ -103,7 +102,11 @@ const components: Components = {
 function RichContentImpl({ markdown, className = '' }: RichContentProps) {
   return (
     <div className={`prose prose-sm max-w-none text-base-content [&_*]:text-inherit ${className}`}>
-      <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeRaw]} components={components}>
+      <ReactMarkdown
+        remarkPlugins={[remarkGfm]}
+        rehypePlugins={[rehypeRaw]}
+        components={components}
+      >
         {markdown || ''}
       </ReactMarkdown>
     </div>

@@ -2,8 +2,23 @@
 
 import { useState, useEffect } from 'react';
 import {
-  Save, ArrowLeft, Plus, Trash2, Video, FileText, BookMarked, Quote, Award,
-  MessageSquare, PenLine, Activity, Loader2, Info, Youtube, HeartHandshake, Boxes,
+  Save,
+  ArrowLeft,
+  Plus,
+  Trash2,
+  Video,
+  FileText,
+  BookMarked,
+  Quote,
+  Award,
+  MessageSquare,
+  PenLine,
+  Activity,
+  Loader2,
+  Info,
+  Youtube,
+  HeartHandshake,
+  Boxes,
 } from 'lucide-react';
 import type { FormationLesson, LessonBookCitation, HighlightQuote } from '@/domain/formation/types';
 import type { LessonComponentInstance } from '@/domain/lesson-components/types';
@@ -14,7 +29,11 @@ import { LessonComponentsEditor } from '../LessonComponentsEditor';
 import { LessonStepsPreview } from '../LessonStepsPreview';
 import { RichTextEditor } from '@/shared/components/RichTextEditor';
 import { CanonicalRefPicker } from '@/features/library/components/CanonicalRefPicker';
-import { detectVideoDuration, formatDuration, parseVideoSource } from '@/features/lesson/video-player';
+import {
+  detectVideoDuration,
+  formatDuration,
+  parseVideoSource,
+} from '@/features/lesson/video-player';
 import { VideoPickerModal } from '../VideoPicker';
 import { ActivityManager } from '../ActivityManager';
 import { useCurrentUser } from '@/shared/hooks/useCurrentUser';
@@ -26,11 +45,22 @@ interface LessonFormProps {
   moduleId: string;
   defaultOrder: number;
   saving: boolean;
-  onSave: (input: Parameters<typeof import('@/application/formation/FormationAdminService').formationAdminService.saveLesson>[0]) => Promise<void>;
+  onSave: (
+    input: Parameters<
+      typeof import('@/application/formation/FormationAdminService').formationAdminService.saveLesson
+    >[0],
+  ) => Promise<void>;
   onCancel: () => void;
 }
 
-export function LessonForm({ lesson, moduleId, defaultOrder, saving, onSave, onCancel }: LessonFormProps) {
+export function LessonForm({
+  lesson,
+  moduleId,
+  defaultOrder,
+  saving,
+  onSave,
+  onCancel,
+}: LessonFormProps) {
   const user = useCurrentUser();
   // Meta
   const [title, setTitle] = useState(lesson?.title ?? '');
@@ -51,28 +81,42 @@ export function LessonForm({ lesson, moduleId, defaultOrder, saving, onSave, onC
   const [apostila, setApostila] = useState(lesson?.apostila_content ?? '');
 
   // Activities
-  const [requiresReflection, setRequiresReflection] = useState(lesson?.requires_reflection ?? false);
+  const [requiresReflection, setRequiresReflection] = useState(
+    lesson?.requires_reflection ?? false,
+  );
   const [requiresQuiz, setRequiresQuiz] = useState(lesson?.requires_quiz ?? false);
   const [requiresForumPost, setRequiresForumPost] = useState(lesson?.requires_forum_post ?? false);
   const [forumPrompt, setForumPrompt] = useState(lesson?.forum_prompt ?? '');
   // Activity flags (gerenciadas via ActivityManager)
-  const [requiresFlashcards, setRequiresFlashcards] = useState(lesson?.requires_flashcards ?? false);
+  const [requiresFlashcards, setRequiresFlashcards] = useState(
+    lesson?.requires_flashcards ?? false,
+  );
   const [requiresCaseStudy, setRequiresCaseStudy] = useState(lesson?.requires_case_study ?? false);
-  const [requiresWordSearch, setRequiresWordSearch] = useState(lesson?.requires_word_search ?? false);
+  const [requiresWordSearch, setRequiresWordSearch] = useState(
+    lesson?.requires_word_search ?? false,
+  );
   const [requiresCrossword, setRequiresCrossword] = useState(lesson?.requires_crossword ?? false);
   const [requiresMindMap, setRequiresMindMap] = useState(lesson?.requires_mind_map ?? false);
-  const [activityOrder, setActivityOrder] = useState<NonNullable<FormationLesson['activity_order']>>(lesson?.activity_order ?? []);
+  const [activityOrder, setActivityOrder] = useState<
+    NonNullable<FormationLesson['activity_order']>
+  >(lesson?.activity_order ?? []);
   const [thumbnailUrl, setThumbnailUrl] = useState(lesson?.thumbnail_url ?? '');
 
   // Practical
   const [practical, setPractical] = useState(lesson?.practical_activity ?? '');
   const [practicalRequired, setPracticalRequired] = useState(lesson?.practical_required ?? false);
-  const [practicalPermanent, setPracticalPermanent] = useState(lesson?.practical_permanent ?? false);
+  const [practicalPermanent, setPracticalPermanent] = useState(
+    lesson?.practical_permanent ?? false,
+  );
   const [practicalDeadline, setPracticalDeadline] = useState(lesson?.practical_deadline_days ?? 0);
 
   // Citations
-  const [bookCitations, setBookCitations] = useState<LessonBookCitation[]>(lesson?.book_citations ?? []);
-  const [highlightQuotes, setHighlightQuotes] = useState<HighlightQuote[]>(lesson?.highlight_quotes ?? []);
+  const [bookCitations, setBookCitations] = useState<LessonBookCitation[]>(
+    lesson?.book_citations ?? [],
+  );
+  const [highlightQuotes, setHighlightQuotes] = useState<HighlightQuote[]>(
+    lesson?.highlight_quotes ?? [],
+  );
 
   // Habits
   const [habitIds, setHabitIds] = useState<string[]>(lesson?.habit_ids ?? []);
@@ -92,7 +136,9 @@ export function LessonForm({ lesson, moduleId, defaultOrder, saving, onSave, onC
     setOrder(lesson?.order ?? defaultOrder);
     setVideoUrl(lesson?.video_url ?? '');
     setVideoDuration(lesson?.video_duration_seconds ?? 0);
-    setDurationInput(lesson?.video_duration_seconds ? formatDuration(lesson.video_duration_seconds) : '');
+    setDurationInput(
+      lesson?.video_duration_seconds ? formatDuration(lesson.video_duration_seconds) : '',
+    );
     setMinWatchPercent(lesson?.min_watch_percent ?? 80);
     setUnlockHours(lesson?.unlock_after_hours ?? 0);
     setApostila(lesson?.apostila_content ?? '');
@@ -139,7 +185,7 @@ export function LessonForm({ lesson, moduleId, defaultOrder, saving, onSave, onC
   }, [moduleId]);
 
   function toggleHabit(id: string) {
-    setHabitIds(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]);
+    setHabitIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
   }
 
   // Auto-detect duration when MP4 URL changes
@@ -178,22 +224,39 @@ export function LessonForm({ lesson, moduleId, defaultOrder, saving, onSave, onC
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [videoUrl]);
 
-
   const videoSourceKind = videoUrl.trim() ? parseVideoSource(videoUrl).kind : null;
 
   // Citations
-  function addCitation() { setBookCitations([...bookCitations, { book_id: '' }]); }
-  function updateCitation(idx: number, c: LessonBookCitation) { setBookCitations(bookCitations.map((cur, i) => i === idx ? c : cur)); }
-  function removeCitation(idx: number) { setBookCitations(bookCitations.filter((_, i) => i !== idx)); }
-  function addQuote() { setHighlightQuotes([...highlightQuotes, { text: '', source: '' }]); }
-  function updateQuote(idx: number, q: HighlightQuote) { setHighlightQuotes(highlightQuotes.map((cur, i) => i === idx ? q : cur)); }
-  function removeQuote(idx: number) { setHighlightQuotes(highlightQuotes.filter((_, i) => i !== idx)); }
+  function addCitation() {
+    setBookCitations([...bookCitations, { book_id: '' }]);
+  }
+  function updateCitation(idx: number, c: LessonBookCitation) {
+    setBookCitations(bookCitations.map((cur, i) => (i === idx ? c : cur)));
+  }
+  function removeCitation(idx: number) {
+    setBookCitations(bookCitations.filter((_, i) => i !== idx));
+  }
+  function addQuote() {
+    setHighlightQuotes([...highlightQuotes, { text: '', source: '' }]);
+  }
+  function updateQuote(idx: number, q: HighlightQuote) {
+    setHighlightQuotes(highlightQuotes.map((cur, i) => (i === idx ? q : cur)));
+  }
+  function removeQuote(idx: number) {
+    setHighlightQuotes(highlightQuotes.filter((_, i) => i !== idx));
+  }
 
   async function handleSubmit() {
     setError(null);
-    if (!title.trim()) { setError('Título obrigatório.'); return; }
-    const invalidCitation = bookCitations.find(c => !c.book_id);
-    if (invalidCitation) { setError('Toda citação precisa de livro selecionado.'); return; }
+    if (!title.trim()) {
+      setError('Título obrigatório.');
+      return;
+    }
+    const invalidCitation = bookCitations.find((c) => !c.book_id);
+    if (invalidCitation) {
+      setError('Toda citação precisa de livro selecionado.');
+      return;
+    }
 
     try {
       await onSave({
@@ -210,7 +273,7 @@ export function LessonForm({ lesson, moduleId, defaultOrder, saving, onSave, onC
         requires_reflection: requiresReflection,
         requires_quiz: requiresQuiz,
         requires_forum_post: requiresForumPost,
-        forum_prompt: requiresForumPost ? (forumPrompt || undefined) : undefined,
+        forum_prompt: requiresForumPost ? forumPrompt || undefined : undefined,
         requires_flashcards: requiresFlashcards,
         requires_case_study: requiresCaseStudy,
         requires_word_search: requiresWordSearch,
@@ -219,7 +282,7 @@ export function LessonForm({ lesson, moduleId, defaultOrder, saving, onSave, onC
         activity_order: activityOrder.length ? activityOrder : undefined,
         thumbnail_url: thumbnailUrl || undefined,
         book_citations: bookCitations.length ? bookCitations : undefined,
-        highlight_quotes: highlightQuotes.filter(q => q.text.trim()),
+        highlight_quotes: highlightQuotes.filter((q) => q.text.trim()),
         practical_activity: practical || undefined,
         practical_required: practical ? practicalRequired : undefined,
         practical_permanent: practical ? practicalPermanent : undefined,
@@ -241,12 +304,21 @@ export function LessonForm({ lesson, moduleId, defaultOrder, saving, onSave, onC
         <h2 className="text-base font-bold">{lesson ? 'Editar aula' : 'Nova aula'}</h2>
       </div>
 
-      {error && <div className="alert alert-error text-sm"><span>{error}</span></div>}
+      {error && (
+        <div className="alert alert-error text-sm">
+          <span>{error}</span>
+        </div>
+      )}
 
       {/* Meta */}
       <Section title="Informações da aula">
         <Field label="Título *">
-          <input className="input input-bordered input-sm w-full" value={title} onChange={e => setTitle(e.target.value)} placeholder="Ex: A oração do coração" />
+          <input
+            className="input input-bordered input-sm w-full"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            placeholder="Ex: A oração do coração"
+          />
         </Field>
 
         <Field label="Descrição (markdown)">
@@ -259,7 +331,13 @@ export function LessonForm({ lesson, moduleId, defaultOrder, saving, onSave, onC
         </Field>
 
         <Field label="Ordem">
-          <input type="number" className="input input-bordered input-sm w-32" value={order} min={1} onChange={e => setOrder(Number(e.target.value) || 1)} />
+          <input
+            type="number"
+            className="input input-bordered input-sm w-32"
+            value={order}
+            min={1}
+            onChange={(e) => setOrder(Number(e.target.value) || 1)}
+          />
         </Field>
 
         <Field label="Imagem ilustrativa (capa da aula)">
@@ -291,7 +369,7 @@ export function LessonForm({ lesson, moduleId, defaultOrder, saving, onSave, onC
             className="input input-bordered input-sm w-full"
             value={videoUrl}
             placeholder="https://youtu.be/... ou cole URL"
-            onChange={e => setVideoUrl(e.target.value)}
+            onChange={(e) => setVideoUrl(e.target.value)}
           />
           {videoSourceKind === 'youtube' && (
             <p className="text-[11px] text-base-content/60 mt-1 flex items-start gap-1">
@@ -316,16 +394,31 @@ export function LessonForm({ lesson, moduleId, defaultOrder, saving, onSave, onC
               )}
             </div>
             <p className="text-[10px] text-base-content/40 mt-1">
-              {videoDuration > 0 ? `${videoDuration}s — preenchido automaticamente` : 'detectado ao colar URL ou via picker'}
+              {videoDuration > 0
+                ? `${videoDuration}s — preenchido automaticamente`
+                : 'detectado ao colar URL ou via picker'}
             </p>
           </Field>
 
           <Field label="% mínimo assistido">
-            <input type="number" className="input input-bordered input-sm w-full" value={minWatchPercent} min={0} max={100} onChange={e => setMinWatchPercent(Number(e.target.value) || 0)} />
+            <input
+              type="number"
+              className="input input-bordered input-sm w-full"
+              value={minWatchPercent}
+              min={0}
+              max={100}
+              onChange={(e) => setMinWatchPercent(Number(e.target.value) || 0)}
+            />
           </Field>
 
           <Field label="Espera (horas após assistir)">
-            <input type="number" className="input input-bordered input-sm w-full" value={unlockHours} min={0} onChange={e => setUnlockHours(Number(e.target.value) || 0)} />
+            <input
+              type="number"
+              className="input input-bordered input-sm w-full"
+              value={unlockHours}
+              min={0}
+              onChange={(e) => setUnlockHours(Number(e.target.value) || 0)}
+            />
           </Field>
         </div>
       </Section>
@@ -341,9 +434,9 @@ export function LessonForm({ lesson, moduleId, defaultOrder, saving, onSave, onC
         }
       >
         <p className="text-xs text-base-content/60 -mt-1">
-          A apostila é formada pelos livros citados da biblioteca. Cada citação renderiza o
-          trecho do livro inline para o aluno. Use intro/observações abaixo se quiser
-          contextualizar antes dos livros.
+          A apostila é formada pelos livros citados da biblioteca. Cada citação renderiza o trecho
+          do livro inline para o aluno. Use intro/observações abaixo se quiser contextualizar antes
+          dos livros.
         </p>
 
         <Field label="Introdução / observações (opcional, markdown)">
@@ -369,7 +462,7 @@ export function LessonForm({ lesson, moduleId, defaultOrder, saving, onSave, onC
                 <CanonicalRefPicker
                   key={i}
                   citation={c}
-                  onChange={updated => updateCitation(i, updated)}
+                  onChange={(updated) => updateCitation(i, updated)}
                   onRemove={() => removeCitation(i)}
                 />
               ))}
@@ -395,10 +488,24 @@ export function LessonForm({ lesson, moduleId, defaultOrder, saving, onSave, onC
             {highlightQuotes.map((q, i) => (
               <li key={i} className="flex gap-2 items-start">
                 <div className="flex-1 grid grid-cols-1 md:grid-cols-[2fr_1fr] gap-2">
-                  <input className="input input-bordered input-sm" value={q.text} placeholder="Texto da citação" onChange={e => updateQuote(i, { ...q, text: e.target.value })} />
-                  <input className="input input-bordered input-sm" value={q.source} placeholder="Fonte (autor, livro)" onChange={e => updateQuote(i, { ...q, source: e.target.value })} />
+                  <input
+                    className="input input-bordered input-sm"
+                    value={q.text}
+                    placeholder="Texto da citação"
+                    onChange={(e) => updateQuote(i, { ...q, text: e.target.value })}
+                  />
+                  <input
+                    className="input input-bordered input-sm"
+                    value={q.source}
+                    placeholder="Fonte (autor, livro)"
+                    onChange={(e) => updateQuote(i, { ...q, source: e.target.value })}
+                  />
                 </div>
-                <button type="button" className="btn btn-ghost btn-sm shrink-0" onClick={() => removeQuote(i)}>
+                <button
+                  type="button"
+                  className="btn btn-ghost btn-sm shrink-0"
+                  onClick={() => removeQuote(i)}
+                >
                   <Trash2 className="w-3.5 h-3.5" />
                 </button>
               </li>
@@ -410,7 +517,8 @@ export function LessonForm({ lesson, moduleId, defaultOrder, saving, onSave, onC
       {/* Atividades */}
       <Section title="Atividades para concluir a aula" icon={<Award className="w-4 h-4" />}>
         <p className="text-xs text-base-content/60">
-          Marque o que o aluno precisa completar pra avançar. O checklist de progresso é sempre obrigatório.
+          Marque o que o aluno precisa completar pra avançar. O checklist de progresso é sempre
+          obrigatório.
         </p>
 
         <ActivityToggle
@@ -459,12 +567,16 @@ export function LessonForm({ lesson, moduleId, defaultOrder, saving, onSave, onC
             requires_mind_map: requiresMindMap,
           }}
           order={activityOrder}
-          onChange={patch => {
+          onChange={(patch) => {
             if (patch.requires_quiz !== undefined) setRequiresQuiz(patch.requires_quiz);
-            if (patch.requires_flashcards !== undefined) setRequiresFlashcards(patch.requires_flashcards);
-            if (patch.requires_case_study !== undefined) setRequiresCaseStudy(patch.requires_case_study);
-            if (patch.requires_word_search !== undefined) setRequiresWordSearch(patch.requires_word_search);
-            if (patch.requires_crossword !== undefined) setRequiresCrossword(patch.requires_crossword);
+            if (patch.requires_flashcards !== undefined)
+              setRequiresFlashcards(patch.requires_flashcards);
+            if (patch.requires_case_study !== undefined)
+              setRequiresCaseStudy(patch.requires_case_study);
+            if (patch.requires_word_search !== undefined)
+              setRequiresWordSearch(patch.requires_word_search);
+            if (patch.requires_crossword !== undefined)
+              setRequiresCrossword(patch.requires_crossword);
             if (patch.requires_mind_map !== undefined) setRequiresMindMap(patch.requires_mind_map);
           }}
           onOrderChange={setActivityOrder}
@@ -507,7 +619,7 @@ export function LessonForm({ lesson, moduleId, defaultOrder, saving, onSave, onC
                   className="input input-bordered input-sm w-32"
                   value={practicalDeadline}
                   min={0}
-                  onChange={e => setPracticalDeadline(Number(e.target.value) || 0)}
+                  onChange={(e) => setPracticalDeadline(Number(e.target.value) || 0)}
                 />
               </Field>
             )}
@@ -524,7 +636,7 @@ export function LessonForm({ lesson, moduleId, defaultOrder, saving, onSave, onC
       <Section title="Preview do checklist (aluno)" icon={<Boxes className="w-4 h-4" />}>
         <LessonStepsPreview
           lesson={{
-            ...(lesson ?? {} as FormationLesson),
+            ...(lesson ?? ({} as FormationLesson)),
             id: lesson?.id ?? 'preview',
             module_id: moduleId,
             title,
@@ -572,16 +684,17 @@ export function LessonForm({ lesson, moduleId, defaultOrder, saving, onSave, onC
       >
         {availableHabits.length === 0 ? (
           <p className="text-xs text-base-content/60">
-            Sem hábitos disponíveis. Crie um novo aqui ou em <code className="text-[11px]">/dashboard/habits</code>.
+            Sem hábitos disponíveis. Crie um novo aqui ou em{' '}
+            <code className="text-[11px]">/dashboard/habits</code>.
           </p>
         ) : (
           <div className="space-y-1">
             <p className="text-xs text-base-content/60">
-              Selecione os hábitos que aparecerão pra o aluno nesta aula.
-              Hábitos com <em>completion gate</em> bloqueiam a próxima aula até a meta cumprida.
+              Selecione os hábitos que aparecerão pra o aluno nesta aula. Hábitos com{' '}
+              <em>completion gate</em> bloqueiam a próxima aula até a meta cumprida.
             </p>
             <div className="flex flex-wrap gap-1">
-              {availableHabits.map(h => (
+              {availableHabits.map((h) => (
                 <button
                   key={h.id}
                   type="button"
@@ -603,8 +716,15 @@ export function LessonForm({ lesson, moduleId, defaultOrder, saving, onSave, onC
       </Section>
 
       <div className="flex justify-end gap-2 sticky bottom-0 bg-base-200/95 backdrop-blur p-3 -mx-3 border-t border-base-300 z-10">
-        <button type="button" className="btn btn-ghost btn-sm" onClick={onCancel}>Cancelar</button>
-        <button type="button" className="btn btn-primary btn-sm gap-1" onClick={handleSubmit} disabled={saving || !title.trim()}>
+        <button type="button" className="btn btn-ghost btn-sm" onClick={onCancel}>
+          Cancelar
+        </button>
+        <button
+          type="button"
+          className="btn btn-primary btn-sm gap-1"
+          onClick={handleSubmit}
+          disabled={saving || !title.trim()}
+        >
           <Save className="w-4 h-4" />
           {saving ? 'Salvando...' : 'Salvar aula'}
         </button>
@@ -616,9 +736,9 @@ export function LessonForm({ lesson, moduleId, defaultOrder, saving, onSave, onC
           lessonId={lesson?.id}
           createdBy={user?.id ?? 'unknown'}
           onClose={() => setHabitCreateOpen(false)}
-          onCreated={habit => {
-            setAvailableHabits(prev => [...prev, habit]);
-            setHabitIds(prev => prev.includes(habit.id) ? prev : [...prev, habit.id]);
+          onCreated={(habit) => {
+            setAvailableHabits((prev) => [...prev, habit]);
+            setHabitIds((prev) => (prev.includes(habit.id) ? prev : [...prev, habit.id]));
           }}
         />
       )}
@@ -626,7 +746,7 @@ export function LessonForm({ lesson, moduleId, defaultOrder, saving, onSave, onC
       {videoPickerOpen && (
         <VideoPickerModal
           onClose={() => setVideoPickerOpen(false)}
-          onPick={picked => {
+          onPick={(picked) => {
             setVideoUrl(picked.url);
             if (picked.durationSeconds > 0) {
               setVideoDuration(picked.durationSeconds);
@@ -643,7 +763,12 @@ export function LessonForm({ lesson, moduleId, defaultOrder, saving, onSave, onC
 
 // ─── Layout helpers ────────────────────────────────────────────────────────
 
-function Section({ title, icon, action, children }: {
+function Section({
+  title,
+  icon,
+  action,
+  children,
+}: {
   title: string;
   icon?: React.ReactNode;
   action?: React.ReactNode;
@@ -654,7 +779,8 @@ function Section({ title, icon, action, children }: {
       <div className="card-body p-4 md:p-5 gap-4">
         <div className="flex items-center justify-between flex-wrap gap-2">
           <h3 className="font-semibold text-sm flex items-center gap-2">
-            {icon}{title}
+            {icon}
+            {title}
           </h3>
           {action}
         </div>
@@ -664,7 +790,15 @@ function Section({ title, icon, action, children }: {
   );
 }
 
-function Field({ label, children, extraClass = '' }: { label: string; children: React.ReactNode; extraClass?: string }) {
+function Field({
+  label,
+  children,
+  extraClass = '',
+}: {
+  label: string;
+  children: React.ReactNode;
+  extraClass?: string;
+}) {
   return (
     <div className={`flex flex-col gap-1.5 ${extraClass}`}>
       <span className="label-text text-xs font-medium text-base-content/80">{label}</span>
@@ -688,10 +822,13 @@ function ActivityToggle({ icon, label, description, checked, onChange }: Activit
         type="checkbox"
         className="checkbox checkbox-sm checkbox-primary mt-0.5 shrink-0"
         checked={checked}
-        onChange={e => onChange(e.target.checked)}
+        onChange={(e) => onChange(e.target.checked)}
       />
       <div className="flex-1 min-w-0">
-        <div className="flex items-center gap-2 text-sm font-medium">{icon}{label}</div>
+        <div className="flex items-center gap-2 text-sm font-medium">
+          {icon}
+          {label}
+        </div>
         <p className="text-xs text-base-content/60 mt-0.5">{description}</p>
       </div>
     </label>

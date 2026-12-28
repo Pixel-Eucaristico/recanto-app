@@ -1,4 +1,15 @@
-import { doc, getDoc, setDoc, updateDoc, deleteField, collection, query, where, getDocs, increment } from 'firebase/firestore';
+import {
+  doc,
+  getDoc,
+  setDoc,
+  updateDoc,
+  deleteField,
+  collection,
+  query,
+  where,
+  getDocs,
+  increment,
+} from 'firebase/firestore';
 import { db } from '@/shared/firebase/firebaseClient';
 import { BookReadingProgress } from '@/domain/library/types';
 
@@ -19,7 +30,7 @@ export class BookReadingProgressRepository {
   async findByUser(userId: string): Promise<BookReadingProgress[]> {
     const q = query(collection(db, COLLECTION), where('user_id', '==', userId));
     const snap = await getDocs(q);
-    return snap.docs.map(d => ({ id: d.id, ...d.data() } as BookReadingProgress));
+    return snap.docs.map((d) => ({ id: d.id, ...d.data() }) as BookReadingProgress);
   }
 
   async upsert(progress: Omit<BookReadingProgress, 'id'>): Promise<BookReadingProgress> {

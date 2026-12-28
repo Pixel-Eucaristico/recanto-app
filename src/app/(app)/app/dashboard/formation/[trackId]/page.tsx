@@ -41,7 +41,11 @@ export default function TrackPage({ params }: Props) {
     if (!user?.id || !data?.track) return;
     setRequesting(true);
     try {
-      const req = await trackEnrollmentService.request(user.id, data.track.id, requestNote || undefined);
+      const req = await trackEnrollmentService.request(
+        user.id,
+        data.track.id,
+        requestNote || undefined,
+      );
       setEnrollment(req);
     } finally {
       setRequesting(false);
@@ -51,7 +55,7 @@ export default function TrackPage({ params }: Props) {
   if (loading) {
     return (
       <div className="space-y-4 p-6">
-        {[1, 2, 3].map(i => (
+        {[1, 2, 3].map((i) => (
           <div key={i} className="h-16 bg-base-200 rounded-2xl animate-pulse" />
         ))}
       </div>
@@ -69,7 +73,8 @@ export default function TrackPage({ params }: Props) {
   }
 
   const { track, modules: rawModules, completedLessons, totalLessons } = data;
-  const progressPercent = totalLessons > 0 ? Math.round((completedLessons / totalLessons) * 100) : 0;
+  const progressPercent =
+    totalLessons > 0 ? Math.round((completedLessons / totalLessons) * 100) : 0;
   // Admin/formador da trilha sempre vê tudo. Aluno respeita lesson_visibility.
   const modules = isAdminLike
     ? rawModules
@@ -85,7 +90,10 @@ export default function TrackPage({ params }: Props) {
   return (
     <div className="min-h-screen bg-base-200 p-6 space-y-6">
       <div className="flex items-center gap-2 text-sm text-base-content/50">
-        <Link href="/app/dashboard/formation" className="flex items-center gap-1 hover:text-primary transition-colors">
+        <Link
+          href="/app/dashboard/formation"
+          className="flex items-center gap-1 hover:text-primary transition-colors"
+        >
           <ArrowLeft className="w-4 h-4" />
           Trilhas
         </Link>
@@ -110,10 +118,16 @@ export default function TrackPage({ params }: Props) {
         {totalLessons > 0 && (
           <div className="space-y-1 max-w-md">
             <div className="flex justify-between text-xs text-base-content/60">
-              <span>{completedLessons} de {totalLessons} aulas concluídas</span>
+              <span>
+                {completedLessons} de {totalLessons} aulas concluídas
+              </span>
               <span>{progressPercent}%</span>
             </div>
-            <progress className="progress progress-primary w-full" value={progressPercent} max={100} />
+            <progress
+              className="progress progress-primary w-full"
+              value={progressPercent}
+              max={100}
+            />
           </div>
         )}
       </header>
@@ -145,12 +159,14 @@ export default function TrackPage({ params }: Props) {
             {prerequisitesMet && !isPending && (
               <div className="space-y-2">
                 <label className="form-control">
-                  <span className="label-text text-xs mb-1">Mensagem para o formador (opcional)</span>
+                  <span className="label-text text-xs mb-1">
+                    Mensagem para o formador (opcional)
+                  </span>
                   <textarea
                     className="textarea textarea-bordered textarea-sm"
                     rows={2}
                     value={requestNote}
-                    onChange={e => setRequestNote(e.target.value)}
+                    onChange={(e) => setRequestNote(e.target.value)}
                     placeholder="Ex: gostaria de iniciar essa trilha porque..."
                   />
                 </label>
@@ -160,7 +176,11 @@ export default function TrackPage({ params }: Props) {
                   onClick={handleRequest}
                   disabled={requesting}
                 >
-                  {requesting ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
+                  {requesting ? (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : (
+                    <CheckCircle2 className="w-4 h-4" />
+                  )}
                   {isRejected ? 'Solicitar novamente' : 'Solicitar acesso'}
                 </button>
               </div>

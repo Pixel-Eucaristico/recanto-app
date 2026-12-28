@@ -12,15 +12,15 @@ Nosso propósito central é refletido na passagem bíblica que nos guia: **"Não
 
 Este projeto consiste em uma plataforma web moderna e performática, desenvolvida com Next.js:
 
--   **Site (Next.js):** Uma aplicação web moderna e performática, acessível a todos os membros e amigos da comunidade.
--   **API (Node.js/Supabase):** Uma API robusta para gerenciar dados de usuários, conteúdos, doações e muito mais.
+- **Site (Next.js):** Uma aplicação web moderna e performática, acessível a todos os membros e amigos da comunidade.
+- **API (Node.js/Supabase):** Uma API robusta para gerenciar dados de usuários, conteúdos, doações e muito mais.
 
 ## 🌟 Pilha de Tecnologia
 
--   **Frontend:** [Next.js 15](https://nextjs.org/) & [React 19](https://react.dev/)
--   **Backend as a Service (BaaS):** [Supabase](https://supabase.com/) (PostgreSQL, Auth, Storage)
--   **Linguagem:** [TypeScript](https://www.typescriptlang.org/)
--   **Infraestrutura Cloud:** [Vercel](https://vercel.com/) (para o deploy do site)
+- **Frontend:** [Next.js 15](https://nextjs.org/) & [React 19](https://react.dev/)
+- **Backend as a Service (BaaS):** [Supabase](https://supabase.com/) (PostgreSQL, Auth, Storage)
+- **Linguagem:** [TypeScript](https://www.typescriptlang.org/)
+- **Infraestrutura Cloud:** [Vercel](https://vercel.com/) (para o deploy do site)
 
 ---
 

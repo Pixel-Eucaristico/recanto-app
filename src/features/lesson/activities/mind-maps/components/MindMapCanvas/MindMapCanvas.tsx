@@ -16,16 +16,31 @@ interface MindMapCanvasProps {
   allowRootToggle?: boolean;
 }
 
-export function MindMapCanvas({ state, onChange, onSave, saving, allowRootToggle }: MindMapCanvasProps) {
+export function MindMapCanvas({
+  state,
+  onChange,
+  onSave,
+  saving,
+  allowRootToggle,
+}: MindMapCanvasProps) {
   const {
-    editingId, setEditingId,
-    editingEdgeId, setEditingEdgeId,
-    modalLabel, setModalLabel,
-    editingNode, editingEdge,
-    nodes, edges,
-    onNodesChange, onEdgesChange,
-    onConnect, addNode,
-    updateNode, removeEdge, updateEdge,
+    editingId,
+    setEditingId,
+    editingEdgeId,
+    setEditingEdgeId,
+    modalLabel,
+    setModalLabel,
+    editingNode,
+    editingEdge,
+    nodes,
+    edges,
+    onNodesChange,
+    onEdgesChange,
+    onConnect,
+    addNode,
+    updateNode,
+    removeEdge,
+    updateEdge,
   } = useMindMapCanvas(state, onChange, allowRootToggle);
 
   return (
@@ -54,11 +69,19 @@ export function MindMapCanvas({ state, onChange, onSave, saving, allowRootToggle
               edges={edges}
               onNodesChange={onNodesChange}
               onNodeDragStop={(_, node) => {
-                onChange({ ...state, positions: { ...state.positions, [node.id]: { x: node.position.x, y: node.position.y } } });
+                onChange({
+                  ...state,
+                  positions: {
+                    ...state.positions,
+                    [node.id]: { x: node.position.x, y: node.position.y },
+                  },
+                });
               }}
               onEdgesChange={onEdgesChange}
               onConnect={onConnect}
-              onEdgeClick={(event, edge) => { if (event.ctrlKey || event.metaKey) removeEdge(edge.id); }}
+              onEdgeClick={(event, edge) => {
+                if (event.ctrlKey || event.metaKey) removeEdge(edge.id);
+              }}
               onEdgeDoubleClick={(event, edge) => {
                 event.stopPropagation();
                 setEditingEdgeId(edge.id);
@@ -71,7 +94,10 @@ export function MindMapCanvas({ state, onChange, onSave, saving, allowRootToggle
               <Background />
               <Controls />
               <MiniMap
-                style={{ background: 'var(--color-base-200)', border: '1px solid var(--color-base-300)' }}
+                style={{
+                  background: 'var(--color-base-200)',
+                  border: '1px solid var(--color-base-300)',
+                }}
                 nodeColor={() => 'var(--color-primary)'}
                 maskColor="color-mix(in oklch, var(--color-base-300) 60%, transparent)"
               />
@@ -86,7 +112,10 @@ export function MindMapCanvas({ state, onChange, onSave, saving, allowRootToggle
           label={modalLabel}
           placeholder="Texto do nó..."
           onChange={setModalLabel}
-          onSave={() => { updateNode(editingNode.id, { label: modalLabel }); setEditingId(null); }}
+          onSave={() => {
+            updateNode(editingNode.id, { label: modalLabel });
+            setEditingId(null);
+          }}
           onClose={() => setEditingId(null)}
         />
       )}
@@ -97,7 +126,10 @@ export function MindMapCanvas({ state, onChange, onSave, saving, allowRootToggle
           label={modalLabel}
           placeholder="Relação entre os conceitos..."
           onChange={setModalLabel}
-          onSave={() => { updateEdge(editingEdge.id, { label: modalLabel }); setEditingEdgeId(null); }}
+          onSave={() => {
+            updateEdge(editingEdge.id, { label: modalLabel });
+            setEditingEdgeId(null);
+          }}
           onClose={() => setEditingEdgeId(null)}
         />
       )}

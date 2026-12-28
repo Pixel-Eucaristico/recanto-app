@@ -1,4 +1,3 @@
-
 'use client';
 
 import PixDisplay from '@/components/shared/PixDisplay';
@@ -30,7 +29,7 @@ export default function PixMod({ pixKey, name, city, amount, description, title 
           <MarkdownRenderer content={title} />
         </h2>
       )}
-      <PixDisplay 
+      <PixDisplay
         pixKey={pixKey}
         merchantName={name}
         merchantCity={city}

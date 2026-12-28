@@ -7,10 +7,11 @@ export class NotificationRepository extends BaseRepository<Notification> {
   }
 
   async findByUser(userId: string, limitCount = 30): Promise<Notification[]> {
-    return this.queryByFilters(
-      [{ field: 'user_id', operator: '==', value: userId }],
-      { orderByField: 'created_at', direction: 'desc', limitCount },
-    );
+    return this.queryByFilters([{ field: 'user_id', operator: '==', value: userId }], {
+      orderByField: 'created_at',
+      direction: 'desc',
+      limitCount,
+    });
   }
 
   async findUnreadByUser(userId: string): Promise<Notification[]> {
@@ -29,7 +30,7 @@ export class NotificationRepository extends BaseRepository<Notification> {
 
   async markAllRead(userId: string): Promise<void> {
     const unread = await this.findUnreadByUser(userId);
-    await Promise.all(unread.map(n => this.markRead(n.id)));
+    await Promise.all(unread.map((n) => this.markRead(n.id)));
   }
 }
 

@@ -1,6 +1,7 @@
 # 🎨 Guia do CMS Admin Modular
 
 ## 📋 Sumário
+
 - [Visão Geral](#visão-geral)
 - [Acesso ao Sistema](#acesso-ao-sistema)
 - [Workflow Completo](#workflow-completo)
@@ -16,12 +17,14 @@ O **CMS Admin Modular** é um sistema completo de gerenciamento de conteúdo que
 ### Principais Recursos
 
 ✅ **Gerenciamento de Páginas**
+
 - Criar, editar e excluir páginas
 - Publicar/despublicar páginas
 - URLs personalizadas (slugs)
 - Meta tags para SEO
 
 ✅ **Editor Visual**
+
 - Biblioteca de blocos (Mods) disponíveis
 - Adicionar blocos com um clique
 - Configurar props de cada bloco via formulários dinâmicos
@@ -30,6 +33,7 @@ O **CMS Admin Modular** é um sistema completo de gerenciamento de conteúdo que
 - Preview em tempo real
 
 ✅ **Sistema Modular**
+
 - Mods são componentes React reutilizáveis
 - Configurações definidas em arquivos `config.ts`
 - Formulários gerados dinamicamente
@@ -41,16 +45,17 @@ O **CMS Admin Modular** é um sistema completo de gerenciamento de conteúdo que
 
 ### Rotas Criadas
 
-| Rota | Descrição |
-|------|-----------|
-| `/app/dashboard/cms` | Lista todas as páginas CMS |
-| `/app/dashboard/cms/new` | Criar nova página |
-| `/app/dashboard/cms/[pageId]/edit` | Editor visual de página |
-| `/app/dashboard/main-content` | CMS antigo (página principal estática) |
+| Rota                               | Descrição                              |
+| ---------------------------------- | -------------------------------------- |
+| `/app/dashboard/cms`               | Lista todas as páginas CMS             |
+| `/app/dashboard/cms/new`           | Criar nova página                      |
+| `/app/dashboard/cms/[pageId]/edit` | Editor visual de página                |
+| `/app/dashboard/main-content`      | CMS antigo (página principal estática) |
 
 ### Permissões
 
 O acesso ao CMS está restrito aos roles:
+
 - `admin` ✅
 - `missionario` ✅
 
@@ -266,7 +271,7 @@ export const GalleryConfig: ModConfig = {
       type: 'string',
       required: true,
       default: 'Nossa Galeria',
-      placeholder: 'Digite o título...'
+      placeholder: 'Digite o título...',
     },
     {
       name: 'images',
@@ -275,7 +280,7 @@ export const GalleryConfig: ModConfig = {
       multiline: true,
       required: true,
       default: '',
-      placeholder: 'https://exemplo.com/img1.jpg,https://exemplo.com/img2.jpg'
+      placeholder: 'https://exemplo.com/img1.jpg,https://exemplo.com/img2.jpg',
     },
     {
       name: 'columns',
@@ -283,9 +288,9 @@ export const GalleryConfig: ModConfig = {
       type: 'number',
       required: false,
       default: 3,
-      description: 'Quantidade de imagens por linha (1-4)'
-    }
-  ]
+      description: 'Quantidade de imagens por linha (1-4)',
+    },
+  ],
 };
 ```
 
@@ -328,6 +333,7 @@ Depois de validar o sistema funcionando, você pode:
 ### Fase 4.1: Adicionar Mais Mods
 
 Crie blocos para:
+
 - ✅ Hero (já implementado)
 - ⬜ RecentEvents (Eventos Recentes)
 - ⬜ AboutSection (Seção Sobre Nós)
@@ -354,6 +360,7 @@ O bloco **Testimonials** possui editor visual especial:
    - Data
 
 **Como usar:**
+
 1. Adicione o bloco "Depoimentos da Comunidade"
 2. Clique em "Editar"
 3. Clique em "+ Adicionar" para novo depoimento

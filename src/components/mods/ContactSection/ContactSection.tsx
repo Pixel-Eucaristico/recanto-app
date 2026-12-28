@@ -1,8 +1,8 @@
-"use client";
+'use client';
 
-import { motion } from "framer-motion";
-import { useState } from "react";
-import { MarkdownRenderer } from "@/components/ui/MarkdownRenderer";
+import { motion } from 'framer-motion';
+import { useState } from 'react';
+import { MarkdownRenderer } from '@/components/ui/MarkdownRenderer';
 
 export interface ContactSectionProps {
   // Configurações da Seção
@@ -10,7 +10,7 @@ export interface ContactSectionProps {
   subtitle?: string;
   bgColor?: 'base-100' | 'base-200' | 'base-300';
   paddingY?: 'sm' | 'md' | 'lg' | 'xl';
-  
+
   // Configurações do Formulário
   formTitle?: string;
   showName?: boolean;
@@ -20,7 +20,7 @@ export interface ContactSectionProps {
   showMessage?: boolean;
   buttonText?: string;
   buttonColor?: 'primary' | 'secondary' | 'accent';
-  
+
   // Configurações de Informações de Contato (Lateral)
   infoTitle?: string;
   whatsappText?: string;
@@ -45,25 +45,25 @@ const paddingYVariants = {
 };
 
 export default function ContactSection({
-  title = "Fale Conosco",
-  subtitle = "",
-  bgColor = "base-100",
-  paddingY = "lg",
-  formTitle = "Envie uma Mensagem",
+  title = 'Fale Conosco',
+  subtitle = '',
+  bgColor = 'base-100',
+  paddingY = 'lg',
+  formTitle = 'Envie uma Mensagem',
   showName = true,
   showEmail = true,
   showPhone = true,
   showSubject = true,
   showMessage = true,
-  buttonText = "Enviar Mensagem",
-  buttonColor = "primary",
-  infoTitle = "Outros Canais",
-  whatsappText = "Converse diretamente conosco",
-  whatsappLink = "",
-  whatsappButtonText = "Conversar no WhatsApp",
-  phoneTitle = "Telefone",
-  phoneText = "(XX) XXXX-XXXX",
-  scheduleText = "Atendimento de segunda a sexta, das 8h às 17h",
+  buttonText = 'Enviar Mensagem',
+  buttonColor = 'primary',
+  infoTitle = 'Outros Canais',
+  whatsappText = 'Converse diretamente conosco',
+  whatsappLink = '',
+  whatsappButtonText = 'Conversar no WhatsApp',
+  phoneTitle = 'Telefone',
+  phoneText = '(XX) XXXX-XXXX',
+  scheduleText = 'Atendimento de segunda a sexta, das 8h às 17h',
 }: ContactSectionProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -93,21 +93,21 @@ export default function ContactSection({
         throw new Error('Falha no envio');
       }
 
-      alert("Mensagem enviada com sucesso!");
+      alert('Mensagem enviada com sucesso!');
       (e.target as HTMLFormElement).reset();
     } catch (error) {
       console.error('Erro ao enviar via API:', error);
-      
+
       // Fallback: Mailto
       const mailtoSubject = encodeURIComponent(data.subject || `Contato de ${data.name}`);
       const mailtoBody = encodeURIComponent(
-        `Nome: ${data.name}\nEmail: ${data.email}\nTelefone: ${data.phone}\n\nMensagem:\n${data.message}`
+        `Nome: ${data.name}\nEmail: ${data.email}\nTelefone: ${data.phone}\n\nMensagem:\n${data.message}`,
       );
-      
+
       // Tenta abrir o cliente de email padrão
       window.location.href = `mailto:?subject=${mailtoSubject}&body=${mailtoBody}`;
-      
-      alert("Não foi possível enviar automaticamente. Abrindo seu gerenciador de e-mails...");
+
+      alert('Não foi possível enviar automaticamente. Abrindo seu gerenciador de e-mails...');
     } finally {
       setIsSubmitting(false);
     }
@@ -146,14 +146,43 @@ export default function ContactSection({
             className="card bg-base-100 shadow-xl"
           >
             <div className="card-body">
-              {formTitle && <h3 className="card-title text-secondary mb-4"><MarkdownRenderer content={formTitle} /></h3>}
+              {formTitle && (
+                <h3 className="card-title text-secondary mb-4">
+                  <MarkdownRenderer content={formTitle} />
+                </h3>
+              )}
               <form onSubmit={handleSubmit} className="space-y-4">
-                {showName && <input type="text" name="name" placeholder="Nome Completo" className="input input-bordered w-full" required />}
-                {showEmail && <input type="email" name="email" placeholder="E-mail" className="input input-bordered w-full" required />}
-                {showPhone && <input type="tel" name="phone" placeholder="Telefone" className="input input-bordered w-full" />}
+                {showName && (
+                  <input
+                    type="text"
+                    name="name"
+                    placeholder="Nome Completo"
+                    className="input input-bordered w-full"
+                    required
+                  />
+                )}
+                {showEmail && (
+                  <input
+                    type="email"
+                    name="email"
+                    placeholder="E-mail"
+                    className="input input-bordered w-full"
+                    required
+                  />
+                )}
+                {showPhone && (
+                  <input
+                    type="tel"
+                    name="phone"
+                    placeholder="Telefone"
+                    className="input input-bordered w-full"
+                  />
+                )}
                 {showSubject && (
                   <select name="subject" className="select select-bordered w-full" defaultValue="">
-                    <option disabled value="">Assunto</option>
+                    <option disabled value="">
+                      Assunto
+                    </option>
                     <option>Dúvida Geral</option>
                     <option>Ajuda/Apoio</option>
                     <option>Vocação</option>
@@ -162,10 +191,17 @@ export default function ContactSection({
                     <option>Outros</option>
                   </select>
                 )}
-                {showMessage && <textarea name="message" placeholder="Sua mensagem" className="textarea textarea-bordered w-full h-32" required />}
-                
-                <button 
-                  type="submit" 
+                {showMessage && (
+                  <textarea
+                    name="message"
+                    placeholder="Sua mensagem"
+                    className="textarea textarea-bordered w-full h-32"
+                    required
+                  />
+                )}
+
+                <button
+                  type="submit"
                   disabled={isSubmitting}
                   className={`btn btn-${buttonColor} w-full mt-4`}
                 >
@@ -183,15 +219,19 @@ export default function ContactSection({
             className="flex flex-col justify-center space-y-8"
           >
             <div>
-              <h3 className="text-2xl font-bold text-secondary mb-6"><MarkdownRenderer content={infoTitle} /></h3>
-              
+              <h3 className="text-2xl font-bold text-secondary mb-6">
+                <MarkdownRenderer content={infoTitle} />
+              </h3>
+
               {/* WhatsApp Block */}
               <div className="card bg-base-200 p-6 mb-6">
                 <h4 className="font-semibold text-lg mb-2">WhatsApp</h4>
-                <div className="text-base-content/70 mb-4"><MarkdownRenderer content={whatsappText} /></div>
-                <a 
-                  href={whatsappLink || '#'} 
-                  target="_blank" 
+                <div className="text-base-content/70 mb-4">
+                  <MarkdownRenderer content={whatsappText} />
+                </div>
+                <a
+                  href={whatsappLink || '#'}
+                  target="_blank"
                   rel="noopener noreferrer"
                   className="btn btn-outline btn-success w-full gap-2"
                 >
@@ -201,9 +241,15 @@ export default function ContactSection({
 
               {/* Phone Block */}
               <div className="pl-2 border-l-4 border-primary/30">
-                <h4 className="font-semibold text-lg mb-1"><MarkdownRenderer content={phoneTitle} /></h4>
-                <div className="text-xl font-bold text-primary mb-1"><MarkdownRenderer content={phoneText} /></div>
-                <div className="text-sm text-base-content/60"><MarkdownRenderer content={scheduleText} /></div>
+                <h4 className="font-semibold text-lg mb-1">
+                  <MarkdownRenderer content={phoneTitle} />
+                </h4>
+                <div className="text-xl font-bold text-primary mb-1">
+                  <MarkdownRenderer content={phoneText} />
+                </div>
+                <div className="text-sm text-base-content/60">
+                  <MarkdownRenderer content={scheduleText} />
+                </div>
               </div>
             </div>
           </motion.div>

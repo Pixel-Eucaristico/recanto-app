@@ -15,7 +15,8 @@ const cleanEnvVar = (value: string | undefined): string =>
 /** Callback unificado já validado pelo zod schema (env.ts). */
 function resolveCallbackUri(): string {
   if (env.GOOGLE_OAUTH_CALLBACK_URL) return env.GOOGLE_OAUTH_CALLBACK_URL;
-  if (env.NEXT_PUBLIC_APP_URL) return `${env.NEXT_PUBLIC_APP_URL.replace(/\/$/, '')}/api/google/callback`;
+  if (env.NEXT_PUBLIC_APP_URL)
+    return `${env.NEXT_PUBLIC_APP_URL.replace(/\/$/, '')}/api/google/callback`;
   return 'http://localhost:3000/api/google/callback';
 }
 
@@ -82,11 +83,17 @@ export class GoogleYouTubeService {
 
   async saveTokens(userId: string, tokens: YouTubeTokens): Promise<void> {
     const { firestore } = await import('@/domains/auth/services/firebaseAdmin');
-    await firestore.collection(TOKENS_COLLECTION).doc(userId).set({
-      ...tokens,
-      userId,
-      updatedAt: new Date().toISOString(),
-    }, { merge: true });
+    await firestore
+      .collection(TOKENS_COLLECTION)
+      .doc(userId)
+      .set(
+        {
+          ...tokens,
+          userId,
+          updatedAt: new Date().toISOString(),
+        },
+        { merge: true },
+      );
   }
 
   async getTokens(userId: string): Promise<YouTubeTokens | null> {
@@ -102,7 +109,9 @@ export class GoogleYouTubeService {
   }
 
   /** Set credentials and refresh if expired. Returns updated tokens for persistence. */
-  private async authedClient(userId: string): Promise<{ client: OAuth2Client; tokens: YouTubeTokens }> {
+  private async authedClient(
+    userId: string,
+  ): Promise<{ client: OAuth2Client; tokens: YouTubeTokens }> {
     const tokens = await this.getTokens(userId);
     if (!tokens) throw new Error('YouTube não conectado para este usuário.');
 
@@ -125,7 +134,10 @@ export class GoogleYouTubeService {
    * List authenticated user's uploaded videos (most recent first).
    * Uses channels().list to find uploads playlist, then playlistItems().list.
    */
-  async listMyVideos(userId: string, opts?: { maxResults?: number }): Promise<YouTubeVideoSummary[]> {
+  async listMyVideos(
+    userId: string,
+    opts?: { maxResults?: number },
+  ): Promise<YouTubeVideoSummary[]> {
     const { client } = await this.authedClient(userId);
     const youtube = google.youtube({ version: 'v3', auth: client });
 
@@ -144,7 +156,7 @@ export class GoogleYouTubeService {
       maxResults: opts?.maxResults ?? 50,
     });
     const videoIds = (itemsRes.data.items ?? [])
-      .map(i => i.contentDetails?.videoId)
+      .map((i) => i.contentDetails?.videoId)
       .filter((v): v is string => !!v);
 
     if (videoIds.length === 0) return [];
@@ -159,11 +171,11 @@ export class GoogleYouTubeService {
     // Filtra: só vídeos embeddáveis (público ou não listado).
     // Privados não funcionam em iframe externo — não dá pra anexar na aula.
     return (videosRes.data.items ?? [])
-      .filter(v => {
+      .filter((v) => {
         const privacy = v.status?.privacyStatus;
         return privacy === 'public' || privacy === 'unlisted';
       })
-      .map(v => ({
+      .map((v) => ({
         id: v.id ?? '',
         title: v.snippet?.title ?? '(sem título)',
         description: v.snippet?.description ?? '',
@@ -180,7 +192,10 @@ export class GoogleYouTubeService {
    * Fetches metadata (title, duration) for any YouTube video by ID.
    * Uses authed client — works for any public/unlisted video.
    */
-  async getVideoMetadata(userId: string, videoId: string): Promise<{
+  async getVideoMetadata(
+    userId: string,
+    videoId: string,
+  ): Promise<{
     id: string;
     title: string;
     durationSeconds: number;
@@ -210,14 +225,17 @@ export class GoogleYouTubeService {
    *
    * Reference: https://developers.google.com/youtube/v3/docs/videos/insert#resumable-upload
    */
-  async createResumableSession(userId: string, input: {
-    title: string;
-    description?: string;
-    fileSize: number;
-    mimeType: string;
-    privacy?: 'public' | 'unlisted' | 'private';
-    tags?: string[];
-  }): Promise<string> {
+  async createResumableSession(
+    userId: string,
+    input: {
+      title: string;
+      description?: string;
+      fileSize: number;
+      mimeType: string;
+      privacy?: 'public' | 'unlisted' | 'private';
+      tags?: string[];
+    },
+  ): Promise<string> {
     const { tokens } = await this.authedClient(userId);
     const accessToken = tokens.access_token;
     if (!accessToken) throw new Error('Access token ausente');
@@ -239,7 +257,7 @@ export class GoogleYouTubeService {
       {
         method: 'POST',
         headers: {
-          'Authorization': `Bearer ${accessToken}`,
+          Authorization: `Bearer ${accessToken}`,
           'Content-Type': 'application/json; charset=UTF-8',
           'X-Upload-Content-Length': String(input.fileSize),
           'X-Upload-Content-Type': input.mimeType,
@@ -266,9 +284,7 @@ export class GoogleYouTubeService {
     const { client } = await this.authedClient(userId);
     const youtube = google.youtube({ version: 'v3', auth: client });
 
-    const body = input.body instanceof Readable
-      ? input.body
-      : Readable.from(input.body);
+    const body = input.body instanceof Readable ? input.body : Readable.from(input.body);
 
     const res = await youtube.videos.insert({
       part: ['snippet', 'status'],

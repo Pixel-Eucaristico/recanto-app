@@ -11,7 +11,13 @@ interface ModuleListProps {
   onDelete: (m: FormationModule) => void;
 }
 
-export function ModuleList({ modules, onCreate, onEdit, onOpenLessons, onDelete }: ModuleListProps) {
+export function ModuleList({
+  modules,
+  onCreate,
+  onEdit,
+  onOpenLessons,
+  onDelete,
+}: ModuleListProps) {
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between flex-wrap gap-2">
@@ -29,7 +35,7 @@ export function ModuleList({ modules, onCreate, onEdit, onOpenLessons, onDelete 
         </div>
       ) : (
         <ul className="space-y-2">
-          {modules.map(m => (
+          {modules.map((m) => (
             <li key={m.id} className="card bg-base-100 border border-base-300">
               <div className="card-body p-3 gap-2">
                 <div className="flex items-start justify-between gap-2 flex-wrap">
@@ -39,20 +45,34 @@ export function ModuleList({ modules, onCreate, onEdit, onOpenLessons, onDelete 
                     </div>
                     <h4 className="font-semibold text-sm">{m.title}</h4>
                     {m.description && (
-                      <p className="text-xs text-base-content/60 line-clamp-2 mt-0.5">{m.description}</p>
+                      <p className="text-xs text-base-content/60 line-clamp-2 mt-0.5">
+                        {m.description}
+                      </p>
                     )}
                     <p className="text-[11px] text-base-content/40 mt-1">
                       {m.lesson_ids.length} {m.lesson_ids.length === 1 ? 'aula' : 'aulas'}
                     </p>
                   </div>
                   <div className="flex gap-1 shrink-0">
-                    <button type="button" className="btn btn-primary btn-xs gap-1" onClick={() => onOpenLessons(m)}>
+                    <button
+                      type="button"
+                      className="btn btn-primary btn-xs gap-1"
+                      onClick={() => onOpenLessons(m)}
+                    >
                       <BookOpen className="w-3.5 h-3.5" /> Aulas
                     </button>
-                    <button type="button" className="btn btn-ghost btn-xs" onClick={() => onEdit(m)}>
+                    <button
+                      type="button"
+                      className="btn btn-ghost btn-xs"
+                      onClick={() => onEdit(m)}
+                    >
                       <Pencil className="w-3.5 h-3.5" />
                     </button>
-                    <button type="button" className="btn btn-ghost btn-xs text-error" onClick={() => onDelete(m)}>
+                    <button
+                      type="button"
+                      className="btn btn-ghost btn-xs text-error"
+                      onClick={() => onDelete(m)}
+                    >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
                   </div>

@@ -58,18 +58,15 @@ export default function HeroRecentEvents() {
         )}
 
         <p className="text-lg mb-10 max-w-xl mx-auto">
-          Acompanhe os momentos que marcaram nossa comunidade e venha participar
-          conosco dos próximos!
+          Acompanhe os momentos que marcaram nossa comunidade e venha participar conosco dos
+          próximos!
         </p>
 
         {loading ? (
           // Placeholder enquanto os eventos carregam
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4 justify-items-center">
             {Array.from({ length: 4 }).map((_, idx) => (
-              <div
-                key={idx}
-                className="w-full max-w-sm card bg-base-200 shadow-xl animate-pulse"
-              >
+              <div key={idx} className="w-full max-w-sm card bg-base-200 shadow-xl animate-pulse">
                 <div className="card-body">
                   <div className="h-6 bg-base-300 rounded w-3/4 mb-2"></div>
                   <div className="h-4 bg-base-300 rounded w-1/2 mb-4"></div>

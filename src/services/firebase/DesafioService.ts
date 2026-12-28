@@ -45,7 +45,7 @@ class DesafioRegistroService extends BaseFirebaseService<DesafioRegistro> {
    */
   async getCompletedByRecantiano(recantianoId: string): Promise<DesafioRegistro[]> {
     const registros = await this.getByRecantiano(recantianoId);
-    return registros.filter(r => r.completed);
+    return registros.filter((r) => r.completed);
   }
 
   /**
@@ -53,16 +53,13 @@ class DesafioRegistroService extends BaseFirebaseService<DesafioRegistro> {
    */
   async hasCompleted(recantianoId: string, desafioId: string): Promise<boolean> {
     const registros = await this.getByRecantiano(recantianoId);
-    return registros.some(r => r.desafio_id === desafioId && r.completed);
+    return registros.some((r) => r.desafio_id === desafioId && r.completed);
   }
 
   /**
    * Marca desafio como completo
    */
-  async completeDesafio(
-    registroId: string,
-    reflection?: string
-  ): Promise<DesafioRegistro | null> {
+  async completeDesafio(registroId: string, reflection?: string): Promise<DesafioRegistro | null> {
     return this.update(registroId, {
       completed: true,
       completion_date: new Date().toISOString(),

@@ -34,7 +34,13 @@ interface RichTextEditorProps {
 }
 
 export function RichTextEditor({
-  value, onChange, placeholder, height = 200, disabled, onRequestFootnote, onRequestCitation,
+  value,
+  onChange,
+  placeholder,
+  height = 200,
+  disabled,
+  onRequestFootnote,
+  onRequestCitation,
 }: RichTextEditorProps) {
   const initialConfig = {
     namespace: 'RichTextEditor',

@@ -16,20 +16,17 @@ export async function GET(request: NextRequest) {
   const appUrl = cleanEnvVar(process.env.NEXT_PUBLIC_APP_URL);
 
   if (error) {
-    return NextResponse.redirect(
-      `${appUrl}/app/dashboard/admin?error=gmail_auth_failed`
-    );
+    return NextResponse.redirect(`${appUrl}/app/dashboard/admin?error=gmail_auth_failed`);
   }
 
   if (!code) {
-    return NextResponse.json(
-      { error: 'No authorization code provided' },
-      { status: 400 }
-    );
+    return NextResponse.json({ error: 'No authorization code provided' }, { status: 400 });
   }
 
   try {
-    const clientId = cleanEnvVar(process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID) || cleanEnvVar(process.env.GOOGLE_CLIENT_ID);
+    const clientId =
+      cleanEnvVar(process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID) ||
+      cleanEnvVar(process.env.GOOGLE_CLIENT_ID);
     const clientSecret = cleanEnvVar(process.env.GOOGLE_CLIENT_SECRET);
     const redirectUri = `${appUrl}/api/gmail/callback`;
 
@@ -70,14 +67,12 @@ export async function GET(request: NextRequest) {
     });
 
     // Redirect back to admin with success message
-    return NextResponse.redirect(
-      `${appUrl}/app/dashboard/admin?gmail_connected=true`
-    );
+    return NextResponse.redirect(`${appUrl}/app/dashboard/admin?gmail_connected=true`);
   } catch (error) {
     console.error('Error during Gmail OAuth callback:', error);
     const errorMessage = error instanceof Error ? error.message : 'Unknown error';
     return NextResponse.redirect(
-      `${appUrl}/app/dashboard/admin?error=gmail_auth_failed&details=${encodeURIComponent(errorMessage)}`
+      `${appUrl}/app/dashboard/admin?error=gmail_auth_failed&details=${encodeURIComponent(errorMessage)}`,
     );
   }
 }

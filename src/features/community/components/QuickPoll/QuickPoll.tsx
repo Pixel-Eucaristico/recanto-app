@@ -14,7 +14,16 @@ interface QuickPollProps {
 }
 
 export function QuickPoll({ post, userId, canVote = true }: QuickPollProps) {
-  const { post: fresh, tally, userVote, totalVotes, isClosed, error, voting, vote } = usePoll(post.id, userId);
+  const {
+    post: fresh,
+    tally,
+    userVote,
+    totalVotes,
+    isClosed,
+    error,
+    voting,
+    vote,
+  } = usePoll(post.id, userId);
   const view = fresh ?? post;
 
   return (
@@ -37,7 +46,7 @@ export function QuickPoll({ post, userId, canVote = true }: QuickPollProps) {
         {view.body && view.body.trim().length > 1 && <RichContent markdown={view.body} />}
 
         <ul className="space-y-2">
-          {tally.map(t => {
+          {tally.map((t) => {
             const isChoice = userVote === t.option_id;
             const clickable = canVote && !isClosed;
             return (
@@ -47,7 +56,9 @@ export function QuickPoll({ post, userId, canVote = true }: QuickPollProps) {
                   onClick={() => clickable && vote(t.option_id)}
                   disabled={!clickable || voting}
                   className={`w-full text-left rounded-lg border transition-colors ${
-                    isChoice ? 'border-primary bg-primary/10' : 'border-base-300 hover:border-primary/50'
+                    isChoice
+                      ? 'border-primary bg-primary/10'
+                      : 'border-base-300 hover:border-primary/50'
                   } ${!clickable ? 'cursor-default' : 'cursor-pointer'}`}
                 >
                   <div className="relative overflow-hidden rounded-lg">
@@ -72,16 +83,24 @@ export function QuickPoll({ post, userId, canVote = true }: QuickPollProps) {
         </ul>
 
         <div className="flex items-center justify-between text-xs text-base-content/60">
-          <span>{totalVotes} {totalVotes === 1 ? 'voto total' : 'votos totais'}</span>
+          <span>
+            {totalVotes} {totalVotes === 1 ? 'voto total' : 'votos totais'}
+          </span>
           {userVote && !isClosed && canVote && (
-            <span className="text-success">Seu voto está registrado. Clique em outra opção pra trocar.</span>
+            <span className="text-success">
+              Seu voto está registrado. Clique em outra opção pra trocar.
+            </span>
           )}
           {view.poll_closes_at && !isClosed && (
             <span>Encerra em {new Date(view.poll_closes_at).toLocaleString('pt-BR')}</span>
           )}
         </div>
 
-        {error && <div className="alert alert-error text-sm"><span>{error}</span></div>}
+        {error && (
+          <div className="alert alert-error text-sm">
+            <span>{error}</span>
+          </div>
+        )}
       </div>
     </article>
   );

@@ -16,8 +16,11 @@ export function TracksList({ tracks, progressMap, userRole, loading }: TracksLis
   if (loading) {
     return (
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {[1, 2, 3].map(i => (
-          <div key={i} className="card bg-base-100 shadow-lg border border-base-300 h-64 animate-pulse">
+        {[1, 2, 3].map((i) => (
+          <div
+            key={i}
+            className="card bg-base-100 shadow-lg border border-base-300 h-64 animate-pulse"
+          >
             <div className="card-body gap-3">
               <div className="h-4 bg-base-300 rounded w-1/3" />
               <div className="h-6 bg-base-300 rounded w-2/3" />
@@ -41,7 +44,7 @@ export function TracksList({ tracks, progressMap, userRole, loading }: TracksLis
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-      {tracks.map(track => {
+      {tracks.map((track) => {
         const prog = progressMap.get(track.id) ?? { completed: 0, total: 0 };
         return (
           <TrackCard

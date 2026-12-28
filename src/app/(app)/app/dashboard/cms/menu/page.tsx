@@ -15,13 +15,9 @@ import {
   PointerSensor,
   useSensor,
   useSensors,
-  DragEndEvent
+  DragEndEvent,
 } from '@dnd-kit/core';
-import {
-  SortableContext,
-  verticalListSortingStrategy,
-  arrayMove
-} from '@dnd-kit/sortable';
+import { SortableContext, verticalListSortingStrategy, arrayMove } from '@dnd-kit/sortable';
 
 export default function MenuEditorPage() {
   const { isLoading: checkingAccess, hasAccess } = useRequireFeature('manage:menu');
@@ -37,7 +33,7 @@ export default function MenuEditorPage() {
       activationConstraint: {
         distance: 8,
       },
-    })
+    }),
   );
 
   useEffect(() => {
@@ -133,7 +129,7 @@ export default function MenuEditorPage() {
     if (!menuConfig) return;
 
     const updateItemRecursive = (items: MenuItem[]): MenuItem[] => {
-      return items.map(item => {
+      return items.map((item) => {
         if (item.id === itemId) {
           return { ...item, ...updates };
         }
@@ -157,8 +153,8 @@ export default function MenuEditorPage() {
 
     const deleteItemRecursive = (items: MenuItem[]): MenuItem[] => {
       return items
-        .filter(item => item.id !== itemId)
-        .map(item => ({
+        .filter((item) => item.id !== itemId)
+        .map((item) => ({
           ...item,
           items: item.items ? deleteItemRecursive(item.items) : undefined,
         }));
@@ -183,7 +179,7 @@ export default function MenuEditorPage() {
     };
 
     const addSubItemRecursive = (items: MenuItem[]): MenuItem[] => {
-      return items.map(item => {
+      return items.map((item) => {
         if (item.id === parentId) {
           const currentItems = item.items || [];
           return {
@@ -210,8 +206,8 @@ export default function MenuEditorPage() {
 
     if (!over || active.id === over.id || !menuConfig) return;
 
-    const oldIndex = menuConfig.items.findIndex(item => item.id === active.id);
-    const newIndex = menuConfig.items.findIndex(item => item.id === over.id);
+    const oldIndex = menuConfig.items.findIndex((item) => item.id === active.id);
+    const newIndex = menuConfig.items.findIndex((item) => item.id === over.id);
 
     if (oldIndex === -1 || newIndex === -1) return;
 
@@ -225,7 +221,6 @@ export default function MenuEditorPage() {
     setMenuConfig({ ...menuConfig, items: newItems });
     setHasChanges(true);
   };
-
 
   if (loading) {
     return (
@@ -265,12 +260,7 @@ export default function MenuEditorPage() {
         </div>
 
         <div className="flex items-center gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={togglePublish}
-            disabled={saving}
-          >
+          <Button variant="outline" size="sm" onClick={togglePublish} disabled={saving}>
             {menuConfig.is_published ? (
               <>
                 <Eye className="w-4 h-4 mr-2" />
@@ -284,11 +274,7 @@ export default function MenuEditorPage() {
             )}
           </Button>
 
-          <Button
-            size="sm"
-            onClick={handleSave}
-            disabled={saving || !hasChanges}
-          >
+          <Button size="sm" onClick={handleSave} disabled={saving || !hasChanges}>
             {saving ? (
               <>
                 <Loader2 className="w-4 h-4 mr-2 animate-spin" />
@@ -326,13 +312,9 @@ export default function MenuEditorPage() {
       </div>
 
       {/* Lista de Itens com Drag and Drop */}
-      <DndContext
-        sensors={sensors}
-        collisionDetection={closestCenter}
-        onDragEnd={handleDragEnd}
-      >
+      <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
         <SortableContext
-          items={menuConfig.items.map(item => item.id)}
+          items={menuConfig.items.map((item) => item.id)}
           strategy={verticalListSortingStrategy}
         >
           <div className="space-y-4">

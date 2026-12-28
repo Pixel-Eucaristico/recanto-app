@@ -2,30 +2,34 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import {
-  CheckCircle2, Clock, Download, FileEdit, PenLine, Users,
-} from 'lucide-react';
+import { CheckCircle2, Clock, Download, FileEdit, PenLine, Users } from 'lucide-react';
 import { BackButton } from '@/shared/components/BackButton';
 import { StatCard } from '@/shared/components/StatCard';
 import { useAccess } from '@/shared/hooks/useAccess';
 import { toCsv, downloadCsv } from '@/shared/utils/csv';
 import { WRITING_KIND_LABELS, type StudentWriting } from '@/domain/formation/writings';
 import {
-  WritingCard, WritingsFilters, WritingHistoryModal, WritingReviewModal,
-  useScopeWritings, useWritingsFilters,
+  WritingCard,
+  WritingsFilters,
+  WritingHistoryModal,
+  WritingReviewModal,
+  useScopeWritings,
+  useWritingsFilters,
 } from '@/features/formator-writings';
 
 export default function FormatorWritingsPage() {
   const { user, isAdmin, isFormatorLike, loading: accessLoading } = useAccess();
-  const { tracks, writings, counts, truncated, warnings, loading, error, patch } =
-    useScopeWritings(isFormatorLike ? user?.id : undefined, isAdmin);
+  const { tracks, writings, counts, truncated, warnings, loading, error, patch } = useScopeWritings(
+    isFormatorLike ? user?.id : undefined,
+    isAdmin,
+  );
   const filters = useWritingsFilters(writings);
 
   const [historyOf, setHistoryOf] = useState<StudentWriting | null>(null);
   const [reviewOf, setReviewOf] = useState<StudentWriting | null>(null);
 
   function exportCsv() {
-    const rows = filters.filtered.map(w => ({
+    const rows = filters.filtered.map((w) => ({
       aluno: w.student_name,
       tipo: WRITING_KIND_LABELS[w.kind],
       trilha: w.track_title,
@@ -35,7 +39,16 @@ export default function FormatorWritingsPage() {
       data: new Date(w.updated_at ?? w.created_at).toLocaleString('pt-BR'),
       texto: w.content,
     }));
-    const csv = toCsv(rows, ['aluno', 'tipo', 'trilha', 'aula', 'status', 'edicoes', 'data', 'texto']);
+    const csv = toCsv(rows, [
+      'aluno',
+      'tipo',
+      'trilha',
+      'aula',
+      'status',
+      'edicoes',
+      'data',
+      'texto',
+    ]);
     downloadCsv(`escritos_${new Date().toISOString().slice(0, 10)}.csv`, csv);
   }
 
@@ -80,20 +93,31 @@ export default function FormatorWritingsPage() {
         </div>
 
         <div className="flex items-center gap-2 text-xs text-base-content/60">
-          <Link href="/app/dashboard/formator/students" className="link link-hover flex items-center gap-1">
+          <Link
+            href="/app/dashboard/formator/students"
+            className="link link-hover flex items-center gap-1"
+          >
             <Users className="w-3.5 h-3.5" /> Ver por aluno
           </Link>
         </div>
 
-        {error && <div className="alert alert-error text-sm"><span>{error}</span></div>}
+        {error && (
+          <div className="alert alert-error text-sm">
+            <span>{error}</span>
+          </div>
+        )}
 
-        {warnings.map(w => (
-          <div key={w} className="alert alert-warning text-sm"><span>{w}</span></div>
+        {warnings.map((w) => (
+          <div key={w} className="alert alert-warning text-sm">
+            <span>{w}</span>
+          </div>
         ))}
 
         {truncated && (
           <div className="alert alert-info text-sm">
-            <span>Muitos registros — mostrando apenas os mais recentes. Use os filtros pra afinar.</span>
+            <span>
+              Muitos registros — mostrando apenas os mais recentes. Use os filtros pra afinar.
+            </span>
           </div>
         )}
 
@@ -128,9 +152,11 @@ export default function FormatorWritingsPage() {
                 value={counts.pendingReview}
                 icon={<Clock className="w-4 h-4" />}
                 color="text-warning"
-                onClick={() => filters.setStatusFilter(
-                  filters.statusFilter === 'submitted' ? 'all' : 'submitted',
-                )}
+                onClick={() =>
+                  filters.setStatusFilter(
+                    filters.statusFilter === 'submitted' ? 'all' : 'submitted',
+                  )
+                }
                 active={filters.statusFilter === 'submitted'}
               />
               <StatCard
@@ -138,9 +164,9 @@ export default function FormatorWritingsPage() {
                 value={counts.reviewed}
                 icon={<CheckCircle2 className="w-4 h-4" />}
                 color="text-success"
-                onClick={() => filters.setStatusFilter(
-                  filters.statusFilter === 'reviewed' ? 'all' : 'reviewed',
-                )}
+                onClick={() =>
+                  filters.setStatusFilter(filters.statusFilter === 'reviewed' ? 'all' : 'reviewed')
+                }
                 active={filters.statusFilter === 'reviewed'}
               />
               <StatCard
@@ -148,9 +174,9 @@ export default function FormatorWritingsPage() {
                 value={counts.drafts}
                 icon={<FileEdit className="w-4 h-4" />}
                 color="text-info"
-                onClick={() => filters.setStatusFilter(
-                  filters.statusFilter === 'draft' ? 'all' : 'draft',
-                )}
+                onClick={() =>
+                  filters.setStatusFilter(filters.statusFilter === 'draft' ? 'all' : 'draft')
+                }
                 active={filters.statusFilter === 'draft'}
               />
             </div>
@@ -160,12 +186,16 @@ export default function FormatorWritingsPage() {
                 <div className="card-body p-3 gap-2">
                   <h2 className="font-semibold text-sm">Escritos por trilha</h2>
                   <ul className="space-y-1">
-                    {counts.byTrack.map(b => (
+                    {counts.byTrack.map((b) => (
                       <li key={b.track_id} className="flex items-center gap-2 text-xs">
                         <span className="flex-1 min-w-0 truncate">{b.track_title}</span>
-                        <span className="text-base-content/60">{b.total} escrito{b.total !== 1 ? 's' : ''}</span>
+                        <span className="text-base-content/60">
+                          {b.total} escrito{b.total !== 1 ? 's' : ''}
+                        </span>
                         {b.pending > 0 && (
-                          <span className="badge badge-warning badge-sm">{b.pending} pendente{b.pending !== 1 ? 's' : ''}</span>
+                          <span className="badge badge-warning badge-sm">
+                            {b.pending} pendente{b.pending !== 1 ? 's' : ''}
+                          </span>
                         )}
                       </li>
                     ))}
@@ -214,7 +244,7 @@ export default function FormatorWritingsPage() {
         )}
 
         <div className="space-y-2">
-          {filters.filtered.map(w => (
+          {filters.filtered.map((w) => (
             <WritingCard
               key={w.key}
               writing={w}
@@ -225,19 +255,19 @@ export default function FormatorWritingsPage() {
         </div>
       </div>
 
-      {historyOf && (
-        <WritingHistoryModal writing={historyOf} onClose={() => setHistoryOf(null)} />
-      )}
+      {historyOf && <WritingHistoryModal writing={historyOf} onClose={() => setHistoryOf(null)} />}
 
       {reviewOf && (
         <WritingReviewModal
           writing={reviewOf}
           onClose={() => setReviewOf(null)}
-          onReviewed={updated => patch(reviewOf.key, {
-            status: updated.status,
-            review_notes: updated.review_notes,
-            reviewed_by: updated.reviewed_by,
-          })}
+          onReviewed={(updated) =>
+            patch(reviewOf.key, {
+              status: updated.status,
+              review_notes: updated.review_notes,
+              reviewed_by: updated.reviewed_by,
+            })
+          }
         />
       )}
     </div>

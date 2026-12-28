@@ -33,7 +33,11 @@ export function CoverUploader({ label, url, folder, onUploaded, onClear }: Cover
             <ImagePlus className="w-4 h-4" />
             Sem imagem
           </div>
-          <MediaUpload accept="image" folder={folder} onUploaded={asset => onUploaded(asset.url)} />
+          <MediaUpload
+            accept="image"
+            folder={folder}
+            onUploaded={(asset) => onUploaded(asset.url)}
+          />
         </div>
       )}
     </div>

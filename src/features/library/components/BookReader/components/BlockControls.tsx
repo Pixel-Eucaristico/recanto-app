@@ -1,7 +1,15 @@
 'use client';
 
 import { useEffect, useRef, useState, type RefObject } from 'react';
-import { Bookmark, Highlighter, MessageSquare, Tag, Link as LinkIcon, Check, ChevronDown } from 'lucide-react';
+import {
+  Bookmark,
+  Highlighter,
+  MessageSquare,
+  Tag,
+  Link as LinkIcon,
+  Check,
+  ChevronDown,
+} from 'lucide-react';
 import type { BookHighlight } from '@/domain/library/types';
 import { Tooltip } from '@/shared/components/Tooltip';
 import { highlightIcon } from '../utils/constants';
@@ -31,9 +39,21 @@ const ROW_PX = BUTTON_HEIGHT_PX + GAP_PX; // 28
 const TOTAL_BUTTONS = 5;
 
 export function BlockControls({
-  refLabel, isBookmarked, onBookmark, onCopy, copied,
-  firstHighlight, highlightCount, pickerOpen: _pickerOpen, onTogglePicker,
-  tagCount, onOpenTag, commentCount, onOpenComment, containerRef, ...rest
+  refLabel,
+  isBookmarked,
+  onBookmark,
+  onCopy,
+  copied,
+  firstHighlight,
+  highlightCount,
+  pickerOpen: _pickerOpen,
+  onTogglePicker,
+  tagCount,
+  onOpenTag,
+  commentCount,
+  onOpenComment,
+  containerRef,
+  ...rest
 }: BlockControlsProps) {
   // Default 0 — adaptado depois pelo ResizeObserver. Linha curta = só chevron.
   const [visibleCount, setVisibleCount] = useState(0);
@@ -76,7 +96,11 @@ export function BlockControls({
     {
       key: 'bookmark',
       render: () => (
-        <Tooltip key="bookmark" tip={isBookmarked ? 'Remover marcador' : 'Marcar onde parei'} position="right">
+        <Tooltip
+          key="bookmark"
+          tip={isBookmarked ? 'Remover marcador' : 'Marcar onde parei'}
+          position="right"
+        >
           <button
             type="button"
             onClick={onBookmark}
@@ -98,7 +122,11 @@ export function BlockControls({
       render: () => (
         <Tooltip
           key="highlight"
-          tip={highlightCount > 0 ? `${highlightCount} destaque(s) — selecione texto para adicionar` : 'Selecione texto para destacar'}
+          tip={
+            highlightCount > 0
+              ? `${highlightCount} destaque(s) — selecione texto para adicionar`
+              : 'Selecione texto para destacar'
+          }
           position="right"
         >
           <button
@@ -126,7 +154,15 @@ export function BlockControls({
     {
       key: 'comment',
       render: () => (
-        <Tooltip key="comment" tip={commentCount > 0 ? `${commentCount} nota${commentCount > 1 ? 's' : ''}` : 'Adicionar nota'} position="right">
+        <Tooltip
+          key="comment"
+          tip={
+            commentCount > 0
+              ? `${commentCount} nota${commentCount > 1 ? 's' : ''}`
+              : 'Adicionar nota'
+          }
+          position="right"
+        >
           <button
             type="button"
             onClick={onOpenComment}
@@ -146,7 +182,11 @@ export function BlockControls({
     {
       key: 'tag',
       render: () => (
-        <Tooltip key="tag" tip={tagCount > 0 ? `${tagCount} marcador(es)` : 'Adicionar marcador'} position="right">
+        <Tooltip
+          key="tag"
+          tip={tagCount > 0 ? `${tagCount} marcador(es)` : 'Adicionar marcador'}
+          position="right"
+        >
           <button
             type="button"
             onClick={onOpenTag}
@@ -194,17 +234,19 @@ export function BlockControls({
       className={`group/blockctl shrink-0 w-6 flex flex-col items-center gap-1 relative ${expanded ? 'z-40' : 'z-10 hover:z-20'}`}
       {...rest}
     >
-      {visible.map(b => b.render())}
+      {visible.map((b) => b.render())}
 
       {hasHidden && (
         <button
           type="button"
-          onClick={() => setExpanded(e => !e)}
+          onClick={() => setExpanded((e) => !e)}
           className={`${expanded ? 'opacity-100' : 'opacity-60 group-hover/blockctl:opacity-100 pointer-coarse:opacity-100'} transition-opacity flex items-center justify-center w-6 h-6 rounded-md bg-base-100 text-base-content/60 border border-base-300 shadow-sm hover:text-primary hover:border-primary/40 hover:bg-base-200 active:bg-base-300 touch-manipulation`}
           aria-label={`Mostrar mais ${hidden.length} ação(ões)`}
           aria-expanded={expanded}
         >
-          <ChevronDown className={`w-3.5 h-3.5 transition-transform ${expanded ? 'rotate-180' : ''}`} />
+          <ChevronDown
+            className={`w-3.5 h-3.5 transition-transform ${expanded ? 'rotate-180' : ''}`}
+          />
         </button>
       )}
 
@@ -213,7 +255,7 @@ export function BlockControls({
           className="absolute top-full left-1/2 -translate-x-1/2 mt-1 bg-base-100 border border-base-300 rounded-md shadow-lg p-1 flex flex-col gap-1 z-50"
           role="menu"
         >
-          {hidden.map(b => b.render())}
+          {hidden.map((b) => b.render())}
         </div>
       )}
     </div>

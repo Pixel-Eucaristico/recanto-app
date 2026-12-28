@@ -3,7 +3,11 @@
 import { useEffect, useRef } from 'react';
 import { CheckCircle2, PlayCircle, Eye } from 'lucide-react';
 import { FormationLesson } from '@/domain/formation/types';
-import { LockedVideoPlayer, useVideoSession, WatchProgressBar } from '@/features/lesson/video-player';
+import {
+  LockedVideoPlayer,
+  useVideoSession,
+  WatchProgressBar,
+} from '@/features/lesson/video-player';
 
 interface LessonVideoSectionProps {
   lesson: FormationLesson;
@@ -13,7 +17,13 @@ interface LessonVideoSectionProps {
   onProgress?: () => void;
 }
 
-export function LessonVideoSection({ lesson, moduleId, trackId, userId, onProgress }: LessonVideoSectionProps) {
+export function LessonVideoSection({
+  lesson,
+  moduleId,
+  trackId,
+  userId,
+  onProgress,
+}: LessonVideoSectionProps) {
   const { session, tick, loading, error, watchCount } = useVideoSession({
     userId,
     lessonId: lesson.id,
@@ -38,7 +48,11 @@ export function LessonVideoSection({ lesson, moduleId, trackId, userId, onProgre
   }
 
   if (error || !session) {
-    return <div className="alert alert-error text-sm"><span>{error ?? 'Erro ao carregar vídeo.'}</span></div>;
+    return (
+      <div className="alert alert-error text-sm">
+        <span>{error ?? 'Erro ao carregar vídeo.'}</span>
+      </div>
+    );
   }
 
   const reachedMin = session.watchPercent >= lesson.min_watch_percent;
@@ -66,7 +80,7 @@ export function LessonVideoSection({ lesson, moduleId, trackId, userId, onProgre
           <LockedVideoPlayer
             videoUrl={lesson.video_url}
             session={session}
-            onTick={t => tick({ currentTime: t.currentTime, duration: t.duration })}
+            onTick={(t) => tick({ currentTime: t.currentTime, duration: t.duration })}
           />
         </div>
 

@@ -60,9 +60,7 @@ export function IconPicker({ value, onChange }: IconPickerProps) {
       >
         {value ? (
           <>
-            <div className="w-6 h-6 flex items-center justify-center">
-              {renderIcon(value)}
-            </div>
+            <div className="w-6 h-6 flex items-center justify-center">{renderIcon(value)}</div>
             <span className="flex-1 text-left">{selectedIcon?.label || value}</span>
           </>
         ) : (
@@ -101,10 +99,7 @@ export function IconPicker({ value, onChange }: IconPickerProps) {
             {/* Header */}
             <div className="flex items-center justify-between mb-4">
               <h3 className="font-bold text-lg">Selecionar Ícone</h3>
-              <button
-                onClick={() => setIsOpen(false)}
-                className="btn btn-sm btn-circle btn-ghost"
-              >
+              <button onClick={() => setIsOpen(false)} className="btn btn-sm btn-circle btn-ghost">
                 <X className="w-4 h-4" />
               </button>
             </div>

@@ -28,15 +28,22 @@ export function WritingReviewModal({ writing, onClose, onReviewed }: WritingRevi
     let cancelled = false;
     setLoading(true);
     setError(null);
-    reflectionRepository.findById(writing.doc_id)
-      .then(r => {
+    reflectionRepository
+      .findById(writing.doc_id)
+      .then((r) => {
         if (cancelled) return;
         if (!r) setError('Reflexão não encontrada.');
         setReflection(r);
       })
-      .catch(e => { if (!cancelled) setError(e instanceof Error ? e.message : String(e)); })
-      .finally(() => { if (!cancelled) setLoading(false); });
-    return () => { cancelled = true; };
+      .catch((e) => {
+        if (!cancelled) setError(e instanceof Error ? e.message : String(e));
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [writing.doc_id]);
 
   return (
@@ -44,14 +51,23 @@ export function WritingReviewModal({ writing, onClose, onReviewed }: WritingRevi
       <div className="modal-box max-w-2xl">
         <div className="flex items-center justify-between gap-2 mb-2">
           <h3 className="font-bold text-base">Revisar reflexão</h3>
-          <button type="button" className="btn btn-ghost btn-xs" onClick={onClose} aria-label="Fechar">
+          <button
+            type="button"
+            className="btn btn-ghost btn-xs"
+            onClick={onClose}
+            aria-label="Fechar"
+          >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         <p className="text-xs text-base-content/50 mb-3 truncate">{writing.student_name}</p>
 
-        {error && <div className="alert alert-error text-sm mb-2"><span>{error}</span></div>}
+        {error && (
+          <div className="alert alert-error text-sm mb-2">
+            <span>{error}</span>
+          </div>
+        )}
 
         {loading && (
           <div className="text-sm text-base-content/60 flex items-center gap-2 py-4">
@@ -62,12 +78,17 @@ export function WritingReviewModal({ writing, onClose, onReviewed }: WritingRevi
         {!loading && reflection && (
           <FormatorReview
             reflection={reflection}
-            onReviewed={updated => { onReviewed(updated); onClose(); }}
+            onReviewed={(updated) => {
+              onReviewed(updated);
+              onClose();
+            }}
           />
         )}
 
         <div className="modal-action">
-          <button type="button" className="btn btn-ghost btn-sm" onClick={onClose}>Fechar</button>
+          <button type="button" className="btn btn-ghost btn-sm" onClick={onClose}>
+            Fechar
+          </button>
         </div>
       </div>
       <div className="modal-backdrop" onClick={onClose} />

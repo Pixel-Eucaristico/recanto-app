@@ -19,7 +19,13 @@ function optionId() {
   return `o_${Date.now()}_${Math.floor(Math.random() * 10000)}`;
 }
 
-export function PollComposer({ visibility, userId, userName, lockedCategoryId, onCreated }: PollComposerProps) {
+export function PollComposer({
+  visibility,
+  userId,
+  userName,
+  lockedCategoryId,
+  onCreated,
+}: PollComposerProps) {
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
   const [categoryId, setCategoryId] = useState<string | undefined>(lockedCategoryId);
@@ -32,14 +38,14 @@ export function PollComposer({ visibility, userId, userName, lockedCategoryId, o
   const [error, setError] = useState<string | null>(null);
 
   function updateOption(id: string, label: string) {
-    setOptions(prev => prev.map(o => (o.id === id ? { ...o, label } : o)));
+    setOptions((prev) => prev.map((o) => (o.id === id ? { ...o, label } : o)));
   }
   function addOption() {
-    setOptions(prev => [...prev, { id: optionId(), label: '' }]);
+    setOptions((prev) => [...prev, { id: optionId(), label: '' }]);
   }
   function removeOption(id: string) {
     if (options.length <= 2) return;
-    setOptions(prev => prev.filter(o => o.id !== id));
+    setOptions((prev) => prev.filter((o) => o.id !== id));
   }
 
   async function submit() {
@@ -47,8 +53,8 @@ export function PollComposer({ visibility, userId, userName, lockedCategoryId, o
     setSaving(true);
     try {
       const cleaned = options
-        .map(o => ({ id: o.id, label: o.label.trim() }))
-        .filter(o => o.label.length > 0);
+        .map((o) => ({ id: o.id, label: o.label.trim() }))
+        .filter((o) => o.label.length > 0);
       if (cleaned.length < 2) throw new Error('Enquete precisa de ao menos 2 opções preenchidas.');
       const post = await communityService.createPost({
         kind: 'poll',
@@ -63,7 +69,10 @@ export function PollComposer({ visibility, userId, userName, lockedCategoryId, o
       });
       setTitle('');
       setBody('');
-      setOptions([{ id: optionId(), label: '' }, { id: optionId(), label: '' }]);
+      setOptions([
+        { id: optionId(), label: '' },
+        { id: optionId(), label: '' },
+      ]);
       setClosesAt('');
       onCreated?.(post);
     } catch (err) {
@@ -83,7 +92,7 @@ export function PollComposer({ visibility, userId, userName, lockedCategoryId, o
           <input
             className="input input-bordered input-sm"
             value={title}
-            onChange={e => setTitle(e.target.value)}
+            onChange={(e) => setTitle(e.target.value)}
             placeholder="Ex.: Qual dia prefere pra oração em grupo?"
           />
         </label>
@@ -110,7 +119,7 @@ export function PollComposer({ visibility, userId, userName, lockedCategoryId, o
               <input
                 className="input input-bordered input-sm flex-1"
                 value={o.label}
-                onChange={e => updateOption(o.id, e.target.value)}
+                onChange={(e) => updateOption(o.id, e.target.value)}
                 placeholder={`Opção ${i + 1}`}
               />
               <button
@@ -134,11 +143,15 @@ export function PollComposer({ visibility, userId, userName, lockedCategoryId, o
             type="datetime-local"
             className="input input-bordered input-sm"
             value={closesAt}
-            onChange={e => setClosesAt(e.target.value)}
+            onChange={(e) => setClosesAt(e.target.value)}
           />
         </label>
 
-        {error && <div className="alert alert-error text-sm"><span>{error}</span></div>}
+        {error && (
+          <div className="alert alert-error text-sm">
+            <span>{error}</span>
+          </div>
+        )}
 
         <div className="flex justify-end">
           <button

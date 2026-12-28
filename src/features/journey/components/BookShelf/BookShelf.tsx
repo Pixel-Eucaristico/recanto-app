@@ -27,8 +27,9 @@ export function BookShelf({ books }: BookShelfProps) {
       </div>
 
       <div className="flex gap-2 overflow-x-auto snap-x snap-mandatory pb-2 -mx-3 px-3 sm:mx-0 sm:px-0 scrollbar-thin">
-        {sorted.map(b => {
-          const status: 'reading' | 'done' | 'wish' = b.percent >= 100 ? 'done' : b.percent > 0 ? 'reading' : 'wish';
+        {sorted.map((b) => {
+          const status: 'reading' | 'done' | 'wish' =
+            b.percent >= 100 ? 'done' : b.percent > 0 ? 'reading' : 'wish';
           return (
             <Link
               key={b.id}
@@ -37,15 +38,27 @@ export function BookShelf({ books }: BookShelfProps) {
             >
               <div className="relative aspect-[2/3] rounded-lg overflow-hidden bg-base-200 border border-base-300 group-hover:border-secondary">
                 {b.book_cover_url ? (
-                  <Image src={b.book_cover_url} alt={b.book_title ?? ''} fill className="object-cover" sizes="128px" />
+                  <Image
+                    src={b.book_cover_url}
+                    alt={b.book_title ?? ''}
+                    fill
+                    className="object-cover"
+                    sizes="128px"
+                  />
                 ) : (
                   <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-secondary/20 to-primary/20">
                     <BookOpen className="w-8 h-8 text-secondary/60" />
                   </div>
                 )}
-                <span className={`absolute top-1 right-1 badge badge-xs ${
-                  status === 'done' ? 'badge-success' : status === 'reading' ? 'badge-info' : 'badge-ghost'
-                }`}>
+                <span
+                  className={`absolute top-1 right-1 badge badge-xs ${
+                    status === 'done'
+                      ? 'badge-success'
+                      : status === 'reading'
+                        ? 'badge-info'
+                        : 'badge-ghost'
+                  }`}
+                >
                   {status === 'done' ? '✓' : status === 'reading' ? `${b.percent}%` : 'novo'}
                 </span>
               </div>

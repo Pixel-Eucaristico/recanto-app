@@ -215,6 +215,7 @@ O sistema renova automaticamente o access token quando expirar:
 ### Erro: "Failed to send email"
 
 **Possíveis causas:**
+
 1. Token expirado - Reconecte o Gmail
 2. Permissões insuficientes - Verifique os scopes
 3. Email inválido - Verifique o email do admin
@@ -224,6 +225,7 @@ O sistema renova automaticamente o access token quando expirar:
 ### Emails não chegam
 
 **Verificar:**
+
 1. Caixa de spam
 2. Email do administrador está correto
 3. Notificações estão ativadas
@@ -272,6 +274,7 @@ match /form_submissions/{submissionId} {
 ## Suporte
 
 Para problemas ou dúvidas:
+
 1. Verifique os logs do console
 2. Consulte a [documentação oficial do Gmail API](https://developers.google.com/gmail/api)
 3. Verifique as [regras do Firestore](https://firebase.google.com/docs/firestore/security)

@@ -39,11 +39,25 @@ export const editorTheme = {
 };
 
 export const editorNodes = [
-  HeadingNode, QuoteNode, ListNode, ListItemNode,
-  CodeNode, CodeHighlightNode, LinkNode, ImageNode, FootnoteRefNode,
-  TableNode, TableCellNode, TableRowNode,
+  HeadingNode,
+  QuoteNode,
+  ListNode,
+  ListItemNode,
+  CodeNode,
+  CodeHighlightNode,
+  LinkNode,
+  ImageNode,
+  FootnoteRefNode,
+  TableNode,
+  TableCellNode,
+  TableRowNode,
 ];
 
 // Footnote transformer ANTES dos default — pra interceptar [^N] antes de outros matchers
 // TABLE_TRANSFORMER multiline também antes pra capturar `| col | col |` GFM
-export const markdownTransformers = [TABLE_TRANSFORMER, IMAGE_TRANSFORMER, FOOTNOTE_REF_TRANSFORMER, ...TRANSFORMERS];
+export const markdownTransformers = [
+  TABLE_TRANSFORMER,
+  IMAGE_TRANSFORMER,
+  FOOTNOTE_REF_TRANSFORMER,
+  ...TRANSFORMERS,
+];

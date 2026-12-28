@@ -13,14 +13,14 @@ class FormSubmissionService {
   async create(data: Omit<FormSubmission, 'id'>): Promise<FormSubmission> {
     const collectionRef = firestore.collection(this.collectionName);
     const docRef = collectionRef.doc();
-    
+
     // Remove undefined values
     const cleanData = JSON.parse(JSON.stringify(data));
-    
+
     const dataWithId = {
       ...cleanData,
       id: docRef.id,
-      created_at: new Date().toISOString()
+      created_at: new Date().toISOString(),
     };
 
     await docRef.set(dataWithId);
@@ -35,8 +35,8 @@ class FormSubmissionService {
       .collection(this.collectionName)
       .where('type', '==', type)
       .get();
-      
-    return snapshot.docs.map(doc => doc.data() as FormSubmission);
+
+    return snapshot.docs.map((doc) => doc.data() as FormSubmission);
   }
 
   /**
@@ -47,8 +47,8 @@ class FormSubmissionService {
       .collection(this.collectionName)
       .where('status', '==', status)
       .get();
-      
-    return snapshot.docs.map(doc => doc.data() as FormSubmission);
+
+    return snapshot.docs.map((doc) => doc.data() as FormSubmission);
   }
 
   /**
@@ -94,10 +94,13 @@ class FormSubmissionService {
    * Helper to update document
    */
   private async update(id: string, data: Partial<FormSubmission>): Promise<void> {
-    await firestore.collection(this.collectionName).doc(id).update({
-      ...data,
-      updated_at: new Date().toISOString()
-    });
+    await firestore
+      .collection(this.collectionName)
+      .doc(id)
+      .update({
+        ...data,
+        updated_at: new Date().toISOString(),
+      });
   }
 
   /**
@@ -114,7 +117,7 @@ class FormSubmissionService {
       .limit(limit)
       .get();
 
-    return snapshot.docs.map(doc => doc.data() as FormSubmission);
+    return snapshot.docs.map((doc) => doc.data() as FormSubmission);
   }
 }
 
@@ -141,12 +144,15 @@ class AdminEmailConfigService {
    */
   async updateConfig(config: Partial<AdminEmailConfig>, updatedBy: string): Promise<void> {
     const docRef = firestore.doc(this.configPath);
-    
-    await docRef.set({
-      ...config,
-      updated_at: new Date().toISOString(),
-      updated_by: updatedBy,
-    }, { merge: true });
+
+    await docRef.set(
+      {
+        ...config,
+        updated_at: new Date().toISOString(),
+        updated_by: updatedBy,
+      },
+      { merge: true },
+    );
   }
 }
 

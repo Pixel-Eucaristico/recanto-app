@@ -16,23 +16,27 @@ export const sectionsGridConfig: ModConfig = {
         {
           icon: 'FaPrayingHands',
           title: 'Nossa História',
-          content: 'Fundado em 2011 pelo Padre Pio Angelotti, o Recanto do Amor Misericordioso nasceu para ser um espaço de amor, perdão e cura interior.',
+          content:
+            'Fundado em 2011 pelo Padre Pio Angelotti, o Recanto do Amor Misericordioso nasceu para ser um espaço de amor, perdão e cura interior.',
           iconColor: 'primary',
         },
         {
           icon: 'FaHeart',
           title: 'Nosso Carisma',
-          content: 'Vivemos o Amor e o Perdão. Imolamo-nos diante do sofrimento da humanidade por amor às almas. Nossa missão é curar e salvar.',
+          content:
+            'Vivemos o Amor e o Perdão. Imolamo-nos diante do sofrimento da humanidade por amor às almas. Nossa missão é curar e salvar.',
           iconColor: 'secondary',
         },
         {
           icon: 'FaHandsHelping',
           title: 'Nossa Espiritualidade',
-          content: 'Caminhamos sob o olhar de Nossa Senhora Mãe do Amor Misericordioso, guiados por São Rafael Arcanjo.',
+          content:
+            'Caminhamos sob o olhar de Nossa Senhora Mãe do Amor Misericordioso, guiados por São Rafael Arcanjo.',
           iconColor: 'accent',
         },
       ],
-      description: 'Use os botões +/- para adicionar ou remover seções. Editor visual completo: escolha ícone, cor, e formate o texto com negrito, itálico, listas, etc.',
+      description:
+        'Use os botões +/- para adicionar ou remover seções. Editor visual completo: escolha ícone, cor, e formate o texto com negrito, itálico, listas, etc.',
     },
     {
       name: 'columns',

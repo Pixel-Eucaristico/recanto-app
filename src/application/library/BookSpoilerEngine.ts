@@ -37,8 +37,10 @@ export class BookSpoilerEngine {
 
     // Considera apenas aulas concluídas com apply_spoiler=true
     const candidates = lessons
-      .filter(l => l.user_completed && l.apply_spoiler)
-      .map(l => CanonicalRefEntity.tryParse(l.until_ref) ?? CanonicalRefEntity.tryParse(l.end_ref))
+      .filter((l) => l.user_completed && l.apply_spoiler)
+      .map(
+        (l) => CanonicalRefEntity.tryParse(l.until_ref) ?? CanonicalRefEntity.tryParse(l.end_ref),
+      )
       .filter((r): r is CanonicalRef => r !== null);
 
     if (candidates.length === 0) {
@@ -54,7 +56,10 @@ export class BookSpoilerEngine {
    * Aplica o corte aos capítulos, removendo (ou marcando como hidden) blocos além do limite.
    * Retorna lista de capítulos visíveis + flag `truncated_at` quando algum capítulo foi cortado.
    */
-  static applyCut(chapters: BookChapter[], visibleUntil: CanonicalRef | null): {
+  static applyCut(
+    chapters: BookChapter[],
+    visibleUntil: CanonicalRef | null,
+  ): {
     chapters: BookChapter[];
     truncatedAt?: string;
   } {

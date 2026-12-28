@@ -10,5 +10,5 @@ export function filterAccessibleContent<T extends ContentWithId>(
   user: AccessUser | null,
   grantedContentIds: ReadonlySet<string>,
 ): T[] {
-  return items.filter(item => evaluateAccess(item, user, grantedContentIds).allowed);
+  return items.filter((item) => evaluateAccess(item, user, grantedContentIds).allowed);
 }

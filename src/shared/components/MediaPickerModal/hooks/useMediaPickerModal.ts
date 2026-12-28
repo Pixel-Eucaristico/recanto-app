@@ -6,7 +6,11 @@ import { mediaService } from '@/application/media/MediaService';
 
 type Tab = 'gallery' | 'upload' | 'url';
 
-export function useMediaPickerModal(initialUrl: string, initialAlt: string, accept: 'image' | 'video' | 'audio' | 'all') {
+export function useMediaPickerModal(
+  initialUrl: string,
+  initialAlt: string,
+  accept: 'image' | 'video' | 'audio' | 'all',
+) {
   const [tab, setTab] = useState<Tab>('gallery');
   const [url, setUrl] = useState(initialUrl);
   const [alt, setAlt] = useState(initialAlt);
@@ -17,8 +21,9 @@ export function useMediaPickerModal(initialUrl: string, initialAlt: string, acce
   useEffect(() => {
     if (tab !== 'gallery') return;
     setGalleryLoading(true);
-    mediaService.listRecent(60)
-      .then(list => setGallery(list.filter(a => accept === 'all' || a.kind === accept)))
+    mediaService
+      .listRecent(60)
+      .then((list) => setGallery(list.filter((a) => accept === 'all' || a.kind === accept)))
       .catch(() => {})
       .finally(() => setGalleryLoading(false));
   }, [tab, accept]);
@@ -28,7 +33,7 @@ export function useMediaPickerModal(initialUrl: string, initialAlt: string, acce
     setGalleryLoading(true);
     try {
       const list = q.trim() ? await mediaService.search(q) : await mediaService.listRecent(60);
-      setGallery(list.filter(a => accept === 'all' || a.kind === accept));
+      setGallery(list.filter((a) => accept === 'all' || a.kind === accept));
     } finally {
       setGalleryLoading(false);
     }
@@ -40,16 +45,24 @@ export function useMediaPickerModal(initialUrl: string, initialAlt: string, acce
   }
 
   function refreshGallery() {
-    mediaService.listRecent(60)
-      .then(list => setGallery(list.filter(a => accept === 'all' || a.kind === accept)))
+    mediaService
+      .listRecent(60)
+      .then((list) => setGallery(list.filter((a) => accept === 'all' || a.kind === accept)))
       .catch(() => {});
   }
 
   return {
-    tab, setTab,
-    url, setUrl,
-    alt, setAlt,
-    gallery, galleryLoading, search,
-    runSearch, pick, refreshGallery,
+    tab,
+    setTab,
+    url,
+    setUrl,
+    alt,
+    setAlt,
+    gallery,
+    galleryLoading,
+    search,
+    runSearch,
+    pick,
+    refreshGallery,
   };
 }

@@ -22,7 +22,9 @@ export class FirebaseMindMapTemplateRepository
   }
 
   async findByLesson(lessonId: string): Promise<MindMapTemplate | null> {
-    const results = await this.queryByFilters([{ field: 'lesson_id', operator: '==', value: lessonId }]);
+    const results = await this.queryByFilters([
+      { field: 'lesson_id', operator: '==', value: lessonId },
+    ]);
     return results[0] ?? null;
   }
 

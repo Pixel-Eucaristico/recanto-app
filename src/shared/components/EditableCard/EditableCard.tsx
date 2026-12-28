@@ -28,8 +28,8 @@ export function EditableGroup({ children }: EditableGroupProps) {
     <EditableGroupContext.Provider
       value={{
         openId,
-        requestOpen: id => setOpenId(id),
-        requestClose: id => setOpenId(prev => (prev === id ? null : prev)),
+        requestOpen: (id) => setOpenId(id),
+        requestClose: (id) => setOpenId((prev) => (prev === id ? null : prev)),
       }}
     >
       {children}
@@ -50,7 +50,13 @@ interface EditableCardProps {
 }
 
 export function EditableCard({
-  badge, preview, editor, onRemove, canRemove = true, defaultEditing = false, dragHandle = false,
+  badge,
+  preview,
+  editor,
+  onRemove,
+  canRemove = true,
+  defaultEditing = false,
+  dragHandle = false,
 }: EditableCardProps) {
   const localId = useId();
   const group = useContext(EditableGroupContext);
@@ -75,9 +81,7 @@ export function EditableCard({
           {dragHandle && (
             <GripVertical className="w-5 h-5 text-base-content/30 mt-1 shrink-0 hidden sm:block" />
           )}
-          <div className="flex-1 min-w-0 flex items-center gap-2 flex-wrap">
-            {badge}
-          </div>
+          <div className="flex-1 min-w-0 flex items-center gap-2 flex-wrap">{badge}</div>
           <div className="flex gap-1 shrink-0">
             {editing ? (
               <button
@@ -111,9 +115,7 @@ export function EditableCard({
           </div>
         </div>
 
-        <div>
-          {editing ? editor : preview}
-        </div>
+        <div>{editing ? editor : preview}</div>
 
         {editing && (
           <div className="flex justify-end pt-2 border-t border-base-300">

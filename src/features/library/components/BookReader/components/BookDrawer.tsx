@@ -1,7 +1,14 @@
 'use client';
 
 import { X } from 'lucide-react';
-import type { Book, BookChapter, BookComment, BookHighlight, BookTag, BookReadingProgress } from '@/domain/library/types';
+import type {
+  Book,
+  BookChapter,
+  BookComment,
+  BookHighlight,
+  BookTag,
+  BookReadingProgress,
+} from '@/domain/library/types';
 import { BookTOC } from './BookTOC';
 import { BookExportButtons } from '@/features/library/components/BookExportButtons';
 
@@ -26,8 +33,23 @@ interface BookDrawerProps {
 }
 
 export function BookDrawer({
-  open, onClose, book, chapters, activeChapter, visibleUntil, truncated,
-  readPercent, progress, highlights, comments, tags, tagsForChapter, onJump, onJumpToHeading, onJumpToRef, onJumpToQuickRef,
+  open,
+  onClose,
+  book,
+  chapters,
+  activeChapter,
+  visibleUntil,
+  truncated,
+  readPercent,
+  progress,
+  highlights,
+  comments,
+  tags,
+  tagsForChapter,
+  onJump,
+  onJumpToHeading,
+  onJumpToRef,
+  onJumpToQuickRef,
 }: BookDrawerProps) {
   if (!open) return null;
 

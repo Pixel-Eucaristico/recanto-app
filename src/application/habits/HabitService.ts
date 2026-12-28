@@ -125,10 +125,10 @@ export class HabitService {
   ): Promise<{ habit: Habit; streak: HabitStreakInfo; loggedDays: Set<string> }[]> {
     const habits = await this.listForRole(role);
     const result = await Promise.all(
-      habits.map(async h => {
+      habits.map(async (h) => {
         const logs = await habitLogRepository.findByUserAndHabit(userId, h.id);
         const streak = HabitStreakEntity.compute(h.id, logs);
-        const loggedDays = new Set(logs.map(l => l.log_date));
+        const loggedDays = new Set(logs.map((l) => l.log_date));
         return { habit: h, streak, loggedDays };
       }),
     );
@@ -164,8 +164,10 @@ export class HabitService {
     const community = await habitRepository.findCommunity();
     const own = await habitRepository.findByOwner(userId);
     const userProgresses = await progressRepository.findByUser(userId);
-    const trackIds = Array.from(new Set(userProgresses.map(p => p.track_id)));
-    const courseHabitsArrays = await Promise.all(trackIds.map(id => habitRepository.findByCourse(id)));
+    const trackIds = Array.from(new Set(userProgresses.map((p) => p.track_id)));
+    const courseHabitsArrays = await Promise.all(
+      trackIds.map((id) => habitRepository.findByCourse(id)),
+    );
     const courseHabits = courseHabitsArrays.flat();
     const merged = [...community, ...courseHabits, ...own];
     // Dedup por id
@@ -191,8 +193,8 @@ export class HabitService {
     const endDate = new Date(startDate.getTime() + totalDays * 86400000);
     const inWindow = new Set(
       logs
-        .map(l => l.log_date)
-        .filter(d => {
+        .map((l) => l.log_date)
+        .filter((d) => {
           const dt = new Date(d);
           return dt >= startDate && dt <= endDate;
         }),

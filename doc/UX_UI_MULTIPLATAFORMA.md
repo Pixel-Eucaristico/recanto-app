@@ -42,6 +42,7 @@ Com Next.js e DaisyUI, você pode criar uma única aplicação que funciona em:
 ### 1. PWA (Progressive Web App)
 
 **Quando usar:**
+
 - Você quer uma solução rápida
 - Não precisa de recursos nativos complexos
 - Quer evitar App Store/Play Store
@@ -60,6 +61,7 @@ Com Next.js e DaisyUI, você pode criar uma única aplicação que funciona em:
 ### 2. Capacitor (App Nativo)
 
 **Quando usar:**
+
 - Precisa de recursos nativos (câmera, GPS, notificações)
 - Quer distribuir via App Store/Play Store
 - Precisa de melhor performance offline
@@ -78,10 +80,12 @@ Com Next.js e DaisyUI, você pode criar uma única aplicação que funciona em:
 ### 3. Híbrido (PWA + Capacitor)
 
 **Quando usar:**
+
 - Quer o melhor dos dois mundos
 - Tem recursos para manter ambas versões
 
 **Implementação:**
+
 - PWA para web e Android (via Chrome)
 - Capacitor para iOS e Android (via stores)
 
@@ -115,6 +119,7 @@ Mobile-First significa projetar primeiro para dispositivos móveis e depois expa
 ```
 
 **Explicação:**
+
 - Base (sem prefixo) = Mobile
 - `md:` = Tablet e acima
 - `lg:` = Desktop e acima
@@ -137,14 +142,14 @@ Wide (xl:, 2xl:)
 
 ### Breakpoints Padrão do Tailwind
 
-| Prefixo | Tamanho Mínimo | Dispositivo Típico |
-|---------|----------------|-------------------|
-| (nenhum)| 0px | Mobile (base) |
-| `sm:` | 640px | Smartphone grande |
-| `md:` | 768px | Tablet |
-| `lg:` | 1024px | Laptop/Desktop pequeno |
-| `xl:` | 1280px | Desktop |
-| `2xl:` | 1536px | Monitor grande |
+| Prefixo  | Tamanho Mínimo | Dispositivo Típico     |
+| -------- | -------------- | ---------------------- |
+| (nenhum) | 0px            | Mobile (base)          |
+| `sm:`    | 640px          | Smartphone grande      |
+| `md:`    | 768px          | Tablet                 |
+| `lg:`    | 1024px         | Laptop/Desktop pequeno |
+| `xl:`    | 1280px         | Desktop                |
+| `2xl:`   | 1536px         | Monitor grande         |
 
 ### Customização de Breakpoints
 
@@ -153,14 +158,14 @@ Wide (xl:, 2xl:)
 export default {
   theme: {
     screens: {
-      'mobile': '320px',
-      'tablet': '640px',
-      'laptop': '1024px',
-      'desktop': '1280px',
-      'wide': '1536px',
-    }
-  }
-}
+      mobile: '320px',
+      tablet: '640px',
+      laptop: '1024px',
+      desktop: '1280px',
+      wide: '1536px',
+    },
+  },
+};
 ```
 
 ### Exemplos Práticos
@@ -172,7 +177,7 @@ export default {
   {/* Mobile: 1 coluna */}
   {/* Tablet: 2 colunas */}
   {/* Desktop: 3 colunas */}
-  {items.map(item => (
+  {items.map((item) => (
     <Card key={item.id}>{item.content}</Card>
   ))}
 </div>
@@ -308,8 +313,12 @@ DaisyUI herda completamente o sistema responsivo do Tailwind CSS.
         <svg>...</svg> {/* Ícone hamburger */}
       </label>
       <ul className="menu menu-sm dropdown-content">
-        <li><a>Item 1</a></li>
-        <li><a>Item 2</a></li>
+        <li>
+          <a>Item 1</a>
+        </li>
+        <li>
+          <a>Item 2</a>
+        </li>
       </ul>
     </div>
   </div>
@@ -317,8 +326,12 @@ DaisyUI herda completamente o sistema responsivo do Tailwind CSS.
   <div className="navbar-center hidden lg:flex">
     {/* Desktop: Menu horizontal */}
     <ul className="menu menu-horizontal px-1">
-      <li><a>Item 1</a></li>
-      <li><a>Item 2</a></li>
+      <li>
+        <a>Item 1</a>
+      </li>
+      <li>
+        <a>Item 2</a>
+      </li>
     </ul>
   </div>
 </div>
@@ -390,9 +403,7 @@ DaisyUI herda completamente o sistema responsivo do Tailwind CSS.
     </label>
 
     {/* Conteúdo principal */}
-    <div className="p-4 lg:p-8">
-      Conteúdo
-    </div>
+    <div className="p-4 lg:p-8">Conteúdo</div>
   </div>
 
   <div className="drawer-side">
@@ -400,8 +411,12 @@ DaisyUI herda completamente o sistema responsivo do Tailwind CSS.
 
     {/* Sidebar */}
     <ul className="menu p-4 w-80 min-h-full bg-base-200">
-      <li><a>Item 1</a></li>
-      <li><a>Item 2</a></li>
+      <li>
+        <a>Item 1</a>
+      </li>
+      <li>
+        <a>Item 2</a>
+      </li>
     </ul>
   </div>
 </div>
@@ -419,7 +434,7 @@ Next.js 15 tem suporte nativo para PWA via App Router.
 
 ```typescript
 // app/manifest.ts
-import { MetadataRoute } from 'next'
+import { MetadataRoute } from 'next';
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
@@ -448,7 +463,7 @@ export default function manifest(): MetadataRoute.Manifest {
         purpose: 'maskable', // iOS
       },
     ],
-  }
+  };
 }
 ```
 
@@ -511,16 +526,19 @@ export const metadata = {
 ### Testando PWA
 
 **Chrome Desktop:**
+
 1. Abra DevTools → Application → Manifest
 2. Verifique se o manifest carrega corretamente
 3. Clique em "Install" no ícone da barra de endereço
 
 **Chrome Android:**
+
 1. Acesse o site
 2. Menu → "Adicionar à tela inicial"
 3. App é instalado como ícone na home
 
 **Safari iOS (16.4+):**
+
 1. Acesse o site
 2. Compartilhar → "Adicionar à Tela de Início"
 3. **IMPORTANTE**: Push notifications só funcionam se instalado
@@ -640,7 +658,7 @@ async function takePicture() {
   const image = await Camera.getPhoto({
     quality: 90,
     allowEditing: true,
-    resultType: CameraResultType.Uri
+    resultType: CameraResultType.Uri,
   });
 
   return image.webPath;
@@ -708,7 +726,7 @@ import Image from 'next/image';
   height={600}
   loading="lazy" // Lazy load
   placeholder="blur" // Blur placeholder
-/>
+/>;
 ```
 
 #### Code Splitting
@@ -808,6 +826,7 @@ F12 → Toggle Device Toolbar (Ctrl+Shift+M)
 ```
 
 Testes simulados:
+
 - iPhone 14 Pro Max (430x932)
 - Samsung Galaxy S20 (360x800)
 - iPad Pro (1024x1366)

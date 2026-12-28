@@ -33,54 +33,59 @@ export function ActivityMixChart({ counts }: ActivityMixChartProps) {
 
   const pico = dados.length > 0 ? dados[0].total : 0;
 
-  const buildOption = useCallback((theme: ChartTheme): EChartsOption => {
-    // Eixo Y desenha de baixo para cima; inverte pra maior no topo.
-    const ordenado = [...dados].reverse();
+  const buildOption = useCallback(
+    (theme: ChartTheme): EChartsOption => {
+      // Eixo Y desenha de baixo para cima; inverte pra maior no topo.
+      const ordenado = [...dados].reverse();
 
-    return {
-      grid: { left: 4, right: 32, top: 4, bottom: 4, containLabel: true },
-      tooltip: {
-        trigger: 'item',
-        backgroundColor: theme.surface,
-        borderColor: theme.grid,
-        textStyle: { color: theme.ink, fontSize: 12 },
-        formatter: (p: unknown) => {
-          const item = p as { dataIndex: number };
-          const d = ordenado[item.dataIndex];
-          return `<strong>${d.total}</strong> registro(s)<br/>${d.rotulo}`;
-        },
-      },
-      xAxis: {
-        type: 'value',
-        minInterval: 1,
-        axisLabel: { color: theme.inkMuted, fontSize: 10 },
-        splitLine: { lineStyle: { color: theme.grid, width: 1, type: 'solid' } },
-        axisLine: { show: false },
-        axisTick: { show: false },
-      },
-      yAxis: {
-        type: 'category',
-        data: ordenado.map(d => d.rotulo),
-        axisLabel: { color: theme.inkMuted, fontSize: 11, width: 110, overflow: 'truncate' },
-        axisLine: { lineStyle: { color: theme.grid } },
-        axisTick: { show: false },
-      },
-      series: [{
-        type: 'bar',
-        barMaxWidth: 14,
-        data: ordenado.map(d => ({
-          value: d.total,
-          itemStyle: {
-            // Ênfase no tipo dominante.
-            color: d.total === pico ? theme.palette[0] : theme.muted,
-            borderRadius: [0, 4, 4, 0],
+      return {
+        grid: { left: 4, right: 32, top: 4, bottom: 4, containLabel: true },
+        tooltip: {
+          trigger: 'item',
+          backgroundColor: theme.surface,
+          borderColor: theme.grid,
+          textStyle: { color: theme.ink, fontSize: 12 },
+          formatter: (p: unknown) => {
+            const item = p as { dataIndex: number };
+            const d = ordenado[item.dataIndex];
+            return `<strong>${d.total}</strong> registro(s)<br/>${d.rotulo}`;
           },
-        })),
-        label: { show: true, position: 'right', color: theme.inkMuted, fontSize: 10 },
-      }],
-      animationDuration: 240,
-    };
-  }, [dados, pico]);
+        },
+        xAxis: {
+          type: 'value',
+          minInterval: 1,
+          axisLabel: { color: theme.inkMuted, fontSize: 10 },
+          splitLine: { lineStyle: { color: theme.grid, width: 1, type: 'solid' } },
+          axisLine: { show: false },
+          axisTick: { show: false },
+        },
+        yAxis: {
+          type: 'category',
+          data: ordenado.map((d) => d.rotulo),
+          axisLabel: { color: theme.inkMuted, fontSize: 11, width: 110, overflow: 'truncate' },
+          axisLine: { lineStyle: { color: theme.grid } },
+          axisTick: { show: false },
+        },
+        series: [
+          {
+            type: 'bar',
+            barMaxWidth: 14,
+            data: ordenado.map((d) => ({
+              value: d.total,
+              itemStyle: {
+                // Ênfase no tipo dominante.
+                color: d.total === pico ? theme.palette[0] : theme.muted,
+                borderRadius: [0, 4, 4, 0],
+              },
+            })),
+            label: { show: true, position: 'right', color: theme.inkMuted, fontSize: 10 },
+          },
+        ],
+        animationDuration: 240,
+      };
+    },
+    [dados, pico],
+  );
 
   return (
     <ChartCard
@@ -90,7 +95,7 @@ export function ActivityMixChart({ counts }: ActivityMixChartProps) {
         { key: 'tipo', label: 'Tipo' },
         { key: 'total', label: 'Registros', numeric: true },
       ]}
-      rows={dados.map(d => ({ tipo: d.rotulo, total: d.total }))}
+      rows={dados.map((d) => ({ tipo: d.rotulo, total: d.total }))}
       emptyLabel="Nenhuma atividade registrada."
     >
       <EChart

@@ -16,7 +16,12 @@ export function useFlashcardDeck({ lessonId, deckId }: UseFlashcardDeckInput) {
   const [loading, setLoading] = useState<boolean>(!!(lessonId || deckId));
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
-  const [result, setResult] = useState<{ correct: number; total: number; score: number; persisted: boolean } | null>(null);
+  const [result, setResult] = useState<{
+    correct: number;
+    total: number;
+    score: number;
+    persisted: boolean;
+  } | null>(null);
   const [reviewed, setReviewed] = useState(false);
   // Cache pra evitar reload quando restart() chama. restart só limpa result local.
   const loadedKey = useRef<string | null>(null);
@@ -32,8 +37,8 @@ export function useFlashcardDeck({ lessonId, deckId }: UseFlashcardDeckInput) {
       const d = lessonId
         ? await flashcardService.getDeckByLesson(lessonId)
         : deckId
-        ? await flashcardService.getDeck(deckId)
-        : null;
+          ? await flashcardService.getDeck(deckId)
+          : null;
       setDeck(d);
       if (d && user) {
         const r = await flashcardService.hasReviewed(user.id, d.id);
@@ -50,28 +55,38 @@ export function useFlashcardDeck({ lessonId, deckId }: UseFlashcardDeckInput) {
     }
   }, [lessonId, deckId, user?.id]);
 
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    load();
+  }, [load]);
 
-  const submit = useCallback(async (answers: Record<string, FlashcardReviewResult>) => {
-    if (!deck || !user) return null;
-    setSubmitting(true);
-    setError(null);
-    try {
-      const res = await flashcardService.submitReview({
-        userId: user.id,
-        deckId: deck.id,
-        answers,
-      });
-      setResult({ correct: res.correctCount, total: res.totalCount, score: res.score, persisted: res.persisted });
-      if (res.persisted) setReviewed(true);
-      return res;
-    } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
-      throw err;
-    } finally {
-      setSubmitting(false);
-    }
-  }, [deck, user]);
+  const submit = useCallback(
+    async (answers: Record<string, FlashcardReviewResult>) => {
+      if (!deck || !user) return null;
+      setSubmitting(true);
+      setError(null);
+      try {
+        const res = await flashcardService.submitReview({
+          userId: user.id,
+          deckId: deck.id,
+          answers,
+        });
+        setResult({
+          correct: res.correctCount,
+          total: res.totalCount,
+          score: res.score,
+          persisted: res.persisted,
+        });
+        if (res.persisted) setReviewed(true);
+        return res;
+      } catch (err) {
+        setError(err instanceof Error ? err.message : String(err));
+        throw err;
+      } finally {
+        setSubmitting(false);
+      }
+    },
+    [deck, user],
+  );
 
   const restart = useCallback(() => {
     // Limpa só state local — entra em retake mode SEM re-fetch (evita reload do histórico

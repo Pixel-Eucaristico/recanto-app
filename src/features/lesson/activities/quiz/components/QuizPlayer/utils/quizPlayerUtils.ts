@@ -12,12 +12,19 @@ export function emptyAnswer(q: QuizQuestion): QuestionAnswer {
 
 export function kindLabel(kind: string): string {
   switch (kind) {
-    case 'multiple_choice': return 'Múltipla escolha';
-    case 'true_false': return 'V/F';
-    case 'fill_blank': return 'Lacunas';
-    case 'matching': return 'Relacionar';
-    case 'sequence': return 'Ordenar';
-    case 'classify': return 'Classificar';
-    default: return kind;
+    case 'multiple_choice':
+      return 'Múltipla escolha';
+    case 'true_false':
+      return 'V/F';
+    case 'fill_blank':
+      return 'Lacunas';
+    case 'matching':
+      return 'Relacionar';
+    case 'sequence':
+      return 'Ordenar';
+    case 'classify':
+      return 'Classificar';
+    default:
+      return kind;
   }
 }

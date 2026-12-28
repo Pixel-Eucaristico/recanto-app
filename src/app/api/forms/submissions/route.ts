@@ -14,9 +14,6 @@ export async function GET() {
     return NextResponse.json(submissions);
   } catch (error) {
     console.error('Error getting submissions:', error);
-    return NextResponse.json(
-      { error: 'Failed to get submissions' },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'Failed to get submissions' }, { status: 500 });
   }
 }

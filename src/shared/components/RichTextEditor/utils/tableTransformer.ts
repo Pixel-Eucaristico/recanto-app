@@ -1,4 +1,10 @@
-import { $createParagraphNode, $createTextNode, $isElementNode, type ElementNode, type LexicalNode } from 'lexical';
+import {
+  $createParagraphNode,
+  $createTextNode,
+  $isElementNode,
+  type ElementNode,
+  type LexicalNode,
+} from 'lexical';
 import {
   $createTableCellNode,
   $createTableNode,
@@ -19,7 +25,7 @@ const TABLE_DIVIDER = /^\|(?:\s*:?-+:?\s*\|)+\s*$/;
 function splitCells(line: string): string[] {
   const match = line.match(TABLE_ROW);
   if (!match) return [];
-  return match[1].split('|').map(s => s.trim());
+  return match[1].split('|').map((s) => s.trim());
 }
 
 function isTableRow(line: string): boolean {
@@ -31,8 +37,9 @@ function isTableDivider(line: string): boolean {
 }
 
 function getCellText(cell: TableCellNode): string {
-  return cell.getChildren()
-    .map(child => child.getTextContent())
+  return cell
+    .getChildren()
+    .map((child) => child.getTextContent())
     .join(' ')
     .replace(/\n/g, ' ')
     .replace(/\|/g, '\\|')
@@ -41,7 +48,7 @@ function getCellText(cell: TableCellNode): string {
 
 function buildTableNode(rows: string[][], hasHeader: boolean): TableNode | null {
   if (rows.length === 0) return null;
-  const maxCols = Math.max(...rows.map(r => r.length));
+  const maxCols = Math.max(...rows.map((r) => r.length));
   const tableNode = $createTableNode();
   rows.forEach((cells, rowIdx) => {
     const rowNode = $createTableRowNode();
@@ -118,7 +125,7 @@ export const TABLE_TRANSFORMER: MultilineElementTransformer = {
       const cells = row.getChildren().filter($isTableCellNode);
       const texts = cells.map(getCellText);
       if (texts.length > columnCount) columnCount = texts.length;
-      lines.push(`| ${texts.map(t => t || ' ').join(' | ')} |`);
+      lines.push(`| ${texts.map((t) => t || ' ').join(' | ')} |`);
       if (rowIdx === 0) {
         lines.push(`|${' --- |'.repeat(texts.length)}`);
       }

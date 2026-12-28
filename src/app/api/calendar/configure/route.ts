@@ -26,18 +26,22 @@ export async function POST(req: NextRequest) {
     if (!config || !config.tokens) {
       return NextResponse.json(
         { error: 'OAuth tokens not found. Please reconnect Google Calendar.' },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
     let selectedCalendarId = calendarId;
 
     // If custom calendar name provided, create it
-    if (customCalendarName && typeof customCalendarName === 'string' && customCalendarName.trim().length > 0) {
+    if (
+      customCalendarName &&
+      typeof customCalendarName === 'string' &&
+      customCalendarName.trim().length > 0
+    ) {
       console.log('📅 Creating custom calendar:', customCalendarName);
       selectedCalendarId = await googleCalendarService.createCustomCalendar(
         config.tokens,
-        customCalendarName.trim()
+        customCalendarName.trim(),
       );
     }
 
@@ -59,7 +63,7 @@ export async function POST(req: NextRequest) {
       const webhook = await googleCalendarService.setupWebhook(
         session.uid,
         selectedCalendarId,
-        config.tokens
+        config.tokens,
       );
 
       await googleCalendarService.saveConfig(session.uid, {
@@ -69,7 +73,10 @@ export async function POST(req: NextRequest) {
       });
       console.log('✅ Webhook configurado');
     } catch (webhookError) {
-      console.error('⚠️ Webhook falhou:', webhookError instanceof Error ? webhookError.message : 'Unknown');
+      console.error(
+        '⚠️ Webhook falhou:',
+        webhookError instanceof Error ? webhookError.message : 'Unknown',
+      );
       // Continue anyway, sync will still work manually
     }
 
@@ -79,15 +86,15 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({
       success: true,
       calendarId: selectedCalendarId,
-      message: 'Calendar configured successfully'
+      message: 'Calendar configured successfully',
     });
   } catch (error) {
     console.error('❌ [Configure Calendar] Error:', error);
     return NextResponse.json(
       {
-        error: error instanceof Error ? error.message : 'Failed to configure calendar'
+        error: error instanceof Error ? error.message : 'Failed to configure calendar',
       },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

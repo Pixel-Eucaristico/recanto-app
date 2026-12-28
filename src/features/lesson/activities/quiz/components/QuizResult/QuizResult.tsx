@@ -14,11 +14,13 @@ interface QuizResultProps {
 
 export function QuizResult({ shuffled, result, persisted, onRestart }: QuizResultProps) {
   const { score, earnedPoints, totalPoints, passed } = result;
-  const questionMap = new Map(shuffled.questions.map(q => [q.id, q]));
+  const questionMap = new Map(shuffled.questions.map((q) => [q.id, q]));
 
   return (
     <div className="space-y-5">
-      <div className={`card ${passed ? 'bg-success/10 border-success' : 'bg-error/10 border-error'} border`}>
+      <div
+        className={`card ${passed ? 'bg-success/10 border-success' : 'bg-error/10 border-error'} border`}
+      >
         <div className="card-body items-center text-center gap-2">
           {passed ? (
             <CheckCircle2 className="w-14 h-14 text-success" />
@@ -29,10 +31,12 @@ export function QuizResult({ shuffled, result, persisted, onRestart }: QuizResul
             {passed ? 'Aprovado!' : 'Reprovado'}
           </h2>
           <p className="text-base-content/70">
-            {earnedPoints.toFixed(2)} de {totalPoints} pontos ({score.toFixed(1)}%). Mínimo: {shuffled.quiz.passing_score}%.
+            {earnedPoints.toFixed(2)} de {totalPoints} pontos ({score.toFixed(1)}%). Mínimo:{' '}
+            {shuffled.quiz.passing_score}%.
           </p>
           <p className="text-xs text-base-content/50 mt-1">
-            {persisted === true && 'Primeira tentativa — registrada para o formador e no seu caderno.'}
+            {persisted === true &&
+              'Primeira tentativa — registrada para o formador e no seu caderno.'}
             {persisted === false && 'Retake — pontuação mostrada, não registrada.'}
           </p>
           {onRestart && (
@@ -50,9 +54,14 @@ export function QuizResult({ shuffled, result, persisted, onRestart }: QuizResul
           const q = questionMap.get(d.questionId);
           if (!q) return null;
           const kind = q.kind ?? 'multiple_choice';
-          const mc = (kind === 'multiple_choice' || kind === 'true_false') ? (q as MultipleChoiceQuestion) : null;
-          const correctOpt = mc && d.correctOptionId ? mc.options.find(o => o.id === d.correctOptionId) : null;
-          const selectedOpt = mc && d.selectedOptionId ? mc.options.find(o => o.id === d.selectedOptionId) : null;
+          const mc =
+            kind === 'multiple_choice' || kind === 'true_false'
+              ? (q as MultipleChoiceQuestion)
+              : null;
+          const correctOpt =
+            mc && d.correctOptionId ? mc.options.find((o) => o.id === d.correctOptionId) : null;
+          const selectedOpt =
+            mc && d.selectedOptionId ? mc.options.find((o) => o.id === d.selectedOptionId) : null;
 
           return (
             <div
@@ -101,7 +110,11 @@ export function QuizResult({ shuffled, result, persisted, onRestart }: QuizResul
 
                 {!mc && (
                   <div className="ml-7 text-sm text-base-content/60">
-                    {d.isCorrect ? 'Totalmente correto.' : d.fraction > 0 ? `Pontuação parcial: ${Math.round(d.fraction * 100)}%` : 'Incorreto.'}
+                    {d.isCorrect
+                      ? 'Totalmente correto.'
+                      : d.fraction > 0
+                        ? `Pontuação parcial: ${Math.round(d.fraction * 100)}%`
+                        : 'Incorreto.'}
                   </div>
                 )}
 

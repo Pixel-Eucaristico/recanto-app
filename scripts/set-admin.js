@@ -7,14 +7,14 @@ const { initializeApp } = require('firebase/app');
 const { getDatabase, ref, set, get, query, orderByChild, equalTo } = require('firebase/database');
 
 const firebaseConfig = {
-  apiKey: "AIzaSyB1N-clZGiWUNiK_t1H8Qaa9boupHUBGYM",
-  authDomain: "recanto-do-amor-miserico-e5a7b.firebaseapp.com",
-  databaseURL: "https://recanto-do-amor-miserico-e5a7b.firebaseio.com",
-  projectId: "recanto-do-amor-miserico-e5a7b",
-  storageBucket: "recanto-do-amor-miserico-e5a7b.firebasestorage.app",
-  messagingSenderId: "100072132172",
-  appId: "1:100072132172:web:d837c8b93dad33fde6eee9",
-  measurementId: "G-MCJ7BZ68SW"
+  apiKey: 'AIzaSyB1N-clZGiWUNiK_t1H8Qaa9boupHUBGYM',
+  authDomain: 'recanto-do-amor-miserico-e5a7b.firebaseapp.com',
+  databaseURL: 'https://recanto-do-amor-miserico-e5a7b.firebaseio.com',
+  projectId: 'recanto-do-amor-miserico-e5a7b',
+  storageBucket: 'recanto-do-amor-miserico-e5a7b.firebasestorage.app',
+  messagingSenderId: '100072132172',
+  appId: '1:100072132172:web:d837c8b93dad33fde6eee9',
+  measurementId: 'G-MCJ7BZ68SW',
 };
 
 const app = initializeApp(firebaseConfig);
@@ -60,7 +60,7 @@ async function setAdmin() {
     await set(userRef, {
       ...users[adminUserId],
       role: 'admin',
-      updated_at: new Date().toISOString()
+      updated_at: new Date().toISOString(),
     });
 
     console.log('✅ Role atualizado para admin!');

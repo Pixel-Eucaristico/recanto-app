@@ -8,7 +8,7 @@ export const registerSchema = z.object({
     .string()
     .min(1, 'Data de nascimento é obrigatória')
     .refine(
-      d => {
+      (d) => {
         const parsed = Date.parse(d);
         if (isNaN(parsed)) return false;
         return new Date(parsed) <= new Date();

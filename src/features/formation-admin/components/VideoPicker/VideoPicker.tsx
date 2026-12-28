@@ -3,7 +3,17 @@
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import {
-  Search, Upload, Link2, X, Plug, Check, Lock, Globe, Eye, Loader2, RefreshCw,
+  Search,
+  Upload,
+  Link2,
+  X,
+  Plug,
+  Check,
+  Lock,
+  Globe,
+  Eye,
+  Loader2,
+  RefreshCw,
 } from 'lucide-react';
 
 interface YouTubeVideoSummary {
@@ -35,8 +45,8 @@ export function VideoPickerModal({ onClose, onPick }: VideoPickerModalProps) {
 
   useEffect(() => {
     fetch('/api/youtube/status')
-      .then(r => r.ok ? r.json() : { connected: false })
-      .then(d => {
+      .then((r) => (r.ok ? r.json() : { connected: false }))
+      .then((d) => {
         setConnected(!!d.connected);
         if (d.connected) loadVideos();
       })
@@ -69,7 +79,7 @@ export function VideoPickerModal({ onClose, onPick }: VideoPickerModalProps) {
     setVideos([]);
   }
 
-  const filtered = videos.filter(v => {
+  const filtered = videos.filter((v) => {
     if (!search.trim()) return true;
     return v.title.toLowerCase().includes(search.toLowerCase());
   });
@@ -100,7 +110,9 @@ export function VideoPickerModal({ onClose, onPick }: VideoPickerModalProps) {
         {connected && (
           <div className="text-xs text-base-content/60 mb-2 flex items-center gap-2">
             <Check className="w-3 h-3 text-success" /> Conectado
-            <button type="button" className="link link-hover" onClick={disconnect}>Desconectar</button>
+            <button type="button" className="link link-hover" onClick={disconnect}>
+              Desconectar
+            </button>
           </div>
         )}
 
@@ -126,7 +138,11 @@ export function VideoPickerModal({ onClose, onPick }: VideoPickerModalProps) {
           </div>
         )}
 
-        {error && <div className="alert alert-error text-sm mb-2"><span>{error}</span></div>}
+        {error && (
+          <div className="alert alert-error text-sm mb-2">
+            <span>{error}</span>
+          </div>
+        )}
 
         <div className="flex-1 overflow-y-auto min-h-0">
           {connected && tab === 'pick' && (
@@ -136,7 +152,7 @@ export function VideoPickerModal({ onClose, onPick }: VideoPickerModalProps) {
               search={search}
               onSearch={setSearch}
               onReload={loadVideos}
-              onPick={v => {
+              onPick={(v) => {
                 onPick({ url: v.url, durationSeconds: v.durationSeconds, title: v.title });
                 onClose();
               }}
@@ -144,7 +160,7 @@ export function VideoPickerModal({ onClose, onPick }: VideoPickerModalProps) {
           )}
           {connected && tab === 'upload' && (
             <UploadTab
-              onUploaded={v => {
+              onUploaded={(v) => {
                 onPick({ url: v.url, durationSeconds: v.durationSeconds, title: v.title });
                 onClose();
               }}
@@ -153,7 +169,9 @@ export function VideoPickerModal({ onClose, onPick }: VideoPickerModalProps) {
         </div>
 
         <div className="modal-action mt-3">
-          <button type="button" className="btn btn-ghost btn-sm" onClick={onClose}>Cancelar</button>
+          <button type="button" className="btn btn-ghost btn-sm" onClick={onClose}>
+            Cancelar
+          </button>
         </div>
       </div>
       <div className="modal-backdrop" onClick={onClose} />
@@ -163,7 +181,14 @@ export function VideoPickerModal({ onClose, onPick }: VideoPickerModalProps) {
 
 // ─── Pick Tab ──────────────────────────────────────────────────────────────
 
-function PickTab({ videos, loading, search, onSearch, onReload, onPick }: {
+function PickTab({
+  videos,
+  loading,
+  search,
+  onSearch,
+  onReload,
+  onPick,
+}: {
   videos: YouTubeVideoSummary[];
   loading: boolean;
   search: string;
@@ -180,10 +205,15 @@ function PickTab({ videos, loading, search, onSearch, onReload, onPick }: {
             className="input input-bordered input-sm w-full pl-9"
             placeholder="Buscar por título..."
             value={search}
-            onChange={e => onSearch(e.target.value)}
+            onChange={(e) => onSearch(e.target.value)}
           />
         </div>
-        <button type="button" className="btn btn-ghost btn-sm" onClick={onReload} disabled={loading}>
+        <button
+          type="button"
+          className="btn btn-ghost btn-sm"
+          onClick={onReload}
+          disabled={loading}
+        >
           <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
         </button>
       </div>
@@ -198,13 +228,15 @@ function PickTab({ videos, loading, search, onSearch, onReload, onPick }: {
       {!loading && videos.length === 0 && (
         <div className="text-center py-8 text-sm text-base-content/60">
           Nenhum vídeo público ou não listado encontrado.
-          <p className="text-xs mt-2">Vídeos privados não aparecem — não podem ser embedados nas aulas.</p>
+          <p className="text-xs mt-2">
+            Vídeos privados não aparecem — não podem ser embedados nas aulas.
+          </p>
         </div>
       )}
 
       {!loading && videos.length > 0 && (
         <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-          {videos.map(v => (
+          {videos.map((v) => (
             <li key={v.id}>
               <button
                 type="button"
@@ -214,7 +246,13 @@ function PickTab({ videos, loading, search, onSearch, onReload, onPick }: {
                 <div className="flex gap-2 p-2">
                   {v.thumbnail && (
                     <div className="relative w-32 h-20 shrink-0 rounded overflow-hidden bg-base-200">
-                      <Image src={v.thumbnail} alt={v.title} fill className="object-cover" sizes="128px" />
+                      <Image
+                        src={v.thumbnail}
+                        alt={v.title}
+                        fill
+                        className="object-cover"
+                        sizes="128px"
+                      />
                     </div>
                   )}
                   <div className="flex-1 min-w-0">
@@ -239,9 +277,26 @@ function PickTab({ videos, loading, search, onSearch, onReload, onPick }: {
 }
 
 function PrivacyBadge({ status }: { status: string }) {
-  if (status === 'public') return <span className="badge badge-success badge-xs gap-0.5"><Globe className="w-2.5 h-2.5" />público</span>;
-  if (status === 'unlisted') return <span className="badge badge-info badge-xs gap-0.5"><Eye className="w-2.5 h-2.5" />não listado</span>;
-  return <span className="badge badge-warning badge-xs gap-0.5"><Lock className="w-2.5 h-2.5" />privado</span>;
+  if (status === 'public')
+    return (
+      <span className="badge badge-success badge-xs gap-0.5">
+        <Globe className="w-2.5 h-2.5" />
+        público
+      </span>
+    );
+  if (status === 'unlisted')
+    return (
+      <span className="badge badge-info badge-xs gap-0.5">
+        <Eye className="w-2.5 h-2.5" />
+        não listado
+      </span>
+    );
+  return (
+    <span className="badge badge-warning badge-xs gap-0.5">
+      <Lock className="w-2.5 h-2.5" />
+      privado
+    </span>
+  );
 }
 
 function formatDuration(seconds: number): string {
@@ -274,7 +329,7 @@ function uploadFileWithProgress(
     xhr.open('PUT', uploadUrl, true);
     xhr.setRequestHeader('Content-Type', file.type);
 
-    xhr.upload.onprogress = e => {
+    xhr.upload.onprogress = (e) => {
       if (e.lengthComputable) {
         bytesUploaded = e.loaded;
         if (e.loaded >= e.total) uploadComplete = true;
@@ -287,7 +342,14 @@ function uploadFileWithProgress(
     };
 
     xhr.onloadend = () => {
-      console.log('[XHR] readyState:', xhr.readyState, 'status:', xhr.status, 'responseText length:', xhr.responseText?.length ?? 0);
+      console.log(
+        '[XHR] readyState:',
+        xhr.readyState,
+        'status:',
+        xhr.status,
+        'responseText length:',
+        xhr.responseText?.length ?? 0,
+      );
 
       // Status 0 = CORS bloqueou response, mas bytes podem ter chegado
       if (xhr.status === 0) {
@@ -317,7 +379,12 @@ function uploadFileWithProgress(
     };
 
     xhr.onerror = () => {
-      console.warn('[XHR] onerror disparou. uploadComplete:', uploadComplete, 'bytesUploaded:', bytesUploaded);
+      console.warn(
+        '[XHR] onerror disparou. uploadComplete:',
+        uploadComplete,
+        'bytesUploaded:',
+        bytesUploaded,
+      );
       // CORS típico: onerror dispara mas bytes chegaram. Trata como possível sucesso.
       if (uploadComplete) {
         resolve({ id: '' });
@@ -340,7 +407,9 @@ function parseDurationFromYouTubeMeta(data: { contentDetails?: { duration?: stri
 
 // ─── Upload Tab ────────────────────────────────────────────────────────────
 
-function UploadTab({ onUploaded }: {
+function UploadTab({
+  onUploaded,
+}: {
   onUploaded: (v: { url: string; durationSeconds: number; title: string }) => void;
 }) {
   const [file, setFile] = useState<File | null>(null);
@@ -350,11 +419,21 @@ function UploadTab({ onUploaded }: {
   const [progress, setProgress] = useState(0);
   const [polling, setPolling] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [success, setSuccess] = useState<{ url: string; durationSeconds: number; title: string } | null>(null);
+  const [success, setSuccess] = useState<{
+    url: string;
+    durationSeconds: number;
+    title: string;
+  } | null>(null);
 
   async function handleUpload() {
-    if (!file) { setError('Selecione um arquivo de vídeo.'); return; }
-    if (!title.trim()) { setError('Título obrigatório.'); return; }
+    if (!file) {
+      setError('Selecione um arquivo de vídeo.');
+      return;
+    }
+    if (!title.trim()) {
+      setError('Título obrigatório.');
+      return;
+    }
     setError(null);
     setUploading(true);
     setProgress(0);
@@ -400,15 +479,18 @@ function UploadTab({ onUploaded }: {
       console.warn('[Upload] sem id na resposta, polling /api/youtube/videos...');
       setPolling(true);
       const expectedTitle = title.trim();
-      let recovered: { id: string; title: string; url: string; durationSeconds: number } | null = null;
+      let recovered: { id: string; title: string; url: string; durationSeconds: number } | null =
+        null;
 
       for (let attempt = 0; attempt < 8; attempt++) {
-        await new Promise(r => setTimeout(r, 2000)); // 2s entre tentativas
+        await new Promise((r) => setTimeout(r, 2000)); // 2s entre tentativas
         try {
           const listRes = await fetch('/api/youtube/videos?max=10');
           const listData = await listRes.json();
-          const match = (listData.videos ?? []).find((v: { title: string; id: string }) => v.title === expectedTitle)
-            ?? listData.videos?.[0];
+          const match =
+            (listData.videos ?? []).find(
+              (v: { title: string; id: string }) => v.title === expectedTitle,
+            ) ?? listData.videos?.[0];
           if (match?.id) {
             recovered = match;
             console.log(`[Upload] recovered after ${attempt + 1} attempts:`, match);
@@ -429,7 +511,9 @@ function UploadTab({ onUploaded }: {
         return;
       }
 
-      throw new Error('Upload completou mas YouTube ainda não disponibilizou o vídeo. Aguarde 1 min e use "Meus vídeos" pra escolher.');
+      throw new Error(
+        'Upload completou mas YouTube ainda não disponibilizou o vídeo. Aguarde 1 min e use "Meus vídeos" pra escolher.',
+      );
     } catch (e) {
       console.error('[Upload] erro:', e);
       setError(e instanceof Error ? e.message : String(e));
@@ -462,7 +546,11 @@ function UploadTab({ onUploaded }: {
 
   return (
     <div className="space-y-3">
-      {error && <div className="alert alert-error text-sm"><span>{error}</span></div>}
+      {error && (
+        <div className="alert alert-error text-sm">
+          <span>{error}</span>
+        </div>
+      )}
 
       <div className="flex flex-col gap-1.5">
         <span className="label-text text-xs font-medium">Arquivo de vídeo *</span>
@@ -470,7 +558,7 @@ function UploadTab({ onUploaded }: {
           type="file"
           accept="video/*"
           className="file-input file-input-bordered file-input-sm w-full"
-          onChange={e => {
+          onChange={(e) => {
             const f = e.target.files?.[0] ?? null;
             setFile(f);
             if (f && !title) setTitle(f.name.replace(/\.[^.]+$/, ''));
@@ -489,7 +577,7 @@ function UploadTab({ onUploaded }: {
         <input
           className="input input-bordered input-sm w-full"
           value={title}
-          onChange={e => setTitle(e.target.value)}
+          onChange={(e) => setTitle(e.target.value)}
           placeholder="Título do vídeo no YouTube"
           disabled={uploading}
         />
@@ -501,13 +589,14 @@ function UploadTab({ onUploaded }: {
           className="textarea textarea-bordered textarea-sm"
           rows={3}
           value={description}
-          onChange={e => setDescription(e.target.value)}
+          onChange={(e) => setDescription(e.target.value)}
           disabled={uploading}
         />
       </div>
 
       <p className="text-xs text-base-content/60 flex items-center gap-1">
-        <Eye className="w-3 h-3" /> Privacidade: <strong>Não listado</strong> — só quem tem o link assiste.
+        <Eye className="w-3 h-3" /> Privacidade: <strong>Não listado</strong> — só quem tem o link
+        assiste.
       </p>
 
       <button
@@ -516,7 +605,17 @@ function UploadTab({ onUploaded }: {
         onClick={handleUpload}
         disabled={uploading || !file || !title.trim()}
       >
-        {uploading ? <><Loader2 className="w-4 h-4 animate-spin" />Enviando {progress}%</> : <><Upload className="w-4 h-4" />Enviar para YouTube</>}
+        {uploading ? (
+          <>
+            <Loader2 className="w-4 h-4 animate-spin" />
+            Enviando {progress}%
+          </>
+        ) : (
+          <>
+            <Upload className="w-4 h-4" />
+            Enviar para YouTube
+          </>
+        )}
       </button>
 
       {uploading && !polling && (

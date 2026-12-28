@@ -1,8 +1,8 @@
 // DOCS: https://daisyui.com/components/skeleton/
-import { tv } from "tailwind-variants";
+import { tv } from 'tailwind-variants';
 
 const skeleton = tv({
-    base: "skeleton",
+  base: 'skeleton',
 });
 
 export default skeleton;

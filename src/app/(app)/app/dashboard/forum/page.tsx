@@ -21,7 +21,8 @@ export default function ForumPage() {
           <div>
             <h1 className="text-2xl font-bold text-base-content">Fórum da comunidade</h1>
             <p className="text-base-content/60 text-sm">
-              Discussões organizadas por categoria + enquetes. Escolha uma categoria pra ver os tópicos.
+              Discussões organizadas por categoria + enquetes. Escolha uma categoria pra ver os
+              tópicos.
             </p>
           </div>
         </div>

@@ -17,7 +17,7 @@ export function toCsv(rows: Array<Record<string, unknown>>, headers?: string[]):
   if (rows.length === 0) return '';
   const cols = headers ?? Object.keys(rows[0]);
   const headerLine = cols.map(escapeCell).join(',');
-  const lines = rows.map(r => cols.map(c => escapeCell(r[c])).join(','));
+  const lines = rows.map((r) => cols.map((c) => escapeCell(r[c])).join(','));
   return [headerLine, ...lines].join('\r\n');
 }
 

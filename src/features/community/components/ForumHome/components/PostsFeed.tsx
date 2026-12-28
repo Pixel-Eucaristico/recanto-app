@@ -13,12 +13,16 @@ interface PostsFeedProps {
 
 export function PostsFeed({ posts, userId, canVote, onOpenPost }: PostsFeedProps) {
   if (posts.length === 0) {
-    return <div className="text-center py-6 text-base-content/60 text-sm">Nenhum post nessa categoria.</div>;
+    return (
+      <div className="text-center py-6 text-base-content/60 text-sm">
+        Nenhum post nessa categoria.
+      </div>
+    );
   }
 
   return (
     <ul className="space-y-2">
-      {posts.map(p => {
+      {posts.map((p) => {
         if (p.kind === 'poll') {
           return (
             <li key={p.id}>

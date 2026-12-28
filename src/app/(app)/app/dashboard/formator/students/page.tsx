@@ -3,7 +3,15 @@
 import { useEffect, useState, useMemo } from 'react';
 import Link from 'next/link';
 import {
-  Users, Search, ChevronRight, Activity, AlertTriangle, TrendingUp, Download, Clock, UserX,
+  Users,
+  Search,
+  ChevronRight,
+  Activity,
+  AlertTriangle,
+  TrendingUp,
+  Download,
+  Clock,
+  UserX,
 } from 'lucide-react';
 import { BackButton } from '@/shared/components/BackButton';
 import { StatCard } from '@/shared/components/StatCard';
@@ -12,14 +20,21 @@ import { LoadingCard } from '@/shared/components/LoadingCard';
 import { TrackCompletionChart, StudentsTable } from '@/features/formator-dashboard';
 import { useAccess } from '@/shared/hooks/useAccess';
 import {
-  formatorService, activityBand, ACTIVITY_BAND_LABELS,
-  type StudentSummary, type FormatorStats, type ActivityBand,
+  formatorService,
+  activityBand,
+  ACTIVITY_BAND_LABELS,
+  type StudentSummary,
+  type FormatorStats,
+  type ActivityBand,
 } from '@/application/formation/FormatorService';
 import type { FormationTrack } from '@/domain/formation/types';
 import { toCsv, downloadCsv } from '@/shared/utils/csv';
 import { formatRelative } from '@/shared/utils/datetime';
 import {
-  buildTrackProgress, formatProgressCount, formatProgressPercent, progressBadgeClass,
+  buildTrackProgress,
+  formatProgressCount,
+  formatProgressPercent,
+  progressBadgeClass,
 } from '@/domain/formation/progress';
 
 type ActivityFilter = 'all' | ActivityBand;
@@ -39,14 +54,18 @@ export default function FormatorStudentsPage() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!user || !isFormator) { setLoading(false); return; }
-    formatorService.getMyStudents(user.id, isAdmin)
+    if (!user || !isFormator) {
+      setLoading(false);
+      return;
+    }
+    formatorService
+      .getMyStudents(user.id, isAdmin)
       .then(({ tracks, students, stats }) => {
         setTracks(tracks);
         setStudents(students);
         setStats(stats);
       })
-      .catch(e => setError(e instanceof Error ? e.message : String(e)))
+      .catch((e) => setError(e instanceof Error ? e.message : String(e)))
       .finally(() => setLoading(false));
   }, [user?.id, isAdmin, isFormator]);
 
@@ -61,33 +80,34 @@ export default function FormatorStudentsPage() {
 
   /** trackId → título. A tabela mostra o nome; antes só a contagem chegava à UI. */
   const trackTitleById = useMemo(
-    () => new Map(tracks.map(t => [t.id, t.title] as const)),
+    () => new Map(tracks.map((t) => [t.id, t.title] as const)),
     [tracks],
   );
 
   const filtered = useMemo(() => {
     let list = students;
     if (trackFilter !== 'all') {
-      list = list.filter(s => s.trackIds.includes(trackFilter));
+      list = list.filter((s) => s.trackIds.includes(trackFilter));
     }
     if (activityFilter !== 'all') {
       // Usa a mesma classificação das stats — antes o filtro tinha regras próprias
       // e devolvia false para a faixa de 7 a 14 dias, que sumia da tela.
-      list = list.filter(s => activityBand(s.lastActivityAt) === activityFilter);
+      list = list.filter((s) => activityBand(s.lastActivityAt) === activityFilter);
     }
     if (search.trim()) {
       const q = search.toLowerCase();
-      list = list.filter(s =>
-        (s.user.name || '').toLowerCase().includes(q)
-        || (s.user.email || '').toLowerCase().includes(q),
+      list = list.filter(
+        (s) =>
+          (s.user.name || '').toLowerCase().includes(q) ||
+          (s.user.email || '').toLowerCase().includes(q),
       );
     }
     return list;
   }, [students, trackFilter, activityFilter, search]);
 
   function exportCsv() {
-    const trackById = new Map(tracks.map(t => [t.id, t.title] as const));
-    const rows = filtered.map(s => {
+    const trackById = new Map(tracks.map((t) => [t.id, t.title] as const));
+    const rows = filtered.map((s) => {
       const totalDoAluno = s.trackIds.reduce<number | null>((soma, id) => {
         const total = lessonCountByTrack.get(id);
         return soma === null || total === undefined ? null : soma + total;
@@ -96,7 +116,7 @@ export default function FormatorStudentsPage() {
       return {
         nome: s.user.name ?? '',
         email: s.user.email ?? '',
-        trilhas: s.trackIds.map(id => trackById.get(id) ?? id).join(' | '),
+        trilhas: s.trackIds.map((id) => trackById.get(id) ?? id).join(' | '),
         aulas_iniciadas: s.totalLessonsTouched,
         aulas_concluidas: s.totalLessonsCompleted,
         aulas_no_curriculo: progresso.total ?? '',
@@ -107,8 +127,13 @@ export default function FormatorStudentsPage() {
       };
     });
     const csv = toCsv(rows, [
-      'nome', 'email', 'trilhas',
-      'aulas_iniciadas', 'aulas_concluidas', 'aulas_no_curriculo', 'percentual',
+      'nome',
+      'email',
+      'trilhas',
+      'aulas_iniciadas',
+      'aulas_concluidas',
+      'aulas_no_curriculo',
+      'percentual',
       'ultima_atividade',
     ]);
     const date = new Date().toISOString().slice(0, 10);
@@ -148,17 +173,25 @@ export default function FormatorStudentsPage() {
           )}
         </div>
 
-        {error && <div className="alert alert-error text-sm"><span>{error}</span></div>}
+        {error && (
+          <div className="alert alert-error text-sm">
+            <span>{error}</span>
+          </div>
+        )}
 
         {tracks.length === 0 && !loading && (
           <EmptyState
             icon={<Users className="w-10 h-10" />}
-            title={isAdmin
-              ? 'Sem trilhas cadastradas.'
-              : 'Você não está atribuído como formador em nenhuma trilha.'}
-            description={isAdmin
-              ? 'Crie trilhas em Admin → Formação.'
-              : 'Peça a um admin pra te atribuir como formador na edição da trilha.'}
+            title={
+              isAdmin
+                ? 'Sem trilhas cadastradas.'
+                : 'Você não está atribuído como formador em nenhuma trilha.'
+            }
+            description={
+              isAdmin
+                ? 'Crie trilhas em Admin → Formação.'
+                : 'Peça a um admin pra te atribuir como formador na edição da trilha.'
+            }
           />
         )}
 
@@ -175,18 +208,20 @@ export default function FormatorStudentsPage() {
                     className="input input-bordered input-sm flex-1"
                     placeholder="Buscar aluno por nome ou email..."
                     value={search}
-                    onChange={e => setSearch(e.target.value)}
+                    onChange={(e) => setSearch(e.target.value)}
                   />
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   <select
                     className="select select-bordered select-sm"
                     value={trackFilter}
-                    onChange={e => setTrackFilter(e.target.value)}
+                    onChange={(e) => setTrackFilter(e.target.value)}
                   >
                     <option value="all">Todas as trilhas ({tracks.length})</option>
-                    {tracks.map(t => (
-                      <option key={t.id} value={t.id}>{t.title}</option>
+                    {tracks.map((t) => (
+                      <option key={t.id} value={t.id}>
+                        {t.title}
+                      </option>
                     ))}
                   </select>
                   {/* Select em vez de abas: 5 opções com rótulo longo estouram a
@@ -194,12 +229,14 @@ export default function FormatorStudentsPage() {
                   <select
                     className="select select-bordered select-sm"
                     value={activityFilter}
-                    onChange={e => setActivityFilter(e.target.value as ActivityFilter)}
+                    onChange={(e) => setActivityFilter(e.target.value as ActivityFilter)}
                     aria-label="Filtrar por atividade"
                   >
                     <option value="all">Qualquer atividade</option>
-                    {BAND_TABS.map(band => (
-                      <option key={band} value={band}>{ACTIVITY_BAND_LABELS[band]}</option>
+                    {BAND_TABS.map((band) => (
+                      <option key={band} value={band}>
+                        {ACTIVITY_BAND_LABELS[band]}
+                      </option>
                     ))}
                   </select>
                 </div>
@@ -220,7 +257,7 @@ export default function FormatorStudentsPage() {
                 value={stats.activeLast7d}
                 icon={<Activity className="w-4 h-4" />}
                 color="text-success"
-                onClick={() => setActivityFilter(prev => prev === 'active' ? 'all' : 'active')}
+                onClick={() => setActivityFilter((prev) => (prev === 'active' ? 'all' : 'active'))}
                 active={activityFilter === 'active'}
               />
               <StatCard
@@ -228,7 +265,9 @@ export default function FormatorStudentsPage() {
                 value={stats.attention7to14d}
                 icon={<Clock className="w-4 h-4" />}
                 color="text-info"
-                onClick={() => setActivityFilter(prev => prev === 'attention' ? 'all' : 'attention')}
+                onClick={() =>
+                  setActivityFilter((prev) => (prev === 'attention' ? 'all' : 'attention'))
+                }
                 active={activityFilter === 'attention'}
               />
               <StatCard
@@ -236,7 +275,7 @@ export default function FormatorStudentsPage() {
                 value={stats.staleOver14d}
                 icon={<AlertTriangle className="w-4 h-4" />}
                 color="text-warning"
-                onClick={() => setActivityFilter(prev => prev === 'stale' ? 'all' : 'stale')}
+                onClick={() => setActivityFilter((prev) => (prev === 'stale' ? 'all' : 'stale'))}
                 active={activityFilter === 'stale'}
               />
               {/* `neverStarted` era calculado e nunca renderizado. */}
@@ -245,7 +284,7 @@ export default function FormatorStudentsPage() {
                 value={stats.neverStarted}
                 icon={<UserX className="w-4 h-4" />}
                 color="text-error"
-                onClick={() => setActivityFilter(prev => prev === 'never' ? 'all' : 'never')}
+                onClick={() => setActivityFilter((prev) => (prev === 'never' ? 'all' : 'never'))}
                 active={activityFilter === 'never'}
                 hint={stats.neverStarted > 0 ? 'Matriculados sem atividade' : undefined}
               />
@@ -263,10 +302,9 @@ export default function FormatorStudentsPage() {
               <TrackCompletionChart
                 byTrack={stats.byTrack}
                 selectedTrackId={trackFilter === 'all' ? undefined : trackFilter}
-                onSelectTrack={id => setTrackFilter(prev => (prev === id ? 'all' : id))}
+                onSelectTrack={(id) => setTrackFilter((prev) => (prev === id ? 'all' : id))}
               />
             )}
-
           </>
         )}
 
@@ -275,9 +313,11 @@ export default function FormatorStudentsPage() {
         {!loading && tracks.length > 0 && filtered.length === 0 && (
           <EmptyState
             size="sm"
-            title={students.length === 0
-              ? 'Nenhum aluno começou as trilhas ainda.'
-              : 'Nenhum aluno bate com os filtros.'}
+            title={
+              students.length === 0
+                ? 'Nenhum aluno começou as trilhas ainda.'
+                : 'Nenhum aluno bate com os filtros.'
+            }
             description={students.length > 0 ? 'Ajuste a busca ou os filtros acima.' : undefined}
           />
         )}
@@ -295,7 +335,7 @@ export default function FormatorStudentsPage() {
 
         {/* Mobile: cards — tabela de 6 colunas não cabe em 320px. */}
         <ul className="space-y-2 lg:hidden">
-          {filtered.map(s => {
+          {filtered.map((s) => {
             // Denominador é a soma do currículo das trilhas do aluno, não as aulas
             // que ele abriu. Sem total conhecido, não há percentual.
             const totalDoAluno = s.trackIds.reduce<number | null>((soma, id) => {
@@ -318,7 +358,9 @@ export default function FormatorStudentsPage() {
                       </div>
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="font-semibold text-sm truncate">{s.user.name || s.user.email}</p>
+                      <p className="font-semibold text-sm truncate">
+                        {s.user.name || s.user.email}
+                      </p>
                       <p className="text-[11px] text-base-content/60 truncate">
                         {formatProgressCount(progresso)} · {s.trackIds.length} trilha(s)
                       </p>
@@ -344,5 +386,3 @@ export default function FormatorStudentsPage() {
     </div>
   );
 }
-
-

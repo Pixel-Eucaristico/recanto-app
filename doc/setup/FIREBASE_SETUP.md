@@ -29,12 +29,14 @@ Após fazer login, você verá um **seletor de role amarelo** no canto inferior 
 ## 🔐 Estrutura de Autenticação
 
 ### Fluxo de Autenticação
+
 1. **Firebase Auth** - Gerencia autenticação (email/senha, Google, Facebook, Twitter)
 2. **Realtime Database** - Armazena dados do usuário com role
 3. **AuthContext** - Prove estado de autenticação para toda aplicação
 4. **ProtectedRoute** - Protege rotas autenticadas
 
 ### Sincronização Automática
+
 - Quando você faz login (qualquer método), o sistema:
   - Autentica no Firebase Auth
   - Busca/cria usuário no Realtime Database usando UID do Firebase Auth
@@ -84,7 +86,7 @@ import {
   eventService,
   acompanhamentoService,
   desafioService,
-  desafioRegistroService
+  desafioRegistroService,
 } from '@/services/firebase';
 
 // Exemplo de uso
@@ -106,6 +108,7 @@ const donations = await donationService.getDonationsByStatus('confirmado');
 ## 🧪 Testando
 
 ### Teste Rápido
+
 ```bash
 npm run dev
 ```
@@ -116,6 +119,7 @@ npm run dev
 4. Navegue pelo dashboard e veja as rotas filtradas por role
 
 ### Teste de Serviços
+
 ```typescript
 // No dashboard, abra o console e teste:
 import { userService } from '@/services/firebase';
@@ -142,13 +146,16 @@ console.log(admins);
 ## 🚨 Importante
 
 ### Ambiente de Produção
+
 - Remover `DevRoleSelector` (apenas desenvolvimento)
 - Implementar sistema de convites para admins
 - Adicionar validações adicionais de segurança
 - Configurar variáveis de ambiente adequadamente
 
 ### Código Clean & SOLID
+
 ✅ Todos os serviços seguem:
+
 - **Single Responsibility** - Cada serviço tem uma responsabilidade
 - **Open/Closed** - BaseFirebaseService extensível sem modificação
 - **Liskov Substitution** - Todos os serviços herdam BaseFirebaseService
@@ -156,6 +163,7 @@ console.log(admins);
 - **Dependency Inversion** - Depende de abstrações (FirebaseUser, Role)
 
 ### Padrões Seguidos
+
 ✅ **Código em Inglês** - Variáveis, funções, classes
 ✅ **UI em Português** - Labels, mensagens, botões
 ✅ **Responsive** - Mobile-first com Tailwind CSS
@@ -164,6 +172,7 @@ console.log(admins);
 ## 📞 Suporte
 
 Qualquer dúvida sobre Firebase:
+
 1. Verifique o console do Firebase
 2. Consulte `CLAUDE.md` para arquitetura
 3. Veja exemplos em `src/services/firebase/`

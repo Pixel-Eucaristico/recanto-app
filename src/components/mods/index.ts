@@ -163,5 +163,5 @@ export const ModCategories = {
   form: 'Formulários',
   testimonial: 'Depoimentos',
   cta: 'Call-to-Action',
-  other: 'Outros'
+  other: 'Outros',
 } as const;

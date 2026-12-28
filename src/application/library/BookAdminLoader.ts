@@ -17,7 +17,7 @@ export async function adminListChapters(bookId: string): Promise<BookChapter[]> 
     .collection('library_book_chapters')
     .where('book_id', '==', bookId)
     .get();
-  const chapters = snap.docs.map(d => ({ id: d.id, ...d.data() }) as BookChapter);
+  const chapters = snap.docs.map((d) => ({ id: d.id, ...d.data() }) as BookChapter);
   // Ordena por grupo (front → body → back) + order dentro do grupo
   return BookEntity.sortChapters(chapters);
 }

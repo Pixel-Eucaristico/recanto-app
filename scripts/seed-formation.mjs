@@ -32,7 +32,13 @@ const R2_SECRET_ACCESS_KEY = process.env.R2_SECRET_ACCESS_KEY?.trim();
 const R2_BUCKET_NAME = process.env.R2_BUCKET_NAME?.trim();
 const R2_PUBLIC_URL = (process.env.NEXT_PUBLIC_R2_PUBLIC_URL || '').trim().replace(/\/$/, '');
 
-if (!R2_ACCOUNT_ID || !R2_ACCESS_KEY_ID || !R2_SECRET_ACCESS_KEY || !R2_BUCKET_NAME || !R2_PUBLIC_URL) {
+if (
+  !R2_ACCOUNT_ID ||
+  !R2_ACCESS_KEY_ID ||
+  !R2_SECRET_ACCESS_KEY ||
+  !R2_BUCKET_NAME ||
+  !R2_PUBLIC_URL
+) {
   throw new Error('Missing R2 env vars');
 }
 
@@ -59,12 +65,14 @@ async function uploadImage(sourceUrl, key) {
   const res = await fetch(sourceUrl);
   if (!res.ok) throw new Error(`Failed to fetch ${sourceUrl}: ${res.status}`);
   const buf = Buffer.from(await res.arrayBuffer());
-  await s3.send(new PutObjectCommand({
-    Bucket: R2_BUCKET_NAME,
-    Key: key,
-    Body: buf,
-    ContentType: res.headers.get('content-type') || 'image/jpeg',
-  }));
+  await s3.send(
+    new PutObjectCommand({
+      Bucket: R2_BUCKET_NAME,
+      Key: key,
+      Body: buf,
+      ContentType: res.headers.get('content-type') || 'image/jpeg',
+    }),
+  );
   return `${R2_PUBLIC_URL}/${key}`;
 }
 
@@ -129,16 +137,107 @@ const tracks = [
 ];
 
 const modules = [
-  { id: 'module-despertar', title: 'O Despertar do Sentido', description: 'Reconhecer os sinais do chamado divino.', track_id: 'track-pre-vocacional', order: 1, lesson_ids: ['lesson-video-guia', 'lesson-silencio'], created_at: now },
-  { id: 'module-discernimento', title: 'Discernimento', description: 'Distinguir o chamado real das ilusões passageiras.', track_id: 'track-pre-vocacional', order: 2, lesson_ids: ['lesson-oracao-discernimento'], created_at: now },
-  { id: 'module-vida-oracao', title: 'Vida de Oração', description: 'Fundamentos da vida espiritual cotidiana.', track_id: 'track-vocacional', order: 1, lesson_ids: ['lesson-regra-vida'], created_at: now },
+  {
+    id: 'module-despertar',
+    title: 'O Despertar do Sentido',
+    description: 'Reconhecer os sinais do chamado divino.',
+    track_id: 'track-pre-vocacional',
+    order: 1,
+    lesson_ids: ['lesson-video-guia', 'lesson-silencio'],
+    created_at: now,
+  },
+  {
+    id: 'module-discernimento',
+    title: 'Discernimento',
+    description: 'Distinguir o chamado real das ilusões passageiras.',
+    track_id: 'track-pre-vocacional',
+    order: 2,
+    lesson_ids: ['lesson-oracao-discernimento'],
+    created_at: now,
+  },
+  {
+    id: 'module-vida-oracao',
+    title: 'Vida de Oração',
+    description: 'Fundamentos da vida espiritual cotidiana.',
+    track_id: 'track-vocacional',
+    order: 1,
+    lesson_ids: ['lesson-regra-vida'],
+    created_at: now,
+  },
 ];
 
 const lessons = [
-  { id: 'lesson-video-guia', title: 'Vídeo guia — O que é vocação', description: 'Introdução ao conceito de vocação cristã.', module_id: 'module-despertar', order: 1, video_url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', video_duration_seconds: 1112, min_watch_percent: 100, unlock_after_hours: 0, requires_reflection: true, requires_quiz: false, requires_forum_post: false, apostila_content: 'Texto introdutório sobre vocação.', material_ids: [], highlight_quotes: [{ text: 'Não fostes vós que me escolhestes; fui Eu que vos escolhi.', source: 'Jo 15, 16' }], created_at: now },
-  { id: 'lesson-silencio', title: 'A escuta no silêncio', description: 'Como ouvir Deus no silêncio do coração.', module_id: 'module-despertar', order: 2, video_url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', video_duration_seconds: 900, min_watch_percent: 100, unlock_after_hours: 24, requires_reflection: true, requires_quiz: true, requires_forum_post: false, material_ids: [], highlight_quotes: [], created_at: now },
-  { id: 'lesson-oracao-discernimento', title: 'A oração como discernimento', description: 'A oração inaciana e o discernimento dos espíritos.', module_id: 'module-discernimento', order: 1, video_url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', video_duration_seconds: 1500, min_watch_percent: 100, unlock_after_hours: 48, requires_reflection: true, requires_quiz: false, requires_forum_post: true, material_ids: [], highlight_quotes: [], created_at: now },
-  { id: 'lesson-regra-vida', title: 'Construindo uma Regra de Vida', description: 'Estruturar o cotidiano espiritual.', module_id: 'module-vida-oracao', order: 1, video_url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', video_duration_seconds: 1800, min_watch_percent: 100, unlock_after_hours: 0, requires_reflection: true, requires_quiz: true, requires_forum_post: true, material_ids: [], highlight_quotes: [], created_at: now },
+  {
+    id: 'lesson-video-guia',
+    title: 'Vídeo guia — O que é vocação',
+    description: 'Introdução ao conceito de vocação cristã.',
+    module_id: 'module-despertar',
+    order: 1,
+    video_url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+    video_duration_seconds: 1112,
+    min_watch_percent: 100,
+    unlock_after_hours: 0,
+    requires_reflection: true,
+    requires_quiz: false,
+    requires_forum_post: false,
+    apostila_content: 'Texto introdutório sobre vocação.',
+    material_ids: [],
+    highlight_quotes: [
+      { text: 'Não fostes vós que me escolhestes; fui Eu que vos escolhi.', source: 'Jo 15, 16' },
+    ],
+    created_at: now,
+  },
+  {
+    id: 'lesson-silencio',
+    title: 'A escuta no silêncio',
+    description: 'Como ouvir Deus no silêncio do coração.',
+    module_id: 'module-despertar',
+    order: 2,
+    video_url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+    video_duration_seconds: 900,
+    min_watch_percent: 100,
+    unlock_after_hours: 24,
+    requires_reflection: true,
+    requires_quiz: true,
+    requires_forum_post: false,
+    material_ids: [],
+    highlight_quotes: [],
+    created_at: now,
+  },
+  {
+    id: 'lesson-oracao-discernimento',
+    title: 'A oração como discernimento',
+    description: 'A oração inaciana e o discernimento dos espíritos.',
+    module_id: 'module-discernimento',
+    order: 1,
+    video_url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+    video_duration_seconds: 1500,
+    min_watch_percent: 100,
+    unlock_after_hours: 48,
+    requires_reflection: true,
+    requires_quiz: false,
+    requires_forum_post: true,
+    material_ids: [],
+    highlight_quotes: [],
+    created_at: now,
+  },
+  {
+    id: 'lesson-regra-vida',
+    title: 'Construindo uma Regra de Vida',
+    description: 'Estruturar o cotidiano espiritual.',
+    module_id: 'module-vida-oracao',
+    order: 1,
+    video_url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+    video_duration_seconds: 1800,
+    min_watch_percent: 100,
+    unlock_after_hours: 0,
+    requires_reflection: true,
+    requires_quiz: true,
+    requires_forum_post: true,
+    material_ids: [],
+    highlight_quotes: [],
+    created_at: now,
+  },
 ];
 
 // ─── Run ───────────────────────────────────────────────────────────────────
@@ -177,7 +276,9 @@ async function seed() {
   console.log(`  ${tracks.length} tracks, ${modules.length} modules, ${lessons.length} lessons`);
 }
 
-seed().then(() => process.exit(0)).catch(err => {
-  console.error('[seed-formation] failed:', err);
-  process.exit(1);
-});
+seed()
+  .then(() => process.exit(0))
+  .catch((err) => {
+    console.error('[seed-formation] failed:', err);
+    process.exit(1);
+  });

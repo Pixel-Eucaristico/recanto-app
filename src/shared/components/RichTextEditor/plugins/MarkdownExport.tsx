@@ -12,7 +12,7 @@ interface MarkdownExportProps {
 export function MarkdownExport({ onChange, transformers }: MarkdownExportProps) {
   return (
     <OnChangePlugin
-      onChange={editorState => {
+      onChange={(editorState) => {
         editorState.read(() => {
           onChange($convertToMarkdownString(transformers));
         });

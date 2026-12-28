@@ -5,7 +5,10 @@ export class Lesson {
     const errors: string[] = [];
     if (!data.title?.trim()) errors.push('Título é obrigatório');
     if (!data.video_url?.trim()) errors.push('URL do vídeo é obrigatória');
-    if (data.min_watch_percent !== undefined && (data.min_watch_percent < 0 || data.min_watch_percent > 100)) {
+    if (
+      data.min_watch_percent !== undefined &&
+      (data.min_watch_percent < 0 || data.min_watch_percent > 100)
+    ) {
       errors.push('Percentual mínimo deve ser entre 0 e 100');
     }
     if (data.unlock_after_hours !== undefined && data.unlock_after_hours < 0) {

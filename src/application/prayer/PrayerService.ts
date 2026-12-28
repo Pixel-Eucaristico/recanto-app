@@ -38,7 +38,10 @@ export class PrayerService {
   }
 
   /** Idempotente: 1 log por user por intenção. Incrementa contador denormalizado. */
-  async pray(userId: string, intentionId: string): Promise<{ alreadyPrayed: boolean; intention: PrayerIntention | null }> {
+  async pray(
+    userId: string,
+    intentionId: string,
+  ): Promise<{ alreadyPrayed: boolean; intention: PrayerIntention | null }> {
     const existing = await prayerLogRepository.findByUserAndIntention(userId, intentionId);
     if (existing) {
       const intention = await prayerIntentionRepository.get(intentionId);
@@ -56,21 +59,24 @@ export class PrayerService {
     });
     // Notifica autor (se não anônimo pra si mesmo)
     if (current.created_by !== userId) {
-      notificationService.notify({
-        user_id: current.created_by,
-        kind: 'generic',
-        title: 'Alguém orou pela sua intenção',
-        body: current.body.slice(0, 80),
-        link: '/app/dashboard/prayer',
-        meta: { intention_id: intentionId },
-      }).catch(() => {});
+      notificationService
+        .notify({
+          user_id: current.created_by,
+          kind: 'generic',
+          title: 'Alguém orou pela sua intenção',
+          body: current.body.slice(0, 80),
+          link: '/app/dashboard/prayer',
+          meta: { intention_id: intentionId },
+        })
+        .catch(() => {});
     }
     return { alreadyPrayed: false, intention: updated };
   }
 
   async markAnswered(intentionId: string, userId: string): Promise<PrayerIntention | null> {
     const cur = await prayerIntentionRepository.get(intentionId);
-    if (!cur || cur.created_by !== userId) throw new Error('Apenas o autor pode marcar como respondida.');
+    if (!cur || cur.created_by !== userId)
+      throw new Error('Apenas o autor pode marcar como respondida.');
     return prayerIntentionRepository.update(intentionId, {
       answered: true,
       answered_at: new Date().toISOString(),

@@ -24,18 +24,29 @@ const FlashcardsPlugin: LessonComponent<FlashcardsConfig> = {
         <input
           className="input input-bordered input-sm"
           value={config.deck_id ?? ''}
-          onChange={e => onChange({ config: { deck_id: e.target.value || undefined } as Partial<FlashcardsConfig> })}
+          onChange={(e) =>
+            onChange({
+              config: { deck_id: e.target.value || undefined } as Partial<FlashcardsConfig>,
+            })
+          }
         />
       </label>
       <label className="cursor-pointer flex items-center gap-2">
-        <input type="checkbox" className="checkbox checkbox-sm" checked={required} onChange={e => onChange({ required: e.target.checked })} />
+        <input
+          type="checkbox"
+          className="checkbox checkbox-sm"
+          checked={required}
+          onChange={(e) => onChange({ required: e.target.checked })}
+        />
         <span className="text-sm">Obrigatório</span>
       </label>
     </div>
   ),
 
   PlayerComponent: () => (
-    <div className="alert alert-info text-sm"><span>Veja o deck na aba Flashcards.</span></div>
+    <div className="alert alert-info text-sm">
+      <span>Veja o deck na aba Flashcards.</span>
+    </div>
   ),
 
   ChecklistRowComponent: () => <div className="text-sm">Flashcards · revisar deck completo</div>,
@@ -51,7 +62,9 @@ const FlashcardsPlugin: LessonComponent<FlashcardsConfig> = {
     return reviews.length > 0;
   },
 
-  summary() { return { label: 'Flashcards', description: 'Revisar deck' }; },
+  summary() {
+    return { label: 'Flashcards', description: 'Revisar deck' };
+  },
 };
 
 export default FlashcardsPlugin;

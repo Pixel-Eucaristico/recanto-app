@@ -11,7 +11,11 @@ export function useModulesAdmin(trackId: string | null) {
   const [error, setError] = useState<string | null>(null);
 
   const reload = useCallback(async () => {
-    if (!trackId) { setModules([]); setLoading(false); return; }
+    if (!trackId) {
+      setModules([]);
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     setError(null);
     try {
@@ -23,9 +27,13 @@ export function useModulesAdmin(trackId: string | null) {
     }
   }, [trackId]);
 
-  useEffect(() => { reload(); }, [reload]);
+  useEffect(() => {
+    reload();
+  }, [reload]);
 
-  async function save(input: Parameters<typeof formationAdminService.saveModule>[0]): Promise<FormationModule> {
+  async function save(
+    input: Parameters<typeof formationAdminService.saveModule>[0],
+  ): Promise<FormationModule> {
     setSaving(true);
     setError(null);
     try {

@@ -1,4 +1,3 @@
-
 import { ModConfig } from '@/types/cms-types';
 
 export const pixModConfig: ModConfig = {
@@ -48,6 +47,6 @@ export const pixModConfig: ModConfig = {
       label: 'Título',
       type: 'text',
       default: 'Faça sua contribuição',
-    }
+    },
   ],
 };

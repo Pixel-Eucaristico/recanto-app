@@ -28,7 +28,9 @@ const ReflectionPlugin: LessonComponent<ReflectionConfig> = {
           className="textarea textarea-bordered textarea-sm"
           rows={3}
           value={config.prompt ?? ''}
-          onChange={e => onChange({ config: { prompt: e.target.value } as Partial<ReflectionConfig> })}
+          onChange={(e) =>
+            onChange({ config: { prompt: e.target.value } as Partial<ReflectionConfig> })
+          }
           placeholder="O que mais te tocou nessa aula?"
         />
       </label>
@@ -37,7 +39,11 @@ const ReflectionPlugin: LessonComponent<ReflectionConfig> = {
           type="checkbox"
           className="checkbox checkbox-sm"
           checked={config.require_submitted ?? true}
-          onChange={e => onChange({ config: { require_submitted: e.target.checked } as Partial<ReflectionConfig> })}
+          onChange={(e) =>
+            onChange({
+              config: { require_submitted: e.target.checked } as Partial<ReflectionConfig>,
+            })
+          }
         />
         <span className="text-sm">Exigir submissão (não basta rascunho)</span>
       </label>
@@ -46,7 +52,7 @@ const ReflectionPlugin: LessonComponent<ReflectionConfig> = {
           type="checkbox"
           className="checkbox checkbox-sm"
           checked={required}
-          onChange={e => onChange({ required: e.target.checked })}
+          onChange={(e) => onChange({ required: e.target.checked })}
         />
         <span className="text-sm">Obrigatória</span>
       </label>
@@ -85,7 +91,7 @@ const ReflectionPlugin: LessonComponent<ReflectionConfig> = {
     const r = await reflectionRepository.findByLesson(ctx.userId, ctx.lessonId);
     if (!r) return [];
     const versions = await contentVersionService.listByTarget('spiritual_reflections', r.id);
-    return versions.map(v => ({
+    return versions.map((v) => ({
       id: v.id,
       created_at: v.created_at,
       created_by: v.created_by,

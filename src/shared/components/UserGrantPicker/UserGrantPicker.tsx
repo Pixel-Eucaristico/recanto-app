@@ -29,10 +29,10 @@ export function UserGrantPicker({
     setLoading(true);
     userService
       .list('name')
-      .then(list => {
+      .then((list) => {
         if (alive) setUsers(list);
       })
-      .catch(err => console.error('[UserGrantPicker] erro carregar usuários:', err))
+      .catch((err) => console.error('[UserGrantPicker] erro carregar usuários:', err))
       .finally(() => {
         if (alive) setLoading(false);
       });
@@ -44,7 +44,7 @@ export function UserGrantPicker({
   const selectedSet = useMemo(() => new Set(selectedUserIds), [selectedUserIds]);
 
   const selectedUsers = useMemo(
-    () => users.filter(u => selectedSet.has(u.id)),
+    () => users.filter((u) => selectedSet.has(u.id)),
     [users, selectedSet],
   );
 
@@ -52,15 +52,13 @@ export function UserGrantPicker({
     const q = search.trim().toLowerCase();
     if (!q) return [] as FirebaseUser[];
     return users
-      .filter(u => !selectedSet.has(u.id))
-      .filter(u =>
-        u.name?.toLowerCase().includes(q) || u.email?.toLowerCase().includes(q),
-      )
+      .filter((u) => !selectedSet.has(u.id))
+      .filter((u) => u.name?.toLowerCase().includes(q) || u.email?.toLowerCase().includes(q))
       .slice(0, 20);
   }, [search, users, selectedSet]);
 
   function toggle(uid: string) {
-    if (selectedSet.has(uid)) onChange(selectedUserIds.filter(id => id !== uid));
+    if (selectedSet.has(uid)) onChange(selectedUserIds.filter((id) => id !== uid));
     else onChange([...selectedUserIds, uid]);
   }
 
@@ -71,7 +69,7 @@ export function UserGrantPicker({
 
       {selectedUsers.length > 0 && (
         <div className="flex flex-wrap gap-1 mb-2">
-          {selectedUsers.map(u => (
+          {selectedUsers.map((u) => (
             <button
               key={u.id}
               type="button"
@@ -93,7 +91,7 @@ export function UserGrantPicker({
           className="input input-bordered input-sm w-full pl-7"
           placeholder={loading ? 'Carregando usuários...' : 'Buscar por nome ou email...'}
           value={search}
-          onChange={e => setSearch(e.target.value)}
+          onChange={(e) => setSearch(e.target.value)}
           disabled={loading}
         />
       </div>
@@ -104,7 +102,7 @@ export function UserGrantPicker({
             <p className="text-xs text-base-content/50 p-2">Nenhum usuário encontrado.</p>
           ) : (
             <ul className="divide-y divide-base-300">
-              {filtered.map(u => (
+              {filtered.map((u) => (
                 <li key={u.id}>
                   <button
                     type="button"

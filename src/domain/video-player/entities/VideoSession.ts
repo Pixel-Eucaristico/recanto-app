@@ -8,8 +8,7 @@ export const SKIP_TOLERANCE_SECONDS = 3;
 
 export class VideoSessionEntity {
   static from(
-    params: Pick<VideoSession, 'userId' | 'lessonId' | 'minWatchPercent'> &
-      Partial<VideoSession>,
+    params: Pick<VideoSession, 'userId' | 'lessonId' | 'minWatchPercent'> & Partial<VideoSession>,
   ): VideoSession {
     return {
       userId: params.userId,

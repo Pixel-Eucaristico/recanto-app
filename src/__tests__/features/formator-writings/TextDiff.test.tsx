@@ -7,11 +7,11 @@ import { TextDiff } from '@/features/formator-writings/components/TextDiff/TextD
  */
 
 function marks(container: HTMLElement) {
-  return Array.from(container.querySelectorAll('mark')).map(e => e.textContent);
+  return Array.from(container.querySelectorAll('mark')).map((e) => e.textContent);
 }
 
 function dels(container: HTMLElement) {
-  return Array.from(container.querySelectorAll('del')).map(e => e.textContent);
+  return Array.from(container.querySelectorAll('del')).map((e) => e.textContent);
 }
 
 describe('TextDiff', () => {
@@ -21,17 +21,13 @@ describe('TextDiff', () => {
   });
 
   it('marca palavra adicionada', () => {
-    const { container } = render(
-      <TextDiff before="Deus é bom" after="Deus é muito bom" />,
-    );
+    const { container } = render(<TextDiff before="Deus é bom" after="Deus é muito bom" />);
     expect(marks(container).join('')).toContain('muito');
     expect(dels(container)).toHaveLength(0);
   });
 
   it('marca palavra removida', () => {
-    const { container } = render(
-      <TextDiff before="Deus é muito bom" after="Deus é bom" />,
-    );
+    const { container } = render(<TextDiff before="Deus é muito bom" after="Deus é bom" />);
     expect(dels(container).join('')).toContain('muito');
     expect(marks(container)).toHaveLength(0);
   });
@@ -45,9 +41,7 @@ describe('TextDiff', () => {
   });
 
   it('preserva o texto inalterado ao redor da mudança', () => {
-    const { container } = render(
-      <TextDiff before="a b c" after="a X c" />,
-    );
+    const { container } = render(<TextDiff before="a b c" after="a X c" />);
     expect(container.textContent).toContain('a');
     expect(container.textContent).toContain('c');
     expect(marks(container).join('')).toContain('X');

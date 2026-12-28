@@ -64,7 +64,7 @@ export function resolveChartTheme(element: HTMLElement | null): ChartTheme {
     read(s, 'color-scheme').includes('dark') ? 'dark' : 'light';
 
   const paletteOf = (s: CSSStyleDeclaration, scheme: 'light' | 'dark') =>
-    SLOTS.map(i => read(s, `--chart-${scheme}-${i}`)).filter(Boolean);
+    SLOTS.map((i) => read(s, `--chart-${scheme}-${i}`)).filter(Boolean);
 
   let scheme = schemeOf(styles);
   let palette = paletteOf(styles, scheme);

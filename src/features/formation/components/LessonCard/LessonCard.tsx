@@ -43,7 +43,9 @@ export function LessonCard({ lessonWithProgress, trackId, index }: LessonCardPro
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2">
           {STATUS_ICONS[status]}
-          <span className={`font-medium text-sm truncate ${isLocked ? 'text-base-content/60' : 'text-base-content'}`}>
+          <span
+            className={`font-medium text-sm truncate ${isLocked ? 'text-base-content/60' : 'text-base-content'}`}
+          >
             {lesson.title}
           </span>
         </div>
@@ -59,9 +61,7 @@ export function LessonCard({ lessonWithProgress, trackId, index }: LessonCardPro
             </span>
           )}
           {status === 'in_progress' && progress && (
-            <span className="text-xs text-primary">
-              {progress.video_watch_percent}% assistido
-            </span>
+            <span className="text-xs text-primary">{progress.video_watch_percent}% assistido</span>
           )}
         </div>
       </div>

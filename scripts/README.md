@@ -3,11 +3,13 @@
 ## Status
 
 ✅ **Migração concluída** em 2025-10-06
+
 - 1 usuário migrado
 - Role admin configurado
 - Regras deployadas
 
 ⚠️ **Scripts removidos** por segurança:
+
 - `migrate-to-firestore.ts`
 - `set-admin.ts`
 - `tsconfig.json`
@@ -17,11 +19,13 @@
 ### Definir usuário como admin
 
 **Firebase Console:**
+
 1. https://console.firebase.google.com/
 2. Firestore → users → [user-id]
 3. Editar `role` → `admin`
 
 **Firebase CLI:**
+
 ```bash
 firebase firestore:update users/USER_ID '{"role": "admin"}'
 ```

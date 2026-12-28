@@ -1,7 +1,10 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { formationAdminService, type SaveTrackInput } from '@/application/formation/FormationAdminService';
+import {
+  formationAdminService,
+  type SaveTrackInput,
+} from '@/application/formation/FormationAdminService';
 import type { FormationTrack } from '@/domain/formation/types';
 
 export function useTracksAdmin() {
@@ -22,7 +25,9 @@ export function useTracksAdmin() {
     }
   }, []);
 
-  useEffect(() => { reload(); }, [reload]);
+  useEffect(() => {
+    reload();
+  }, [reload]);
 
   async function save(input: SaveTrackInput): Promise<FormationTrack> {
     setSaving(true);

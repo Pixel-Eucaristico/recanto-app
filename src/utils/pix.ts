@@ -1,4 +1,3 @@
-
 /**
  * Utilitário para gerar Payload do Pix (EMVCo)
  * Referência: Manual de Padrões para Iniciação do Pix (Banco Central do Brasil)
@@ -45,39 +44,47 @@ export class PixPayload {
   // Calcula CRC16 (CCITT-FALSE / 0xFFFF)
   private getCRC16(payload: string): string {
     const polynomial = 0x1021;
-    let crc = 0xFFFF;
+    let crc = 0xffff;
 
     for (let i = 0; i < payload.length; i++) {
-        crc ^= payload.charCodeAt(i) << 8;
-        for (let j = 0; j < 8; j++) {
-            if ((crc & 0x8000) !== 0) {
-                crc = (crc << 1) ^ polynomial;
-            } else {
-                crc = crc << 1;
-            }
+      crc ^= payload.charCodeAt(i) << 8;
+      for (let j = 0; j < 8; j++) {
+        if ((crc & 0x8000) !== 0) {
+          crc = (crc << 1) ^ polynomial;
+        } else {
+          crc = crc << 1;
         }
+      }
     }
 
-    return (crc & 0xFFFF).toString(16).toUpperCase().padStart(4, '0');
+    return (crc & 0xffff).toString(16).toUpperCase().padStart(4, '0');
   }
 
   public getPayload(): string {
     const payload = [
       this.formatField('00', '01'), // Format Indicator
-      this.formatField('26', [      // Merchant Account Information
-        this.formatField('00', 'BR.GOV.BCB.PIX'),
-        this.formatField('01', this.key),
-      ].join('')),
+      this.formatField(
+        '26',
+        [
+          // Merchant Account Information
+          this.formatField('00', 'BR.GOV.BCB.PIX'),
+          this.formatField('01', this.key),
+        ].join(''),
+      ),
       this.formatField('52', '0000'), // Merchant Category Code
-      this.formatField('53', '986'),  // Transaction Currency (BRL)
+      this.formatField('53', '986'), // Transaction Currency (BRL)
       this.amount ? this.formatField('54', this.amount) : '', // Transaction Amount
-      this.formatField('58', 'BR'),   // Country Code
+      this.formatField('58', 'BR'), // Country Code
       this.formatField('59', this.name), // Merchant Name
       this.formatField('60', this.city), // Merchant City
-      this.formatField('62', [        // Additional Data Field Template
-        this.formatField('05', this.txid)
-      ].join('')),
-      '6304' // CRC16 ID + Length
+      this.formatField(
+        '62',
+        [
+          // Additional Data Field Template
+          this.formatField('05', this.txid),
+        ].join(''),
+      ),
+      '6304', // CRC16 ID + Length
     ].join('');
 
     return `${payload}${this.getCRC16(payload)}`;

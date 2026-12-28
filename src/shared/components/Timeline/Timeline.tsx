@@ -21,11 +21,7 @@ export interface TimelineItemProps {
  * da própria borda, então padding e marcador não podem divergir.
  */
 export function Timeline({ children }: { children: ReactNode }) {
-  return (
-    <ol className="relative ml-1.5 border-l-2 border-base-300 pl-5 space-y-3">
-      {children}
-    </ol>
-  );
+  return <ol className="relative ml-1.5 border-l-2 border-base-300 pl-5 space-y-3">{children}</ol>;
 }
 
 export function TimelineItem({ icon, tone = 'neutral', children }: TimelineItemProps) {

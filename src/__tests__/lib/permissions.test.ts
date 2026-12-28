@@ -67,7 +67,9 @@ describe('hasFeature', () => {
 
   it('wildcard vindo do permissions_config libera tudo', () => {
     const dynamic = { colaborador: ['*'] };
-    expect(hasFeature({ role: 'colaborador', features: [] }, 'manage:formation', dynamic)).toBe(true);
+    expect(hasFeature({ role: 'colaborador', features: [] }, 'manage:formation', dynamic)).toBe(
+      true,
+    );
   });
 });
 
@@ -89,7 +91,7 @@ describe('getAvailableFeatures', () => {
   it('une role + individuais sem duplicar', () => {
     const user = { role: 'recantiano' as const, features: ['read:formation', 'review:formation'] };
     const features = getAvailableFeatures(user);
-    expect(features.filter(f => f === 'read:formation')).toHaveLength(1);
+    expect(features.filter((f) => f === 'read:formation')).toHaveLength(1);
     expect(features).toContain('review:formation');
   });
 
@@ -147,7 +149,11 @@ describe('isFormatorOfTrack', () => {
   });
 
   it('NÃO aceita apenas por ter manage:formation — escopo é por trilha', () => {
-    const comManage = { id: 'u-outro', role: 'colaborador' as const, features: ['manage:formation'] };
+    const comManage = {
+      id: 'u-outro',
+      role: 'colaborador' as const,
+      features: ['manage:formation'],
+    };
     expect(isFormatorOfTrack(comManage, track)).toBe(false);
   });
 

@@ -78,7 +78,12 @@ export function useJourneyData(userId: string | undefined): JourneyData {
           const lesson = await lessonRepository.findById(lastLesson.lesson_id);
           const track = await trackRepository.findById(lastLesson.track_id);
           if (!cancelled && lesson) {
-            lastActivity = { kind: 'lesson', lesson, track: track ?? undefined, updatedAt: lastLesson.updated_at ?? '' };
+            lastActivity = {
+              kind: 'lesson',
+              lesson,
+              track: track ?? undefined,
+              updatedAt: lastLesson.updated_at ?? '',
+            };
           }
         } else if (lastBook) {
           lastActivity = { kind: 'book', book: lastBook, updatedAt: lastBook.updated_at };
@@ -94,7 +99,7 @@ export function useJourneyData(userId: string | undefined): JourneyData {
         const trackIds = Array.from(trackProgressMap.keys());
         // Em paralelo — antes era um `await findById` dentro do for, um round-trip por trilha.
         const [trackList, lessonCounts] = await Promise.all([
-          Promise.all(trackIds.map(id => trackRepository.findById(id).catch(() => null))),
+          Promise.all(trackIds.map((id) => trackRepository.findById(id).catch(() => null))),
           formationService.getTrackLessonCounts(trackIds).catch(() => new Map<string, number>()),
         ]);
         if (cancelled) return;
@@ -103,16 +108,17 @@ export function useJourneyData(userId: string | undefined): JourneyData {
         for (const track of trackList) {
           if (!track) continue;
           const progresses = trackProgressMap.get(track.id) ?? [];
-          const completed = progresses.filter(p => p.status === 'completed').length;
+          const completed = progresses.filter((p) => p.status === 'completed').length;
           trackSummaries.push({
             track,
             // Denominador é o currículo inteiro, não as aulas que o aluno abriu.
             progress: buildTrackProgress(completed, lessonCounts.get(track.id)),
-            lastUpdated: progresses
-              .map(p => p.updated_at ?? '')
-              .filter(Boolean)
-              .sort()
-              .pop() ?? '',
+            lastUpdated:
+              progresses
+                .map((p) => p.updated_at ?? '')
+                .filter(Boolean)
+                .sort()
+                .pop() ?? '',
           });
         }
         // Sort by lastUpdated desc
@@ -122,9 +128,11 @@ export function useJourneyData(userId: string | undefined): JourneyData {
         // jogava atividade das 21h à meia-noite no dia seguinte.
         const streakDays = computeStreak(
           [
-            ...lessonProgress.map(p => p.updated_at ?? ''),
-            ...bookProgress.map(p => p.updated_at),
-          ].filter(Boolean).map(ts => formatDayKey(ts)),
+            ...lessonProgress.map((p) => p.updated_at ?? ''),
+            ...bookProgress.map((p) => p.updated_at),
+          ]
+            .filter(Boolean)
+            .map((ts) => formatDayKey(ts)),
         );
 
         setData({
@@ -134,8 +142,8 @@ export function useJourneyData(userId: string | undefined): JourneyData {
           lastActivity,
           tracksInProgress: trackSummaries,
           books: bookProgress,
-          totalLessonsCompleted: lessonProgress.filter(p => p.status === 'completed').length,
-          totalBooksRead: bookProgress.filter(p => p.percent >= 100).length,
+          totalLessonsCompleted: lessonProgress.filter((p) => p.status === 'completed').length,
+          totalBooksRead: bookProgress.filter((p) => p.percent >= 100).length,
         });
       } catch (e) {
         if (!cancelled) {
@@ -145,16 +153,20 @@ export function useJourneyData(userId: string | undefined): JourneyData {
     }
 
     load();
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, [userId]);
 
   return data;
 }
 
 function pickLastLessonProgress(list: LessonProgress[]): LessonProgress | null {
-  return [...list]
-    .filter(p => p.updated_at)
-    .sort((a, b) => (b.updated_at ?? '').localeCompare(a.updated_at ?? ''))[0] ?? null;
+  return (
+    [...list]
+      .filter((p) => p.updated_at)
+      .sort((a, b) => (b.updated_at ?? '').localeCompare(a.updated_at ?? ''))[0] ?? null
+  );
 }
 
 function pickLastBookProgress(list: BookReadingProgress[]): BookReadingProgress | null {

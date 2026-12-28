@@ -20,7 +20,7 @@ export function OurLadyHeaderEditor({ value, onChange }: OurLadyHeaderEditorProp
       imageUrl: '/images/NSenhoraAM.svg',
       title: 'Nossa Senhora Mãe do Amor Misericordioso',
       subtitle: 'Mãe, Mestra e Formadora do Amor Misericordioso',
-    }
+    },
   );
 
   const [isImagePickerOpen, setIsImagePickerOpen] = useState(false);
@@ -49,9 +49,7 @@ export function OurLadyHeaderEditor({ value, onChange }: OurLadyHeaderEditorProp
       {/* Preview do Header */}
       <div className="card bg-base-200 shadow-lg">
         <div className="card-body">
-          <h4 className="font-semibold text-sm text-base-content/60 mb-4">
-            Preview do Header
-          </h4>
+          <h4 className="font-semibold text-sm text-base-content/60 mb-4">Preview do Header</h4>
           <div className="text-center">
             {/* Imagem */}
             <div className="relative w-32 h-32 mx-auto mb-4">
@@ -65,14 +63,10 @@ export function OurLadyHeaderEditor({ value, onChange }: OurLadyHeaderEditorProp
             </div>
 
             {/* Título */}
-            <h1 className="text-3xl md:text-4xl font-semibold text-primary">
-              {header.title}
-            </h1>
+            <h1 className="text-3xl md:text-4xl font-semibold text-primary">{header.title}</h1>
 
             {/* Subtítulo */}
-            <p className="mt-3 text-xl text-primary">
-              {header.subtitle}
-            </p>
+            <p className="mt-3 text-xl text-primary">{header.subtitle}</p>
           </div>
         </div>
       </div>
@@ -199,9 +193,7 @@ export function OurLadyHeaderEditor({ value, onChange }: OurLadyHeaderEditorProp
               <div className="divider">OU</div>
               <div className="form-control">
                 <label className="label">
-                  <span className="label-text font-semibold">
-                    URL Personalizada
-                  </span>
+                  <span className="label-text font-semibold">URL Personalizada</span>
                 </label>
                 <div className="join w-full">
                   <input
@@ -231,18 +223,12 @@ export function OurLadyHeaderEditor({ value, onChange }: OurLadyHeaderEditorProp
 
             {/* Footer */}
             <div className="modal-action">
-              <button
-                onClick={() => setIsImagePickerOpen(false)}
-                className="btn"
-              >
+              <button onClick={() => setIsImagePickerOpen(false)} className="btn">
                 Fechar
               </button>
             </div>
           </div>
-          <div
-            className="modal-backdrop bg-black/50"
-            onClick={() => setIsImagePickerOpen(false)}
-          />
+          <div className="modal-backdrop bg-black/50" onClick={() => setIsImagePickerOpen(false)} />
         </div>
       )}
     </div>

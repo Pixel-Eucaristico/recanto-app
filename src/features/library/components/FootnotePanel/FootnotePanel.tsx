@@ -19,14 +19,17 @@ interface FootnotePanelProps {
   onInsertMarker?: (marker: string) => void;
 }
 
-export function FootnotePanel({ footnotes, chapterMarkdown, onChange, onInsertMarker }: FootnotePanelProps) {
+export function FootnotePanel({
+  footnotes,
+  chapterMarkdown,
+  onChange,
+  onInsertMarker,
+}: FootnotePanelProps) {
   // Track which footnote is currently being edited (one at a time)
   const [editingId, setEditingId] = useState<string | null>(null);
 
   function addFootnote() {
-    const nextNumber = footnotes.length > 0
-      ? Math.max(...footnotes.map(f => f.number)) + 1
-      : 1;
+    const nextNumber = footnotes.length > 0 ? Math.max(...footnotes.map((f) => f.number)) + 1 : 1;
     const note: BookFootnote = {
       id: newId(),
       number: nextNumber,
@@ -40,11 +43,11 @@ export function FootnotePanel({ footnotes, chapterMarkdown, onChange, onInsertMa
   }
 
   function updateContent(id: string, content: string) {
-    onChange(footnotes.map(f => f.id === id ? { ...f, content } : f));
+    onChange(footnotes.map((f) => (f.id === id ? { ...f, content } : f)));
   }
 
   function removeFootnote(id: string) {
-    onChange(footnotes.filter(f => f.id !== id));
+    onChange(footnotes.filter((f) => f.id !== id));
     if (editingId === id) setEditingId(null);
   }
 
@@ -62,8 +65,8 @@ export function FootnotePanel({ footnotes, chapterMarkdown, onChange, onInsertMa
       </div>
 
       <p className="text-xs text-base-content/60">
-        Marcador <sup className="font-bold text-primary">¹</sup> aparece no texto.
-        Clique no <Pencil className="inline w-3 h-3" /> para editar uma nota salva.
+        Marcador <sup className="font-bold text-primary">¹</sup> aparece no texto. Clique no{' '}
+        <Pencil className="inline w-3 h-3" /> para editar uma nota salva.
       </p>
 
       {footnotes.length === 0 ? (
@@ -72,69 +75,76 @@ export function FootnotePanel({ footnotes, chapterMarkdown, onChange, onInsertMa
         </div>
       ) : (
         <ul className="space-y-2">
-          {footnotes.sort((a, b) => a.number - b.number).map(f => (
-            <li key={f.id} className="card bg-base-100 border border-base-300">
-              <div className="card-body p-3 gap-2">
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-1 flex-wrap">
-                    <span className="badge badge-secondary badge-sm font-bold">
-                      <sup>{f.number}</sup>
-                    </span>
-                    {isOrphan(f.number) && (
-                      <span className="badge badge-warning badge-xs" title="Marcador removido do texto. Reinsira ou apague a nota.">
-                        órfã
+          {footnotes
+            .sort((a, b) => a.number - b.number)
+            .map((f) => (
+              <li key={f.id} className="card bg-base-100 border border-base-300">
+                <div className="card-body p-3 gap-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-1 flex-wrap">
+                      <span className="badge badge-secondary badge-sm font-bold">
+                        <sup>{f.number}</sup>
                       </span>
-                    )}
-                  </div>
-                  <div className="flex gap-1">
-                    {editingId === f.id ? (
+                      {isOrphan(f.number) && (
+                        <span
+                          className="badge badge-warning badge-xs"
+                          title="Marcador removido do texto. Reinsira ou apague a nota."
+                        >
+                          órfã
+                        </span>
+                      )}
+                    </div>
+                    <div className="flex gap-1">
+                      {editingId === f.id ? (
+                        <button
+                          type="button"
+                          className="btn btn-primary btn-xs gap-1"
+                          onClick={() => setEditingId(null)}
+                        >
+                          <Check className="w-3.5 h-3.5" /> Salvar
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          className="btn btn-ghost btn-xs"
+                          onClick={() => setEditingId(f.id)}
+                          title="Editar"
+                        >
+                          <Pencil className="w-3.5 h-3.5" />
+                        </button>
+                      )}
                       <button
                         type="button"
-                        className="btn btn-primary btn-xs gap-1"
-                        onClick={() => setEditingId(null)}
+                        className="btn btn-ghost btn-xs text-error"
+                        onClick={() => removeFootnote(f.id)}
+                        title="Remover"
                       >
-                        <Check className="w-3.5 h-3.5" /> Salvar
+                        <Trash2 className="w-3.5 h-3.5" />
                       </button>
-                    ) : (
-                      <button
-                        type="button"
-                        className="btn btn-ghost btn-xs"
-                        onClick={() => setEditingId(f.id)}
-                        title="Editar"
-                      >
-                        <Pencil className="w-3.5 h-3.5" />
-                      </button>
-                    )}
-                    <button
-                      type="button"
-                      className="btn btn-ghost btn-xs text-error"
-                      onClick={() => removeFootnote(f.id)}
-                      title="Remover"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
+                    </div>
                   </div>
-                </div>
 
-                {editingId === f.id ? (
-                  <RichTextEditor
-                    value={f.content}
-                    onChange={v => updateContent(f.id, v)}
-                    placeholder="Conteúdo da nota..."
-                    height={120}
-                  />
-                ) : (
-                  <div className="text-sm">
-                    {f.content.trim().length > 0 ? (
-                      <RichContent markdown={f.content} className="text-sm" />
-                    ) : (
-                      <span className="italic text-base-content/40">(vazia — clique no lápis para editar)</span>
-                    )}
-                  </div>
-                )}
-              </div>
-            </li>
-          ))}
+                  {editingId === f.id ? (
+                    <RichTextEditor
+                      value={f.content}
+                      onChange={(v) => updateContent(f.id, v)}
+                      placeholder="Conteúdo da nota..."
+                      height={120}
+                    />
+                  ) : (
+                    <div className="text-sm">
+                      {f.content.trim().length > 0 ? (
+                        <RichContent markdown={f.content} className="text-sm" />
+                      ) : (
+                        <span className="italic text-base-content/40">
+                          (vazia — clique no lápis para editar)
+                        </span>
+                      )}
+                    </div>
+                  )}
+                </div>
+              </li>
+            ))}
         </ul>
       )}
     </div>

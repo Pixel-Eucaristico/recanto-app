@@ -61,9 +61,9 @@ export class HabitStreakEntity {
       };
     }
 
-    const dates = Array.from(new Set(logs.map(l => l.log_date)))
+    const dates = Array.from(new Set(logs.map((l) => l.log_date)))
       .sort((a, b) => (a < b ? 1 : -1))
-      .map(s => toDate(s));
+      .map((s) => toDate(s));
 
     const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     const lastLog = dates[0];

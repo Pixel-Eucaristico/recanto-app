@@ -26,7 +26,9 @@ export function ChapterViewPanel({ previewBlocks, onEdit }: ChapterViewPanelProp
           </button>
         </div>
         {previewBlocks.length === 0 ? (
-          <p className="text-sm text-base-content/40">Capítulo vazio. Clique em &quot;Editar&quot; pra escrever.</p>
+          <p className="text-sm text-base-content/40">
+            Capítulo vazio. Clique em &quot;Editar&quot; pra escrever.
+          </p>
         ) : (
           <div className="space-y-2">
             {previewBlocks.map((b, i) => (

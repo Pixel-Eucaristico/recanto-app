@@ -5,8 +5,12 @@ import type { FirebaseUser } from '@/types/firebase-entities';
 import type { Role } from '@/features/auth/types/user';
 
 const DEV_LOG = process.env.NODE_ENV !== 'production';
-const devLog = (...args: unknown[]) => { if (DEV_LOG) console.log(...args); };
-const devWarn = (...args: unknown[]) => { if (DEV_LOG) console.warn(...args); };
+const devLog = (...args: unknown[]) => {
+  if (DEV_LOG) console.log(...args);
+};
+const devWarn = (...args: unknown[]) => {
+  if (DEV_LOG) console.warn(...args);
+};
 
 /**
  * Cria perfil no Firestore com UID do Firebase Auth.
@@ -37,7 +41,9 @@ export async function createUserProfile(
   try {
     const existingByEmail = await userService.getUserByEmail(email);
     if (existingByEmail && existingByEmail.id !== uid) {
-      devLog(`[AuthService] Perfil provisório (ID: ${existingByEmail.id}) encontrado. Resgatando...`);
+      devLog(
+        `[AuthService] Perfil provisório (ID: ${existingByEmail.id}) encontrado. Resgatando...`,
+      );
       if (existingByEmail.role) finalRole = existingByEmail.role as Role;
       if (existingByEmail.features) finalFeatures = existingByEmail.features;
       if (existingByEmail.phone) finalPhone = existingByEmail.phone;
@@ -49,7 +55,9 @@ export async function createUserProfile(
   }
 
   const userData: FirebaseUser = {
-    id: uid, name, email,
+    id: uid,
+    name,
+    email,
     role: finalRole,
     photo_url: photo_url || null,
     created_at: new Date().toISOString(),

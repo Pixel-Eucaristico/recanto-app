@@ -1,8 +1,19 @@
 'use client';
 
 import { useState } from 'react';
-import { CheckCircle2, Circle, PlayCircle, PenLine, Award, MessageSquare, History } from 'lucide-react';
-import { useLessonChecklist, ChecklistItemId } from '@/features/progress-checklist/hooks/useLessonChecklist';
+import {
+  CheckCircle2,
+  Circle,
+  PlayCircle,
+  PenLine,
+  Award,
+  MessageSquare,
+  History,
+} from 'lucide-react';
+import {
+  useLessonChecklist,
+  ChecklistItemId,
+} from '@/features/progress-checklist/hooks/useLessonChecklist';
 import { usePluginChecklist } from '@/features/progress-checklist/hooks/usePluginChecklist';
 import { getLessonComponent } from '@/application/lesson/LessonComponentRegistry';
 import { LessonHistoryDrawer } from '@/features/lesson/components/LessonHistoryDrawer';
@@ -37,17 +48,26 @@ export function LessonChecklist({
   refreshKey,
 }: LessonChecklistProps) {
   const legacy = useLessonChecklist({
-    userId, lessonId, moduleId, trackId, userHabitsBlocked,
+    userId,
+    lessonId,
+    moduleId,
+    trackId,
+    userHabitsBlocked,
   });
   const lesson = legacy.lesson;
-  const ctx = userId && lessonId && moduleId && trackId
-    ? { userId, lessonId, moduleId, trackId }
-    : null;
+  const ctx =
+    userId && lessonId && moduleId && trackId ? { userId, lessonId, moduleId, trackId } : null;
   const pluginCk = usePluginChecklist({ lesson, ctx, refreshKey });
   const [historyOpen, setHistoryOpen] = useState<LessonComponentInstance | null>(null);
 
-  if (legacy.loading || pluginCk.loading) return <div className="text-sm text-base-content/60">Carregando checklist...</div>;
-  if (legacy.error) return <div className="alert alert-error text-sm"><span>{legacy.error}</span></div>;
+  if (legacy.loading || pluginCk.loading)
+    return <div className="text-sm text-base-content/60">Carregando checklist...</div>;
+  if (legacy.error)
+    return (
+      <div className="alert alert-error text-sm">
+        <span>{legacy.error}</span>
+      </div>
+    );
 
   // Quando aula tem componentes (próprios ou derivados via shim), usa plugin checklist.
   if (pluginCk.items.length > 0) {
@@ -57,13 +77,19 @@ export function LessonChecklist({
         <div className="card-body gap-3 p-4">
           <div className="flex items-center justify-between">
             <h3 className="text-sm font-semibold text-base-content">Progresso da aula</h3>
-            <span className="badge badge-primary">{pluginCk.completed} / {pluginCk.total}</span>
+            <span className="badge badge-primary">
+              {pluginCk.completed} / {pluginCk.total}
+            </span>
           </div>
 
-          <progress className="progress progress-primary w-full" value={pluginCk.percent} max={100} />
+          <progress
+            className="progress progress-primary w-full"
+            value={pluginCk.percent}
+            max={100}
+          />
 
           <ul className="space-y-2">
-            {renderedPlugin.map(item => {
+            {renderedPlugin.map((item) => {
               const plugin = getLessonComponent(item.instance.kind);
               const Icon = plugin?.icon;
               const hasHistory = Boolean(plugin?.getHistory);
@@ -77,11 +103,17 @@ export function LessonChecklist({
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-1">
                       {Icon && <Icon className="w-3.5 h-3.5 text-primary/70" />}
-                      <span className={`text-sm ${item.done ? 'text-success line-through' : 'text-base-content'}`}>
+                      <span
+                        className={`text-sm ${item.done ? 'text-success line-through' : 'text-base-content'}`}
+                      >
                         {item.label}
                       </span>
-                      {!item.required && <span className="badge badge-ghost badge-xs">opcional</span>}
-                      {item.missingPlugin && <span className="badge badge-error badge-xs">plugin ausente</span>}
+                      {!item.required && (
+                        <span className="badge badge-ghost badge-xs">opcional</span>
+                      )}
+                      {item.missingPlugin && (
+                        <span className="badge badge-error badge-xs">plugin ausente</span>
+                      )}
                       {hasHistory && (
                         <button
                           type="button"
@@ -124,13 +156,15 @@ export function LessonChecklist({
       <div className="card-body gap-3 p-4">
         <div className="flex items-center justify-between">
           <h3 className="text-sm font-semibold text-base-content">Progresso da aula</h3>
-          <span className="badge badge-primary">{legacy.completed} / {legacy.total}</span>
+          <span className="badge badge-primary">
+            {legacy.completed} / {legacy.total}
+          </span>
         </div>
 
         <progress className="progress progress-primary w-full" value={legacy.percent} max={100} />
 
         <ul className="space-y-2">
-          {rendered.map(item => {
+          {rendered.map((item) => {
             const Icon = ICONS[item.id];
             return (
               <li key={item.id} className="flex items-start gap-2">
@@ -142,12 +176,12 @@ export function LessonChecklist({
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-1">
                     <Icon className="w-3.5 h-3.5 text-primary/70" />
-                    <span className={`text-sm ${item.done ? 'text-success line-through' : 'text-base-content'}`}>
+                    <span
+                      className={`text-sm ${item.done ? 'text-success line-through' : 'text-base-content'}`}
+                    >
                       {item.label}
                     </span>
-                    {!item.required && (
-                      <span className="badge badge-ghost badge-xs">opcional</span>
-                    )}
+                    {!item.required && <span className="badge badge-ghost badge-xs">opcional</span>}
                   </div>
                   <p className="text-xs text-base-content/60">{item.description}</p>
                 </div>

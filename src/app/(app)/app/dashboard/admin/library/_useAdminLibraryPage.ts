@@ -24,7 +24,7 @@ export function useAdminLibraryPage() {
     const queryView = searchParams.get('view');
     const queryBook = searchParams.get('book');
     if (queryBook && books.length > 0) {
-      const book = books.find(b => b.id === queryBook);
+      const book = books.find((b) => b.id === queryBook);
       if (book) setActiveBook(book);
     }
     if (queryView === 'form') setView('form');
@@ -32,11 +32,19 @@ export function useAdminLibraryPage() {
     else if (queryView === 'categories') setView('categories');
   }, [searchParams, books]);
 
-  const { chapters, loading: loadingChapters, saving: savingChapter, saveChapter, deleteChapter } =
-    useBookChapters(activeBook?.id ?? null);
+  const {
+    chapters,
+    loading: loadingChapters,
+    saving: savingChapter,
+    saveChapter,
+    deleteChapter,
+  } = useBookChapters(activeBook?.id ?? null);
 
   async function handleSaveBook(form: BookFormState) {
-    const tags = form.tags.split(',').map(t => t.trim()).filter(Boolean);
+    const tags = form.tags
+      .split(',')
+      .map((t) => t.trim())
+      .filter(Boolean);
     const year = form.year ? Number(form.year) : undefined;
     const saved = await save({
       id: form.id,
@@ -59,7 +67,12 @@ export function useAdminLibraryPage() {
       created_by: form.created_by,
     });
     if (saved?.id) {
-      await contentGrantService.syncGrants(saved.id, 'book', form.allowed_user_ids, form.created_by);
+      await contentGrantService.syncGrants(
+        saved.id,
+        'book',
+        form.allowed_user_ids,
+        form.created_by,
+      );
     }
     setView('list');
     setActiveBook(null);
@@ -83,10 +96,14 @@ export function useAdminLibraryPage() {
     setDeleteChapterTarget(null);
   }
 
-  function backToList() { setView('list'); setActiveBook(null); setActiveChapter(null); }
+  function backToList() {
+    setView('list');
+    setActiveBook(null);
+    setActiveChapter(null);
+  }
 
   // Find bibliography section in this book (for citation picker integration)
-  const bibliographyChapter = chapters.find(c => c.kind === 'bibliography');
+  const bibliographyChapter = chapters.find((c) => c.kind === 'bibliography');
   const bookReferences: BookReference[] = bibliographyChapter?.references ?? [];
   const bookCitationStyle = bibliographyChapter?.citation_style ?? 'abnt';
 
@@ -106,7 +123,7 @@ export function useAdminLibraryPage() {
       });
     } else {
       // Auto-create bibliography chapter on first reference add
-      const nextOrder = chapters.length > 0 ? Math.max(...chapters.map(c => c.order)) + 1 : 1;
+      const nextOrder = chapters.length > 0 ? Math.max(...chapters.map((c) => c.order)) + 1 : 1;
       await saveChapter({
         book_id: activeBook.id,
         order: nextOrder,
@@ -120,16 +137,32 @@ export function useAdminLibraryPage() {
   }
 
   return {
-    view, setView,
-    activeBook, setActiveBook,
-    activeChapter, setActiveChapter,
-    deleteBookTarget, setDeleteBookTarget,
-    deleteChapterTarget, setDeleteChapterTarget,
-    books, loading, error, saving, categories, reload,
-    chapters, loadingChapters, savingChapter,
-    handleSaveBook, confirmDeleteBook,
-    handleSaveChapter, confirmDeleteChapter,
+    view,
+    setView,
+    activeBook,
+    setActiveBook,
+    activeChapter,
+    setActiveChapter,
+    deleteBookTarget,
+    setDeleteBookTarget,
+    deleteChapterTarget,
+    setDeleteChapterTarget,
+    books,
+    loading,
+    error,
+    saving,
+    categories,
+    reload,
+    chapters,
+    loadingChapters,
+    savingChapter,
+    handleSaveBook,
+    confirmDeleteBook,
+    handleSaveChapter,
+    confirmDeleteChapter,
     backToList,
-    bookReferences, bookCitationStyle, handleUpdateBookReferences,
+    bookReferences,
+    bookCitationStyle,
+    handleUpdateBookReferences,
   };
 }

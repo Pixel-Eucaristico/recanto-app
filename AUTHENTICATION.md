@@ -5,6 +5,7 @@ This document describes the authentication system implemented for the Recanto Ap
 ## Overview
 
 The authentication system has been implemented according to Issue #3 requirements:
+
 - Login and Registration screens with DaisyUI/Tailwind design
 - Form validation using Zod and React Hook Form
 - Firebase Auth integration
@@ -14,23 +15,27 @@ The authentication system has been implemented according to Issue #3 requirement
 ## Features Implemented
 
 ### 🔐 Authentication Pages
+
 - **Login Page** (`/login`): Email and password authentication
 - **Register Page** (`/register`): User registration with name, email, and password
 - **Dashboard Page** (`/dashboard`): Protected page for authenticated users
 
 ### 🎨 UI Components
+
 - Clean, responsive design using DaisyUI components
 - Form validation with real-time error messages
 - Loading states during authentication
 - User-friendly error messages in Portuguese
 
 ### 🛡️ Security & Validation
+
 - **Zod Schemas**: Input validation for login and registration forms
 - **React Hook Form**: Efficient form handling with validation
 - **Firebase Auth**: Secure authentication backend
 - **Type Safety**: Full TypeScript implementation
 
 ### 🔄 State Management
+
 - **Jotai**: Global state management for user authentication
 - **Persistent Sessions**: Authentication state persists across page reloads
 - **Route Guards**: Automatic redirection based on authentication status
@@ -57,6 +62,7 @@ src/
 ## Setup Instructions
 
 ### 1. Firebase Configuration
+
 1. Create a Firebase project at https://console.firebase.google.com
 2. Enable Authentication with Email/Password provider
 3. Copy your Firebase config values
@@ -69,7 +75,9 @@ cp .env.example .env.local
 5. Fill in your Firebase configuration values in `.env.local`
 
 ### 2. Dependencies
+
 All required dependencies are already installed:
+
 - `firebase` - Firebase SDK
 - `jotai` - State management
 - `react-hook-form` - Form handling
@@ -77,6 +85,7 @@ All required dependencies are already installed:
 - `zod` - Schema validation
 
 ### 3. Running the Application
+
 ```bash
 npm run dev
 ```
@@ -92,6 +101,7 @@ npm run dev
 ## Authentication States
 
 The application manages three main authentication states:
+
 - `userAtom`: Current Firebase user object or null
 - `loadingAtom`: Loading state during auth initialization
 - `isAuthenticatedAtom`: Computed boolean for authentication status
@@ -99,6 +109,7 @@ The application manages three main authentication states:
 ## Error Handling
 
 The system includes comprehensive error handling for:
+
 - Invalid credentials
 - User not found
 - Email already in use
@@ -120,6 +131,7 @@ All error messages are displayed in Portuguese for better user experience.
 ## Next Steps
 
 To complete the authentication system, consider:
+
 1. Email verification flow
 2. Password reset functionality
 3. Social authentication providers (Google, Facebook)

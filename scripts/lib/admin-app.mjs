@@ -41,8 +41,8 @@ function readServiceAccount() {
   const rawKey = process.env.FIREBASE_PRIVATE_KEY;
   if (!projectId || !clientEmail || !rawKey) {
     throw new Error(
-      'Faltam credenciais do Admin SDK. Defina FIREBASE_SERVICE_ACCOUNT_KEY ou '
-      + 'FIREBASE_PROJECT_ID + FIREBASE_CLIENT_EMAIL + FIREBASE_PRIVATE_KEY em .env.local.',
+      'Faltam credenciais do Admin SDK. Defina FIREBASE_SERVICE_ACCOUNT_KEY ou ' +
+        'FIREBASE_PROJECT_ID + FIREBASE_CLIENT_EMAIL + FIREBASE_PRIVATE_KEY em .env.local.',
     );
   }
 
@@ -94,8 +94,8 @@ export async function initAdmin() {
   if (Math.abs(skewMs) > SKEW_TOLERANCE_MS) {
     const seconds = Math.round(Math.abs(skewMs) / 1000);
     console.warn(
-      `[admin] Relógio local ${skewMs > 0 ? 'adiantado' : 'atrasado'} ${seconds}s `
-      + 'em relação ao Google — corrigindo dentro deste processo.',
+      `[admin] Relógio local ${skewMs > 0 ? 'adiantado' : 'atrasado'} ${seconds}s ` +
+        'em relação ao Google — corrigindo dentro deste processo.',
     );
     console.warn('[admin] Conserte a máquina depois: w32tm /resync /force (como administrador).');
     shiftProcessClock(-skewMs);

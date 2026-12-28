@@ -38,9 +38,13 @@ export function PrayerCenterModal({ open, onClose }: Props) {
       setIntentions(list);
       // Pré-carrega quais já foram orados pelo user
       if (user) {
-        const flags = await Promise.all(list.map(i => prayerService.hasUserPrayed(user.id, i.id)));
+        const flags = await Promise.all(
+          list.map((i) => prayerService.hasUserPrayed(user.id, i.id)),
+        );
         const set = new Set<string>();
-        list.forEach((i, idx) => { if (flags[idx]) set.add(i.id); });
+        list.forEach((i, idx) => {
+          if (flags[idx]) set.add(i.id);
+        });
         setPrayedSet(set);
       }
     } catch (e) {
@@ -77,9 +81,9 @@ export function PrayerCenterModal({ open, onClose }: Props) {
     setPrayingId(id);
     try {
       const res = await prayerService.pray(user.id, id);
-      setPrayedSet(prev => new Set(prev).add(id));
+      setPrayedSet((prev) => new Set(prev).add(id));
       if (res.intention) {
-        setIntentions(prev => prev.map(i => i.id === id ? res.intention! : i));
+        setIntentions((prev) => prev.map((i) => (i.id === id ? res.intention! : i)));
       }
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
@@ -101,7 +105,7 @@ export function PrayerCenterModal({ open, onClose }: Props) {
             <button
               type="button"
               className="btn btn-primary btn-sm gap-1"
-              onClick={() => setComposing(c => !c)}
+              onClick={() => setComposing((c) => !c)}
             >
               <Plus className="w-4 h-4" /> Intenção
             </button>
@@ -111,7 +115,11 @@ export function PrayerCenterModal({ open, onClose }: Props) {
           </div>
         </div>
 
-        {error && <div className="alert alert-error text-sm mb-2"><span>{error}</span></div>}
+        {error && (
+          <div className="alert alert-error text-sm mb-2">
+            <span>{error}</span>
+          </div>
+        )}
 
         {composing && user && (
           <div className="card bg-base-100 border border-primary mb-3">
@@ -123,17 +131,19 @@ export function PrayerCenterModal({ open, onClose }: Props) {
                 className="textarea textarea-bordered textarea-sm"
                 rows={3}
                 value={body}
-                onChange={e => setBody(e.target.value)}
+                onChange={(e) => setBody(e.target.value)}
                 placeholder="Ex: Pela conversão de minha família..."
               />
               <div className="grid grid-cols-2 gap-2">
                 <select
                   className="select select-bordered select-sm"
                   value={kind}
-                  onChange={e => setKind(e.target.value as PrayerIntentionKind)}
+                  onChange={(e) => setKind(e.target.value as PrayerIntentionKind)}
                 >
                   {Object.entries(KIND_LABELS).map(([v, l]) => (
-                    <option key={v} value={v}>{l}</option>
+                    <option key={v} value={v}>
+                      {l}
+                    </option>
                   ))}
                 </select>
                 <label className="cursor-pointer flex items-center gap-2">
@@ -141,19 +151,25 @@ export function PrayerCenterModal({ open, onClose }: Props) {
                     type="checkbox"
                     className="checkbox checkbox-sm"
                     checked={anonymous}
-                    onChange={e => setAnonymous(e.target.checked)}
+                    onChange={(e) => setAnonymous(e.target.checked)}
                   />
                   <span className="text-sm">Anônimo</span>
                 </label>
               </div>
               <div className="flex justify-end gap-1">
-                <button className="btn btn-ghost btn-sm" onClick={() => setComposing(false)}>Cancelar</button>
+                <button className="btn btn-ghost btn-sm" onClick={() => setComposing(false)}>
+                  Cancelar
+                </button>
                 <button
                   className="btn btn-primary btn-sm gap-1"
                   onClick={handleCreate}
                   disabled={saving || !body.trim()}
                 >
-                  {saving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5" />}
+                  {saving ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  ) : (
+                    <Sparkles className="w-3.5 h-3.5" />
+                  )}
                   Publicar
                 </button>
               </div>
@@ -174,19 +190,25 @@ export function PrayerCenterModal({ open, onClose }: Props) {
         )}
 
         <ul className="space-y-2 max-h-[60vh] overflow-y-auto">
-          {intentions.map(it => {
+          {intentions.map((it) => {
             const prayed = prayedSet.has(it.id);
             return (
-              <li key={it.id} className={`card ${it.answered ? 'bg-success/10 border-success' : 'bg-base-100 border-base-300'} border`}>
+              <li
+                key={it.id}
+                className={`card ${it.answered ? 'bg-success/10 border-success' : 'bg-base-100 border-base-300'} border`}
+              >
                 <div className="card-body p-3 gap-1">
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex-1 min-w-0">
                       <p className="text-sm">{it.body}</p>
                       <div className="flex items-center gap-1 mt-1 flex-wrap">
                         <span className="badge badge-ghost badge-xs">{KIND_LABELS[it.kind]}</span>
-                        {it.answered && <span className="badge badge-success badge-xs">Respondida</span>}
+                        {it.answered && (
+                          <span className="badge badge-success badge-xs">Respondida</span>
+                        )}
                         <span className="text-[10px] text-base-content/50">
-                          {it.anonymous ? 'Anônimo' : (it.created_by_name ?? 'Membro')} · {formatRelative(it.created_at)}
+                          {it.anonymous ? 'Anônimo' : (it.created_by_name ?? 'Membro')} ·{' '}
+                          {formatRelative(it.created_at)}
                         </span>
                       </div>
                     </div>

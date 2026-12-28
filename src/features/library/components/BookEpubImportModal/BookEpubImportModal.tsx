@@ -17,14 +17,20 @@ export function BookEpubImportModal({ userId, onClose, onImported }: BookEpubImp
   const [draft, setDraft] = useState<ImportedBookDraft | null>(null);
   const [parsing, setParsing] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [importProgress, setImportProgress] = useState<{ saved: number; total: number } | null>(null);
+  const [importProgress, setImportProgress] = useState<{ saved: number; total: number } | null>(
+    null,
+  );
   const [error, setError] = useState<string | null>(null);
 
   const numberedBlocks = useMemo(() => {
     if (!draft) return 0;
-    return draft.chapters.reduce((acc, chapter) => (
-      acc + chapter.blocks.filter(block => block.kind === 'paragraph' || block.kind === 'quote').length
-    ), 0);
+    return draft.chapters.reduce(
+      (acc, chapter) =>
+        acc +
+        chapter.blocks.filter((block) => block.kind === 'paragraph' || block.kind === 'quote')
+          .length,
+      0,
+    );
   }, [draft]);
 
   async function parseSelectedFile(nextFile: File | null) {
@@ -65,7 +71,11 @@ export function BookEpubImportModal({ userId, onClose, onImported }: BookEpubImp
           ? mediaService.upload({ file: draft.coverImage.file, userId, folder: 'library/covers' })
           : Promise.resolve(null),
         draft.backCoverImage
-          ? mediaService.upload({ file: draft.backCoverImage.file, userId, folder: 'library/covers' })
+          ? mediaService.upload({
+              file: draft.backCoverImage.file,
+              userId,
+              folder: 'library/covers',
+            })
           : Promise.resolve(null),
       ]);
       await libraryService.importBook({
@@ -108,7 +118,12 @@ export function BookEpubImportModal({ userId, onClose, onImported }: BookEpubImp
         <div className="flex items-center gap-2 mb-4">
           <FileUp className="w-5 h-5 text-primary" />
           <h3 className="font-bold text-lg flex-1">Importar EPUB</h3>
-          <button type="button" className="btn btn-ghost btn-sm btn-circle" onClick={onClose} aria-label="Fechar">
+          <button
+            type="button"
+            className="btn btn-ghost btn-sm btn-circle"
+            onClick={onClose}
+            aria-label="Fechar"
+          >
             <X className="w-4 h-4" />
           </button>
         </div>
@@ -121,7 +136,7 @@ export function BookEpubImportModal({ userId, onClose, onImported }: BookEpubImp
               className="file-input file-input-bordered file-input-sm w-full"
               accept=".epub,application/epub+zip"
               disabled={parsing || saving}
-              onChange={event => parseSelectedFile(event.target.files?.[0] ?? null)}
+              onChange={(event) => parseSelectedFile(event.target.files?.[0] ?? null)}
             />
           </label>
 
@@ -147,7 +162,8 @@ export function BookEpubImportModal({ userId, onClose, onImported }: BookEpubImp
                 max={importProgress.total}
               />
               <p className="text-xs text-base-content/60">
-                Salvando capítulos {importProgress.saved}/{importProgress.total} em lotes pequenos...
+                Salvando capítulos {importProgress.saved}/{importProgress.total} em lotes
+                pequenos...
               </p>
             </div>
           )}
@@ -157,7 +173,9 @@ export function BookEpubImportModal({ userId, onClose, onImported }: BookEpubImp
               <div>
                 <h4 className="font-semibold text-base">{draft.title}</h4>
                 <p className="text-xs text-base-content/60">
-                  {[draft.author, draft.language?.toUpperCase(), draft.year].filter(Boolean).join(' · ')}
+                  {[draft.author, draft.language?.toUpperCase(), draft.year]
+                    .filter(Boolean)
+                    .join(' · ')}
                 </p>
               </div>
 
@@ -171,7 +189,7 @@ export function BookEpubImportModal({ userId, onClose, onImported }: BookEpubImp
                   <div className="text-[11px] text-base-content/60">parágrafos</div>
                 </div>
                 <div className="bg-base-200 rounded-lg p-2">
-                <div className="text-lg font-bold">{draft.warnings.length}</div>
+                  <div className="text-lg font-bold">{draft.warnings.length}</div>
                   <div className="text-[11px] text-base-content/60">avisos</div>
                 </div>
               </div>
@@ -179,14 +197,10 @@ export function BookEpubImportModal({ userId, onClose, onImported }: BookEpubImp
               {(draft.coverImage || draft.backCoverImage) && (
                 <div className="flex gap-2 flex-wrap">
                   {draft.coverImage && (
-                    <span className="badge badge-success badge-sm">
-                      capa detectada
-                    </span>
+                    <span className="badge badge-success badge-sm">capa detectada</span>
                   )}
                   {draft.backCoverImage && (
-                    <span className="badge badge-success badge-sm">
-                      contracapa detectada
-                    </span>
+                    <span className="badge badge-success badge-sm">contracapa detectada</span>
                   )}
                 </div>
               )}
@@ -194,11 +208,13 @@ export function BookEpubImportModal({ userId, onClose, onImported }: BookEpubImp
               <div className="max-h-48 overflow-y-auto border border-base-300 rounded-lg">
                 <table className="table table-xs">
                   <tbody>
-                    {draft.chapters.map(chapter => (
+                    {draft.chapters.map((chapter) => (
                       <tr key={`${chapter.order}-${chapter.title}`}>
                         <td className="w-12 text-base-content/50">{chapter.order}</td>
                         <td className="font-medium">{chapter.title}</td>
-                        <td className="text-right text-base-content/50">{chapter.blocks.length} blocos</td>
+                        <td className="text-right text-base-content/50">
+                          {chapter.blocks.length} blocos
+                        </td>
                       </tr>
                     ))}
                   </tbody>
@@ -209,7 +225,9 @@ export function BookEpubImportModal({ userId, onClose, onImported }: BookEpubImp
                 <div className="alert alert-warning text-xs items-start">
                   <AlertTriangle className="w-4 h-4 mt-0.5" />
                   <ul className="list-disc list-inside">
-                    {draft.warnings.slice(0, 4).map(warning => <li key={warning}>{warning}</li>)}
+                    {draft.warnings.slice(0, 4).map((warning) => (
+                      <li key={warning}>{warning}</li>
+                    ))}
                   </ul>
                 </div>
               )}
@@ -217,14 +235,25 @@ export function BookEpubImportModal({ userId, onClose, onImported }: BookEpubImp
           )}
 
           <div className="modal-action">
-            <button type="button" className="btn btn-ghost btn-sm" onClick={onClose} disabled={saving}>Cancelar</button>
+            <button
+              type="button"
+              className="btn btn-ghost btn-sm"
+              onClick={onClose}
+              disabled={saving}
+            >
+              Cancelar
+            </button>
             <button
               type="button"
               className="btn btn-primary btn-sm gap-1"
               onClick={importDraft}
               disabled={!draft || saving || parsing}
             >
-              {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
+              {saving ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                <Upload className="w-4 h-4" />
+              )}
               {saving ? 'Importando...' : 'Importar como rascunho'}
             </button>
           </div>

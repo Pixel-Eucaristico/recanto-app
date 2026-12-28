@@ -7,7 +7,12 @@ import { AlignLeft, AlignCenter, AlignRight } from 'lucide-react';
  * Helper que envolve a seleção (ou cria placeholder) num <div style="text-align:X">.
  */
 function makeAlignCommand(align: 'left' | 'center' | 'right'): ICommand {
-  const label = align === 'left' ? 'Alinhar à esquerda' : align === 'center' ? 'Centralizar' : 'Alinhar à direita';
+  const label =
+    align === 'left'
+      ? 'Alinhar à esquerda'
+      : align === 'center'
+        ? 'Centralizar'
+        : 'Alinhar à direita';
   const Icon = align === 'left' ? AlignLeft : align === 'center' ? AlignCenter : AlignRight;
 
   return {

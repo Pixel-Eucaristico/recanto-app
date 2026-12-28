@@ -17,7 +17,7 @@ export function useCommunityFeed({ scope, kind, aggregateAll = false }: Options)
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const kindKey = Array.isArray(kind) ? kind.join(',') : kind ?? '';
+  const kindKey = Array.isArray(kind) ? kind.join(',') : (kind ?? '');
 
   const reload = useCallback(async () => {
     setLoading(true);
@@ -26,9 +26,7 @@ export function useCommunityFeed({ scope, kind, aggregateAll = false }: Options)
       const list = aggregateAll
         ? await communityService.listAllAggregated()
         : await communityService.listByScope(scope);
-      const filtered = kindKey
-        ? list.filter(p => kindKey.split(',').includes(p.kind))
-        : list;
+      const filtered = kindKey ? list.filter((p) => kindKey.split(',').includes(p.kind)) : list;
       setPosts(filtered);
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));

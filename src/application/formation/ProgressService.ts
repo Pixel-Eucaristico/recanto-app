@@ -17,22 +17,35 @@ export class ProgressService {
     trackId: string,
     percent: number,
     positionSeconds: number,
-    minWatchPercent: number
+    minWatchPercent: number,
   ): Promise<LessonProgress> {
     const current = await this.repo.getOrCreate(userId, lessonId, moduleId, trackId);
     const patch = Progress.withVideoUpdate(current, percent, positionSeconds, minWatchPercent);
     return this.repo.upsert(userId, lessonId, patch);
   }
 
-  async markReflectionSubmitted(userId: string, lessonId: string, moduleId: string, trackId: string): Promise<LessonProgress> {
+  async markReflectionSubmitted(
+    userId: string,
+    lessonId: string,
+    moduleId: string,
+    trackId: string,
+  ): Promise<LessonProgress> {
     const current = await this.repo.getOrCreate(userId, lessonId, moduleId, trackId);
     return this.repo.upsert(userId, lessonId, {
       reflection_submitted: true,
-      status: Progress.nextStatus(current.status, this.allMet({ ...current, reflection_submitted: true })),
+      status: Progress.nextStatus(
+        current.status,
+        this.allMet({ ...current, reflection_submitted: true }),
+      ),
     });
   }
 
-  async markQuizPassed(userId: string, lessonId: string, moduleId: string, trackId: string): Promise<LessonProgress> {
+  async markQuizPassed(
+    userId: string,
+    lessonId: string,
+    moduleId: string,
+    trackId: string,
+  ): Promise<LessonProgress> {
     const current = await this.repo.getOrCreate(userId, lessonId, moduleId, trackId);
     return this.repo.upsert(userId, lessonId, {
       quiz_passed: true,
@@ -40,11 +53,19 @@ export class ProgressService {
     });
   }
 
-  async markForumPosted(userId: string, lessonId: string, moduleId: string, trackId: string): Promise<LessonProgress> {
+  async markForumPosted(
+    userId: string,
+    lessonId: string,
+    moduleId: string,
+    trackId: string,
+  ): Promise<LessonProgress> {
     const current = await this.repo.getOrCreate(userId, lessonId, moduleId, trackId);
     return this.repo.upsert(userId, lessonId, {
       forum_post_made: true,
-      status: Progress.nextStatus(current.status, this.allMet({ ...current, forum_post_made: true })),
+      status: Progress.nextStatus(
+        current.status,
+        this.allMet({ ...current, forum_post_made: true }),
+      ),
     });
   }
 
@@ -58,7 +79,11 @@ export class ProgressService {
     return updated;
   }
 
-  private async notifyFormatorsOfCompletion(userId: string, trackId: string, lessonId: string): Promise<void> {
+  private async notifyFormatorsOfCompletion(
+    userId: string,
+    trackId: string,
+    lessonId: string,
+  ): Promise<void> {
     const [track, lesson, user] = await Promise.all([
       trackRepository.findById(trackId),
       lessonRepository.findById(lessonId),

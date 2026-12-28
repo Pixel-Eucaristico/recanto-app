@@ -79,7 +79,11 @@ export function MediaUpload({ accept = 'all', onUploaded, folder = 'media' }: Me
           <span>{reusedMsg}</span>
         </div>
       )}
-      {error && <div className="alert alert-error text-xs"><span>{error}</span></div>}
+      {error && (
+        <div className="alert alert-error text-xs">
+          <span>{error}</span>
+        </div>
+      )}
     </div>
   );
 }

@@ -1,6 +1,6 @@
-import { useAtom } from "jotai";
-import { dualThemeAtom } from "../theme.atom";
+import { useAtom } from 'jotai';
+import { dualThemeAtom } from '../theme.atom';
 
 export const useTheme = () => {
-    return useAtom(dualThemeAtom);
+  return useAtom(dualThemeAtom);
 };

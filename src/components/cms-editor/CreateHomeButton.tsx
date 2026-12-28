@@ -32,11 +32,7 @@ export default function CreateHomeButton() {
   };
 
   return (
-    <button
-      onClick={handleCreate}
-      disabled={isCreating}
-      className="btn btn-sm btn-ghost gap-1"
-    >
+    <button onClick={handleCreate} disabled={isCreating} className="btn btn-sm btn-ghost gap-1">
       {isCreating ? (
         <>
           <span className="loading loading-spinner loading-xs"></span>

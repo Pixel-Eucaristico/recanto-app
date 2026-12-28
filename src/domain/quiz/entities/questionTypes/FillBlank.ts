@@ -17,8 +17,8 @@ export interface FillBlankToken {
 function parseBlankAnswers(raw: string): string[] {
   return raw
     .split(',')
-    .map(s => s.trim())
-    .filter(s => s.length > 0);
+    .map((s) => s.trim())
+    .filter((s) => s.length > 0);
 }
 
 export class FillBlankEntity {
@@ -46,7 +46,7 @@ export class FillBlankEntity {
 
   /** Conta quantas lacunas existem no template. */
   static placeholderCount(template: string): number {
-    return FillBlankEntity.tokenize(template).filter(t => t.kind === 'blank').length;
+    return FillBlankEntity.tokenize(template).filter((t) => t.kind === 'blank').length;
   }
 
   /**
@@ -62,7 +62,7 @@ export class FillBlankEntity {
     let i = 0;
     for (const t of tokens) {
       if (t.kind !== 'blank') continue;
-      const prev = (existing?.[i]?.accepted ?? []).filter(a => a.trim().length > 0);
+      const prev = (existing?.[i]?.accepted ?? []).filter((a) => a.trim().length > 0);
       if (t.answers.length > 0) {
         const merged = Array.from(new Set([...t.answers, ...prev]));
         slots.push({ accepted: merged });
@@ -78,12 +78,15 @@ export class FillBlankEntity {
     const errors: string[] = [];
     if (!q.template || q.template.trim().length === 0) errors.push('Template vazio.');
     const slots = FillBlankEntity.placeholderCount(q.template);
-    if (slots === 0) errors.push('Adicione ao menos uma lacuna (use o botão "Inserir lacuna" ou `__`).');
+    if (slots === 0)
+      errors.push('Adicione ao menos uma lacuna (use o botão "Inserir lacuna" ou `__`).');
     if (!q.blanks || q.blanks.length !== slots) {
-      errors.push(`Número de respostas (${q.blanks?.length ?? 0}) difere do número de lacunas (${slots}).`);
+      errors.push(
+        `Número de respostas (${q.blanks?.length ?? 0}) difere do número de lacunas (${slots}).`,
+      );
     }
     q.blanks?.forEach((slot, i) => {
-      const accepted = (slot?.accepted ?? []).filter(a => a && a.trim().length > 0);
+      const accepted = (slot?.accepted ?? []).filter((a) => a && a.trim().length > 0);
       if (accepted.length === 0) errors.push(`Lacuna ${i + 1}: sem resposta válida.`);
     });
     return errors;
@@ -97,7 +100,7 @@ export class FillBlankEntity {
     let correct = 0;
     for (let i = 0; i < total; i++) {
       const given = normalize(answer[i] ?? '');
-      const accepted = (q.blanks[i]?.accepted ?? []).map(normalize).filter(a => a.length > 0);
+      const accepted = (q.blanks[i]?.accepted ?? []).map(normalize).filter((a) => a.length > 0);
       if (given && accepted.includes(given)) correct++;
     }
     return correct / total;

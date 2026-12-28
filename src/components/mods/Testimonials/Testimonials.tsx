@@ -9,7 +9,7 @@ import { MarkdownRenderer } from '@/components/ui/MarkdownRenderer';
 const variants = {
   hidden: {
     opacity: 0,
-    y: 20
+    y: 20,
   },
   visible: (i: number): TargetAndTransition => ({
     opacity: 1,
@@ -17,9 +17,9 @@ const variants = {
     transition: {
       delay: i * 0.2,
       duration: 0.5,
-      ease: [0.42, 0, 0.58, 1]
-    }
-  })
+      ease: [0.42, 0, 0.58, 1],
+    },
+  }),
 };
 
 interface TestimonialsProps {
@@ -27,10 +27,7 @@ interface TestimonialsProps {
   testimonials?: string; // JSON string of testimonials array
 }
 
-export default function Testimonials({
-  title = "",
-  testimonials
-}: TestimonialsProps) {
+export default function Testimonials({ title = '', testimonials }: TestimonialsProps) {
   const [feedbacks, setFeedbacks] = useState<CommunityFeedback[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -95,7 +92,9 @@ export default function Testimonials({
               <div className="flex items-center gap-4 mb-4">
                 <div className="avatar placeholder">
                   <div className="bg-neutral text-neutral-content w-12 rounded-full">
-                    {feedback.avatar && typeof feedback.avatar === 'string' && feedback.avatar.trim() !== '' ? (
+                    {feedback.avatar &&
+                    typeof feedback.avatar === 'string' &&
+                    feedback.avatar.trim() !== '' ? (
                       <Image
                         src={feedback.avatar}
                         alt={feedback.name}
@@ -104,9 +103,7 @@ export default function Testimonials({
                         className="rounded-full object-cover"
                       />
                     ) : (
-                      <span className="text-xl uppercase">
-                        {feedback.name.charAt(0)}
-                      </span>
+                      <span className="text-xl uppercase">{feedback.name.charAt(0)}</span>
                     )}
                   </div>
                 </div>

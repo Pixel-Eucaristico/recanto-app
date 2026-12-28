@@ -11,7 +11,7 @@ export class HabitEntity {
 
   /** Retorna habitos aplicáveis a uma role. */
   static filterByRole(habits: Habit[], role: Role): Habit[] {
-    return habits.filter(h => {
+    return habits.filter((h) => {
       if (!h.required_for_roles || h.required_for_roles.length === 0) return true;
       return h.required_for_roles.includes(role);
     });

@@ -88,7 +88,10 @@ export class QuizService {
   }
 
   /** Última tentativa salva + scoreDetail reconstruído. Pra mostrar resultado ao reabrir. */
-  async getLatestResult(userId: string, quizId: string): Promise<{ attempt: QuizAttempt; scoreDetail: ScoreResult } | null> {
+  async getLatestResult(
+    userId: string,
+    quizId: string,
+  ): Promise<{ attempt: QuizAttempt; scoreDetail: ScoreResult } | null> {
     const attempts = await this.attemptRepo.findByUserAndQuiz(userId, quizId);
     if (attempts.length === 0) return null;
     const latest = attempts.sort((a, b) => b.attempted_at.localeCompare(a.attempted_at))[0];

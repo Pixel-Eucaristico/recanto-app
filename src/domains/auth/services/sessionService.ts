@@ -1,26 +1,26 @@
-import { cookies } from "next/headers";
-import { adminAuth } from "./firebaseAdmin";
+import { cookies } from 'next/headers';
+import { adminAuth } from './firebaseAdmin';
 
 const ONE_DAY = 60 * 60 * 24;
 
 export const sessionService = {
   async set(token: string) {
     const cookieStore = await cookies();
-    cookieStore.set("session", token, {
+    cookieStore.set('session', token, {
       httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "strict",
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'strict',
       maxAge: ONE_DAY,
-      path: "/",
+      path: '/',
     });
   },
   async clear() {
     const cookieStore = await cookies();
-    cookieStore.delete("session");
+    cookieStore.delete('session');
   },
   async get() {
     const cookieStore = await cookies();
-    return cookieStore.get("session")?.value ?? null;
+    return cookieStore.get('session')?.value ?? null;
   },
 };
 
@@ -50,7 +50,7 @@ export async function verifySession() {
 
     return { ...decoded, role: null, features: [] as string[] };
   } catch (error) {
-    console.error("Session verification failed:", error);
+    console.error('Session verification failed:', error);
     return null;
   }
 }

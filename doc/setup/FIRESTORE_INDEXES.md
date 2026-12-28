@@ -5,6 +5,7 @@ Este documento explica como configurar os índices compostos necessários para a
 ## Por que precisamos de índices?
 
 O Firestore requer índices compostos quando fazemos queries com:
+
 - Múltiplos filtros `where()` + `orderBy()`
 - Range queries (`>=`, `<=`) em diferentes campos
 - Array queries (`array-contains`) + outros filtros
@@ -16,20 +17,24 @@ Todos os índices estão definidos em `firestore.indexes.json` na raiz do projet
 ### Índices da coleção `events`
 
 #### 1. Eventos públicos (is_public + start)
+
 **Usado em:** `eventService.getPublicEvents()` (página inicial)
+
 ```typescript
 // EventService.ts linha 63-79
-where('is_public', '==', true)
-where('start', '>=', today)
-orderBy('start', 'asc')
+where('is_public', '==', true);
+where('start', '>=', today);
+orderBy('start', 'asc');
 ```
 
 #### 2. Próximos eventos (start)
+
 **Usado em:** `eventService.getUpcomingEvents()` (dashboard)
+
 ```typescript
 // EventService.ts linha 42-57
-where('start', '>=', today)
-orderBy('start', 'asc')
+where('start', '>=', today);
+orderBy('start', 'asc');
 ```
 
 ## Como aplicar os índices
@@ -42,6 +47,7 @@ orderBy('start', 'asc')
 4. Aguarde a criação (pode levar alguns minutos)
 
 **Exemplo de link de erro:**
+
 ```
 https://console.firebase.google.com/v1/r/project/recanto-do-amor-miserico-e5a7b/firestore/indexes?create_composite=...
 ```
@@ -79,6 +85,7 @@ firebase deploy --only firestore
 ## Verificar índices existentes
 
 No Firebase Console:
+
 1. Acesse **Firestore Database** → **Indexes**
 2. Você verá a lista de todos os índices
 3. Status possível:
@@ -105,6 +112,7 @@ No Firebase Console:
 ### Deploy falha com Firebase CLI
 
 **Solução:**
+
 ```bash
 # Re-autentique
 firebase logout
@@ -122,15 +130,15 @@ firebase deploy --only firestore:indexes
 
 Veja `firestore.indexes.json` para a lista completa atualizada. Principais:
 
-| Coleção | Campos | Uso |
-|---------|--------|-----|
-| `events` | `is_public`, `start` | Eventos públicos na home |
-| `events` | `start` | Próximos eventos |
-| `donations` | `date`, `status` | Relatórios de doações |
-| `acompanhamentos` | `missionario_id`, `date` | Histórico de acompanhamentos |
-| `materials` | `category`, `created_at` | Materiais por categoria |
-| `forum_topics` | `is_pinned`, `created_at` | Tópicos fixados no fórum |
-| `forum_posts` | `topic_id`, `created_at` | Posts por tópico |
+| Coleção           | Campos                    | Uso                          |
+| ----------------- | ------------------------- | ---------------------------- |
+| `events`          | `is_public`, `start`      | Eventos públicos na home     |
+| `events`          | `start`                   | Próximos eventos             |
+| `donations`       | `date`, `status`          | Relatórios de doações        |
+| `acompanhamentos` | `missionario_id`, `date`  | Histórico de acompanhamentos |
+| `materials`       | `category`, `created_at`  | Materiais por categoria      |
+| `forum_topics`    | `is_pinned`, `created_at` | Tópicos fixados no fórum     |
+| `forum_posts`     | `topic_id`, `created_at`  | Posts por tópico             |
 
 ## Referências
 

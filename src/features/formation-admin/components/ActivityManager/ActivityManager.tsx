@@ -2,15 +2,36 @@
 
 import { useEffect, useState } from 'react';
 import {
-  Award, Layers, Search, Grid3x3, Network, Edit3, X, Check, ArrowLeft, Sparkles,
-  Plus, Trash2, GripVertical, Save,
+  Award,
+  Layers,
+  Search,
+  Grid3x3,
+  Network,
+  Edit3,
+  X,
+  Check,
+  ArrowLeft,
+  Sparkles,
+  Plus,
+  Trash2,
+  GripVertical,
+  Save,
 } from 'lucide-react';
 import {
-  DndContext, closestCenter, KeyboardSensor, PointerSensor, TouchSensor,
-  useSensor, useSensors, DragEndEvent,
+  DndContext,
+  closestCenter,
+  KeyboardSensor,
+  PointerSensor,
+  TouchSensor,
+  useSensor,
+  useSensors,
+  DragEndEvent,
 } from '@dnd-kit/core';
 import {
-  arrayMove, SortableContext, sortableKeyboardCoordinates, useSortable,
+  arrayMove,
+  SortableContext,
+  sortableKeyboardCoordinates,
+  useSortable,
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
@@ -53,32 +74,88 @@ interface ActivityManagerProps {
   onOrderChange?: (order: ActivityType[]) => void;
 }
 
-const ACTIVITY_META: Record<ActivityType, {
-  label: string;
-  icon: React.ReactNode;
-  flagKey: keyof ActivityFlags;
-  description: string;
-  color: string;
-  /** Pode ser marcada como obrigatória (bloqueia próxima aula). Mind map é exploratória — sempre opcional. */
-  canBeRequired: boolean;
-}> = {
-  quiz:        { label: 'Quiz',              icon: <Award className="w-5 h-5" />,    flagKey: 'requires_quiz',        description: 'Múltipla escolha, lacuna, associar',  color: 'bg-warning/15 text-warning',     canBeRequired: true  },
-  flashcards:  { label: 'Flashcards',        icon: <Layers className="w-5 h-5" />,   flagKey: 'requires_flashcards',  description: 'Cartões frente/verso',                color: 'bg-info/15 text-info',           canBeRequired: true  },
-  case_study:  { label: 'Estudo de caso',    icon: <Network className="w-5 h-5" />,  flagKey: 'requires_case_study',  description: 'Cenários com decisões',                color: 'bg-secondary/15 text-secondary', canBeRequired: true  },
-  word_search: { label: 'Caça-palavras',     icon: <Search className="w-5 h-5" />,   flagKey: 'requires_word_search', description: 'Grid auto-gerado',                     color: 'bg-success/15 text-success',     canBeRequired: true  },
-  crossword:   { label: 'Palavras cruzadas', icon: <Grid3x3 className="w-5 h-5" />,  flagKey: 'requires_crossword',   description: 'Pergunta + resposta cruzadas',         color: 'bg-accent/15 text-accent',       canBeRequired: true  },
-  mind_map:    { label: 'Mapa mental',       icon: <Sparkles className="w-5 h-5" />, flagKey: 'requires_mind_map',    description: 'Template editável pelo aluno (sempre opcional)', color: 'bg-primary/15 text-primary', canBeRequired: false },
+const ACTIVITY_META: Record<
+  ActivityType,
+  {
+    label: string;
+    icon: React.ReactNode;
+    flagKey: keyof ActivityFlags;
+    description: string;
+    color: string;
+    /** Pode ser marcada como obrigatória (bloqueia próxima aula). Mind map é exploratória — sempre opcional. */
+    canBeRequired: boolean;
+  }
+> = {
+  quiz: {
+    label: 'Quiz',
+    icon: <Award className="w-5 h-5" />,
+    flagKey: 'requires_quiz',
+    description: 'Múltipla escolha, lacuna, associar',
+    color: 'bg-warning/15 text-warning',
+    canBeRequired: true,
+  },
+  flashcards: {
+    label: 'Flashcards',
+    icon: <Layers className="w-5 h-5" />,
+    flagKey: 'requires_flashcards',
+    description: 'Cartões frente/verso',
+    color: 'bg-info/15 text-info',
+    canBeRequired: true,
+  },
+  case_study: {
+    label: 'Estudo de caso',
+    icon: <Network className="w-5 h-5" />,
+    flagKey: 'requires_case_study',
+    description: 'Cenários com decisões',
+    color: 'bg-secondary/15 text-secondary',
+    canBeRequired: true,
+  },
+  word_search: {
+    label: 'Caça-palavras',
+    icon: <Search className="w-5 h-5" />,
+    flagKey: 'requires_word_search',
+    description: 'Grid auto-gerado',
+    color: 'bg-success/15 text-success',
+    canBeRequired: true,
+  },
+  crossword: {
+    label: 'Palavras cruzadas',
+    icon: <Grid3x3 className="w-5 h-5" />,
+    flagKey: 'requires_crossword',
+    description: 'Pergunta + resposta cruzadas',
+    color: 'bg-accent/15 text-accent',
+    canBeRequired: true,
+  },
+  mind_map: {
+    label: 'Mapa mental',
+    icon: <Sparkles className="w-5 h-5" />,
+    flagKey: 'requires_mind_map',
+    description: 'Template editável pelo aluno (sempre opcional)',
+    color: 'bg-primary/15 text-primary',
+    canBeRequired: false,
+  },
 };
 
-export function ActivityManager({ lessonId, createdBy, flags, order, onChange, onOrderChange }: ActivityManagerProps) {
+export function ActivityManager({
+  lessonId,
+  createdBy,
+  flags,
+  order,
+  onChange,
+  onOrderChange,
+}: ActivityManagerProps) {
   const [openType, setOpenType] = useState<ActivityType | null>(null);
   /** Quando true, este tipo está sendo configurado pela primeira vez — flag só seta após save */
   const [pendingType, setPendingType] = useState<ActivityType | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [removeTarget, setRemoveTarget] = useState<ActivityType | null>(null);
   const [status, setStatus] = useState<Record<ActivityType, ActivityStatus>>({
-    quiz: { configured: false }, flashcards: { configured: false }, case_study: { configured: false },
-    word_search: { configured: false }, crossword: { configured: false }, mind_map: { configured: false },
+    quiz: { configured: false },
+    flashcards: { configured: false },
+    case_study: { configured: false },
+    word_search: { configured: false },
+    crossword: { configured: false },
+    mind_map: { configured: false },
   });
 
   // Load status (configured? counts?) for each activity
@@ -88,8 +165,12 @@ export function ActivityManager({ lessonId, createdBy, flags, order, onChange, o
     let cancelled = false;
     async function load() {
       const next: Record<ActivityType, ActivityStatus> = {
-        quiz: { configured: false }, flashcards: { configured: false }, case_study: { configured: false },
-        word_search: { configured: false }, crossword: { configured: false }, mind_map: { configured: false },
+        quiz: { configured: false },
+        flashcards: { configured: false },
+        case_study: { configured: false },
+        word_search: { configured: false },
+        crossword: { configured: false },
+        mind_map: { configured: false },
       };
       try {
         const [quiz, fc, cs, ws, cw, mm] = await Promise.all([
@@ -101,10 +182,14 @@ export function ActivityManager({ lessonId, createdBy, flags, order, onChange, o
           mindMapService.getTemplateByLesson(id).catch(() => null),
         ]);
         if (cancelled) return;
-        if (quiz) next.quiz = { configured: true, countLabel: `${quiz.questions?.length ?? 0} perguntas` };
-        if (fc) next.flashcards = { configured: true, countLabel: `${fc.cards?.length ?? 0} cartões` };
-        if (cs) next.case_study = { configured: true, countLabel: `${cs.nodes?.length ?? 0} cenas` };
-        if (ws) next.word_search = { configured: true, countLabel: `${ws.words?.length ?? 0} palavras` };
+        if (quiz)
+          next.quiz = { configured: true, countLabel: `${quiz.questions?.length ?? 0} perguntas` };
+        if (fc)
+          next.flashcards = { configured: true, countLabel: `${fc.cards?.length ?? 0} cartões` };
+        if (cs)
+          next.case_study = { configured: true, countLabel: `${cs.nodes?.length ?? 0} cenas` };
+        if (ws)
+          next.word_search = { configured: true, countLabel: `${ws.words?.length ?? 0} palavras` };
         if (cw) next.crossword = { configured: true };
         if (mm) next.mind_map = { configured: true };
         setStatus(next);
@@ -113,7 +198,9 @@ export function ActivityManager({ lessonId, createdBy, flags, order, onChange, o
       }
     }
     load();
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, [lessonId, openType]);
 
   const allTypes = Object.keys(ACTIVITY_META) as ActivityType[];
@@ -124,12 +211,12 @@ export function ActivityManager({ lessonId, createdBy, flags, order, onChange, o
 
   // Aplica ordem custom mantendo apenas tipos visíveis
   const visibleActivities = (() => {
-    const inOrder = (order ?? []).filter(t => isVisible(t));
-    const missing = allTypes.filter(t => isVisible(t) && !inOrder.includes(t));
+    const inOrder = (order ?? []).filter((t) => isVisible(t));
+    const missing = allTypes.filter((t) => isVisible(t) && !inOrder.includes(t));
     return [...inOrder, ...missing];
   })();
 
-  const availableTypes = allTypes.filter(t => !visibleActivities.includes(t));
+  const availableTypes = allTypes.filter((t) => !visibleActivities.includes(t));
 
   /** Picker: NÃO seta flag — só abre builder. Flag seta no onSave do builder. */
   function pickType(type: ActivityType) {
@@ -162,7 +249,7 @@ export function ActivityManager({ lessonId, createdBy, flags, order, onChange, o
     if (!removeTarget) return;
     onChange({ [ACTIVITY_META[removeTarget].flagKey]: false } as Partial<ActivityFlags>);
     if (onOrderChange) {
-      onOrderChange((order ?? []).filter(t => t !== removeTarget));
+      onOrderChange((order ?? []).filter((t) => t !== removeTarget));
     }
     setRemoveTarget(null);
   }
@@ -200,7 +287,7 @@ export function ActivityManager({ lessonId, createdBy, flags, order, onChange, o
         <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
           <SortableContext items={visibleActivities} strategy={verticalListSortingStrategy}>
             <ul className="space-y-2">
-              {visibleActivities.map(type => {
+              {visibleActivities.map((type) => {
                 const meta = ACTIVITY_META[type];
                 const required = flags[meta.flagKey];
                 return (
@@ -211,7 +298,9 @@ export function ActivityManager({ lessonId, createdBy, flags, order, onChange, o
                     required={required}
                     status={status[type]}
                     disabled={!lessonId}
-                    onToggleRequired={() => onChange({ [meta.flagKey]: !required } as Partial<ActivityFlags>)}
+                    onToggleRequired={() =>
+                      onChange({ [meta.flagKey]: !required } as Partial<ActivityFlags>)
+                    }
                     onEdit={() => setOpenType(type)}
                     onRemove={() => setRemoveTarget(type)}
                   />
@@ -260,12 +349,20 @@ export function ActivityManager({ lessonId, createdBy, flags, order, onChange, o
           <div className="modal-box max-w-sm">
             <h3 className="font-bold text-base mb-2">Remover atividade?</h3>
             <p className="text-sm text-base-content/70">
-              <strong>{ACTIVITY_META[removeTarget].label}</strong> não vai mais aparecer pra os alunos.
-              Os dados configurados ficam salvos — você pode adicionar de volta depois.
+              <strong>{ACTIVITY_META[removeTarget].label}</strong> não vai mais aparecer pra os
+              alunos. Os dados configurados ficam salvos — você pode adicionar de volta depois.
             </p>
             <div className="modal-action">
-              <button type="button" className="btn btn-ghost btn-sm" onClick={() => setRemoveTarget(null)}>Cancelar</button>
-              <button type="button" className="btn btn-error btn-sm" onClick={confirmRemove}>Remover</button>
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm"
+                onClick={() => setRemoveTarget(null)}
+              >
+                Cancelar
+              </button>
+              <button type="button" className="btn btn-error btn-sm" onClick={confirmRemove}>
+                Remover
+              </button>
             </div>
           </div>
           <div className="modal-backdrop" onClick={() => setRemoveTarget(null)} />
@@ -279,7 +376,7 @@ export function ActivityManager({ lessonId, createdBy, flags, order, onChange, o
 
 interface SortableActivityCardProps {
   id: ActivityType;
-  meta: typeof ACTIVITY_META[ActivityType];
+  meta: (typeof ACTIVITY_META)[ActivityType];
   required: boolean;
   status: ActivityStatus;
   disabled: boolean;
@@ -289,9 +386,18 @@ interface SortableActivityCardProps {
 }
 
 function SortableActivityCard({
-  id, meta, required, status, disabled, onToggleRequired, onEdit, onRemove,
+  id,
+  meta,
+  required,
+  status,
+  disabled,
+  onToggleRequired,
+  onEdit,
+  onRemove,
 }: SortableActivityCardProps) {
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id });
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+    id,
+  });
 
   const style: React.CSSProperties = {
     transform: CSS.Transform.toString(transform),
@@ -302,7 +408,9 @@ function SortableActivityCard({
 
   return (
     <li ref={setNodeRef} style={style}>
-      <div className={`card border transition-colors ${required ? 'border-primary/60 bg-primary/5' : 'border-base-300 bg-base-100'}`}>
+      <div
+        className={`card border transition-colors ${required ? 'border-primary/60 bg-primary/5' : 'border-base-300 bg-base-100'}`}
+      >
         <div className="card-body p-3 gap-2">
           <div className="flex items-start gap-2">
             {/* Drag handle — touch friendly */}
@@ -397,7 +505,7 @@ function ActivityPickerSheet({ available, onPick, onClose }: ActivityPickerSheet
         </div>
 
         <div className="space-y-2">
-          {available.map(type => {
+          {available.map((type) => {
             const meta = ACTIVITY_META[type];
             return (
               <button
@@ -433,7 +541,13 @@ interface ActivityBuilderModalProps {
   onClose: () => void;
 }
 
-function ActivityBuilderModal({ type, lessonId, createdBy, onSaved, onClose }: ActivityBuilderModalProps) {
+function ActivityBuilderModal({
+  type,
+  lessonId,
+  createdBy,
+  onSaved,
+  onClose,
+}: ActivityBuilderModalProps) {
   const meta = ACTIVITY_META[type];
 
   /**
@@ -444,7 +558,7 @@ function ActivityBuilderModal({ type, lessonId, createdBy, onSaved, onClose }: A
     const root = document.querySelector('[data-builder-modal-body]');
     if (!root) return;
     const buttons = Array.from(root.querySelectorAll('button')) as HTMLButtonElement[];
-    const saveBtn = buttons.find(b => /salvar/i.test(b.textContent ?? ''));
+    const saveBtn = buttons.find((b) => /salvar/i.test(b.textContent ?? ''));
     if (saveBtn) saveBtn.click();
   }
 

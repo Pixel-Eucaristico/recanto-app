@@ -30,7 +30,7 @@ function deepStrip(value: unknown): unknown {
   if (value === undefined) return undefined;
   if (value === null) return null;
   if (Array.isArray(value)) {
-    return value.map(v => deepStrip(v)).filter(v => v !== undefined);
+    return value.map((v) => deepStrip(v)).filter((v) => v !== undefined);
   }
   if (typeof value === 'object') {
     const out: Record<string, unknown> = {};
@@ -94,11 +94,9 @@ export class BaseRepository<T extends WithId> implements IBaseRepository<T> {
   }
 
   async list(orderByField?: string, direction: 'asc' | 'desc' = 'asc'): Promise<T[]> {
-    const constraints: QueryConstraint[] = orderByField
-      ? [orderBy(orderByField, direction)]
-      : [];
+    const constraints: QueryConstraint[] = orderByField ? [orderBy(orderByField, direction)] : [];
     const snap = await getDocs(query(this.col(), ...constraints));
-    return snap.docs.map(d => this.deserialize(d.id, d.data() as Record<string, unknown>));
+    return snap.docs.map((d) => this.deserialize(d.id, d.data() as Record<string, unknown>));
   }
 
   async update(id: string, data: Partial<Omit<T, 'id'>>): Promise<T | null> {
@@ -112,20 +110,23 @@ export class BaseRepository<T extends WithId> implements IBaseRepository<T> {
     await deleteDoc(this.docRef(id));
   }
 
-  async queryByFilters(filters: QueryFilter[], opts?: { orderByField?: string; direction?: 'asc' | 'desc'; limitCount?: number }): Promise<T[]> {
-    const constraints: QueryConstraint[] = filters.map(f => where(f.field, f.operator, f.value));
+  async queryByFilters(
+    filters: QueryFilter[],
+    opts?: { orderByField?: string; direction?: 'asc' | 'desc'; limitCount?: number },
+  ): Promise<T[]> {
+    const constraints: QueryConstraint[] = filters.map((f) => where(f.field, f.operator, f.value));
     if (opts?.orderByField) constraints.push(orderBy(opts.orderByField, opts.direction ?? 'asc'));
     if (opts?.limitCount) constraints.push(limit(opts.limitCount));
     const snap = await getDocs(query(this.col(), ...constraints));
-    return snap.docs.map(d => this.deserialize(d.id, d.data() as Record<string, unknown>));
+    return snap.docs.map((d) => this.deserialize(d.id, d.data() as Record<string, unknown>));
   }
 
   onSnapshot(callback: (items: T[]) => void, filters?: QueryFilter[]): () => void {
-    const constraints: QueryConstraint[] = (filters ?? []).map(f =>
-      where(f.field, f.operator, f.value)
+    const constraints: QueryConstraint[] = (filters ?? []).map((f) =>
+      where(f.field, f.operator, f.value),
     );
-    return onSnapshot(query(this.col(), ...constraints), snap => {
-      callback(snap.docs.map(d => this.deserialize(d.id, d.data() as Record<string, unknown>)));
+    return onSnapshot(query(this.col(), ...constraints), (snap) => {
+      callback(snap.docs.map((d) => this.deserialize(d.id, d.data() as Record<string, unknown>)));
     });
   }
 }

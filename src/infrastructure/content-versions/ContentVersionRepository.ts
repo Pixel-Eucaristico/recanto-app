@@ -22,10 +22,11 @@ export class ContentVersionRepository extends BaseRepository<ContentVersion> {
    * query só, em vez de um `findByTarget` por documento.
    */
   async findByUser(userId: string, limitCount = 200): Promise<ContentVersion[]> {
-    return this.queryByFilters(
-      [{ field: 'user_id', operator: '==', value: userId }],
-      { orderByField: 'created_at', direction: 'desc', limitCount },
-    );
+    return this.queryByFilters([{ field: 'user_id', operator: '==', value: userId }], {
+      orderByField: 'created_at',
+      direction: 'desc',
+      limitCount,
+    });
   }
 
   /** Versões de vários documentos alvo (batches de 10 — limite do `in`). */
@@ -35,9 +36,10 @@ export class ContentVersionRepository extends BaseRepository<ContentVersion> {
     const results: ContentVersion[] = [];
     for (let i = 0; i < unique.length; i += 10) {
       const batch = unique.slice(i, i + 10);
-      const filter = batch.length === 1
-        ? { field: 'target_id', operator: '==' as const, value: batch[0] }
-        : { field: 'target_id', operator: 'in' as const, value: batch };
+      const filter =
+        batch.length === 1
+          ? { field: 'target_id', operator: '==' as const, value: batch[0] }
+          : { field: 'target_id', operator: 'in' as const, value: batch };
       const page = await this.queryByFilters([
         { field: 'target_collection', operator: '==', value: target_collection },
         filter,

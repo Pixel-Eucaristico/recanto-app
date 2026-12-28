@@ -56,7 +56,8 @@ export class CommunityService {
   async listByScope(scope: CommunityVisibility): Promise<CommunityPost[]> {
     if (scope.scope === 'global') return communityPostRepository.findGlobal();
     if (scope.scope === 'track') return communityPostRepository.findByTrack(scope.track_id);
-    if (scope.scope === 'module') return communityPostRepository.findByModule(scope.track_id, scope.module_id);
+    if (scope.scope === 'module')
+      return communityPostRepository.findByModule(scope.track_id, scope.module_id);
     return communityPostRepository.findByLesson(scope.track_id, scope.lesson_id);
   }
 
@@ -96,7 +97,7 @@ export class CommunityService {
     const now = new Date().toISOString();
     const name = input.name.trim();
     if (name.length === 0) throw new Error('Nome da categoria vazio.');
-    const slug = (input.slug?.trim() || CommunityCategoryEntity.slugify(name));
+    const slug = input.slug?.trim() || CommunityCategoryEntity.slugify(name);
     const draft: CommunityCategory = {
       id: input.id ?? '',
       slug,
@@ -158,7 +159,11 @@ export class CommunityService {
    * Edita post + grava versão anterior em content_versions.
    * Apenas autor pode editar (regra firestore + validação aqui).
    */
-  async updatePost(postId: string, userId: string, patch: { title?: string; body?: string }): Promise<CommunityPost | null> {
+  async updatePost(
+    postId: string,
+    userId: string,
+    patch: { title?: string; body?: string },
+  ): Promise<CommunityPost | null> {
     const existing = await communityPostRepository.get(postId);
     if (!existing) throw new Error('Post não encontrado.');
     if (existing.created_by !== userId) throw new Error('Apenas o autor pode editar.');
@@ -167,15 +172,17 @@ export class CommunityService {
     const bodyChanged = patch.body !== undefined && patch.body !== existing.body;
     if (!titleChanged && !bodyChanged) return existing;
 
-    contentVersionService.record({
-      target_collection: 'community_posts',
-      target_id: postId,
-      plugin_kind: 'forum_ask',
-      user_id: userId,
-      ...scopeRefs(existing.visibility),
-      payload: { title: existing.title, body: existing.body },
-      label: 'Versão anterior do post',
-    }).catch(() => {});
+    contentVersionService
+      .record({
+        target_collection: 'community_posts',
+        target_id: postId,
+        plugin_kind: 'forum_ask',
+        user_id: userId,
+        ...scopeRefs(existing.visibility),
+        payload: { title: existing.title, body: existing.body },
+        label: 'Versão anterior do post',
+      })
+      .catch(() => {});
 
     return communityPostRepository.update(postId, {
       ...(patch.title !== undefined ? { title: patch.title.trim() } : {}),
@@ -198,15 +205,17 @@ export class CommunityService {
     // ao formador da trilha (ver `scopeRefs` e as rules de content_versions).
     const parent = await communityPostRepository.get(existing.post_id).catch(() => null);
 
-    contentVersionService.record({
-      target_collection: 'community_replies',
-      target_id: replyId,
-      plugin_kind: 'forum_reply',
-      user_id: userId,
-      ...scopeRefs(parent?.visibility),
-      payload: { body: existing.body },
-      label: 'Versão anterior da resposta',
-    }).catch(() => {});
+    contentVersionService
+      .record({
+        target_collection: 'community_replies',
+        target_id: replyId,
+        plugin_kind: 'forum_reply',
+        user_id: userId,
+        ...scopeRefs(parent?.visibility),
+        payload: { body: existing.body },
+        label: 'Versão anterior da resposta',
+      })
+      .catch(() => {});
 
     return communityReplyRepository.update(replyId, { body: trimmed });
   }
@@ -220,12 +229,14 @@ export class CommunityService {
     if (!post) throw new Error('Enquete não encontrada.');
     if (post.kind !== 'poll') throw new Error('Post não é uma enquete.');
     if (PollEntity.isClosed(post)) throw new Error('Enquete encerrada.');
-    const valid = (post.poll_options ?? []).some(o => o.id === optionId);
+    const valid = (post.poll_options ?? []).some((o) => o.id === optionId);
     if (!valid) throw new Error('Opção inválida.');
     await pollVoteRepository.castVote(pollId, userId, optionId);
   }
 
-  async getTally(pollId: string): Promise<{ post: CommunityPost; tally: PollTally[]; userVote: string | null }> {
+  async getTally(
+    pollId: string,
+  ): Promise<{ post: CommunityPost; tally: PollTally[]; userVote: string | null }> {
     const post = await communityPostRepository.get(pollId);
     if (!post || post.kind !== 'poll') throw new Error('Enquete não encontrada.');
     const votes = await pollVoteRepository.listByPoll(pollId);

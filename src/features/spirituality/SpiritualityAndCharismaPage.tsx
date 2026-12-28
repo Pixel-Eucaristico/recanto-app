@@ -1,11 +1,11 @@
-"use client";
-import { motion } from "framer-motion";
-import { FaBookBible } from "react-icons/fa6";
-import Lottie from "lottie-react";
-import prayerAnimation from "@/assets/animations/mudar.json";
-import heartAnimation from "@/assets/animations/heart.json";
-import lightAnimation from "@/assets/animations/reward-light-effect.json";
-import Image from "next/image";
+'use client';
+import { motion } from 'framer-motion';
+import { FaBookBible } from 'react-icons/fa6';
+import Lottie from 'lottie-react';
+import prayerAnimation from '@/assets/animations/mudar.json';
+import heartAnimation from '@/assets/animations/heart.json';
+import lightAnimation from '@/assets/animations/reward-light-effect.json';
+import Image from 'next/image';
 
 export default function SpiritualityAndCharismaPage() {
   return (
@@ -33,8 +33,7 @@ export default function SpiritualityAndCharismaPage() {
             transition={{ delay: 0.3, duration: 0.8 }}
             className="mt-4 text-lg md:text-xl max-w-xl text-base-content drop-shadow"
           >
-            &quot;Seja um Recanto para Deus, e Ele será um Recanto para
-            ti.&quot;
+            &quot;Seja um Recanto para Deus, e Ele será um Recanto para ti.&quot;
           </motion.p>
           <motion.div
             initial={{ opacity: 0 }}
@@ -43,11 +42,7 @@ export default function SpiritualityAndCharismaPage() {
             className="relative w-48 h-48 mt-6 mx-auto"
           >
             {/* Lottie como fundo */}
-            <Lottie
-              animationData={lightAnimation}
-              loop
-              className="w-full h-full"
-            />
+            <Lottie animationData={lightAnimation} loop className="w-full h-full" />
 
             {/* Ícone sobreposto centralizado */}
             <div className="absolute inset-0 flex items-center justify-center z-10">
@@ -70,24 +65,19 @@ export default function SpiritualityAndCharismaPage() {
         <div className="mt-8 grid md:grid-cols-2 gap-10 items-center max-w-6xl">
           <div className="space-y-4 text-justify text-base-content">
             <p>
-              A espiritualidade do{" "}
-              <strong>Recanto do Amor Misericordioso</strong> é um mergulho
-              profundo no mistério do Amor de Deus, vivido com fé, esperança e
-              abandono filial. Os membros vivem intensamente a{" "}
-              <em>vida sacramental</em>, a <em>oração diária</em>, a consagração
-              total a Maria, o <em>amor à Palavra</em> e ao Magistério da
-              Igreja.
+              A espiritualidade do <strong>Recanto do Amor Misericordioso</strong> é um mergulho
+              profundo no mistério do Amor de Deus, vivido com fé, esperança e abandono filial. Os
+              membros vivem intensamente a <em>vida sacramental</em>, a <em>oração diária</em>, a
+              consagração total a Maria, o <em>amor à Palavra</em> e ao Magistério da Igreja.
             </p>
             <p>
-              A oração do Terço, a <em>Adoração Eucarística</em>, a Lectio
-              Divina e o jejum formam uma base sólida para a vida espiritual de
-              cada membro. A comunhão fraterna fortalece a caminhada de fé e nos
-              une como família espiritual.
+              A oração do Terço, a <em>Adoração Eucarística</em>, a Lectio Divina e o jejum formam
+              uma base sólida para a vida espiritual de cada membro. A comunhão fraterna fortalece a
+              caminhada de fé e nos une como família espiritual.
             </p>
             <p>
-              Vivemos tudo isso com alegria, simplicidade e reverência,
-              reconhecendo que o Amor Misericordioso de Deus nos alcança todos
-              os dias e nos envia a testemunhá-Lo.
+              Vivemos tudo isso com alegria, simplicidade e reverência, reconhecendo que o Amor
+              Misericordioso de Deus nos alcança todos os dias e nos envia a testemunhá-Lo.
             </p>
           </div>
           <div className="flex flex-col items-center">
@@ -130,23 +120,19 @@ export default function SpiritualityAndCharismaPage() {
           </div>
           <div className="space-y-4 text-justify text-base-content order-1 md:order-2">
             <p>
-              Nosso carisma é viver e irradiar o{" "}
-              <strong>Amor Misericordioso</strong> de Deus, acolhendo os que
-              sofrem, escutando os corações feridos e promovendo a dignidade
-              humana com gestos concretos. Somos chamados a ser &quot;recantos
-              vivos&quot; do Céu na Terra.
+              Nosso carisma é viver e irradiar o <strong>Amor Misericordioso</strong> de Deus,
+              acolhendo os que sofrem, escutando os corações feridos e promovendo a dignidade humana
+              com gestos concretos. Somos chamados a ser &quot;recantos vivos&quot; do Céu na Terra.
             </p>
             <p>
-              Seguimos os passos de santos como <em>Santa Faustina</em>,{" "}
-              <em>São Padre Pio</em>, <em>Santa Teresinha</em> e{" "}
-              <em>São Rafael Arcanjo</em>, que nos inspiram na confiança, na
-              entrega, na obediência e no zelo pelas almas.
+              Seguimos os passos de santos como <em>Santa Faustina</em>, <em>São Padre Pio</em>,{' '}
+              <em>Santa Teresinha</em> e <em>São Rafael Arcanjo</em>, que nos inspiram na confiança,
+              na entrega, na obediência e no zelo pelas almas.
             </p>
             <p>
-              Nosso serviço se concretiza em apostolados diversos: acolhimento
-              de crianças e jovens, formação cristã, promoção da vida e ações
-              missionárias. Tudo é vivido como resposta de amor Àquele que nos
-              amou primeiro.
+              Nosso serviço se concretiza em apostolados diversos: acolhimento de crianças e jovens,
+              formação cristã, promoção da vida e ações missionárias. Tudo é vivido como resposta de
+              amor Àquele que nos amou primeiro.
             </p>
           </div>
         </div>

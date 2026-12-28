@@ -1,4 +1,7 @@
-import { reflectionRepository, IReflectionRepository } from '@/infrastructure/spiritual-notebook/ReflectionRepository';
+import {
+  reflectionRepository,
+  IReflectionRepository,
+} from '@/infrastructure/spiritual-notebook/ReflectionRepository';
 import { ReflectionEntity } from '@/domain/spiritual-notebook/entities/Reflection';
 import { Reflection } from '@/domain/spiritual-notebook/types';
 import { contentVersionService } from '@/application/content-versions/ContentVersionService';
@@ -30,16 +33,18 @@ export class ReflectionService {
       }
       // Snapshot da versão anterior antes de sobrescrever (se conteúdo mudou)
       if (existing.content !== input.content) {
-        contentVersionService.record({
-          target_collection: 'spiritual_reflections',
-          target_id: existing.id,
-          plugin_kind: 'reflection',
-          user_id: input.userId,
-          lesson_id: input.lessonId,
-          track_id: input.trackId,
-          payload: { content: existing.content, status: existing.status },
-          label: 'Rascunho anterior',
-        }).catch(() => {});
+        contentVersionService
+          .record({
+            target_collection: 'spiritual_reflections',
+            target_id: existing.id,
+            plugin_kind: 'reflection',
+            user_id: input.userId,
+            lesson_id: input.lessonId,
+            track_id: input.trackId,
+            payload: { content: existing.content, status: existing.status },
+            label: 'Rascunho anterior',
+          })
+          .catch(() => {});
       }
       const updated = await this.repo.update(existing.id, { content: input.content });
       if (!updated) throw new Error('Falha ao atualizar rascunho.');
@@ -71,16 +76,18 @@ export class ReflectionService {
     });
     if (!updated) throw new Error('Falha ao enviar reflexão.');
     // Marca submissão como versão (snapshot do que foi enviado)
-    contentVersionService.record({
-      target_collection: 'spiritual_reflections',
-      target_id: reflectionId,
-      plugin_kind: 'reflection',
-      user_id: existing.user_id,
-      lesson_id: existing.lesson_id,
-      track_id: existing.track_id,
-      payload: { content: updated.content, status: 'submitted' },
-      label: 'Submissão',
-    }).catch(() => {});
+    contentVersionService
+      .record({
+        target_collection: 'spiritual_reflections',
+        target_id: reflectionId,
+        plugin_kind: 'reflection',
+        user_id: existing.user_id,
+        lesson_id: existing.lesson_id,
+        track_id: existing.track_id,
+        payload: { content: updated.content, status: 'submitted' },
+        label: 'Submissão',
+      })
+      .catch(() => {});
     return updated;
   }
 
@@ -92,7 +99,11 @@ export class ReflectionService {
     return this.repo.findByLesson(userId, lessonId);
   }
 
-  async addPostReviewNote(reflectionId: string, userId: string, content: string): Promise<Reflection> {
+  async addPostReviewNote(
+    reflectionId: string,
+    userId: string,
+    content: string,
+  ): Promise<Reflection> {
     const trimmed = content.trim();
     if (trimmed.length === 0) throw new Error('Nota vazia.');
     const existing = await this.repo.findById(reflectionId);

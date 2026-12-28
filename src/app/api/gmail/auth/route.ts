@@ -9,7 +9,8 @@ import { env } from '@/config/env';
 /** Callback unificado já validado pelo zod schema (env.ts). */
 function resolveCallbackUri(): string {
   if (env.GOOGLE_OAUTH_CALLBACK_URL) return env.GOOGLE_OAUTH_CALLBACK_URL;
-  if (env.NEXT_PUBLIC_APP_URL) return `${env.NEXT_PUBLIC_APP_URL.replace(/\/$/, '')}/api/google/callback`;
+  if (env.NEXT_PUBLIC_APP_URL)
+    return `${env.NEXT_PUBLIC_APP_URL.replace(/\/$/, '')}/api/google/callback`;
   return 'http://localhost:3000/api/google/callback';
 }
 
@@ -17,7 +18,12 @@ export async function GET(req: NextRequest) {
   const session = await verifySession();
   const fallbackReturn = '/app/dashboard/admin';
   if (!session) {
-    return NextResponse.redirect(new URL(`/app/login?error=session_expired&redirect=${encodeURIComponent(fallbackReturn)}`, req.url));
+    return NextResponse.redirect(
+      new URL(
+        `/app/login?error=session_expired&redirect=${encodeURIComponent(fallbackReturn)}`,
+        req.url,
+      ),
+    );
   }
 
   const clientId = env.GOOGLE_CLIENT_ID;
