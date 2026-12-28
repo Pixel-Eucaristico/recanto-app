@@ -7,14 +7,14 @@ import { initializeApp } from 'firebase/app';
 import { getDatabase, ref, set, get } from 'firebase/database';
 
 const firebaseConfig = {
-  apiKey: "AIzaSyB1N-clZGiWUNiK_t1H8Qaa9boupHUBGYM",
-  authDomain: "recanto-do-amor-miserico-e5a7b.firebaseapp.com",
-  databaseURL: "https://recanto-do-amor-miserico-e5a7b.firebaseio.com",
-  projectId: "recanto-do-amor-miserico-e5a7b",
-  storageBucket: "recanto-do-amor-miserico-e5a7b.firebasestorage.app",
-  messagingSenderId: "100072132172",
-  appId: "1:100072132172:web:d837c8b93dad33fde6eee9",
-  measurementId: "G-MCJ7BZ68SW"
+  apiKey: 'AIzaSyB1N-clZGiWUNiK_t1H8Qaa9boupHUBGYM',
+  authDomain: 'recanto-do-amor-miserico-e5a7b.firebaseapp.com',
+  databaseURL: 'https://recanto-do-amor-miserico-e5a7b.firebaseio.com',
+  projectId: 'recanto-do-amor-miserico-e5a7b',
+  storageBucket: 'recanto-do-amor-miserico-e5a7b.firebasestorage.app',
+  messagingSenderId: '100072132172',
+  appId: '1:100072132172:web:d837c8b93dad33fde6eee9',
+  measurementId: 'G-MCJ7BZ68SW',
 };
 
 const app = initializeApp(firebaseConfig);
@@ -39,7 +39,11 @@ async function setupAdmin() {
 
   // Procurar usuário pelo email
   for (const [userId, userData] of Object.entries(users)) {
-    if ((userData as any).email === adminEmail) {
+    if (
+      typeof userData === 'object' &&
+      userData !== null &&
+      (userData as { email?: unknown }).email === adminEmail
+    ) {
       adminUserId = userId;
       console.log('✅ Found user:', userId);
       break;
@@ -56,7 +60,7 @@ async function setupAdmin() {
       name: 'Willian Quintino',
       email: adminEmail,
       role: 'admin',
-      created_at: new Date().toISOString()
+      created_at: new Date().toISOString(),
     });
 
     console.log('✅ Admin user created!');

@@ -71,8 +71,8 @@ async function resolveTrackId(version) {
     // Lesson não carrega track_id — chega nela via module.
     const lesson = await readDoc('formation_lessons', map.lesson_id);
     if (!lesson?.module_id) return null;
-    const module = await readDoc('formation_modules', lesson.module_id);
-    return module?.track_id ?? null;
+    const formationModule = await readDoc('formation_modules', lesson.module_id);
+    return formationModule?.track_id ?? null;
   }
 
   return null;
@@ -84,7 +84,7 @@ async function main() {
   const snap = await db.collection('content_versions').get();
   console.log(`Total de versões: ${snap.size}`);
 
-  const pending = snap.docs.filter(d => {
+  const pending = snap.docs.filter((d) => {
     const trackId = d.data().track_id;
     return typeof trackId !== 'string' || trackId === '';
   });
@@ -149,7 +149,7 @@ async function main() {
   console.log(`\nConcluído: ${written} versões atualizadas.\n`);
 }
 
-main().catch(err => {
+main().catch((err) => {
   console.error('\nErro no backfill:', err);
   process.exit(1);
 });

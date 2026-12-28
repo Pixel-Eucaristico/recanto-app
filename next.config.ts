@@ -1,4 +1,4 @@
-import type { NextConfig } from "next";
+import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
   serverExternalPackages: ['jszip', '@react-pdf/renderer', '@myriaddreamin/typst-ts-node-compiler'],
@@ -16,10 +16,6 @@ const nextConfig: NextConfig = {
     NEXT_PUBLIC_MEDIA_MAX_MB: process.env.NEXT_PUBLIC_MEDIA_MAX_MB,
   },
   /* config options here */
-  eslint: {
-    // ESLint warnings ainda permitidos no build — fix incremental
-    ignoreDuringBuilds: true,
-  },
   typescript: {
     // Type-check pulado no build pra evitar OOM no Vercel (build sandbox 8GB
     // estoura com Lexical + types complexos do editor). Use `npm run lint`
