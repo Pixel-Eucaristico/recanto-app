@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation';
 import { contentPageServerService } from '@/services/firebase/ContentPageService.server';
-import { ModComponents } from '@/components/mods';
+import { LazyModComponents } from '@/components/mods/lazy';
 import { CMSPage, CMSBlock } from '@/types/cms-types';
 
 interface PageProps {
@@ -96,8 +96,8 @@ export default async function DynamicPage({ params }: PageProps) {
           fontFamily: fontFamily === 'system-ui' ? 'system-ui' : `'${fontFamily}', sans-serif`,
         }}
       >
-        {sortedBlocks.map((block: CMSBlock) => {
-          const Component = ModComponents[block.modId as keyof typeof ModComponents];
+        {sortedBlocks.map((block: CMSBlock, index: number) => {
+          const Component = LazyModComponents[block.modId];
 
           if (!Component) {
             console.warn(`❌ [CMS] Mod "${block.modId}" não encontrado em ModComponents`);
@@ -141,6 +141,7 @@ export default async function DynamicPage({ params }: PageProps) {
             <Comp
               key={block.id}
               {...cleanProps}
+              {...(block.modId === 'HeroMission' && index === 0 ? { priority: true } : {})}
             />
           );
         })}

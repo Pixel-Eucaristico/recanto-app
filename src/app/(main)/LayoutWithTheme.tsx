@@ -27,26 +27,14 @@ export function LayoutWithTheme({ children }: LayoutWithThemeProps) {
         // Buscar página pelo slug (pathname)
         const page = await contentPageService.getBySlug(pathname);
 
-        console.log('🎨 Theme Debug:', {
-          pathname,
-          pageFound: !!page,
-          pageTitle: page?.title,
-          theme_light: page?.theme_light,
-          theme_dark: page?.theme_dark,
-        });
 
         if (page) {
           setThemes({
             light: page.theme_light || 'recanto-light',
             dark: page.theme_dark || 'recanto-dark',
           });
-          console.log('✅ Temas aplicados:', {
-            light: page.theme_light || 'recanto-light',
-            dark: page.theme_dark || 'recanto-dark',
-          });
         } else {
           // Página não encontrada, usar temas padrão
-          console.log('⚠️ Página não encontrada, usando temas padrão');
           setThemes({
             light: 'recanto-light',
             dark: 'recanto-dark',

@@ -16,6 +16,8 @@ interface HeroMissionProps {
   buttonLink?: string;
   backgroundImage?: string;
   overlayOpacity?: '90' | '80' | '70' | '60' | '50' | '40' | '30' | '20' | '10';
+  /** Preload the background image (LCP). Only set for the first, above-the-fold hero. */
+  priority?: boolean;
 }
 
 const titleSizeClasses = {
@@ -53,7 +55,8 @@ export default function HeroMission({
   buttonText = "",
   buttonLink = "",
   backgroundImage = "",
-  overlayOpacity = '50'
+  overlayOpacity = '50',
+  priority = false
 }: HeroMissionProps) {
   // Não renderizar se não tiver conteúdo essencial
   if (!title && !description) {
@@ -72,15 +75,19 @@ export default function HeroMission({
   };
 
   return (
-    <div
-      className="hero min-h-screen relative"
-      style={{
-        backgroundImage: backgroundImage ? `url(${backgroundImage})` : undefined,
-        backgroundSize: 'cover',
-        backgroundPosition: 'center',
-      }}
-    >
-      <div className={`hero-overlay ${overlayOpacityClasses[overlayOpacity]}`} />
+    <div className="hero min-h-screen relative overflow-hidden">
+      {backgroundImage && (
+        <Image
+          src={backgroundImage}
+          alt=""
+          fill
+          priority={priority}
+          fetchPriority={priority ? 'high' : 'auto'}
+          sizes="100vw"
+          className="z-0 object-cover object-center"
+        />
+      )}
+      <div className={`hero-overlay relative z-[1] ${overlayOpacityClasses[overlayOpacity]}`} />
 
       <div className="hero-content text-neutral-content text-center z-10">
         <motion.div

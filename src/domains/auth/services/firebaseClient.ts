@@ -9,7 +9,7 @@ import {
 } from "firebase/auth";
 import { getDatabase } from "firebase/database";
 import { getFirestore } from "firebase/firestore";
-import { getAnalytics } from "firebase/analytics";
+import type { Analytics } from "firebase/analytics";
 
 // ----------------------------------------------------
 // Verificação de variáveis de ambiente (apenas em desenvolvimento)
@@ -57,7 +57,27 @@ const app = !getApps().length ? initializeApp(firebaseConfig) : getApps()[0];
 export const auth = getAuth(app);
 export const database = firebaseConfig.databaseURL ? getDatabase(app) : null; // Realtime Database (legacy)
 export const firestore = getFirestore(app); // Firestore (novo!)
-export const analytics = typeof window !== "undefined" ? getAnalytics(app) : null;
+// Analytics is loaded lazily after the page is idle: the eager `getAnalytics(app)`
+// injected Google Tag Manager (~167 kB) into the critical path of every page.
+export let analytics: Analytics | null = null;
+if (typeof window !== "undefined" && firebaseConfig.measurementId) {
+  const initAnalytics = () => {
+    import("firebase/analytics")
+      .then(async ({ getAnalytics, isSupported }) => {
+        if (await isSupported()) analytics = getAnalytics(app);
+      })
+      .catch(() => {});
+  };
+  const scheduleInit = () => {
+    if ("requestIdleCallback" in window) {
+      window.requestIdleCallback(initAnalytics, { timeout: 5000 });
+    } else {
+      setTimeout(initAnalytics, 3000);
+    }
+  };
+  if (document.readyState === "complete") scheduleInit();
+  else window.addEventListener("load", scheduleInit, { once: true });
+}
 
 // ----------------------------------------------------
 // Provedores de Auth

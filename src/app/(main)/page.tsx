@@ -1,4 +1,4 @@
-import { ModComponents } from "@/components/mods";
+import { LazyModComponents } from "@/components/mods/lazy";
 import { getHomePage } from "@/lib/cms-helpers";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -51,8 +51,8 @@ export default async function Home() {
       <>
         {cmsPage.blocks
           .sort((a, b) => a.order - b.order)
-          .map((block) => {
-            const ModComponent = ModComponents[block.modId as keyof typeof ModComponents];
+          .map((block, index) => {
+            const ModComponent = LazyModComponents[block.modId];
 
             if (!ModComponent) {
               console.warn(`Mod "${block.modId}" not found`);
@@ -61,7 +61,11 @@ export default async function Home() {
 
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             const Comp = ModComponent as React.ComponentType<any>;
-            return <Comp key={block.id} {...block.props} />;
+            return <Comp
+                key={block.id}
+                {...block.props}
+                {...(block.modId === 'HeroMission' && index === 0 ? { priority: true } : {})}
+              />;
           })}
       </>
     );

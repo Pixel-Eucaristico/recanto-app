@@ -34,10 +34,12 @@ export function ThemeProvider({
     setResolvedTheme(appliedTheme);
   }, [theme, systemTheme, darkTheme, lightTheme, setTheme]);
 
-  if (!resolvedTheme) return null; // ou algum fallback/loader
+  // Render with the light theme on the server and first client render so the
+  // SSR HTML contains the page content (returning null left it empty until hydration).
+  const appliedTheme = resolvedTheme ?? lightTheme;
 
   return (
-    <div data-theme={resolvedTheme} {...divProps}>
+    <div data-theme={appliedTheme} {...divProps}>
       <NextThemesProvider {...propsNextThemes}>{children}</NextThemesProvider>
     </div>
   );
