@@ -99,11 +99,13 @@ async function waitForServerReady(
     }
 
     try {
-      const response = await fetch(`${baseUrl}/`, {
-        signal: AbortSignal.timeout(2_000),
+      // Probe a non-existent path so readiness succeeds quickly even if `/`
+      // is slow or intentionally returning HTTP 500 (caught by the test itself).
+      const response = await fetch(`${baseUrl}/__smoke-readiness-check`, {
+        signal: AbortSignal.timeout(15_000),
       });
       await response.body?.cancel();
-      if (response.status >= 200 && response.status < 500) {
+      if (response.status >= 200) {
         return;
       }
     } catch {
