@@ -19,7 +19,7 @@ Web platform for the Catholic community Recanto do Amor Misericordioso (public C
 
 ## Running and verifying
 
-- Use Node `v22.18.0` (`.nvmrc`).
+- Use Node `22` LTS (`package.json` `engines.node` / `.nvmrc`).
 - Always run `npm run lint` and `npx tsc --noEmit` locally before pushing: `next.config.ts` sets `typescript.ignoreBuildErrors`, so `npm run build` validates ESLint but still hides type errors.
 - Run `npm test` (or a single file with `npx jest <path>`); `jest.config.js` maps `@/` to `src/`.
 
