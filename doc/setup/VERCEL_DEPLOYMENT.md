@@ -52,6 +52,7 @@ FIREBASE_SERVICE_ACCOUNT_KEY={"type":"service_account","project_id":"..."}
 ```
 
 > ⚠️ **Importante**:
+>
 > - Variáveis `NEXT_PUBLIC_*` são expostas no browser
 > - `FIREBASE_SERVICE_ACCOUNT_KEY` deve ser **privada** (sem NEXT_PUBLIC_)
 
@@ -172,6 +173,7 @@ Ative o Vercel Analytics:
 ### Build Falha
 
 **Erro: `Module not found`**
+
 ```bash
 # Localmente, teste o build:
 npm run build
@@ -182,6 +184,7 @@ npm run build
 ```
 
 **Erro: `Firebase Admin SDK initialization failed`**
+
 ```env
 # Verifique se FIREBASE_SERVICE_ACCOUNT_KEY está correta
 # Deve ser um JSON válido (sem quebras de linha)
@@ -228,10 +231,12 @@ git push origin feature/nova-funcionalidade
 ### Configurar Ambientes
 
 **Production**: Branch `main`
+
 - URL: `https://seu-projeto.vercel.app`
 - Variáveis de produção
 
 **Preview**: Outras branches
+
 - URL: `https://seu-projeto-git-branch.vercel.app`
 - Variáveis de preview (opcionais)
 
@@ -275,6 +280,7 @@ O projeto está configurado para usar a região **São Paulo (gru1)**:
 ### Quando Escalar
 
 Migre para **Pro** ($20/mês) quando:
+
 - Ultrapassar 100 GB bandwidth
 - Precisar de mais de 100h de Edge Functions
 - Quiser analytics avançados
@@ -296,12 +302,14 @@ Migre para **Pro** ($20/mês) quando:
 ### Environment Variables - Boas Práticas
 
 ❌ **Nunca faça isso**:
+
 ```env
 # NÃO exponha service account no browser
 NEXT_PUBLIC_FIREBASE_SERVICE_ACCOUNT_KEY=...
 ```
 
 ✅ **Sempre faça isso**:
+
 ```env
 # Variáveis públicas (browser)
 NEXT_PUBLIC_FIREBASE_API_KEY=...
@@ -326,6 +334,7 @@ FIREBASE_SERVICE_ACCOUNT_KEY=...
 Seu projeto está online! 🚀
 
 **Próximos passos**:
+
 1. Testar autenticação em produção
 2. Criar primeiro usuário admin (ver `SET_ADMIN_INSTRUCTIONS.md`)
 3. Configurar Google Calendar (opcional)

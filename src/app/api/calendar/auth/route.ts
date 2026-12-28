@@ -15,7 +15,12 @@ export async function GET(req: NextRequest) {
     const session = await verifySession();
     const fallbackReturn = '/app/dashboard/schedule?step=select_calendar';
     if (!session) {
-      return NextResponse.redirect(new URL(`/app/login?error=session_expired&redirect=${encodeURIComponent(fallbackReturn)}`, req.url));
+      return NextResponse.redirect(
+        new URL(
+          `/app/login?error=session_expired&redirect=${encodeURIComponent(fallbackReturn)}`,
+          req.url,
+        ),
+      );
     }
     const returnTo = req.nextUrl.searchParams.get('return_to') ?? fallbackReturn;
     const authUrl = googleCalendarService.getAuthUrl(session.uid, returnTo);

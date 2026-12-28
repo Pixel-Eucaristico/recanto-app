@@ -60,14 +60,14 @@ export const MeuModConfig: ModConfig = {
       key: 'titulo',
       label: 'Título',
       type: 'text',
-      required: true
+      required: true,
     },
     {
       key: 'descricao',
       label: 'Descrição',
-      type: 'textarea'
-    }
-  ]
+      type: 'textarea',
+    },
+  ],
 };
 ```
 
@@ -80,30 +80,30 @@ import { MeuModConfig } from './MeuMod/config';
 
 export const ModComponents = {
   Hero,
-  MeuMod,  // ← Adicionar aqui
+  MeuMod, // ← Adicionar aqui
   // ...
 };
 
 export const ModConfigs = {
   Hero: HeroConfig,
-  MeuMod: MeuModConfig,  // ← Adicionar aqui
+  MeuMod: MeuModConfig, // ← Adicionar aqui
   // ...
 };
 ```
 
 ## Tipos de Props Disponíveis
 
-| Tipo | Descrição | Exemplo |
-|------|-----------|---------|
-| `text` | Input de texto simples | Nome, título |
-| `textarea` | Área de texto maior | Descrição longa |
-| `select` | Dropdown com opções | Tema, categoria |
-| `number` | Input numérico | Quantidade, preço |
-| `boolean` | Checkbox | Mostrar/ocultar |
-| `json-editor` | Editor JSON | Arrays, objetos |
-| `image` | Upload de imagem | URL ou arquivo |
-| `color` | Seletor de cor | Cor de fundo |
-| `date` | Seletor de data | Data de evento |
+| Tipo          | Descrição              | Exemplo           |
+| ------------- | ---------------------- | ----------------- |
+| `text`        | Input de texto simples | Nome, título      |
+| `textarea`    | Área de texto maior    | Descrição longa   |
+| `select`      | Dropdown com opções    | Tema, categoria   |
+| `number`      | Input numérico         | Quantidade, preço |
+| `boolean`     | Checkbox               | Mostrar/ocultar   |
+| `json-editor` | Editor JSON            | Arrays, objetos   |
+| `image`       | Upload de imagem       | URL ou arquivo    |
+| `color`       | Seletor de cor         | Cor de fundo      |
+| `date`        | Seletor de data        | Data de evento    |
 
 ## Categorias de Mods
 
@@ -136,6 +136,7 @@ export const ModConfigs = {
 ## Mods Disponíveis
 
 ### Hero
+
 **Categoria:** hero
 **Descrição:** Seção de destaque com título, subtítulo, imagem e CTA
 **Props:** `title`, `subtitle`, `theme`, `imageUrl`, `ctaText`, `ctaLink`

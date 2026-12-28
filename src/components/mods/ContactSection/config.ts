@@ -54,7 +54,7 @@ export const contactSectionConfig: ModConfig = {
       options: ['sm', 'md', 'lg', 'xl'],
       default: 'lg',
     },
-    
+
     // Formulário
     {
       name: 'formTitle',
@@ -73,7 +73,7 @@ export const contactSectionConfig: ModConfig = {
       type: 'text',
       default: 'Enviar Mensagem',
     },
-    
+
     // Informações Laterais
     {
       name: 'infoTitle',

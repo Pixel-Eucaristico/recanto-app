@@ -14,7 +14,7 @@ export function SidebarMenuItem({
   label,
   href,
   onClick,
-  tooltip
+  tooltip,
 }: SidebarMenuItemProps) {
   const content = (
     <>
@@ -23,7 +23,8 @@ export function SidebarMenuItem({
     </>
   );
 
-  const className = "is-drawer-close:tooltip is-drawer-close:tooltip-right flex items-center gap-3 w-full text-left";
+  const className =
+    'is-drawer-close:tooltip is-drawer-close:tooltip-right flex items-center gap-3 w-full text-left';
   const dataTip = tooltip || label;
 
   if (href) {

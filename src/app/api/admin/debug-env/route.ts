@@ -4,7 +4,7 @@ export async function GET() {
   const privateKey = process.env.FIREBASE_PRIVATE_KEY || '';
   const clientEmail = process.env.FIREBASE_CLIENT_EMAIL || '';
   const serviceAccountKey = process.env.FIREBASE_SERVICE_ACCOUNT_KEY || '';
-  
+
   // Checks
   const hasNewline = privateKey.includes('\n');
   const hasEscapedNewline = privateKey.includes('\\n');
@@ -24,14 +24,16 @@ export async function GET() {
         hasNewline,
         hasEscapedNewline,
         startsWithDash: privateKey.startsWith('-----BEGIN'),
-        validFormat: privateKey.includes('-----BEGIN PRIVATE KEY-----') && privateKey.includes('-----END PRIVATE KEY-----')
+        validFormat:
+          privateKey.includes('-----BEGIN PRIVATE KEY-----') &&
+          privateKey.includes('-----END PRIVATE KEY-----'),
       },
       FIREBASE_SERVICE_ACCOUNT_KEY: {
         present: !!serviceAccountKey,
         length: serviceAccountKey.length,
-        isJson: serviceAccountKey.startsWith('{')
+        isJson: serviceAccountKey.startsWith('{'),
       },
-      NODE_ENV: process.env.NODE_ENV
-    }
+      NODE_ENV: process.env.NODE_ENV,
+    },
   });
 }

@@ -1,61 +1,61 @@
-import { Book, Crown, Sunset, Trees, Zap } from "lucide-react";
+import { Book, Crown, Sunset, Trees, Zap } from 'lucide-react';
 
-import Logo from "@/assets/img/logo.svg";
+import Logo from '@/assets/img/logo.svg';
 
 export const logoNavbar = {
-  url: "",
+  url: '',
   src: Logo.src,
-  alt: "logo",
-  title: "Recanto",
+  alt: 'logo',
+  title: 'Recanto',
 };
 
 export const menuNavbar = [
-  { title: "Início", url: "/" },
+  { title: 'Início', url: '/' },
   {
-    title: "Institucional",
-    url: "#",
+    title: 'Institucional',
+    url: '#',
     items: [
       {
-        title: "Quem Somos",
-        description: "Conheça nossa história e missão",
+        title: 'Quem Somos',
+        description: 'Conheça nossa história e missão',
         icon: Sunset,
-        url: "/sobre",
+        url: '/sobre',
       },
       {
-        title: "Nossa Senhora do Amor Misericordioso",
-        description: "Conheça nossa Mãe e Padroeira",
+        title: 'Nossa Senhora do Amor Misericordioso',
+        description: 'Conheça nossa Mãe e Padroeira',
         icon: Crown, // ou Heart, Crown, etc.
-        url: "/nossa-senhora",
+        url: '/nossa-senhora',
       },
       {
-        title: "Espiritualidade / Carisma",
-        description: "Entenda nossa espiritualidade e carisma",
+        title: 'Espiritualidade / Carisma',
+        description: 'Entenda nossa espiritualidade e carisma',
         icon: Trees,
-        url: "/espritualidade",
+        url: '/espritualidade',
       },
       {
-        title: "Estrutura / Vida Comunitária",
-        description: "Descubra nossa estrutura e vida comunitária",
+        title: 'Estrutura / Vida Comunitária',
+        description: 'Descubra nossa estrutura e vida comunitária',
         icon: Book,
-        url: "/estutura-vida",
+        url: '/estutura-vida',
       },
     ],
   },
   {
-    title: "Missão",
-    url: "#",
+    title: 'Missão',
+    url: '#',
     items: [
       {
-        title: "Vocacional",
-        description: "Acompanhe nosso processo de formação",
+        title: 'Vocacional',
+        description: 'Acompanhe nosso processo de formação',
         icon: Zap,
-        url: "/vocacional",
+        url: '/vocacional',
       },
       {
-        title: "Ações / Projetos / Evangelização",
-        description: "Participe de nossas ações e projetos",
+        title: 'Ações / Projetos / Evangelização',
+        description: 'Participe de nossas ações e projetos',
         icon: Sunset,
-        url: "/acoes-projetos-evangelizacao",
+        url: '/acoes-projetos-evangelizacao',
       },
     ],
   },
@@ -89,8 +89,8 @@ export const menuNavbar = [
   //     },
   //   ],
   // },
-  { title: "Doações", url: "/doacoes" },
-  { title: "Contato", url: "/contatos" },
+  { title: 'Doações', url: '/doacoes' },
+  { title: 'Contato', url: '/contatos' },
   // {
   //   title: "Resources",
   //   url: "#",
@@ -124,13 +124,13 @@ export const menuNavbar = [
 ];
 
 export const mobileExtraLinksNavbar = [
-  { name: "Press", url: "#" },
-  { name: "Contact", url: "#" },
-  { name: "Imprint", url: "#" },
-  { name: "Sitemap", url: "#" },
+  { name: 'Press', url: '#' },
+  { name: 'Contact', url: '#' },
+  { name: 'Imprint', url: '#' },
+  { name: 'Sitemap', url: '#' },
 ];
 
 export const authNavbar = {
-  login: { text: "Entrar", url: "/app/login" },
-  signup: { text: "Cadastrar", url: "/app/register" },
+  login: { text: 'Entrar', url: '/app/login' },
+  signup: { text: 'Cadastrar', url: '/app/register' },
 };

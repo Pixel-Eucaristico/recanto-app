@@ -1,14 +1,24 @@
 import { bookRepository } from '@/infrastructure/library/BookRepository';
 import { bookChapterRepository } from '@/infrastructure/library/BookChapterRepository';
 import type {
-  Book, BookChapter, BookCategory, BookSpoilerMode,
-  BookFootnote, BookReference, BookGlossaryTerm, BookCredits, CitationStyle,
+  Book,
+  BookChapter,
+  BookCategory,
+  BookSpoilerMode,
+  BookFootnote,
+  BookReference,
+  BookGlossaryTerm,
+  BookCredits,
+  CitationStyle,
 } from '@/domain/library/types';
 import type { Role } from '@/shared/types/role';
 import type { AgeRating } from '@/shared/types/content-access';
 import { BookEntity } from '@/domain/library/entities/Book';
 import { CanonicalRefEntity } from '@/domain/library/entities/CanonicalRef';
-import { BookSpoilerEngine, type SpoilerLessonInput } from '@/application/library/BookSpoilerEngine';
+import {
+  BookSpoilerEngine,
+  type SpoilerLessonInput,
+} from '@/application/library/BookSpoilerEngine';
 import { libraryCategoryService, type SaveCategoryInput } from './LibraryCategoryService';
 import type { ImportedBookChapterDraft } from './BookEpubImporter';
 
@@ -97,14 +107,26 @@ export class LibraryService {
 
     if (input.id) {
       const updated = await bookRepository.update(input.id, {
-        title: draft.title, subtitle: draft.subtitle, author: draft.author, language: draft.language,
-        description: draft.description, cover_url: draft.cover_url, back_cover_url: draft.back_cover_url,
-        category_ids: draft.category_ids, tags: draft.tags, isbn: draft.isbn,
-        source_type: draft.source_type, source_identifier: draft.source_identifier,
-        source_hash: draft.source_hash, duplicate_key: draft.duplicate_key,
+        title: draft.title,
+        subtitle: draft.subtitle,
+        author: draft.author,
+        language: draft.language,
+        description: draft.description,
+        cover_url: draft.cover_url,
+        back_cover_url: draft.back_cover_url,
+        category_ids: draft.category_ids,
+        tags: draft.tags,
+        isbn: draft.isbn,
+        source_type: draft.source_type,
+        source_identifier: draft.source_identifier,
+        source_hash: draft.source_hash,
+        duplicate_key: draft.duplicate_key,
         edition: draft.edition,
-        year: draft.year, is_published: draft.is_published, spoiler_mode: draft.spoiler_mode,
-        required_roles: draft.required_roles, age_rating: draft.age_rating,
+        year: draft.year,
+        is_published: draft.is_published,
+        spoiler_mode: draft.spoiler_mode,
+        required_roles: draft.required_roles,
+        age_rating: draft.age_rating,
       });
       if (!updated) throw new Error('Livro não encontrado.');
       return updated;
@@ -114,12 +136,7 @@ export class LibraryService {
   }
 
   async importBook(input: ImportBookInput): Promise<{ book: Book; chapters: BookChapter[] }> {
-    const {
-      chapters: chapterDrafts,
-      chapterConcurrency = 4,
-      onProgress,
-      ...bookInput
-    } = input;
+    const { chapters: chapterDrafts, chapterConcurrency = 4, onProgress, ...bookInput } = input;
     const duplicate = await this.findImportDuplicate(bookInput);
     if (duplicate) {
       throw new Error(`Este livro já foi importado: "${duplicate.title}".`);
@@ -143,7 +160,9 @@ export class LibraryService {
     }
   }
 
-  async findImportDuplicate(input: Pick<SaveBookInput, 'source_hash' | 'source_identifier' | 'isbn' | 'duplicate_key'>): Promise<Book | null> {
+  async findImportDuplicate(
+    input: Pick<SaveBookInput, 'source_hash' | 'source_identifier' | 'isbn' | 'duplicate_key'>,
+  ): Promise<Book | null> {
     if (input.source_hash) {
       const [book] = await bookRepository.findBySourceHash(input.source_hash);
       if (book) return book;
@@ -195,7 +214,7 @@ export class LibraryService {
         savedChapters.push(savedChapter);
         saved++;
         onProgress?.({ saved, total: chapters.length, book });
-        await new Promise(resolve => setTimeout(resolve, 0));
+        await new Promise((resolve) => setTimeout(resolve, 0));
       }
     };
 
@@ -231,7 +250,7 @@ export class LibraryService {
     // Se já existe um capítulo com mesmo kind, REUTILIZA o ID dele.
     let resolvedId = input.id ?? '';
     if (isCreating && !BookEntity.allowsMultiple(kind)) {
-      const dup = existingChapters.find(c => BookEntity.kindOf(c) === kind);
+      const dup = existingChapters.find((c) => BookEntity.kindOf(c) === kind);
       if (dup) resolvedId = dup.id;
     }
 
@@ -240,8 +259,8 @@ export class LibraryService {
     let resolvedOrder = input.order;
     if (isCreating && !resolvedId) {
       const sameKindOrders = existingChapters
-        .filter(c => BookEntity.kindOf(c) === kind)
-        .map(c => c.order);
+        .filter((c) => BookEntity.kindOf(c) === kind)
+        .map((c) => c.order);
       resolvedOrder = sameKindOrders.length > 0 ? Math.max(...sameKindOrders) + 1 : 1;
     }
 
@@ -278,15 +297,26 @@ export class LibraryService {
     await bookChapterRepository.delete(bookId, order);
   }
 
-  async getBookForReading(bookId: string, lessons: SpoilerLessonInput[]): Promise<{
-    book: Book | null; chapters: BookChapter[]; visible_until: string | null; truncated: boolean;
+  async getBookForReading(
+    bookId: string,
+    lessons: SpoilerLessonInput[],
+  ): Promise<{
+    book: Book | null;
+    chapters: BookChapter[];
+    visible_until: string | null;
+    truncated: boolean;
   }> {
     const book = await this.getBook(bookId);
     if (!book) return { book: null, chapters: [], visible_until: null, truncated: false };
     const chapters = await this.listChapters(bookId);
     const { visible_until } = BookSpoilerEngine.compute(book, lessons);
     const { chapters: cut, truncatedAt } = BookSpoilerEngine.applyCut(chapters, visible_until);
-    return { book, chapters: cut, visible_until: visible_until ? CanonicalRefEntity.format(visible_until) : null, truncated: !!truncatedAt };
+    return {
+      book,
+      chapters: cut,
+      visible_until: visible_until ? CanonicalRefEntity.format(visible_until) : null,
+      truncated: !!truncatedAt,
+    };
   }
 
   // ─── Categories (delegated to LibraryCategoryService) ─────────────────────

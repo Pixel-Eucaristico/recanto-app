@@ -31,11 +31,20 @@ export function WritingHistoryModal({ writing, onClose }: WritingHistoryModalPro
     let cancelled = false;
     setLoading(true);
     setError(null);
-    studentWritingsService.loadVersions(writing.kind, writing.doc_id)
-      .then(list => { if (!cancelled) setVersions(list); })
-      .catch(e => { if (!cancelled) setError(e instanceof Error ? e.message : String(e)); })
-      .finally(() => { if (!cancelled) setLoading(false); });
-    return () => { cancelled = true; };
+    studentWritingsService
+      .loadVersions(writing.kind, writing.doc_id)
+      .then((list) => {
+        if (!cancelled) setVersions(list);
+      })
+      .catch((e) => {
+        if (!cancelled) setError(e instanceof Error ? e.message : String(e));
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [writing.kind, writing.doc_id]);
 
   // Linha do tempo: atual primeiro, depois as versões da mais recente pra mais antiga.
@@ -46,7 +55,7 @@ export function WritingHistoryModal({ writing, onClose }: WritingHistoryModalPro
       date: writing.updated_at ?? writing.created_at,
       text: writing.content,
     },
-    ...versions.map(v => ({ id: v.id, label: v.label, date: v.created_at, text: v.text })),
+    ...versions.map((v) => ({ id: v.id, label: v.label, date: v.created_at, text: v.text })),
   ];
 
   return (
@@ -56,7 +65,12 @@ export function WritingHistoryModal({ writing, onClose }: WritingHistoryModalPro
           <h3 className="font-bold text-base flex items-center gap-1">
             <History className="w-4 h-4 text-accent" /> Histórico de edições
           </h3>
-          <button type="button" className="btn btn-ghost btn-xs" onClick={onClose} aria-label="Fechar">
+          <button
+            type="button"
+            className="btn btn-ghost btn-xs"
+            onClick={onClose}
+            aria-label="Fechar"
+          >
             <X className="w-4 h-4" />
           </button>
         </div>
@@ -66,7 +80,11 @@ export function WritingHistoryModal({ writing, onClose }: WritingHistoryModalPro
           {writing.lesson_title ? ` · ${writing.lesson_title}` : ''}
         </p>
 
-        {error && <div className="alert alert-error text-sm mb-2"><span>{error}</span></div>}
+        {error && (
+          <div className="alert alert-error text-sm mb-2">
+            <span>{error}</span>
+          </div>
+        )}
 
         {loading && (
           <div className="text-sm text-base-content/60 flex items-center gap-2 py-4">
@@ -115,9 +133,13 @@ export function WritingHistoryModal({ writing, onClose }: WritingHistoryModalPro
                           {formatDateTime(entry.date)}
                         </span>
                       </div>
-                      {showDiff
-                        ? <TextDiff before={older.text} after={entry.text} />
-                        : <p className="text-sm whitespace-pre-wrap leading-relaxed">{entry.text || '(sem texto)'}</p>}
+                      {showDiff ? (
+                        <TextDiff before={older.text} after={entry.text} />
+                      ) : (
+                        <p className="text-sm whitespace-pre-wrap leading-relaxed">
+                          {entry.text || '(sem texto)'}
+                        </p>
+                      )}
                     </div>
                   </div>
                 </li>
@@ -127,7 +149,9 @@ export function WritingHistoryModal({ writing, onClose }: WritingHistoryModalPro
         )}
 
         <div className="modal-action">
-          <button type="button" className="btn btn-ghost btn-sm" onClick={onClose}>Fechar</button>
+          <button type="button" className="btn btn-ghost btn-sm" onClick={onClose}>
+            Fechar
+          </button>
         </div>
       </div>
       <div className="modal-backdrop" onClick={onClose} />
@@ -137,7 +161,10 @@ export function WritingHistoryModal({ writing, onClose }: WritingHistoryModalPro
 
 function formatDateTime(iso: string): string {
   return new Date(iso).toLocaleString('pt-BR', {
-    day: '2-digit', month: 'short', year: 'numeric',
-    hour: '2-digit', minute: '2-digit',
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
   });
 }

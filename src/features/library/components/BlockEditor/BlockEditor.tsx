@@ -1,11 +1,24 @@
 'use client';
 
-import { Trash2, ChevronUp, ChevronDown, Heading1, Type, Quote, List, Code2, Image as ImageIcon } from 'lucide-react';
+import {
+  Trash2,
+  ChevronUp,
+  ChevronDown,
+  Heading1,
+  Type,
+  Quote,
+  List,
+  Code2,
+  Image as ImageIcon,
+} from 'lucide-react';
 import { BookBlock, BookBlockKind } from '@/domain/library/types';
 import { RichTextEditor } from '@/shared/components/RichTextEditor';
 import { MediaUpload } from '@/shared/components/MediaUpload';
 
-const KIND_LABELS: Record<BookBlockKind, { label: string; icon: React.ComponentType<{ className?: string }> }> = {
+const KIND_LABELS: Record<
+  BookBlockKind,
+  { label: string; icon: React.ComponentType<{ className?: string }> }
+> = {
   heading: { label: 'Título', icon: Heading1 },
   paragraph: { label: 'Parágrafo', icon: Type },
   quote: { label: 'Citação', icon: Quote },
@@ -24,7 +37,15 @@ interface BlockEditorProps {
   onMoveDown: () => void;
 }
 
-export function BlockEditor({ block, index, total, onChange, onDelete, onMoveUp, onMoveDown }: BlockEditorProps) {
+export function BlockEditor({
+  block,
+  index,
+  total,
+  onChange,
+  onDelete,
+  onMoveUp,
+  onMoveDown,
+}: BlockEditorProps) {
   const Icon = KIND_LABELS[block.kind].icon;
   const isFirst = index === 0;
   const isLast = index === total - 1;
@@ -44,29 +65,52 @@ export function BlockEditor({ block, index, total, onChange, onDelete, onMoveUp,
           <select
             className="select select-bordered select-xs"
             value={block.kind}
-            onChange={e => onChange({ kind: e.target.value as BookBlockKind })}
+            onChange={(e) => onChange({ kind: e.target.value as BookBlockKind })}
           >
             {Object.entries(KIND_LABELS).map(([k, v]) => (
-              <option key={k} value={k}>{v.label}</option>
+              <option key={k} value={k}>
+                {v.label}
+              </option>
             ))}
           </select>
           {block.kind === 'heading' && (
             <select
               className="select select-bordered select-xs"
               value={block.heading_level ?? 2}
-              onChange={e => onChange({ heading_level: Number(e.target.value) })}
+              onChange={(e) => onChange({ heading_level: Number(e.target.value) })}
               title="Nível do título"
             >
-              {[1, 2, 3, 4, 5, 6].map(n => <option key={n} value={n}>H{n}</option>)}
+              {[1, 2, 3, 4, 5, 6].map((n) => (
+                <option key={n} value={n}>
+                  H{n}
+                </option>
+              ))}
             </select>
           )}
-          <button type="button" className="btn btn-ghost btn-xs" disabled={isFirst} onClick={onMoveUp} aria-label="Subir">
+          <button
+            type="button"
+            className="btn btn-ghost btn-xs"
+            disabled={isFirst}
+            onClick={onMoveUp}
+            aria-label="Subir"
+          >
             <ChevronUp className="w-3.5 h-3.5" />
           </button>
-          <button type="button" className="btn btn-ghost btn-xs" disabled={isLast} onClick={onMoveDown} aria-label="Descer">
+          <button
+            type="button"
+            className="btn btn-ghost btn-xs"
+            disabled={isLast}
+            onClick={onMoveDown}
+            aria-label="Descer"
+          >
             <ChevronDown className="w-3.5 h-3.5" />
           </button>
-          <button type="button" className="btn btn-ghost btn-xs text-error" onClick={onDelete} aria-label="Remover">
+          <button
+            type="button"
+            className="btn btn-ghost btn-xs text-error"
+            onClick={onDelete}
+            aria-label="Remover"
+          >
             <Trash2 className="w-3.5 h-3.5" />
           </button>
         </div>
@@ -76,14 +120,18 @@ export function BlockEditor({ block, index, total, onChange, onDelete, onMoveUp,
         ) : (
           <RichTextEditor
             value={block.content}
-            onChange={v => onChange({ content: v })}
+            onChange={(v) => onChange({ content: v })}
             height={block.kind === 'heading' ? 80 : 160}
             placeholder={
-              block.kind === 'heading' ? 'Título do bloco...' :
-              block.kind === 'quote' ? 'Citação...' :
-              block.kind === 'list' ? 'Use a barra de ferramentas pra criar lista...' :
-              block.kind === 'code' ? 'Bloco de código...' :
-              'Comece a escrever...'
+              block.kind === 'heading'
+                ? 'Título do bloco...'
+                : block.kind === 'quote'
+                  ? 'Citação...'
+                  : block.kind === 'list'
+                    ? 'Use a barra de ferramentas pra criar lista...'
+                    : block.kind === 'code'
+                      ? 'Bloco de código...'
+                      : 'Comece a escrever...'
             }
           />
         )}
@@ -92,7 +140,13 @@ export function BlockEditor({ block, index, total, onChange, onDelete, onMoveUp,
   );
 }
 
-function ImageBlockField({ block, onChange }: { block: BookBlock; onChange: (patch: Partial<BookBlock>) => void }) {
+function ImageBlockField({
+  block,
+  onChange,
+}: {
+  block: BookBlock;
+  onChange: (patch: Partial<BookBlock>) => void;
+}) {
   // content armazena URL da imagem e legenda em formato `url|caption`
   const [url, ...captionParts] = (block.content ?? '').split('|');
   const caption = captionParts.join('|');
@@ -113,13 +167,15 @@ function ImageBlockField({ block, onChange }: { block: BookBlock; onChange: (pat
             type="button"
             className="btn btn-circle btn-xs btn-error absolute top-1 right-1"
             onClick={() => setUrl('')}
-          >×</button>
+          >
+            ×
+          </button>
         </div>
       ) : (
         <MediaUpload
           accept="image"
           folder="library/blocks"
-          onUploaded={asset => setUrl(asset.url)}
+          onUploaded={(asset) => setUrl(asset.url)}
         />
       )}
       <input
@@ -127,7 +183,7 @@ function ImageBlockField({ block, onChange }: { block: BookBlock; onChange: (pat
         className="input input-bordered input-sm w-full"
         placeholder="Legenda (opcional)"
         value={caption}
-        onChange={e => setCaption(e.target.value)}
+        onChange={(e) => setCaption(e.target.value)}
       />
     </div>
   );

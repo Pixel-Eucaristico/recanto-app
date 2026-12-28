@@ -22,14 +22,16 @@ export const AGE_RATINGS: readonly AgeRatingInfo[] = [
     value: '10',
     minAge: 10,
     label: '10 anos',
-    tooltip: 'Pode conter violência leve, fantasia ou medo moderado. Sem drogas nem conteúdo sexual.',
+    tooltip:
+      'Pode conter violência leve, fantasia ou medo moderado. Sem drogas nem conteúdo sexual.',
     colorVariant: 'info',
   },
   {
     value: '12',
     minAge: 12,
     label: '12 anos',
-    tooltip: 'Temas complexos, violência implícita, referências leves a drogas ou insinuações sexuais.',
+    tooltip:
+      'Temas complexos, violência implícita, referências leves a drogas ou insinuações sexuais.',
     colorVariant: 'warning',
   },
   {
@@ -43,7 +45,8 @@ export const AGE_RATINGS: readonly AgeRatingInfo[] = [
     value: '16',
     minAge: 16,
     label: '16 anos',
-    tooltip: 'Violência intensa, tráfico ou uso pesado de drogas, sexo explícito ocasional, discriminação.',
+    tooltip:
+      'Violência intensa, tráfico ou uso pesado de drogas, sexo explícito ocasional, discriminação.',
     colorVariant: 'error',
   },
   {
@@ -55,9 +58,7 @@ export const AGE_RATINGS: readonly AgeRatingInfo[] = [
   },
 ];
 
-const AGE_RATING_MAP = new Map<AgeRating, AgeRatingInfo>(
-  AGE_RATINGS.map(r => [r.value, r]),
-);
+const AGE_RATING_MAP = new Map<AgeRating, AgeRatingInfo>(AGE_RATINGS.map((r) => [r.value, r]));
 
 export function getAgeRatingInfo(rating: AgeRating): AgeRatingInfo {
   const info = AGE_RATING_MAP.get(rating);

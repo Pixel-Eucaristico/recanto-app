@@ -1,7 +1,7 @@
-"use client";
+'use client';
 
-import React, { useEffect, useRef } from "react";
-import { cn } from "@/lib/utils";
+import React, { useEffect, useRef } from 'react';
+import { cn } from '@/lib/utils';
 
 interface ModalProps {
   isOpen: boolean;
@@ -41,9 +41,9 @@ export const Modal = ({ isOpen, onClose, children, className, title }: ModalProp
       onClose();
     };
 
-    dialog.addEventListener("cancel", handleCancel);
+    dialog.addEventListener('cancel', handleCancel);
     return () => {
-      dialog.removeEventListener("cancel", handleCancel);
+      dialog.removeEventListener('cancel', handleCancel);
       document.body.style.overflow = 'unset';
     };
   }, [onClose]);
@@ -54,14 +54,16 @@ export const Modal = ({ isOpen, onClose, children, className, title }: ModalProp
       className="modal modal-bottom sm:modal-middle backdrop-blur-sm"
       onClose={onClose}
     >
-      <div className={cn(
-        "modal-box bg-base-100 text-base-content border border-base-300 p-0 overflow-hidden flex flex-col max-h-[90vh] w-full shadow-2xl", 
-        className
-      )}>
+      <div
+        className={cn(
+          'modal-box bg-base-100 text-base-content border border-base-300 p-0 overflow-hidden flex flex-col max-h-[90vh] w-full shadow-2xl',
+          className,
+        )}
+      >
         {title && (
           <div className="px-6 py-4 border-b border-base-200 flex justify-between items-center bg-base-100 sticky top-0 z-10 shrink-0">
             <h3 className="text-xl font-extrabold !text-base-content tracking-tight">{title}</h3>
-            <button 
+            <button
               onClick={onClose}
               className="btn btn-sm btn-circle btn-ghost !text-base-content"
             >
@@ -69,12 +71,12 @@ export const Modal = ({ isOpen, onClose, children, className, title }: ModalProp
             </button>
           </div>
         )}
-        <div className="p-6 overflow-y-auto flex-1">
-          {children}
-        </div>
+        <div className="p-6 overflow-y-auto flex-1">{children}</div>
       </div>
       <form method="dialog" className="modal-backdrop bg-black/60">
-        <button type="button" onClick={onClose} className="cursor-default">close</button>
+        <button type="button" onClick={onClose} className="cursor-default">
+          close
+        </button>
       </form>
     </dialog>
   );

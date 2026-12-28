@@ -33,7 +33,9 @@ export function useLibraryCategoryManager() {
     }
   }
 
-  useEffect(() => { reload(); }, []);
+  useEffect(() => {
+    reload();
+  }, []);
 
   function openCreate() {
     setForm({ name: '', slug: '', description: '', order: categories.length });
@@ -49,9 +51,15 @@ export function useLibraryCategoryManager() {
     setError(null);
   }
 
-  function closeForm() { setCreating(false); setEditing(null); setError(null); }
+  function closeForm() {
+    setCreating(false);
+    setEditing(null);
+    setError(null);
+  }
 
-  function patchForm(p: Partial<FormState>) { setForm(f => ({ ...f, ...p })); }
+  function patchForm(p: Partial<FormState>) {
+    setForm((f) => ({ ...f, ...p }));
+  }
 
   async function save() {
     setSaving(true);
@@ -85,12 +93,21 @@ export function useLibraryCategoryManager() {
   }
 
   return {
-    categories, loading, error,
-    creating, editing,
-    form, saving,
-    deleteTarget, setDeleteTarget,
-    openCreate, openEdit, closeForm,
-    patchForm, save, confirmRemove,
+    categories,
+    loading,
+    error,
+    creating,
+    editing,
+    form,
+    saving,
+    deleteTarget,
+    setDeleteTarget,
+    openCreate,
+    openEdit,
+    closeForm,
+    patchForm,
+    save,
+    confirmRemove,
     slugify,
   };
 }

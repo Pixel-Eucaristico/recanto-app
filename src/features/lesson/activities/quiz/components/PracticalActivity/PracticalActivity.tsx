@@ -52,7 +52,7 @@ export function PracticalActivity({
           className="textarea textarea-bordered min-h-32"
           placeholder="Descreva sua prática, compromisso ou aplicação..."
           value={content}
-          onChange={e => setContent(e.target.value)}
+          onChange={(e) => setContent(e.target.value)}
           disabled={submitted || saving}
         />
 
@@ -63,14 +63,22 @@ export function PracticalActivity({
           {submitted ? (
             <span className="badge badge-success">Enviada</span>
           ) : (
-            <button className="btn btn-primary btn-sm gap-1" onClick={handleSubmit} disabled={!canSend}>
+            <button
+              className="btn btn-primary btn-sm gap-1"
+              onClick={handleSubmit}
+              disabled={!canSend}
+            >
               <Send className="w-4 h-4" />
               Enviar atividade
             </button>
           )}
         </div>
 
-        {error && <div className="alert alert-error text-sm"><span>{error}</span></div>}
+        {error && (
+          <div className="alert alert-error text-sm">
+            <span>{error}</span>
+          </div>
+        )}
       </div>
     </div>
   );

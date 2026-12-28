@@ -42,14 +42,17 @@ export function useAccess(): Access {
   const canManageFormation = canManageFormationFn(user, dynamicPermissions);
   const canReviewFormation = canReviewFormationFn(user, dynamicPermissions);
 
-  return useMemo<Access>(() => ({
-    user,
-    loading: loading || !permissionsLoaded,
-    isAdmin,
-    can,
-    canManageFormation,
-    canReviewFormation,
-    isFormatorLike: isAdmin || canReviewFormation,
-    isFormatorOfTrack: (track) => isFormatorOfTrackFn(user, track),
-  }), [user, loading, permissionsLoaded, isAdmin, canManageFormation, canReviewFormation, can]);
+  return useMemo<Access>(
+    () => ({
+      user,
+      loading: loading || !permissionsLoaded,
+      isAdmin,
+      can,
+      canManageFormation,
+      canReviewFormation,
+      isFormatorLike: isAdmin || canReviewFormation,
+      isFormatorOfTrack: (track) => isFormatorOfTrackFn(user, track),
+    }),
+    [user, loading, permissionsLoaded, isAdmin, canManageFormation, canReviewFormation, can],
+  );
 }

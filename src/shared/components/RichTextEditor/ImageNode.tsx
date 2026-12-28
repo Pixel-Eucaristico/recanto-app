@@ -135,11 +135,7 @@ function ImageRenderer({ nodeKey, src, alt }: { nodeKey: NodeKey; src: string; a
           <X className="w-3 h-3" />
         </button>
       </div>
-      <img
-        src={src}
-        alt={alt}
-        className="block rounded-lg max-w-full max-h-96 object-contain"
-      />
+      <img src={src} alt={alt} className="block rounded-lg max-w-full max-h-96 object-contain" />
       {alt && (
         <figcaption className="block w-full text-xs text-base-content/60 italic text-center mt-2">
           {alt}

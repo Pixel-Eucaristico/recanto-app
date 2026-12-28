@@ -43,16 +43,23 @@ import { CommunityService } from '@/application/community/CommunityService';
 const service = new CommunityService();
 
 const lessonPost = {
-  id: 'p1', title: 'Antigo', body: 'Corpo antigo', created_by: 'aluno1',
+  id: 'p1',
+  title: 'Antigo',
+  body: 'Corpo antigo',
+  created_by: 'aluno1',
   visibility: { scope: 'lesson', track_id: 't-a', lesson_id: 'l1' },
 };
 
 const trackPost = {
-  ...lessonPost, id: 'p2', visibility: { scope: 'track', track_id: 't-a' },
+  ...lessonPost,
+  id: 'p2',
+  visibility: { scope: 'track', track_id: 't-a' },
 };
 
 const globalPost = {
-  ...lessonPost, id: 'p3', visibility: { scope: 'global' },
+  ...lessonPost,
+  id: 'p3',
+  visibility: { scope: 'global' },
 };
 
 beforeEach(() => {
@@ -68,13 +75,15 @@ describe('updatePost', () => {
 
     await service.updatePost('p1', 'aluno1', { body: 'Corpo novo' });
 
-    expect(mockRecord).toHaveBeenCalledWith(expect.objectContaining({
-      target_collection: 'community_posts',
-      target_id: 'p1',
-      track_id: 't-a',
-      lesson_id: 'l1',
-      payload: { title: 'Antigo', body: 'Corpo antigo' },
-    }));
+    expect(mockRecord).toHaveBeenCalledWith(
+      expect.objectContaining({
+        target_collection: 'community_posts',
+        target_id: 'p1',
+        track_id: 't-a',
+        lesson_id: 'l1',
+        payload: { title: 'Antigo', body: 'Corpo antigo' },
+      }),
+    );
   });
 
   it('grava track_id sem lesson_id para post de trilha', async () => {
@@ -108,9 +117,9 @@ describe('updatePost', () => {
   it('recusa edição de quem não é o autor', async () => {
     mockPostGet.mockResolvedValue(lessonPost);
 
-    await expect(
-      service.updatePost('p1', 'intruso', { body: 'Hackeado' }),
-    ).rejects.toThrow('Apenas o autor pode editar.');
+    await expect(service.updatePost('p1', 'intruso', { body: 'Hackeado' })).rejects.toThrow(
+      'Apenas o autor pode editar.',
+    );
     expect(mockPostUpdate).not.toHaveBeenCalled();
   });
 });
@@ -125,13 +134,15 @@ describe('updateReply', () => {
     await service.updateReply('rep1', 'aluno1', 'Corpo novo');
 
     expect(mockPostGet).toHaveBeenCalledWith('p1');
-    expect(mockRecord).toHaveBeenCalledWith(expect.objectContaining({
-      target_collection: 'community_replies',
-      target_id: 'rep1',
-      track_id: 't-a',
-      lesson_id: 'l1',
-      payload: { body: 'Corpo antigo' },
-    }));
+    expect(mockRecord).toHaveBeenCalledWith(
+      expect.objectContaining({
+        target_collection: 'community_replies',
+        target_id: 'rep1',
+        track_id: 't-a',
+        lesson_id: 'l1',
+        payload: { body: 'Corpo antigo' },
+      }),
+    );
   });
 
   it('não quebra quando o post pai sumiu', async () => {
@@ -156,8 +167,8 @@ describe('updateReply', () => {
   it('recusa edição de quem não é o autor', async () => {
     mockReplyGet.mockResolvedValue(reply);
 
-    await expect(
-      service.updateReply('rep1', 'intruso', 'Hackeado'),
-    ).rejects.toThrow('Apenas o autor pode editar.');
+    await expect(service.updateReply('rep1', 'intruso', 'Hackeado')).rejects.toThrow(
+      'Apenas o autor pode editar.',
+    );
   });
 });

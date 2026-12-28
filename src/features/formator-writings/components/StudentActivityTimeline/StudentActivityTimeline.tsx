@@ -3,8 +3,19 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
-  Activity, BookOpenCheck, Brain, CheckCircle2, CornerDownRight, Grid3x3,
-  ListChecks, MessageCircle, PenLine, PlayCircle, Search, Sparkles, Unlock,
+  Activity,
+  BookOpenCheck,
+  Brain,
+  CheckCircle2,
+  CornerDownRight,
+  Grid3x3,
+  ListChecks,
+  MessageCircle,
+  PenLine,
+  PlayCircle,
+  Search,
+  Sparkles,
+  Unlock,
 } from 'lucide-react';
 import { useAccess } from '@/shared/hooks/useAccess';
 import { LoadingCard } from '@/shared/components/LoadingCard';
@@ -36,7 +47,10 @@ type KindFilter = 'all' | ActivityKind;
 /** Quantos eventos mostrar antes de exigir "ver mais". */
 const PAGE_SIZE = 25;
 
-export function StudentActivityTimeline({ studentId, onCountsChange }: StudentActivityTimelineProps) {
+export function StudentActivityTimeline({
+  studentId,
+  onCountsChange,
+}: StudentActivityTimelineProps) {
   const { user, isAdmin } = useAccess();
   const [events, setEvents] = useState<StudentActivityEvent[]>([]);
   const [counts, setCounts] = useState<ActivityCounts | null>(null);
@@ -53,23 +67,33 @@ export function StudentActivityTimeline({ studentId, onCountsChange }: StudentAc
   onCountsRef.current = onCountsChange;
 
   useEffect(() => {
-    if (!viewerId || !studentId) { setLoading(false); return; }
+    if (!viewerId || !studentId) {
+      setLoading(false);
+      return;
+    }
     let cancelled = false;
     setLoading(true);
     setError(null);
 
-    studentActivityService.listForStudent({ viewerId, isAdmin, studentId })
-      .then(result => {
+    studentActivityService
+      .listForStudent({ viewerId, isAdmin, studentId })
+      .then((result) => {
         if (cancelled) return;
         setEvents(result.events);
         setCounts(result.counts);
         setWarnings(result.warnings);
         onCountsRef.current?.(result.counts);
       })
-      .catch(e => { if (!cancelled) setError(e instanceof Error ? e.message : String(e)); })
-      .finally(() => { if (!cancelled) setLoading(false); });
+      .catch((e) => {
+        if (!cancelled) setError(e instanceof Error ? e.message : String(e));
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
 
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, [viewerId, isAdmin, studentId]);
 
   /** Só oferece filtro pros tipos que o aluno realmente produziu. */
@@ -79,7 +103,7 @@ export function StudentActivityTimeline({ studentId, onCountsChange }: StudentAc
   }, [counts]);
 
   const filtered = useMemo(
-    () => (kindFilter === 'all' ? events : events.filter(e => e.kind === kindFilter)),
+    () => (kindFilter === 'all' ? events : events.filter((e) => e.kind === kindFilter)),
     [events, kindFilter],
   );
 
@@ -99,10 +123,16 @@ export function StudentActivityTimeline({ studentId, onCountsChange }: StudentAc
         )}
       </div>
 
-      {error && <div className="alert alert-error text-sm"><span>{error}</span></div>}
+      {error && (
+        <div className="alert alert-error text-sm">
+          <span>{error}</span>
+        </div>
+      )}
 
-      {warnings.map(w => (
-        <div key={w} className="alert alert-warning text-sm"><span>{w}</span></div>
+      {warnings.map((w) => (
+        <div key={w} className="alert alert-warning text-sm">
+          <span>{w}</span>
+        </div>
       ))}
 
       {loading && <LoadingCard label="Carregando histórico..." />}
@@ -127,15 +157,21 @@ export function StudentActivityTimeline({ studentId, onCountsChange }: StudentAc
             label="Tudo"
             count={counts?.total ?? 0}
             active={kindFilter === 'all'}
-            onClick={() => { setKindFilter('all'); setVisible(PAGE_SIZE); }}
+            onClick={() => {
+              setKindFilter('all');
+              setVisible(PAGE_SIZE);
+            }}
           />
-          {availableKinds.map(kind => (
+          {availableKinds.map((kind) => (
             <FilterChip
               key={kind}
               label={ACTIVITY_KIND_LABELS[kind]}
               count={counts?.byKind[kind] ?? 0}
               active={kindFilter === kind}
-              onClick={() => { setKindFilter(kind); setVisible(PAGE_SIZE); }}
+              onClick={() => {
+                setKindFilter(kind);
+                setVisible(PAGE_SIZE);
+              }}
             />
           ))}
         </div>
@@ -143,10 +179,16 @@ export function StudentActivityTimeline({ studentId, onCountsChange }: StudentAc
 
       {shown.length > 0 && (
         <Timeline>
-          {shown.map(event => (
+          {shown.map((event) => (
             <TimelineItem
               key={event.key}
-              tone={event.outcome === 'success' ? 'success' : event.outcome === 'fail' ? 'error' : 'neutral'}
+              tone={
+                event.outcome === 'success'
+                  ? 'success'
+                  : event.outcome === 'fail'
+                    ? 'error'
+                    : 'neutral'
+              }
               icon={<KindIcon kind={event.kind} />}
             >
               <div className="flex items-baseline gap-2 flex-wrap">
@@ -160,7 +202,9 @@ export function StudentActivityTimeline({ studentId, onCountsChange }: StudentAc
                 {event.lesson_title && event.lesson_title !== '—' ? ` · ${event.lesson_title}` : ''}
               </p>
               <div className="flex items-center gap-2">
-                <p className="text-[10px] text-base-content/40">{formatRelativeDateTime(event.at)}</p>
+                <p className="text-[10px] text-base-content/40">
+                  {formatRelativeDateTime(event.at)}
+                </p>
                 {event.href && (
                   <Link href={event.href} className="link link-hover text-[10px]">
                     abrir
@@ -176,7 +220,7 @@ export function StudentActivityTimeline({ studentId, onCountsChange }: StudentAc
         <button
           type="button"
           className="btn btn-ghost btn-sm w-full"
-          onClick={() => setVisible(v => v + PAGE_SIZE)}
+          onClick={() => setVisible((v) => v + PAGE_SIZE)}
         >
           Ver mais ({filtered.length - shown.length} restantes)
         </button>
@@ -207,19 +251,32 @@ function FilterChip({ label, count, active, onClick }: FilterChipProps) {
 function KindIcon({ kind }: { kind: ActivityKind }) {
   const cls = 'w-4 h-4 shrink-0 mt-0.5';
   switch (kind) {
-    case 'video_watch': return <PlayCircle className={`${cls} text-info`} />;
-    case 'quiz': return <ListChecks className={`${cls} text-primary`} />;
-    case 'flashcards': return <Brain className={`${cls} text-secondary`} />;
-    case 'crossword': return <Grid3x3 className={`${cls} text-accent`} />;
-    case 'word_search': return <Search className={`${cls} text-accent`} />;
-    case 'case_study': return <BookOpenCheck className={`${cls} text-secondary`} />;
-    case 'habit_log': return <Sparkles className={`${cls} text-success`} />;
-    case 'reflection': return <PenLine className={`${cls} text-primary`} />;
-    case 'forum_post': return <MessageCircle className={`${cls} text-accent`} />;
-    case 'forum_reply': return <CornerDownRight className={`${cls} text-info`} />;
-    case 'lesson_completed': return <CheckCircle2 className={`${cls} text-success`} />;
-    case 'lesson_unlocked': return <Unlock className={`${cls} text-base-content/50`} />;
-    default: return <Activity className={`${cls} text-base-content/50`} />;
+    case 'video_watch':
+      return <PlayCircle className={`${cls} text-info`} />;
+    case 'quiz':
+      return <ListChecks className={`${cls} text-primary`} />;
+    case 'flashcards':
+      return <Brain className={`${cls} text-secondary`} />;
+    case 'crossword':
+      return <Grid3x3 className={`${cls} text-accent`} />;
+    case 'word_search':
+      return <Search className={`${cls} text-accent`} />;
+    case 'case_study':
+      return <BookOpenCheck className={`${cls} text-secondary`} />;
+    case 'habit_log':
+      return <Sparkles className={`${cls} text-success`} />;
+    case 'reflection':
+      return <PenLine className={`${cls} text-primary`} />;
+    case 'forum_post':
+      return <MessageCircle className={`${cls} text-accent`} />;
+    case 'forum_reply':
+      return <CornerDownRight className={`${cls} text-info`} />;
+    case 'lesson_completed':
+      return <CheckCircle2 className={`${cls} text-success`} />;
+    case 'lesson_unlocked':
+      return <Unlock className={`${cls} text-base-content/50`} />;
+    default:
+      return <Activity className={`${cls} text-base-content/50`} />;
   }
 }
 
@@ -229,4 +286,3 @@ function detailTone(outcome: StudentActivityEvent['outcome']): string {
   if (outcome === 'fail') return 'text-error';
   return 'text-base-content/60';
 }
-

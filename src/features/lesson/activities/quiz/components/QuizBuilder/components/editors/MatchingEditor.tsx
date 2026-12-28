@@ -21,14 +21,24 @@ export function MatchingEditor({ question, onChange }: MatchingEditorProps) {
           <input
             className="input input-bordered input-sm"
             value={p.left}
-            onChange={e => setPairs(question.pairs.map((pp, idx) => (idx === i ? { ...pp, left: e.target.value } : pp)))}
+            onChange={(e) =>
+              setPairs(
+                question.pairs.map((pp, idx) => (idx === i ? { ...pp, left: e.target.value } : pp)),
+              )
+            }
             placeholder="Coluna A"
           />
           <span className="text-base-content/40">↔</span>
           <input
             className="input input-bordered input-sm"
             value={p.right}
-            onChange={e => setPairs(question.pairs.map((pp, idx) => (idx === i ? { ...pp, right: e.target.value } : pp)))}
+            onChange={(e) =>
+              setPairs(
+                question.pairs.map((pp, idx) =>
+                  idx === i ? { ...pp, right: e.target.value } : pp,
+                ),
+              )
+            }
             placeholder="Coluna B"
           />
           <button

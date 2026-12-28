@@ -12,7 +12,7 @@ interface TagBadgesProps {
 export function TagBadges({ tags, onRemove }: TagBadgesProps) {
   return (
     <div className="flex flex-wrap gap-1 mt-1">
-      {tags.map(t => (
+      {tags.map((t) => (
         <span
           key={t.id}
           className={`inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-full border font-medium ${tagBadgeConfig[t.color]}`}

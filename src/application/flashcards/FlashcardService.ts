@@ -1,5 +1,11 @@
-import { flashcardDeckRepository, IFlashcardDeckRepository } from '@/infrastructure/flashcards/FlashcardDeckRepository';
-import { flashcardReviewRepository, IFlashcardReviewRepository } from '@/infrastructure/flashcards/FlashcardReviewRepository';
+import {
+  flashcardDeckRepository,
+  IFlashcardDeckRepository,
+} from '@/infrastructure/flashcards/FlashcardDeckRepository';
+import {
+  flashcardReviewRepository,
+  IFlashcardReviewRepository,
+} from '@/infrastructure/flashcards/FlashcardReviewRepository';
 import { FlashcardEntity } from '@/domain/flashcards/entities/Flashcard';
 import { FlashcardDeck, FlashcardReview, FlashcardReviewResult } from '@/domain/flashcards/types';
 
@@ -77,7 +83,10 @@ export class FlashcardService {
   }
 
   /** Resultado da última review persistida + score reconstruído. */
-  async getLatestResult(userId: string, deckId: string): Promise<{ correct: number; total: number; score: number } | null> {
+  async getLatestResult(
+    userId: string,
+    deckId: string,
+  ): Promise<{ correct: number; total: number; score: number } | null> {
     const existing = await this.reviewRepo.findByUserAndDeck(userId, deckId);
     if (existing.length === 0) return null;
     const deck = await this.deckRepo.findById(deckId);
@@ -87,7 +96,9 @@ export class FlashcardService {
     return { correct: score.correct, total: score.total, score: score.score };
   }
 
-  async save(deck: FlashcardDeck | (Omit<FlashcardDeck, 'id'> & { id?: string })): Promise<FlashcardDeck> {
+  async save(
+    deck: FlashcardDeck | (Omit<FlashcardDeck, 'id'> & { id?: string }),
+  ): Promise<FlashcardDeck> {
     const errors = FlashcardEntity.validateDeck(deck);
     if (errors.length > 0) throw new Error(errors.join(' '));
     if ('id' in deck && deck.id) {

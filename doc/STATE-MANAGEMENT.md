@@ -11,9 +11,9 @@ Este documento explica como o estado da nossa aplicação é gerenciado. Adotamo
 
 A gestão de estado é centralizada e modular. Os átomos (as unidades de estado do Jotai) são organizados de forma clara e por responsabilidade.
 
--   **Pastas por Recurso:** Mantenha os arquivos de estado em uma pasta dedicada, como `src/state/`.
--   **Nomenclatura Clara:** Nomeie os arquivos e os átomos de forma semântica, como `authState.ts` ou `themeAtom.ts`.
--   **Granularidade Otimizada:** Evite criar um átomo para cada valor. Prefira criar **objetos atômicos** para agrupar informações relacionadas (ex: `userAtom` para `id`, `name` e `email` do usuário).
+- **Pastas por Recurso:** Mantenha os arquivos de estado em uma pasta dedicada, como `src/state/`.
+- **Nomenclatura Clara:** Nomeie os arquivos e os átomos de forma semântica, como `authState.ts` ou `themeAtom.ts`.
+- **Granularidade Otimizada:** Evite criar um átomo para cada valor. Prefira criar **objetos atômicos** para agrupar informações relacionadas (ex: `userAtom` para `id`, `name` e `email` do usuário).
 
 ## 2. Tipos de Átomos e Uso
 
@@ -26,6 +26,7 @@ Use para estados simples e isolados.
 import { atom } from 'jotai';
 
 export const themeAtom = atom<'light' | 'dark'>('light');
+```
 ````
 
 ### ✅ Átomos Derivados (`atom(get => ...)`)
@@ -64,8 +65,8 @@ export const authAtom = atomWithStorage<AuthState | null>('auth', null);
 
 ### 3. Boas Práticas
 
-  - **Evite Lógica Complexa nos Componentes:** Mova a lógica de manipulação de estado para dentro dos átomos ou para hooks customizados que utilizem o Jotai.
-  - **Separação de Preocupações:** Os átomos devem ser responsáveis apenas por manter o estado. As chamadas à API, validações e outras lógicas de negócio devem residir em `services` ou `hooks`, para manter o código limpo e testável.
+- **Evite Lógica Complexa nos Componentes:** Mova a lógica de manipulação de estado para dentro dos átomos ou para hooks customizados que utilizem o Jotai.
+- **Separação de Preocupações:** Os átomos devem ser responsáveis apenas por manter o estado. As chamadas à API, validações e outras lógicas de negócio devem residir em `services` ou `hooks`, para manter o código limpo e testável.
 
 Ao seguir estas diretrizes, garantimos que o gerenciamento de estado seja claro, escalável e fácil de manter por um desenvolvedor solo.
 

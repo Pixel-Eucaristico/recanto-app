@@ -1,4 +1,4 @@
-import ICAL from "ical.js";
+import ICAL from 'ical.js';
 
 export interface CalendarEvent {
   title: string;
@@ -53,7 +53,7 @@ export function parseICS(icsContent: string): CalendarEvent[] {
       try {
         const iterator = new ICAL.RecurExpansion({
           dtstart: dtstartValue,
-          component: vevent
+          component: vevent,
         });
 
         let next;
@@ -97,7 +97,7 @@ export function parseICS(icsContent: string): CalendarEvent[] {
 export function filterUpcomingEvents(events: CalendarEvent[], limit: number = 10): CalendarEvent[] {
   const now = new Date();
   return events
-    .filter(event => event.startDate >= now)
+    .filter((event) => event.startDate >= now)
     .sort((a, b) => a.startDate.getTime() - b.startDate.getTime())
     .slice(0, limit);
 }
@@ -134,24 +134,26 @@ export async function fetchICSContent(url: string): Promise<string> {
           if (base64Match) content = atob(base64Match[1]);
         }
         return content;
-      }
+      },
     },
     {
       name: 'CodeTabs',
       url: `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(url)}`,
-      parser: async (response: Response) => await response.text()
+      parser: async (response: Response) => await response.text(),
     },
     {
       name: 'CORS Proxy',
       url: `https://corsproxy.io/?${encodeURIComponent(url)}`,
-      parser: async (response: Response) => await response.text()
-    }
+      parser: async (response: Response) => await response.text(),
+    },
   ];
 
   for (const proxy of proxies) {
     try {
       console.log(`Tentando proxy ${proxy.name}...`);
-      const response = await fetch(proxy.url, { headers: { 'Accept': 'text/calendar, text/plain, */*' } });
+      const response = await fetch(proxy.url, {
+        headers: { Accept: 'text/calendar, text/plain, */*' },
+      });
       if (!response.ok) throw new Error(`Proxy ${proxy.name} retornou erro: ${response.status}`);
       const content = await proxy.parser(response);
       if (content && content.trim()) {

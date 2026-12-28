@@ -16,7 +16,14 @@ interface WallPostCardProps {
 }
 
 function initials(name: string): string {
-  return name.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]?.toUpperCase() ?? '').join('') || '?';
+  return (
+    name
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((w) => w[0]?.toUpperCase() ?? '')
+      .join('') || '?'
+  );
 }
 
 function buildReplyTree(replies: CommunityReply[]): ReplyNode[] {
@@ -49,7 +56,9 @@ export function WallPostCard({ post, userId, userName, canComment = true }: Wall
             <div className="flex items-center gap-2 flex-wrap">
               <Heart className="w-4 h-4 text-primary" />
               <h3 className="text-base font-semibold text-base-content">{post.title}</h3>
-              <span className={`badge badge-xs ${post.kind === 'wall' ? 'badge-secondary' : 'badge-ghost'}`}>
+              <span
+                className={`badge badge-xs ${post.kind === 'wall' ? 'badge-secondary' : 'badge-ghost'}`}
+              >
                 {post.kind === 'wall' ? 'Mural' : 'Fórum'}
               </span>
             </div>
@@ -68,7 +77,11 @@ export function WallPostCard({ post, userId, userName, canComment = true }: Wall
             {replies.length} {replies.length === 1 ? 'comentário' : 'comentários'}
           </span>
           {canComment && !post.is_locked && (
-            <button type="button" className="btn btn-ghost btn-xs" onClick={() => setComposerOpen(v => !v)}>
+            <button
+              type="button"
+              className="btn btn-ghost btn-xs"
+              onClick={() => setComposerOpen((v) => !v)}
+            >
               {composerOpen ? 'Cancelar' : 'Comentar'}
             </button>
           )}
@@ -76,7 +89,7 @@ export function WallPostCard({ post, userId, userName, canComment = true }: Wall
 
         {tree.length > 0 && (
           <ul className="space-y-2">
-            {tree.map(node => (
+            {tree.map((node) => (
               <WallCommentItem
                 key={node.id}
                 node={node}
@@ -97,7 +110,10 @@ export function WallPostCard({ post, userId, userName, canComment = true }: Wall
             postId={post.id}
             userId={userId}
             userName={userName}
-            onReplied={() => { setComposerOpen(false); reload(); }}
+            onReplied={() => {
+              setComposerOpen(false);
+              reload();
+            }}
             onCancel={() => setComposerOpen(false)}
           />
         )}

@@ -19,11 +19,18 @@ export function useFormationTrack(trackId: string, userHabitsBlocked = false) {
     if (!user || !trackId) return;
     let cancelled = false;
 
-    formationService.getTrackWithProgress(trackId, user.id, userHabitsBlocked)
-      .then(data => { if (!cancelled) setState({ data, loading: false, error: null }); })
-      .catch(err => { if (!cancelled) setState({ data: null, loading: false, error: err.message }); });
+    formationService
+      .getTrackWithProgress(trackId, user.id, userHabitsBlocked)
+      .then((data) => {
+        if (!cancelled) setState({ data, loading: false, error: null });
+      })
+      .catch((err) => {
+        if (!cancelled) setState({ data: null, loading: false, error: err.message });
+      });
 
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, [user?.id, trackId, userHabitsBlocked]);
 
   return state;

@@ -6,7 +6,10 @@ export class TrackEnrollmentRepository extends BaseRepository<TrackEnrollmentReq
     super('track_enrollment_requests');
   }
 
-  async findByUserAndTrack(userId: string, trackId: string): Promise<TrackEnrollmentRequest | null> {
+  async findByUserAndTrack(
+    userId: string,
+    trackId: string,
+  ): Promise<TrackEnrollmentRequest | null> {
     const list = await this.queryByFilters([
       { field: 'user_id', operator: '==', value: userId },
       { field: 'track_id', operator: '==', value: trackId },
@@ -55,10 +58,10 @@ export class TrackEnrollmentRepository extends BaseRepository<TrackEnrollmentReq
   }
 
   async findByUser(userId: string): Promise<TrackEnrollmentRequest[]> {
-    return this.queryByFilters(
-      [{ field: 'user_id', operator: '==', value: userId }],
-      { orderByField: 'requested_at', direction: 'desc' },
-    );
+    return this.queryByFilters([{ field: 'user_id', operator: '==', value: userId }], {
+      orderByField: 'requested_at',
+      direction: 'desc',
+    });
   }
 }
 

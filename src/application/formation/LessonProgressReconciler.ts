@@ -70,7 +70,7 @@ export class LessonProgressReconciler {
     // 4. Post no fórum da aula mas flag false
     if (!current.forum_post_made && lesson.requires_forum_post) {
       const posts = await communityPostRepository.findByLesson(trackId, lesson.id);
-      if (posts.some(p => p.created_by === userId && p.kind === 'forum')) {
+      if (posts.some((p) => p.created_by === userId && p.kind === 'forum')) {
         patch.forum_post_made = true;
         changed.push('forum_post_made');
       }
@@ -152,7 +152,9 @@ export class LessonProgressReconciler {
     // só pra indicar que a aula TEM mapa — tratá-lo como obrigatório travava a
     // conclusão da aula até o aluno salvar o mapa.
     const merged = { ...current, ...patch };
-    const videoOk = (lesson.min_watch_percent ?? 0) === 0 || (merged.video_watch_percent ?? 0) >= (lesson.min_watch_percent ?? 0);
+    const videoOk =
+      (lesson.min_watch_percent ?? 0) === 0 ||
+      (merged.video_watch_percent ?? 0) >= (lesson.min_watch_percent ?? 0);
     const reflectionOk = !lesson.requires_reflection || !!merged.reflection_submitted;
     const quizOk = !lesson.requires_quiz || !!merged.quiz_passed;
     const forumOk = !lesson.requires_forum_post || !!merged.forum_post_made;
@@ -160,7 +162,15 @@ export class LessonProgressReconciler {
     const wordSearchOk = !lesson.requires_word_search || !!merged.word_search_passed;
     const flashcardsOk = !lesson.requires_flashcards || !!merged.flashcards_passed;
     const caseStudyOk = !lesson.requires_case_study || !!merged.case_study_passed;
-    const allRequiredOk = videoOk && reflectionOk && quizOk && forumOk && crosswordOk && wordSearchOk && flashcardsOk && caseStudyOk;
+    const allRequiredOk =
+      videoOk &&
+      reflectionOk &&
+      quizOk &&
+      forumOk &&
+      crosswordOk &&
+      wordSearchOk &&
+      flashcardsOk &&
+      caseStudyOk;
 
     if (allRequiredOk && merged.status !== 'completed') {
       patch.status = 'completed';

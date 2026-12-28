@@ -41,11 +41,15 @@ export function CaseStudySummary({ caseStudy, path, persisted, onRestart }: Case
           <ol className="space-y-3">
             {path.map((step, idx) => {
               const node = caseStudy.nodes[step.node_id];
-              const choice = step.choice_id && node?.choices
-                ? node.choices.find(c => c.id === step.choice_id)
-                : null;
+              const choice =
+                step.choice_id && node?.choices
+                  ? node.choices.find((c) => c.id === step.choice_id)
+                  : null;
               return (
-                <li key={`${step.node_id}-${idx}`} className="border-l-2 border-primary/40 pl-3 space-y-1">
+                <li
+                  key={`${step.node_id}-${idx}`}
+                  className="border-l-2 border-primary/40 pl-3 space-y-1"
+                >
                   <div className="text-xs text-base-content/50">Passo {idx + 1}</div>
                   {node && (
                     <div className="text-sm text-base-content/80">
@@ -53,9 +57,7 @@ export function CaseStudySummary({ caseStudy, path, persisted, onRestart }: Case
                     </div>
                   )}
                   {choice && (
-                    <div className="text-sm font-medium text-primary">
-                      → {choice.label}
-                    </div>
+                    <div className="text-sm font-medium text-primary">→ {choice.label}</div>
                   )}
                 </li>
               );

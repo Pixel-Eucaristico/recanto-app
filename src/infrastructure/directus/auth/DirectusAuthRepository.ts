@@ -46,11 +46,13 @@ export class DirectusAuthRepository implements AuthRepository {
     const logged = await this.login(email, password);
     if (!logged) throw new Error('Registro Directus criado, mas login inicial falhou.');
 
-    return directusUserRepository.update(logged.id, {
-      name,
-      role,
-      birthdate,
-    } as Partial<Omit<FirebaseUser, 'id'>>).then(user => user ?? logged);
+    return directusUserRepository
+      .update(logged.id, {
+        name,
+        role,
+        birthdate,
+      } as Partial<Omit<FirebaseUser, 'id'>>)
+      .then((user) => user ?? logged);
   }
 
   async login(email: string, password: string): Promise<FirebaseUser | null> {
@@ -66,7 +68,9 @@ export class DirectusAuthRepository implements AuthRepository {
   async loginWithProvider(provider: SocialAuthProvider): Promise<FirebaseUser> {
     const baseUrl = process.env.NEXT_PUBLIC_DIRECTUS_URL ?? process.env.DIRECTUS_URL;
     if (!baseUrl || typeof window === 'undefined') {
-      throw new Error('Login social Directus precisa rodar no browser com NEXT_PUBLIC_DIRECTUS_URL.');
+      throw new Error(
+        'Login social Directus precisa rodar no browser com NEXT_PUBLIC_DIRECTUS_URL.',
+      );
     }
 
     const redirect = encodeURIComponent(window.location.href);
@@ -91,7 +95,7 @@ export class DirectusAuthRepository implements AuthRepository {
     let cancelled = false;
 
     this.getCurrentUser()
-      .then(user => {
+      .then((user) => {
         if (!cancelled) callback(user);
       })
       .catch(() => {
@@ -100,7 +104,9 @@ export class DirectusAuthRepository implements AuthRepository {
 
     const onStorage = (event: StorageEvent) => {
       if (event.key?.startsWith('recanto.directus.')) {
-        this.getCurrentUser().then(callback).catch(() => callback(null));
+        this.getCurrentUser()
+          .then(callback)
+          .catch(() => callback(null));
       }
     };
 
@@ -138,7 +144,9 @@ export class DirectusAuthRepository implements AuthRepository {
   }
 
   async createLocalPassword(): Promise<void> {
-    throw new Error('Criacao de senha local no Directus deve usar o fluxo de reset/password do Directus.');
+    throw new Error(
+      'Criacao de senha local no Directus deve usar o fluxo de reset/password do Directus.',
+    );
   }
 
   async updateProfilePicture(uid: string, photoUrl: string): Promise<void> {

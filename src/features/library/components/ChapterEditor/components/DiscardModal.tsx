@@ -10,7 +10,13 @@ interface DiscardModalProps {
   onSaveAndExit: () => void;
 }
 
-export function DiscardModal({ saving, titleEmpty, onContinue, onDiscard, onSaveAndExit }: DiscardModalProps) {
+export function DiscardModal({
+  saving,
+  titleEmpty,
+  onContinue,
+  onDiscard,
+  onSaveAndExit,
+}: DiscardModalProps) {
   return (
     <div className="modal modal-open">
       <div className="modal-box">

@@ -9,7 +9,14 @@ interface LabelEditModalProps {
   onClose: () => void;
 }
 
-export function LabelEditModal({ title, label, placeholder, onChange, onSave, onClose }: LabelEditModalProps) {
+export function LabelEditModal({
+  title,
+  label,
+  placeholder,
+  onChange,
+  onSave,
+  onClose,
+}: LabelEditModalProps) {
   return (
     <div className="modal modal-open">
       <div className="modal-box max-w-md">
@@ -18,16 +25,20 @@ export function LabelEditModal({ title, label, placeholder, onChange, onSave, on
           autoFocus
           className="input input-bordered w-full"
           value={label}
-          onChange={e => onChange(e.target.value)}
-          onKeyDown={e => {
+          onChange={(e) => onChange(e.target.value)}
+          onKeyDown={(e) => {
             if (e.key === 'Enter') onSave();
             else if (e.key === 'Escape') onClose();
           }}
           placeholder={placeholder}
         />
         <div className="modal-action">
-          <button className="btn btn-ghost" onClick={onClose}>Cancelar</button>
-          <button className="btn btn-primary" onClick={onSave}>Salvar</button>
+          <button className="btn btn-ghost" onClick={onClose}>
+            Cancelar
+          </button>
+          <button className="btn btn-primary" onClick={onSave}>
+            Salvar
+          </button>
         </div>
       </div>
       <div className="modal-backdrop" onClick={onClose} />

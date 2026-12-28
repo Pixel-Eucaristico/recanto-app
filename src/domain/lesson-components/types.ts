@@ -103,8 +103,5 @@ export interface LessonComponent<Config = unknown> {
     ctx: LessonComponentRuntimeContext,
     event: Omit<SessionEvent, 'id'>,
   ): Promise<void>;
-  listSessions?(
-    config: Config,
-    ctx: LessonComponentRuntimeContext,
-  ): Promise<SessionEvent[]>;
+  listSessions?(config: Config, ctx: LessonComponentRuntimeContext): Promise<SessionEvent[]>;
 }

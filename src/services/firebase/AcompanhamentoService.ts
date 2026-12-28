@@ -11,18 +11,24 @@ class AcompanhamentoService extends BaseFirebaseService<AcompanhamentoRecantiano
    * OTIMIZADO: Query com filtro + ordenação (impossível no Realtime!)
    */
   async getByRecantiano(recantianoId: string): Promise<AcompanhamentoRecantiano[]> {
-    const { collection, query, where, orderBy: firestoreOrderBy, getDocs } = await import('firebase/firestore');
+    const {
+      collection,
+      query,
+      where,
+      orderBy: firestoreOrderBy,
+      getDocs,
+    } = await import('firebase/firestore');
     const { firestore } = await import('@/domains/auth/services/firebaseClient');
 
     const collectionRef = collection(firestore, this.collectionName);
     const q = query(
       collectionRef,
       where('recantiano_id', '==', recantianoId),
-      firestoreOrderBy('date', 'desc')
+      firestoreOrderBy('date', 'desc'),
     );
 
     const snapshot = await getDocs(q);
-    return snapshot.docs.map(doc => doc.data() as AcompanhamentoRecantiano);
+    return snapshot.docs.map((doc) => doc.data() as AcompanhamentoRecantiano);
   }
 
   /**
@@ -30,18 +36,24 @@ class AcompanhamentoService extends BaseFirebaseService<AcompanhamentoRecantiano
    * OTIMIZADO: Query com filtro + ordenação (impossível no Realtime!)
    */
   async getByMissionario(missionarioId: string): Promise<AcompanhamentoRecantiano[]> {
-    const { collection, query, where, orderBy: firestoreOrderBy, getDocs } = await import('firebase/firestore');
+    const {
+      collection,
+      query,
+      where,
+      orderBy: firestoreOrderBy,
+      getDocs,
+    } = await import('firebase/firestore');
     const { firestore } = await import('@/domains/auth/services/firebaseClient');
 
     const collectionRef = collection(firestore, this.collectionName);
     const q = query(
       collectionRef,
       where('missionario_id', '==', missionarioId),
-      firestoreOrderBy('date', 'desc')
+      firestoreOrderBy('date', 'desc'),
     );
 
     const snapshot = await getDocs(q);
-    return snapshot.docs.map(doc => doc.data() as AcompanhamentoRecantiano);
+    return snapshot.docs.map((doc) => doc.data() as AcompanhamentoRecantiano);
   }
 
   /**
@@ -62,7 +74,9 @@ class AcompanhamentoService extends BaseFirebaseService<AcompanhamentoRecantiano
   /**
    * Busca acompanhamentos por nível de progresso
    */
-  async getByProgresso(progresso: AcompanhamentoRecantiano['progresso']): Promise<AcompanhamentoRecantiano[]> {
+  async getByProgresso(
+    progresso: AcompanhamentoRecantiano['progresso'],
+  ): Promise<AcompanhamentoRecantiano[]> {
     return this.queryByField('progresso', progresso);
   }
 }

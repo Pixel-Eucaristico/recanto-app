@@ -1,7 +1,15 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { ChevronLeft, Pin, Lock, MessageSquare, Heart, MessageCircle, BarChart3 } from 'lucide-react';
+import {
+  ChevronLeft,
+  Pin,
+  Lock,
+  MessageSquare,
+  Heart,
+  MessageCircle,
+  BarChart3,
+} from 'lucide-react';
 import { CommunityPost, CommunityVisibility } from '@/domain/community/types';
 import { useCommunityFeed } from '@/features/community/hooks/useCommunityFeed';
 import { PostComposer } from '@/features/community/components/PostComposer';
@@ -25,13 +33,21 @@ interface ForumThreadProps {
 type ComposerMode = 'closed' | 'forum' | 'poll';
 
 export function ForumThread({
-  scope, userId, userName,
-  canPost = true, canComment = true, canVote = true,
-  autoOpenComposer, autoOpenKey,
+  scope,
+  userId,
+  userName,
+  canPost = true,
+  canComment = true,
+  canVote = true,
+  autoOpenComposer,
+  autoOpenKey,
 }: ForumThreadProps) {
   const [selected, setSelected] = useState<CommunityPost | null>(null);
   const [composer, setComposer] = useState<ComposerMode>('closed');
-  const { posts, loading, error, reload } = useCommunityFeed({ scope, kind: ['forum', 'wall', 'poll'] });
+  const { posts, loading, error, reload } = useCommunityFeed({
+    scope,
+    kind: ['forum', 'wall', 'poll'],
+  });
 
   useEffect(() => {
     if (autoOpenComposer && autoOpenKey !== undefined && autoOpenKey > 0) {
@@ -43,15 +59,14 @@ export function ForumThread({
   if (selected) {
     return (
       <div className="space-y-4">
-        <button type="button" className="btn btn-ghost btn-sm gap-1" onClick={() => setSelected(null)}>
+        <button
+          type="button"
+          className="btn btn-ghost btn-sm gap-1"
+          onClick={() => setSelected(null)}
+        >
           <ChevronLeft className="w-4 h-4" /> Voltar
         </button>
-        <WallPostCard
-          post={selected}
-          userId={userId}
-          userName={userName}
-          canComment={canComment}
-        />
+        <WallPostCard post={selected} userId={userId} userName={userName} canComment={canComment} />
       </div>
     );
   }
@@ -82,7 +97,10 @@ export function ForumThread({
               visibility={scope}
               userId={userId}
               userName={userName}
-              onCreated={() => { setComposer('closed'); reload(); }}
+              onCreated={() => {
+                setComposer('closed');
+                reload();
+              }}
             />
           )}
           {composer === 'poll' && (
@@ -90,14 +108,25 @@ export function ForumThread({
               visibility={scope}
               userId={userId}
               userName={userName}
-              onCreated={() => { setComposer('closed'); reload(); }}
+              onCreated={() => {
+                setComposer('closed');
+                reload();
+              }}
             />
           )}
         </div>
       )}
 
-      {loading && <div className="alert alert-info text-sm"><span>Carregando...</span></div>}
-      {error && <div className="alert alert-error text-sm"><span>{error}</span></div>}
+      {loading && (
+        <div className="alert alert-info text-sm">
+          <span>Carregando...</span>
+        </div>
+      )}
+      {error && (
+        <div className="alert alert-error text-sm">
+          <span>{error}</span>
+        </div>
+      )}
 
       {!loading && posts.length === 0 && (
         <div className="text-center py-8 text-base-content/60 text-sm">
@@ -106,7 +135,7 @@ export function ForumThread({
       )}
 
       <ul className="space-y-2">
-        {posts.map(p => {
+        {posts.map((p) => {
           if (p.kind === 'poll') {
             return (
               <li key={p.id}>
@@ -128,7 +157,9 @@ export function ForumThread({
                     {p.is_pinned && <Pin className="w-3.5 h-3.5 text-primary" />}
                     {p.is_locked && <Lock className="w-3.5 h-3.5 text-base-content/50" />}
                     <h4 className="text-sm font-semibold text-base-content flex-1">{p.title}</h4>
-                    <span className={`badge badge-xs ${p.kind === 'wall' ? 'badge-secondary' : 'badge-ghost'}`}>
+                    <span
+                      className={`badge badge-xs ${p.kind === 'wall' ? 'badge-secondary' : 'badge-ghost'}`}
+                    >
                       {p.kind === 'wall' ? 'Mural' : 'Fórum'}
                     </span>
                   </div>

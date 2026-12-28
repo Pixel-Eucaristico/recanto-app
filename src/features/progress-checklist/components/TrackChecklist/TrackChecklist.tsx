@@ -10,10 +10,19 @@ interface TrackChecklistProps {
 }
 
 export function TrackChecklist({ userId, trackId, userHabitsBlocked }: TrackChecklistProps) {
-  const { data, percent, loading, error } = useTrackChecklist({ userId, trackId, userHabitsBlocked });
+  const { data, percent, loading, error } = useTrackChecklist({
+    userId,
+    trackId,
+    userHabitsBlocked,
+  });
 
   if (loading) return <div className="text-sm text-base-content/60">Carregando progresso...</div>;
-  if (error) return <div className="alert alert-error text-sm"><span>{error}</span></div>;
+  if (error)
+    return (
+      <div className="alert alert-error text-sm">
+        <span>{error}</span>
+      </div>
+    );
   if (!data) return null;
 
   return (
@@ -30,11 +39,12 @@ export function TrackChecklist({ userId, trackId, userHabitsBlocked }: TrackChec
         <progress className="progress progress-primary w-full" value={percent} max={100} />
 
         <p className="text-xs text-base-content/60">
-          {data.completedLessons} de {data.totalLessons} {data.totalLessons === 1 ? 'aula' : 'aulas'} concluídas
+          {data.completedLessons} de {data.totalLessons}{' '}
+          {data.totalLessons === 1 ? 'aula' : 'aulas'} concluídas
         </p>
 
         <ul className="space-y-2">
-          {data.modules.map(m => {
+          {data.modules.map((m) => {
             const total = m.lessons.length;
             const done = m.completedCount;
             const modulePercent = total > 0 ? Math.round((done / total) * 100) : 0;
@@ -42,7 +52,9 @@ export function TrackChecklist({ userId, trackId, userHabitsBlocked }: TrackChec
             return (
               <li key={m.module.id} className="space-y-1">
                 <div className="flex items-center justify-between gap-2">
-                  <span className={`text-xs flex items-center gap-1 ${isDone ? 'text-success' : 'text-base-content'}`}>
+                  <span
+                    className={`text-xs flex items-center gap-1 ${isDone ? 'text-success' : 'text-base-content'}`}
+                  >
                     {isDone && <CheckCircle2 className="w-3.5 h-3.5" />}
                     {m.module.title}
                   </span>
@@ -50,7 +62,11 @@ export function TrackChecklist({ userId, trackId, userHabitsBlocked }: TrackChec
                     {done} / {total}
                   </span>
                 </div>
-                <progress className="progress progress-primary w-full h-1" value={modulePercent} max={100} />
+                <progress
+                  className="progress progress-primary w-full h-1"
+                  value={modulePercent}
+                  max={100}
+                />
               </li>
             );
           })}

@@ -55,7 +55,7 @@ export function useLibraryCatalog({
       // Load progress only when gate is active (not bypassed)
       if (!bypassProgressGate && userId) {
         const progress = await bookReadingProgressRepository.findByUser(userId);
-        setUnlockedBookIds(new Set(progress.map(p => p.book_id)));
+        setUnlockedBookIds(new Set(progress.map((p) => p.book_id)));
       } else {
         setUnlockedBookIds(null);
       }
@@ -73,7 +73,7 @@ export function useLibraryCatalog({
   const filtered = useMemo(() => {
     const term = search.trim().toLowerCase();
     const accessUser = userId ? { uid: userId, role: userRole, birthdate: userBirthdate } : null;
-    return books.filter(b => {
+    return books.filter((b) => {
       // Access gate: role + age + per-user grant. Admin always passes.
       if (accessUser) {
         const decision = evaluateAccess(b, accessUser, grantedIds);
@@ -83,10 +83,21 @@ export function useLibraryCatalog({
       if (unlockedBookIds && !unlockedBookIds.has(b.id)) return false;
       if (activeCategoryId && !b.category_ids.includes(activeCategoryId)) return false;
       if (term.length === 0) return true;
-      const haystack = [b.title, b.subtitle ?? '', b.author ?? '', ...(b.tags ?? [])].join(' ').toLowerCase();
+      const haystack = [b.title, b.subtitle ?? '', b.author ?? '', ...(b.tags ?? [])]
+        .join(' ')
+        .toLowerCase();
       return haystack.includes(term);
     });
-  }, [books, search, activeCategoryId, unlockedBookIds, userId, userRole, userBirthdate, grantedIds]);
+  }, [
+    books,
+    search,
+    activeCategoryId,
+    unlockedBookIds,
+    userId,
+    userRole,
+    userBirthdate,
+    grantedIds,
+  ]);
 
   return {
     books: filtered,

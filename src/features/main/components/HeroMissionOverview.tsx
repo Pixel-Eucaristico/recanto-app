@@ -29,7 +29,9 @@ const HeroMissionOverview = () => {
 
   // Fallback data while loading or if API fails
   const title = heroData?.title || 'Recanto do Amor Misericordioso';
-  const description = heroData?.description || 'Somos uma comunidade católica em Sumaré dedicada a "vivenciar o Amor Misericordioso de Jesus Cristo", realizando retiros e encontros que avivam os corações e transformam histórias de vida. Nosso apostolado é voltado para crianças, jovens e famílias, promovendo educação integral e aperfeiçoamento das virtudes.';
+  const description =
+    heroData?.description ||
+    'Somos uma comunidade católica em Sumaré dedicada a "vivenciar o Amor Misericordioso de Jesus Cristo", realizando retiros e encontros que avivam os corações e transformam histórias de vida. Nosso apostolado é voltado para crianças, jovens e famílias, promovendo educação integral e aperfeiçoamento das virtudes.';
   const buttonText = heroData?.buttonText || 'Participe de um Retiro';
   const buttonLink = heroData?.buttonLink || '/sobre';
   const backgroundImage = heroData?.backgroundImage || heroImageDefault.src;
@@ -38,8 +40,8 @@ const HeroMissionOverview = () => {
   const bgImageUrl = backgroundImage.startsWith('http')
     ? backgroundImage
     : backgroundImage.startsWith('/assets') || backgroundImage.startsWith('/')
-    ? backgroundImage
-    : heroImageDefault.src;
+      ? backgroundImage
+      : heroImageDefault.src;
 
   return (
     <div
@@ -60,12 +62,8 @@ const HeroMissionOverview = () => {
             ease: 'easeOut',
           }}
         >
-          <h1 className="mb-5 text-5xl font-bold">
-            {title}
-          </h1>
-          <p className="mb-5">
-            {description}
-          </p>
+          <h1 className="mb-5 text-5xl font-bold">{title}</h1>
+          <p className="mb-5">{description}</p>
           <Link href={buttonLink}>
             <motion.button
               whileHover={{ scale: 1.05 }}

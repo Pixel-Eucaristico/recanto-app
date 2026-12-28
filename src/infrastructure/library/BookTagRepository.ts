@@ -1,4 +1,13 @@
-import { doc, addDoc, updateDoc, deleteDoc, collection, query, where, getDocs } from 'firebase/firestore';
+import {
+  doc,
+  addDoc,
+  updateDoc,
+  deleteDoc,
+  collection,
+  query,
+  where,
+  getDocs,
+} from 'firebase/firestore';
 import { db } from '@/shared/firebase/firebaseClient';
 import { BookTag, TagColor } from '@/domain/library/types';
 
@@ -43,7 +52,7 @@ export class BookTagRepository {
     );
     const snap = await getDocs(q);
     return snap.docs
-      .map(d => ({ id: d.id, ...d.data() } as BookTag))
+      .map((d) => ({ id: d.id, ...d.data() }) as BookTag)
       .sort((a, b) => {
         if (a.chapter_order !== b.chapter_order) return a.chapter_order - b.chapter_order;
         return a.created_at.localeCompare(b.created_at);

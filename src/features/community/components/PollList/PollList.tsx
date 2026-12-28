@@ -13,7 +13,13 @@ interface PollListProps {
   canVote?: boolean;
 }
 
-export function PollList({ scope, userId, userName, canPost = true, canVote = true }: PollListProps) {
+export function PollList({
+  scope,
+  userId,
+  userName,
+  canPost = true,
+  canVote = true,
+}: PollListProps) {
   const { posts, loading, error, reload } = useCommunityFeed({ scope, kind: 'poll' });
 
   return (
@@ -27,17 +33,23 @@ export function PollList({ scope, userId, userName, canPost = true, canVote = tr
         />
       )}
 
-      {loading && <div className="alert alert-info text-sm"><span>Carregando enquetes...</span></div>}
-      {error && <div className="alert alert-error text-sm"><span>{error}</span></div>}
-
-      {!loading && posts.length === 0 && (
-        <div className="text-center py-8 text-base-content/60 text-sm">
-          Nenhuma enquete ainda.
+      {loading && (
+        <div className="alert alert-info text-sm">
+          <span>Carregando enquetes...</span>
+        </div>
+      )}
+      {error && (
+        <div className="alert alert-error text-sm">
+          <span>{error}</span>
         </div>
       )}
 
+      {!loading && posts.length === 0 && (
+        <div className="text-center py-8 text-base-content/60 text-sm">Nenhuma enquete ainda.</div>
+      )}
+
       <div className="space-y-3">
-        {posts.map(p => (
+        {posts.map((p) => (
           <QuickPoll key={p.id} post={p} userId={userId} canVote={canVote} />
         ))}
       </div>

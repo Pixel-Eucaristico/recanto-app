@@ -30,27 +30,37 @@ export function useStudentWritings(
   const [error, setError] = useState<string | null>(null);
 
   const patch = useCallback((key: string, changes: Partial<StudentWriting>) => {
-    setWritings(prev => prev.map(w => (w.key === key ? { ...w, ...changes } : w)));
+    setWritings((prev) => prev.map((w) => (w.key === key ? { ...w, ...changes } : w)));
   }, []);
 
   useEffect(() => {
-    if (!viewerId || !studentId) { setLoading(false); return; }
+    if (!viewerId || !studentId) {
+      setLoading(false);
+      return;
+    }
     let cancelled = false;
     setLoading(true);
     setError(null);
 
-    studentWritingsService.listForStudent({ viewerId, isAdmin, studentId })
-      .then(result => {
+    studentWritingsService
+      .listForStudent({ viewerId, isAdmin, studentId })
+      .then((result) => {
         if (cancelled) return;
         setWritings(result.writings);
         setCounts(result.counts);
         setWarnings(result.warnings);
         setTruncated(result.truncated);
       })
-      .catch(e => { if (!cancelled) setError(e instanceof Error ? e.message : String(e)); })
-      .finally(() => { if (!cancelled) setLoading(false); });
+      .catch((e) => {
+        if (!cancelled) setError(e instanceof Error ? e.message : String(e));
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
 
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, [viewerId, isAdmin, studentId]);
 
   return { writings, counts, warnings, truncated, loading, error, patch };

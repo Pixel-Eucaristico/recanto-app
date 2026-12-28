@@ -22,7 +22,9 @@ export class FirebaseWordSearchRepository
   }
 
   async findByLesson(lessonId: string): Promise<WordSearchPuzzle | null> {
-    const results = await this.queryByFilters([{ field: 'lesson_id', operator: '==', value: lessonId }]);
+    const results = await this.queryByFilters([
+      { field: 'lesson_id', operator: '==', value: lessonId },
+    ]);
     return results[0] ?? null;
   }
 

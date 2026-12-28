@@ -36,7 +36,9 @@ export function useHabitConfig(userId: string) {
     }
   }
 
-  useEffect(() => { reload(); }, []);
+  useEffect(() => {
+    reload();
+  }, []);
 
   function openCreate() {
     setEditing(null);
@@ -63,15 +65,21 @@ export function useHabitConfig(userId: string) {
     setError(null);
   }
 
-  function closeForm() { setCreating(false); setEditing(null); setError(null); }
+  function closeForm() {
+    setCreating(false);
+    setEditing(null);
+    setError(null);
+  }
 
-  function patchForm(p: Partial<HabitFormState>) { setForm(f => ({ ...f, ...p })); }
+  function patchForm(p: Partial<HabitFormState>) {
+    setForm((f) => ({ ...f, ...p }));
+  }
 
   function toggleRole(r: Role) {
-    setForm(f => ({
+    setForm((f) => ({
       ...f,
       required_for_roles: f.required_for_roles.includes(r)
-        ? f.required_for_roles.filter(x => x !== r)
+        ? f.required_for_roles.filter((x) => x !== r)
         : [...f.required_for_roles, r],
     }));
   }
@@ -115,12 +123,21 @@ export function useHabitConfig(userId: string) {
   }
 
   return {
-    habits, loading, error,
-    editing, creating,
-    form, saving,
-    deleteTarget, setDeleteTarget,
-    openCreate, openEdit, closeForm,
-    patchForm, toggleRole,
-    save, confirmRemove,
+    habits,
+    loading,
+    error,
+    editing,
+    creating,
+    form,
+    saving,
+    deleteTarget,
+    setDeleteTarget,
+    openCreate,
+    openEdit,
+    closeForm,
+    patchForm,
+    toggleRole,
+    save,
+    confirmRemove,
   };
 }

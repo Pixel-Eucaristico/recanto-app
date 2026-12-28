@@ -20,7 +20,11 @@ function gid(prefix = 'n') {
   return `${prefix}_${Date.now()}_${Math.floor(Math.random() * 10000)}`;
 }
 
-function buildInitial(initial?: MindMapTemplate | null): { state: MindMapState; title: string; description: string } {
+function buildInitial(initial?: MindMapTemplate | null): {
+  state: MindMapState;
+  title: string;
+  description: string;
+} {
   if (initial) {
     return {
       state: { nodes: initial.nodes, edges: initial.edges, positions: initial.positions },
@@ -78,57 +82,72 @@ export function MindMapBuilder({ lessonId, createdBy, initial, onSaved }: MindMa
 
   return (
     <EditableGroup>
-    <div className="space-y-4">
-      <EditableCard
-        badge={
-          <>
-            <span className="badge badge-secondary badge-sm">Mapa mental</span>
-            {title.trim() && <span className="font-semibold text-sm truncate">{title}</span>}
-          </>
-        }
-        preview={
-          <div className="space-y-1">
-            {!title.trim() && (
-              <p className="text-sm italic text-base-content/40">(sem título — clique no lápis)</p>
-            )}
-            {description.trim() ? (
-              <RichContent markdown={description} className="text-sm" />
-            ) : (
-              <p className="text-xs italic text-base-content/40">(sem descrição)</p>
-            )}
-          </div>
-        }
-        editor={
-          <div className="space-y-3">
-            <div>
-              <span className="label-text text-xs mb-1 block">Título</span>
-              <input
-                className="input input-bordered input-sm w-full"
-                value={title}
-                onChange={e => setTitle(e.target.value)}
-                placeholder="Ex.: Mapa da Teologia da Graça"
-              />
+      <div className="space-y-4">
+        <EditableCard
+          badge={
+            <>
+              <span className="badge badge-secondary badge-sm">Mapa mental</span>
+              {title.trim() && <span className="font-semibold text-sm truncate">{title}</span>}
+            </>
+          }
+          preview={
+            <div className="space-y-1">
+              {!title.trim() && (
+                <p className="text-sm italic text-base-content/40">
+                  (sem título — clique no lápis)
+                </p>
+              )}
+              {description.trim() ? (
+                <RichContent markdown={description} className="text-sm" />
+              ) : (
+                <p className="text-xs italic text-base-content/40">(sem descrição)</p>
+              )}
             </div>
-            <div>
-              <span className="label-text text-xs mb-1 block">Descrição (Markdown)</span>
-              <MarkdownField value={description} onChange={setDescription} height={120} preview="edit" />
+          }
+          editor={
+            <div className="space-y-3">
+              <div>
+                <span className="label-text text-xs mb-1 block">Título</span>
+                <input
+                  className="input input-bordered input-sm w-full"
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                  placeholder="Ex.: Mapa da Teologia da Graça"
+                />
+              </div>
+              <div>
+                <span className="label-text text-xs mb-1 block">Descrição (Markdown)</span>
+                <MarkdownField
+                  value={description}
+                  onChange={setDescription}
+                  height={120}
+                  preview="edit"
+                />
+              </div>
             </div>
+          }
+        />
+
+        <MindMapCanvas state={state} onChange={setState} allowRootToggle />
+
+        {error && (
+          <div className="alert alert-error text-sm">
+            <span>{error}</span>
           </div>
-        }
-      />
+        )}
+        {savedMsg && (
+          <div className="alert alert-success text-sm">
+            <span>{savedMsg}</span>
+          </div>
+        )}
 
-      <MindMapCanvas state={state} onChange={setState} allowRootToggle />
-
-      {error && <div className="alert alert-error text-sm"><span>{error}</span></div>}
-      {savedMsg && <div className="alert alert-success text-sm"><span>{savedMsg}</span></div>}
-
-      <div className="flex justify-end">
-        <button className="btn btn-primary gap-1" onClick={save} disabled={saving}>
-          <Save className="w-4 h-4" />
-          {saving ? 'Salvando...' : 'Salvar template'}
-        </button>
+        <div className="flex justify-end">
+          <button className="btn btn-primary gap-1" onClick={save} disabled={saving}>
+            <Save className="w-4 h-4" />
+            {saving ? 'Salvando...' : 'Salvar template'}
+          </button>
+        </div>
       </div>
-    </div>
     </EditableGroup>
   );
 }

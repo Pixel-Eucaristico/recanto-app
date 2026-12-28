@@ -13,15 +13,20 @@ interface TagInputProps {
 
 // Borda colorida — fundo sempre sólido (base-100)
 const tagColorConfig: Record<TagColor, { border: string; accent: string; label: string }> = {
-  yellow: { border: 'border-warning',  accent: 'text-warning',  label: 'Amarelo' },
-  green:  { border: 'border-success',  accent: 'text-success',  label: 'Verde'   },
-  blue:   { border: 'border-info',     accent: 'text-info',     label: 'Azul'    },
-  pink:   { border: 'border-error',    accent: 'text-error',    label: 'Rosa'    },
+  yellow: { border: 'border-warning', accent: 'text-warning', label: 'Amarelo' },
+  green: { border: 'border-success', accent: 'text-success', label: 'Verde' },
+  blue: { border: 'border-info', accent: 'text-info', label: 'Azul' },
+  pink: { border: 'border-error', accent: 'text-error', label: 'Rosa' },
 };
 
 const TAG_COLORS: TagColor[] = ['yellow', 'green', 'blue', 'pink'];
 
-export function TagInput({ onSave, onClose, initialText = '', initialColor = 'yellow' }: TagInputProps) {
+export function TagInput({
+  onSave,
+  onClose,
+  initialText = '',
+  initialColor = 'yellow',
+}: TagInputProps) {
   const [text, setText] = useState(initialText);
   const [color, setColor] = useState<TagColor>(initialColor);
 
@@ -33,10 +38,12 @@ export function TagInput({ onSave, onClose, initialText = '', initialColor = 'ye
   return (
     <div
       className={`w-56 rounded-lg border-2 shadow-xl p-3 space-y-2 bg-base-100 ${tagColorConfig[color].border}`}
-      onMouseDown={e => e.stopPropagation()}
+      onMouseDown={(e) => e.stopPropagation()}
     >
       <div className="flex items-center justify-between">
-        <span className={`text-xs font-semibold flex items-center gap-1 ${tagColorConfig[color].accent}`}>
+        <span
+          className={`text-xs font-semibold flex items-center gap-1 ${tagColorConfig[color].accent}`}
+        >
           <Tag className="w-3 h-3" /> Marcador
         </span>
         <button type="button" onClick={onClose} className="btn btn-ghost btn-xs btn-circle p-0">
@@ -48,15 +55,18 @@ export function TagInput({ onSave, onClose, initialText = '', initialColor = 'ye
         className="input input-sm input-bordered w-full text-sm bg-base-100"
         placeholder="Texto do marcador..."
         value={text}
-        onChange={e => setText(e.target.value)}
+        onChange={(e) => setText(e.target.value)}
         maxLength={80}
         autoFocus
-        onKeyDown={e => { if (e.key === 'Enter') handleSave(); if (e.key === 'Escape') onClose(); }}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') handleSave();
+          if (e.key === 'Escape') onClose();
+        }}
       />
 
       <div className="flex items-center justify-between">
         <div className="flex gap-1">
-          {TAG_COLORS.map(c => (
+          {TAG_COLORS.map((c) => (
             <button
               key={c}
               type="button"

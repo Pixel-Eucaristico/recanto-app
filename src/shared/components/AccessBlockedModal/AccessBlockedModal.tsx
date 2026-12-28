@@ -16,7 +16,7 @@ interface AccessBlockedModalProps {
 
 function ratingForMinAge(minAge?: number): AgeRating {
   if (!minAge) return 'L';
-  const found = [...AGE_RATINGS].reverse().find(r => r.minAge <= minAge && r.value !== 'L');
+  const found = [...AGE_RATINGS].reverse().find((r) => r.minAge <= minAge && r.value !== 'L');
   return (found?.value ?? 'L') as AgeRating;
 }
 
@@ -50,7 +50,8 @@ export function AccessBlockedModal({
             Você foi cadastrado com idade abaixo da exigida.
           </p>
           <p className="text-base-content/70 text-sm">
-            Se acredita que isso é um erro, fale com seu formador ou ajuste a data de nascimento no perfil.
+            Se acredita que isso é um erro, fale com seu formador ou ajuste a data de nascimento no
+            perfil.
           </p>
         </div>
       );
@@ -65,7 +66,8 @@ export function AccessBlockedModal({
       title = 'Conteúdo restrito ao grupo';
       body = (
         <p>
-          Este conteúdo{titleSuffix} é restrito a grupos específicos. Solicite acesso ao seu formador.
+          Este conteúdo{titleSuffix} é restrito a grupos específicos. Solicite acesso ao seu
+          formador.
         </p>
       );
       break;
@@ -75,8 +77,8 @@ export function AccessBlockedModal({
       title = 'Complete seu perfil';
       body = (
         <p>
-          Pra acessar este conteúdo{titleSuffix} (classificado para <strong>{decision.minAge ?? '+'} anos</strong>),
-          informe sua data de nascimento no perfil.
+          Pra acessar este conteúdo{titleSuffix} (classificado para{' '}
+          <strong>{decision.minAge ?? '+'} anos</strong>), informe sua data de nascimento no perfil.
         </p>
       );
       primaryAction = (

@@ -16,16 +16,20 @@ export function EdgeEditModal({ label, onChange, onSave, onClose }: EdgeEditModa
           autoFocus
           className="input input-bordered w-full"
           value={label}
-          onChange={e => onChange(e.target.value)}
-          onKeyDown={e => {
+          onChange={(e) => onChange(e.target.value)}
+          onKeyDown={(e) => {
             if (e.key === 'Enter') onSave();
             else if (e.key === 'Escape') onClose();
           }}
           placeholder="Ex.: Falar sobre oração"
         />
         <div className="modal-action">
-          <button className="btn btn-ghost" onClick={onClose}>Cancelar</button>
-          <button className="btn btn-primary" onClick={onSave}>Salvar</button>
+          <button className="btn btn-ghost" onClick={onClose}>
+            Cancelar
+          </button>
+          <button className="btn btn-primary" onClick={onSave}>
+            Salvar
+          </button>
         </div>
       </div>
       <div className="modal-backdrop" onClick={onClose} />

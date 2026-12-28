@@ -18,8 +18,19 @@ interface FillBlankFieldProps {
 }
 
 const DARK_THEMES = new Set([
-  'dark', 'synthwave', 'halloween', 'forest', 'black', 'luxury', 'dracula',
-  'business', 'night', 'coffee', 'dim', 'sunset', 'abyss',
+  'dark',
+  'synthwave',
+  'halloween',
+  'forest',
+  'black',
+  'luxury',
+  'dracula',
+  'business',
+  'night',
+  'coffee',
+  'dim',
+  'sunset',
+  'abyss',
 ]);
 
 function detectColorMode(): 'light' | 'dark' {
@@ -32,7 +43,13 @@ function detectColorMode(): 'light' | 'dark' {
 
 type Api = { replaceSelection: (text: string) => void };
 
-export function FillBlankField({ value, onChange, placeholder, height = 180, disabled }: FillBlankFieldProps) {
+export function FillBlankField({
+  value,
+  onChange,
+  placeholder,
+  height = 180,
+  disabled,
+}: FillBlankFieldProps) {
   const [colorMode, setColorMode] = useState<'light' | 'dark'>('light');
   const [promptOpen, setPromptOpen] = useState(false);
   const [promptWord, setPromptWord] = useState('');
@@ -48,7 +65,10 @@ export function FillBlankField({ value, onChange, placeholder, height = 180, dis
     };
     update();
     const observer = new MutationObserver(update);
-    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme'],
+    });
     return () => observer.disconnect();
   }, []);
 
@@ -88,7 +108,10 @@ export function FillBlankField({ value, onChange, placeholder, height = 180, dis
     const name = cmd.name;
     const label = name ? LABELS[name] : undefined;
     if (!label) return cmd;
-    return { ...cmd, buttonProps: { ...(cmd.buttonProps ?? {}), 'aria-label': label, title: label } };
+    return {
+      ...cmd,
+      buttonProps: { ...(cmd.buttonProps ?? {}), 'aria-label': label, title: label },
+    };
   };
 
   const blankCommand: ICommand = {
@@ -142,7 +165,7 @@ export function FillBlankField({ value, onChange, placeholder, height = 180, dis
     >
       <MDEditor
         value={value}
-        onChange={v => onChange(v ?? '')}
+        onChange={(v) => onChange(v ?? '')}
         height={height}
         preview="edit"
         commands={toolbarCommands}
@@ -155,21 +178,32 @@ export function FillBlankField({ value, onChange, placeholder, height = 180, dis
           <div className="modal-box max-w-sm">
             <h3 className="font-bold text-lg mb-2">Inserir lacuna</h3>
             <p className="text-xs text-base-content/60 mb-3">
-              Palavra que o aluno deve preencher. Para aceitar sinônimos separe por vírgula
-              (ex.: <code className="bg-base-200 px-1 rounded">caridade, amor</code>).
+              Palavra que o aluno deve preencher. Para aceitar sinônimos separe por vírgula (ex.:{' '}
+              <code className="bg-base-200 px-1 rounded">caridade, amor</code>).
             </p>
             <input
               type="text"
               className="input input-bordered input-sm w-full"
               value={promptWord}
-              onChange={e => setPromptWord(e.target.value)}
-              onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); confirmPrompt(); } }}
+              onChange={(e) => setPromptWord(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault();
+                  confirmPrompt();
+                }
+              }}
               placeholder="ex.: caridade, amor"
               autoFocus
             />
             <div className="modal-action">
-              <button className="btn btn-ghost btn-sm" onClick={() => setPromptOpen(false)}>Cancelar</button>
-              <button className="btn btn-primary btn-sm" onClick={confirmPrompt} disabled={!promptWord.trim()}>
+              <button className="btn btn-ghost btn-sm" onClick={() => setPromptOpen(false)}>
+                Cancelar
+              </button>
+              <button
+                className="btn btn-primary btn-sm"
+                onClick={confirmPrompt}
+                disabled={!promptWord.trim()}
+              >
                 Inserir
               </button>
             </div>

@@ -10,13 +10,22 @@ interface HabitConfigProps {
 
 export function HabitConfig({ userId }: HabitConfigProps) {
   const {
-    habits, loading, error,
-    editing, creating,
-    form, saving,
-    deleteTarget, setDeleteTarget,
-    openCreate, openEdit, closeForm,
-    patchForm, toggleRole,
-    save, confirmRemove,
+    habits,
+    loading,
+    error,
+    editing,
+    creating,
+    form,
+    saving,
+    deleteTarget,
+    setDeleteTarget,
+    openCreate,
+    openEdit,
+    closeForm,
+    patchForm,
+    toggleRole,
+    save,
+    confirmRemove,
   } = useHabitConfig(userId);
 
   const showForm = creating || !!editing;
@@ -30,8 +39,16 @@ export function HabitConfig({ userId }: HabitConfigProps) {
         </button>
       </div>
 
-      {loading && <div className="alert alert-info text-sm"><span>Carregando...</span></div>}
-      {error && <div className="alert alert-error text-sm"><span>{error}</span></div>}
+      {loading && (
+        <div className="alert alert-info text-sm">
+          <span>Carregando...</span>
+        </div>
+      )}
+      {error && (
+        <div className="alert alert-error text-sm">
+          <span>{error}</span>
+        </div>
+      )}
 
       {showForm && (
         <HabitForm
@@ -46,22 +63,33 @@ export function HabitConfig({ userId }: HabitConfigProps) {
       )}
 
       <ul className="space-y-2">
-        {habits.map(h => (
+        {habits.map((h) => (
           <li key={h.id} className="card bg-base-100 border border-base-300">
             <div className="card-body p-3 flex-row items-center gap-2">
               <div className="flex-1">
                 <div className="flex items-center gap-2 flex-wrap">
                   <span className="text-sm font-semibold">{h.title}</span>
                   <span className="badge badge-ghost badge-xs">{h.category}</span>
-                  <span className="badge badge-ghost badge-xs">janela {(h.grace_days ?? 3) + 1}d</span>
+                  <span className="badge badge-ghost badge-xs">
+                    janela {(h.grace_days ?? 3) + 1}d
+                  </span>
                   {h.required_for_roles.length > 0 && (
-                    <span className="badge badge-outline badge-xs">{h.required_for_roles.join(', ')}</span>
+                    <span className="badge badge-outline badge-xs">
+                      {h.required_for_roles.join(', ')}
+                    </span>
                   )}
                 </div>
-                {h.description && <p className="text-xs text-base-content/60 mt-1">{h.description}</p>}
+                {h.description && (
+                  <p className="text-xs text-base-content/60 mt-1">{h.description}</p>
+                )}
               </div>
-              <button className="btn btn-ghost btn-xs" onClick={() => openEdit(h)}>Editar</button>
-              <button className="btn btn-ghost btn-xs text-error" onClick={() => setDeleteTarget(h)}>
+              <button className="btn btn-ghost btn-xs" onClick={() => openEdit(h)}>
+                Editar
+              </button>
+              <button
+                className="btn btn-ghost btn-xs text-error"
+                onClick={() => setDeleteTarget(h)}
+              >
                 <Trash2 className="w-3.5 h-3.5" />
               </button>
             </div>
@@ -70,7 +98,9 @@ export function HabitConfig({ userId }: HabitConfigProps) {
       </ul>
 
       {!loading && habits.length === 0 && !showForm && (
-        <div className="text-center py-6 text-base-content/60 text-sm">Nenhum hábito. Crie o primeiro pra começar.</div>
+        <div className="text-center py-6 text-base-content/60 text-sm">
+          Nenhum hábito. Crie o primeiro pra começar.
+        </div>
       )}
 
       {deleteTarget && (
@@ -81,8 +111,12 @@ export function HabitConfig({ userId }: HabitConfigProps) {
               Remover <strong>{deleteTarget.title}</strong>? Logs existentes são preservados.
             </p>
             <div className="modal-action">
-              <button className="btn btn-ghost btn-sm" onClick={() => setDeleteTarget(null)}>Cancelar</button>
-              <button className="btn btn-error btn-sm" onClick={confirmRemove}>Remover</button>
+              <button className="btn btn-ghost btn-sm" onClick={() => setDeleteTarget(null)}>
+                Cancelar
+              </button>
+              <button className="btn btn-error btn-sm" onClick={confirmRemove}>
+                Remover
+              </button>
             </div>
           </div>
           <div className="modal-backdrop" onClick={() => setDeleteTarget(null)} />

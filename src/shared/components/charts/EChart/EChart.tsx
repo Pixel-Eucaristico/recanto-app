@@ -10,17 +10,14 @@ import type { EChartCanvasProps } from './EChartCanvas';
  * mede o container — e para manter o pacote fora do bundle inicial das rotas.
  * Mesmo padrão dos outros pesos do projeto (MDEditor, Lottie).
  */
-const EChartCanvas = dynamic(
-  () => import('./EChartCanvas').then(m => m.EChartCanvas),
-  {
-    ssr: false,
-    loading: () => (
-      <div className="flex items-center justify-center h-full min-h-[180px]">
-        <span className="loading loading-spinner loading-sm text-primary" />
-      </div>
-    ),
-  },
-);
+const EChartCanvas = dynamic(() => import('./EChartCanvas').then((m) => m.EChartCanvas), {
+  ssr: false,
+  loading: () => (
+    <div className="flex items-center justify-center h-full min-h-[180px]">
+      <span className="loading loading-spinner loading-sm text-primary" />
+    </div>
+  ),
+});
 
 export function EChart(props: EChartCanvasProps) {
   // Reserva a altura antes do chunk chegar — evita salto de layout.

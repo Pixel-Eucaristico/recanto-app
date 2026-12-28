@@ -18,14 +18,23 @@ interface ChapterEditPanelProps {
 }
 
 export function ChapterEditPanel({
-  order, markdown, saving, titleEmpty, onChange, onPreview, onSave, onRequestFootnote, onRequestCitation,
+  order,
+  markdown,
+  saving,
+  titleEmpty,
+  onChange,
+  onPreview,
+  onSave,
+  onRequestFootnote,
+  onRequestCitation,
 }: ChapterEditPanelProps) {
   return (
     <div className="card bg-base-100 border border-primary">
       <div className="card-body p-4 gap-2">
         <div className="flex items-center justify-between flex-wrap gap-2">
           <span className="text-xs text-base-content/60">
-            Linhas em branco separam parágrafos. Use a barra pra formatar (negrito, título, citação, lista).
+            Linhas em branco separam parágrafos. Use a barra pra formatar (negrito, título, citação,
+            lista).
           </span>
           <div className="flex gap-2">
             <button type="button" className="btn btn-ghost btn-xs" onClick={onPreview}>
@@ -53,7 +62,8 @@ export function ChapterEditPanel({
         />
 
         <p className="text-[10px] text-base-content/50">
-          Numeração canônica auto: parágrafos e citações ganham <code>{order}:1</code>, <code>{order}:2</code> etc. Headings e listas não numeram.
+          Numeração canônica auto: parágrafos e citações ganham <code>{order}:1</code>,{' '}
+          <code>{order}:2</code> etc. Headings e listas não numeram.
         </p>
       </div>
     </div>

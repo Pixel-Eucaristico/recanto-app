@@ -22,14 +22,15 @@ export async function POST(req: NextRequest) {
   if (!session) return NextResponse.json({ error: 'Não autorizado' }, { status: 401 });
 
   try {
-    const body = await req.json() as {
+    const body = (await req.json()) as {
       title: string;
       description?: string;
       fileSize: number;
       mimeType: string;
     };
 
-    if (!body.title?.trim()) return NextResponse.json({ error: 'Título obrigatório' }, { status: 400 });
+    if (!body.title?.trim())
+      return NextResponse.json({ error: 'Título obrigatório' }, { status: 400 });
     if (!body.mimeType?.startsWith('video/')) {
       return NextResponse.json({ error: 'mimeType deve ser video/*' }, { status: 400 });
     }

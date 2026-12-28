@@ -11,13 +11,7 @@ interface AlertModalProps {
   type?: 'success' | 'error' | 'warning' | 'info';
 }
 
-export function AlertModal({
-  isOpen,
-  onClose,
-  title,
-  message,
-  type = 'info'
-}: AlertModalProps) {
+export function AlertModal({ isOpen, onClose, title, message, type = 'info' }: AlertModalProps) {
   if (!isOpen) return null;
 
   const iconMap = {
@@ -31,9 +25,7 @@ export function AlertModal({
     <div className="modal modal-open">
       <div className="modal-box">
         {/* Icon */}
-        <div className="flex justify-center mb-4">
-          {iconMap[type]}
-        </div>
+        <div className="flex justify-center mb-4">{iconMap[type]}</div>
 
         {/* Title */}
         <h3 className="font-bold text-lg text-center mb-2">{title}</h3>
@@ -43,9 +35,7 @@ export function AlertModal({
 
         {/* Actions */}
         <div className="modal-action justify-center">
-          <Button onClick={onClose}>
-            OK
-          </Button>
+          <Button onClick={onClose}>OK</Button>
         </div>
       </div>
       <div className="modal-backdrop bg-black/50" onClick={onClose} />

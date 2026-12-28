@@ -64,10 +64,7 @@ async function userHasProgress(userId: string, bookId: string): Promise<boolean>
   return snap.exists;
 }
 
-export async function GET(
-  req: NextRequest,
-  { params }: { params: Promise<{ bookId: string }> },
-) {
+export async function GET(req: NextRequest, { params }: { params: Promise<{ bookId: string }> }) {
   const user = await verifyRequest(req);
   if (!user) return NextResponse.json({ error: 'Não autorizado' }, { status: 401 });
 
@@ -101,7 +98,11 @@ export async function GET(
   );
   if (!accessDecision.allowed) {
     return NextResponse.json(
-      { error: 'Acesso bloqueado por classificação ou grupo.', reason: accessDecision.reason, minAge: accessDecision.minAge },
+      {
+        error: 'Acesso bloqueado por classificação ou grupo.',
+        reason: accessDecision.reason,
+        minAge: accessDecision.minAge,
+      },
       { status: 403 },
     );
   }
@@ -146,7 +147,7 @@ export async function GET(
     let pageOffset = 1;
     const failedChapters: { order: number; title: string; error: string }[] = [];
     const compiledChunks: Array<{
-      chapter: typeof chapters[number];
+      chapter: (typeof chapters)[number];
       buffer: Buffer;
       pageCount: number;
       startPageNumber: number;
@@ -183,7 +184,7 @@ export async function GET(
           title: ch.title,
           page: pageOffset,
         });
-        tocEntries.push(...chunk.tocEntries.filter(entry => entry.title !== ch.title));
+        tocEntries.push(...chunk.tocEntries.filter((entry) => entry.title !== ch.title));
         pageOffset += pageCount;
       } catch (chErr) {
         const msg = chErr instanceof Error ? chErr.message : String(chErr);
@@ -227,7 +228,7 @@ export async function GET(
 
     if (finalDoc.getPageCount() === 0) {
       throw new Error(
-        `Nenhum chapter compilou. Falhas: ${failedChapters.map(f => `cap.${f.order} "${f.title}"`).join('; ')}`,
+        `Nenhum chapter compilou. Falhas: ${failedChapters.map((f) => `cap.${f.order} "${f.title}"`).join('; ')}`,
       );
     }
 

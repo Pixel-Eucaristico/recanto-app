@@ -23,7 +23,10 @@ export default function BookReaderPage({ params }: { params: Promise<{ bookId: s
   const { book, chapters, visibleUntil, truncated, loading, error } = useBookReader(bookId, []);
 
   useEffect(() => {
-    if (!user || !book) { setDecision(null); return; }
+    if (!user || !book) {
+      setDecision(null);
+      return;
+    }
     const accessUser = { uid: user.id, role: user.role, birthdate: user.birthdate };
     setDecision(evaluateAccess(book, accessUser, grantedIds));
   }, [user, book, grantedIds]);

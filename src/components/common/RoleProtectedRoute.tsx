@@ -21,7 +21,7 @@ export default function RoleProtectedRoute({
   children,
   allowedRoles,
   requiredFeature,
-  fallbackPath = '/app/dashboard'
+  fallbackPath = '/app/dashboard',
 }: RoleProtectedRouteProps) {
   const { user, can, loading, permissionsLoaded } = useAuth();
   const router = useRouter();
@@ -30,7 +30,7 @@ export default function RoleProtectedRoute({
 
   // Estabiliza a dependência: o array literal vindo do JSX muda de identidade a
   // cada render e reexecutaria o efeito em loop.
-  const rolesKey = allowedRoles.map(r => r ?? 'null').join(',');
+  const rolesKey = allowedRoles.map((r) => r ?? 'null').join(',');
   const isAdmin = user?.role === 'admin' || (user?.features ?? []).includes('*');
   const featureOk = requiredFeature ? can(requiredFeature) : false;
 

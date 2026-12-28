@@ -28,22 +28,51 @@ interface BookReaderProps {
   userId?: string;
 }
 
-export function BookReader({ book, chapters, visibleUntil, truncated, initialRef, userId }: BookReaderProps) {
+export function BookReader({
+  book,
+  chapters,
+  visibleUntil,
+  truncated,
+  initialRef,
+  userId,
+}: BookReaderProps) {
   const {
-    drawerOpen, setDrawerOpen,
+    drawerOpen,
+    setDrawerOpen,
     activeChapter,
-    fontLevel, fontPx, changeFontLevel,
-    showContinueBanner, setShowContinueBanner,
-    showContinueModal, setShowContinueModal,
-    showExitGuard, setShowExitGuard,
-    currentRef, currentChapter,
-    commentTarget, setCommentTarget,
+    fontLevel,
+    fontPx,
+    changeFontLevel,
+    showContinueBanner,
+    setShowContinueBanner,
+    showContinueModal,
+    setShowContinueModal,
+    showExitGuard,
+    setShowExitGuard,
+    currentRef,
+    currentChapter,
+    commentTarget,
+    setCommentTarget,
     completing,
     readPercent,
-    progress, bookmarkError, saveBookmark, completeReading,
-    highlights, comments, commentsForRef, highlightsForRef, tagsForRef,
-    addHighlight, removeHighlight, addComment, updateComment, removeComment,
-    tags, tagsForChapter, addTag, removeTag,
+    progress,
+    bookmarkError,
+    saveBookmark,
+    completeReading,
+    highlights,
+    comments,
+    commentsForRef,
+    highlightsForRef,
+    tagsForRef,
+    addHighlight,
+    removeHighlight,
+    addComment,
+    updateComment,
+    removeComment,
+    tags,
+    tagsForChapter,
+    addTag,
+    removeTag,
     annotationError,
     jumpToChapter,
     jumpToHeading,
@@ -59,7 +88,10 @@ export function BookReader({ book, chapters, visibleUntil, truncated, initialRef
   } = useBookReader({ userId, bookId: book.id, chapters, initialRef });
 
   // Modal de footnote — clica no marcador <sup> abre popup
-  const [footnoteModal, setFootnoteModal] = useState<{ footnote: BookFootnote; refId: string } | null>(null);
+  const [footnoteModal, setFootnoteModal] = useState<{
+    footnote: BookFootnote;
+    refId: string;
+  } | null>(null);
 
   // Event delegation: captura clicks em qualquer botão `[data-fn-id]`.
   // Procura o footnote do MESMO capítulo via DOM ancestor (`section[data-chapter-order]`).
@@ -73,14 +105,20 @@ export function BookReader({ book, chapters, visibleUntil, truncated, initialRef
       const order = section ? Number(section.getAttribute('data-chapter-order')) : null;
       // 1) Procura no capítulo correto (mesmo do marker)
       if (order !== null) {
-        const ch = chapters.find(c => c.order === order);
-        const fn = ch?.footnotes?.find(f => f.number === num);
-        if (fn) { setFootnoteModal({ footnote: fn, refId: target.id }); return; }
+        const ch = chapters.find((c) => c.order === order);
+        const fn = ch?.footnotes?.find((f) => f.number === num);
+        if (fn) {
+          setFootnoteModal({ footnote: fn, refId: target.id });
+          return;
+        }
       }
       // 2) Fallback: procura em todos
       for (const ch of chapters) {
-        const fn = ch.footnotes?.find(f => f.number === num);
-        if (fn) { setFootnoteModal({ footnote: fn, refId: target.id }); return; }
+        const fn = ch.footnotes?.find((f) => f.number === num);
+        if (fn) {
+          setFootnoteModal({ footnote: fn, refId: target.id });
+          return;
+        }
       }
     }
     document.addEventListener('click', handler);
@@ -156,11 +194,13 @@ export function BookReader({ book, chapters, visibleUntil, truncated, initialRef
               <div className="card bg-base-100 border border-base-300">
                 <div className="card-body p-6 text-center">
                   <BookOpen className="w-10 h-10 mx-auto text-base-content/40 mb-2" />
-                  <p className="text-sm text-base-content/60">Este livro ainda não tem capítulos.</p>
+                  <p className="text-sm text-base-content/60">
+                    Este livro ainda não tem capítulos.
+                  </p>
                 </div>
               </div>
             ) : (
-              chapters.map(ch => {
+              chapters.map((ch) => {
                 // Mount imediato: chapter do deep-link (initialRef) ou do bookmark salvo.
                 const initialChapterOrder = initialRef
                   ? Number(initialRef.split(':')[0])
@@ -169,25 +209,32 @@ export function BookReader({ book, chapters, visibleUntil, truncated, initialRef
                   (initialChapterOrder != null && ch.order === initialChapterOrder) ||
                   isChapterMountRequested(ch.order);
                 return (
-                <LazyChapter key={ch.id} chapterId={ch.id} forceMount={forceMount} estimatedHeight={Math.max(400, ch.blocks.length * 60)}>
-                  <ChapterSection
-                    chapter={ch}
-                    fontPx={fontPx}
-                    bookmarkedRef={progress?.last_ref ?? null}
-                    totalChapters={chapters.length}
-                    onBookmark={ref => saveBookmark(ref, ch.order, chapters.length)}
-                    onActiveRef={ref => setActiveRef(ch.order, ref)}
-                    registerRef={el => registerChapterRef(ch.order, el)}
-                    highlightsForRef={highlightsForRef}
-                    commentsForRef={commentsForRef}
-                    tagsForRef={tagsForRef}
-                    onAddHighlight={addHighlight}
-                    onRemoveHighlight={removeHighlight}
-                    onAddTag={(chapterOrder, text, color, ref) => addTag(chapterOrder, text, color, ref)}
-                    onRemoveTag={removeTag}
-                    onOpenComment={setCommentTarget}
-                  />
-                </LazyChapter>
+                  <LazyChapter
+                    key={ch.id}
+                    chapterId={ch.id}
+                    forceMount={forceMount}
+                    estimatedHeight={Math.max(400, ch.blocks.length * 60)}
+                  >
+                    <ChapterSection
+                      chapter={ch}
+                      fontPx={fontPx}
+                      bookmarkedRef={progress?.last_ref ?? null}
+                      totalChapters={chapters.length}
+                      onBookmark={(ref) => saveBookmark(ref, ch.order, chapters.length)}
+                      onActiveRef={(ref) => setActiveRef(ch.order, ref)}
+                      registerRef={(el) => registerChapterRef(ch.order, el)}
+                      highlightsForRef={highlightsForRef}
+                      commentsForRef={commentsForRef}
+                      tagsForRef={tagsForRef}
+                      onAddHighlight={addHighlight}
+                      onRemoveHighlight={removeHighlight}
+                      onAddTag={(chapterOrder, text, color, ref) =>
+                        addTag(chapterOrder, text, color, ref)
+                      }
+                      onRemoveTag={removeTag}
+                      onOpenComment={setCommentTarget}
+                    />
+                  </LazyChapter>
                 );
               })
             )}
@@ -222,7 +269,7 @@ export function BookReader({ book, chapters, visibleUntil, truncated, initialRef
         <CommentModal
           refLabel={commentTarget}
           comments={commentsForRef(commentTarget)}
-          onAdd={text => addComment(commentTarget, text)}
+          onAdd={(text) => addComment(commentTarget, text)}
           onUpdate={updateComment}
           onDelete={removeComment}
           onClose={() => setCommentTarget(null)}
@@ -245,7 +292,10 @@ export function BookReader({ book, chapters, visibleUntil, truncated, initialRef
             await saveBookmark(null, progress.last_chapter_order, chapters.length);
             setShowContinueModal(false);
           }}
-          onContinue={() => { setShowContinueModal(false); continueSaved(); }}
+          onContinue={() => {
+            setShowContinueModal(false);
+            continueSaved();
+          }}
         />
       )}
 
@@ -265,10 +315,12 @@ export function BookReader({ book, chapters, visibleUntil, truncated, initialRef
       {/* Footnote popup modal — clique no marcador <sup> exibe nota */}
       {footnoteModal && (
         <div className="modal modal-open" onClick={() => setFootnoteModal(null)}>
-          <div className="modal-box max-w-md" onClick={e => e.stopPropagation()}>
+          <div className="modal-box max-w-md" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between mb-3">
               <h3 className="font-semibold text-base flex items-center gap-2">
-                <sup className="text-primary font-bold text-lg">{footnoteModal.footnote.number}</sup>
+                <sup className="text-primary font-bold text-lg">
+                  {footnoteModal.footnote.number}
+                </sup>
                 Nota de rodapé
               </h3>
               <button

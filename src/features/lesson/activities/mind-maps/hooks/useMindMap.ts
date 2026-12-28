@@ -26,8 +26,8 @@ export function useMindMap({ lessonId, templateId }: UseMindMapInput) {
       const t = lessonId
         ? await mindMapService.getTemplateByLesson(lessonId)
         : templateId
-        ? await mindMapService.getTemplate(templateId)
-        : null;
+          ? await mindMapService.getTemplate(templateId)
+          : null;
       setTemplate(t);
       if (t && user) {
         const s = await mindMapService.loadForStudent(user.id, t);
@@ -42,23 +42,28 @@ export function useMindMap({ lessonId, templateId }: UseMindMapInput) {
     }
   }, [lessonId, templateId, user?.id]);
 
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    load();
+  }, [load]);
 
-  const save = useCallback(async (next: MindMapState) => {
-    if (!template || !user) return null;
-    setSaving(true);
-    setError(null);
-    try {
-      const res = await mindMapService.saveStudent(user.id, template, next);
-      setState(next);
-      return res;
-    } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
-      throw err;
-    } finally {
-      setSaving(false);
-    }
-  }, [template, user]);
+  const save = useCallback(
+    async (next: MindMapState) => {
+      if (!template || !user) return null;
+      setSaving(true);
+      setError(null);
+      try {
+        const res = await mindMapService.saveStudent(user.id, template, next);
+        setState(next);
+        return res;
+      } catch (err) {
+        setError(err instanceof Error ? err.message : String(err));
+        throw err;
+      } finally {
+        setSaving(false);
+      }
+    },
+    [template, user],
+  );
 
   return { template, state, setState, loading, error, saving, save, reload: load };
 }

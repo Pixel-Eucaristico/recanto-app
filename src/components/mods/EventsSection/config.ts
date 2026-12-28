@@ -3,7 +3,8 @@ import { ModConfig } from '@/types/cms-types';
 export const EventsSectionConfig: ModConfig = {
   id: 'EventsSection',
   name: 'Seção de Eventos',
-  description: 'Lista de próximos eventos públicos da comunidade (busca automaticamente do banco de dados)',
+  description:
+    'Lista de próximos eventos públicos da comunidade (busca automaticamente do banco de dados)',
   category: 'content',
   props: [
     {
@@ -12,7 +13,7 @@ export const EventsSectionConfig: ModConfig = {
       type: 'string',
       required: true,
       default: 'Próximos Eventos',
-      placeholder: 'Digite o título...'
+      placeholder: 'Digite o título...',
     },
     {
       name: 'subtitle',
@@ -20,8 +21,9 @@ export const EventsSectionConfig: ModConfig = {
       type: 'string',
       multiline: true,
       required: true,
-      default: 'Venha participar dos nossos encontros comunitários de oração, formação e celebração',
-      placeholder: 'Descrição da seção...'
+      default:
+        'Venha participar dos nossos encontros comunitários de oração, formação e celebração',
+      placeholder: 'Descrição da seção...',
     },
     {
       name: 'maxEvents',
@@ -29,7 +31,7 @@ export const EventsSectionConfig: ModConfig = {
       type: 'number',
       required: false,
       default: 6,
-      description: 'Quantos eventos mostrar (padrão: 6)'
+      description: 'Quantos eventos mostrar (padrão: 6)',
     },
     {
       name: 'ctaText',
@@ -37,7 +39,7 @@ export const EventsSectionConfig: ModConfig = {
       type: 'string',
       required: true,
       default: 'Entre em contato para participar',
-      placeholder: 'Texto do call-to-action...'
+      placeholder: 'Texto do call-to-action...',
     },
     {
       name: 'ctaLink',
@@ -45,7 +47,7 @@ export const EventsSectionConfig: ModConfig = {
       type: 'string',
       required: true,
       default: '/contatos',
-      placeholder: '/contatos, /sobre, etc...'
-    }
-  ]
+      placeholder: '/contatos, /sobre, etc...',
+    },
+  ],
 };

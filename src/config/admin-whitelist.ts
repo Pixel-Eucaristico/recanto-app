@@ -11,16 +11,12 @@
 
 const ADMIN_WHITELIST: string[] = (process.env.ADMIN_WHITELIST ?? '')
   .split(',')
-  .map(s => s.trim())
+  .map((s) => s.trim())
   .filter(Boolean);
 
-export function isWhitelistedAdmin(
-  email: string | null | undefined,
-  uid?: string | null,
-): boolean {
+export function isWhitelistedAdmin(email: string | null | undefined, uid?: string | null): boolean {
   if (ADMIN_WHITELIST.length === 0) return false;
   return Boolean(
-    (email && ADMIN_WHITELIST.includes(email)) ||
-    (uid && ADMIN_WHITELIST.includes(uid)),
+    (email && ADMIN_WHITELIST.includes(email)) || (uid && ADMIN_WHITELIST.includes(uid)),
   );
 }

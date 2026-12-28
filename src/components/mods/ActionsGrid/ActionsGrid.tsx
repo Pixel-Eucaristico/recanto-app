@@ -24,12 +24,12 @@ export interface ActionsGridProps {
  * Perfeito para mostrar ações, serviços, projetos
  */
 export function ActionsGrid({
-  title = "",
+  title = '',
   actions = [],
-  titleColor = "primary",
-  bgColor = "base-100",
-  columns = "2",
-  maxWidth = "5xl",
+  titleColor = 'primary',
+  bgColor = 'base-100',
+  columns = '2',
+  maxWidth = '5xl',
 }: ActionsGridProps) {
   // Não renderizar se não tiver conteúdo essencial
   if (!title && actions.length === 0) {
@@ -63,19 +63,20 @@ export function ActionsGrid({
   };
 
   return (
-    <section className={`card py-16 px-6 ${bgColorClasses[bgColor]} w-full ${maxWidthClasses[maxWidth]} mx-auto flex flex-col items-center`}>
+    <section
+      className={`card py-16 px-6 ${bgColorClasses[bgColor]} w-full ${maxWidthClasses[maxWidth]} mx-auto flex flex-col items-center`}
+    >
       {title && (
-        <motion.h3 className={`text-3xl font-semibold ${titleColorClasses[titleColor]} mb-8 text-center`}>
+        <motion.h3
+          className={`text-3xl font-semibold ${titleColorClasses[titleColor]} mb-8 text-center`}
+        >
           <MarkdownRenderer content={title} />
         </motion.h3>
       )}
 
       <div className={`grid ${columnClasses[columns]} gap-8`}>
         {actions.map((action, index) => (
-          <motion.div
-            key={index}
-            className="flex flex-col items-center text-center space-y-4"
-          >
+          <motion.div key={index} className="flex flex-col items-center text-center space-y-4">
             {action.image && (
               <Image
                 src={action.image}

@@ -31,14 +31,23 @@ interface SequencePlayerProps {
   feedback?: boolean;
 }
 
-function SortableItem({ id, index, text, correct, disabled }: {
+function SortableItem({
+  id,
+  index,
+  text,
+  correct,
+  disabled,
+}: {
   id: string;
   index: number;
   text: string;
   correct: boolean | null;
   disabled: boolean;
 }) {
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id, disabled });
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+    id,
+    disabled,
+  });
   const style = {
     transform: CSS.Transform.toString(transform),
     transition,
@@ -46,9 +55,11 @@ function SortableItem({ id, index, text, correct, disabled }: {
     opacity: isDragging ? 0.85 : 1,
   };
   const bg =
-    correct === true ? 'border-success bg-success/10' :
-    correct === false ? 'border-error bg-error/10' :
-    'border-base-300 bg-base-100';
+    correct === true
+      ? 'border-success bg-success/10'
+      : correct === false
+        ? 'border-error bg-error/10'
+        : 'border-base-300 bg-base-100';
   return (
     <li
       ref={setNodeRef}
@@ -66,8 +77,17 @@ function SortableItem({ id, index, text, correct, disabled }: {
   );
 }
 
-export function SequencePlayer({ question, value, onChange, disabled, feedback }: SequencePlayerProps) {
-  const initialShuffled = useMemo(() => QuizEntity.shuffle(question.items.map(i => i.id)), [question.items]);
+export function SequencePlayer({
+  question,
+  value,
+  onChange,
+  disabled,
+  feedback,
+}: SequencePlayerProps) {
+  const initialShuffled = useMemo(
+    () => QuizEntity.shuffle(question.items.map((i) => i.id)),
+    [question.items],
+  );
 
   useEffect(() => {
     if (value.length === 0) onChange(initialShuffled);
@@ -98,7 +118,7 @@ export function SequencePlayer({ question, value, onChange, disabled, feedback }
       <SortableContext items={value} strategy={verticalListSortingStrategy}>
         <ol className="space-y-2">
           {value.map((id, idx) => {
-            const item = question.items.find(i => i.id === id);
+            const item = question.items.find((i) => i.id === id);
             return (
               <SortableItem
                 key={id}

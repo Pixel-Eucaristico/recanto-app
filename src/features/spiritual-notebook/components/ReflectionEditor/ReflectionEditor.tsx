@@ -2,7 +2,11 @@
 
 import { useEffect, useState } from 'react';
 import { Save, Send, CheckCircle2, Lock, Plus, StickyNote } from 'lucide-react';
-import { ReflectionEntity, REFLECTION_MIN_LENGTH, REFLECTION_MAX_LENGTH } from '@/domain/spiritual-notebook/entities/Reflection';
+import {
+  ReflectionEntity,
+  REFLECTION_MIN_LENGTH,
+  REFLECTION_MAX_LENGTH,
+} from '@/domain/spiritual-notebook/entities/Reflection';
 import { Reflection } from '@/domain/spiritual-notebook/types';
 import { RichTextEditor } from '@/shared/components/RichTextEditor';
 
@@ -15,7 +19,14 @@ interface ReflectionEditorProps {
   onAddNote?: (content: string) => Promise<unknown>;
 }
 
-export function ReflectionEditor({ reflection, saving, error, onSaveDraft, onSubmit, onAddNote }: ReflectionEditorProps) {
+export function ReflectionEditor({
+  reflection,
+  saving,
+  error,
+  onSaveDraft,
+  onSubmit,
+  onAddNote,
+}: ReflectionEditorProps) {
   const [content, setContent] = useState(reflection?.content ?? '');
   const [noteDraft, setNoteDraft] = useState('');
   const [showNoteForm, setShowNoteForm] = useState(false);
@@ -46,7 +57,9 @@ export function ReflectionEditor({ reflection, saving, error, onSaveDraft, onSub
     <div className="space-y-3">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2 text-sm">
-          <span className={`badge ${status === 'reviewed' ? 'badge-success' : status === 'submitted' ? 'badge-info' : 'badge-ghost'}`}>
+          <span
+            className={`badge ${status === 'reviewed' ? 'badge-success' : status === 'submitted' ? 'badge-info' : 'badge-ghost'}`}
+          >
             {ReflectionEntity.statusLabel(status)}
           </span>
           {reflection?.submitted_at && (
@@ -55,7 +68,9 @@ export function ReflectionEditor({ reflection, saving, error, onSaveDraft, onSub
             </span>
           )}
         </div>
-        <span className={`text-xs ${charCount < REFLECTION_MIN_LENGTH ? 'text-warning' : 'text-base-content/60'}`}>
+        <span
+          className={`text-xs ${charCount < REFLECTION_MIN_LENGTH ? 'text-warning' : 'text-base-content/60'}`}
+        >
           {charCount} / {REFLECTION_MIN_LENGTH} caracteres mínimos
         </span>
       </div>
@@ -71,7 +86,9 @@ export function ReflectionEditor({ reflection, saving, error, onSaveDraft, onSub
       <RichTextEditor
         key={reflection?.id ?? 'new'}
         value={content}
-        onChange={v => { if (!locked) setContent(v.slice(0, REFLECTION_MAX_LENGTH)); }}
+        onChange={(v) => {
+          if (!locked) setContent(v.slice(0, REFLECTION_MAX_LENGTH));
+        }}
         height={360}
         disabled={locked}
         placeholder="Escreva sua reflexão..."
@@ -79,7 +96,8 @@ export function ReflectionEditor({ reflection, saving, error, onSaveDraft, onSub
 
       {!locked && (
         <p className="text-xs text-base-content/50">
-          Use a barra de ferramentas pra formatar: negrito, itálico, títulos, listas, citações e mais.
+          Use a barra de ferramentas pra formatar: negrito, itálico, títulos, listas, citações e
+          mais.
         </p>
       )}
 
@@ -105,7 +123,9 @@ export function ReflectionEditor({ reflection, saving, error, onSaveDraft, onSub
             <div className="flex items-center gap-2 text-sm font-semibold text-base-content/70">
               <StickyNote className="w-4 h-4" />
               Anotações pessoais
-              {notes.length > 0 && <span className="badge badge-sm badge-ghost">{notes.length}</span>}
+              {notes.length > 0 && (
+                <span className="badge badge-sm badge-ghost">{notes.length}</span>
+              )}
             </div>
             {onAddNote && !showNoteForm && (
               <button className="btn btn-ghost btn-xs gap-1" onClick={() => setShowNoteForm(true)}>
@@ -117,7 +137,7 @@ export function ReflectionEditor({ reflection, saving, error, onSaveDraft, onSub
 
           {notes.length > 0 && (
             <div className="space-y-2">
-              {notes.map(n => (
+              {notes.map((n) => (
                 <div key={n.id} className="bg-base-200 rounded-lg p-3 text-sm">
                   <div className="text-xs text-base-content/50 mb-1">
                     {new Date(n.created_at).toLocaleString('pt-BR')}
@@ -135,12 +155,15 @@ export function ReflectionEditor({ reflection, saving, error, onSaveDraft, onSub
                 rows={3}
                 placeholder="Anote algo após a revisão..."
                 value={noteDraft}
-                onChange={e => setNoteDraft(e.target.value)}
+                onChange={(e) => setNoteDraft(e.target.value)}
               />
               <div className="flex gap-2 justify-end">
                 <button
                   className="btn btn-ghost btn-sm"
-                  onClick={() => { setShowNoteForm(false); setNoteDraft(''); }}
+                  onClick={() => {
+                    setShowNoteForm(false);
+                    setNoteDraft('');
+                  }}
                   disabled={saving}
                 >
                   Cancelar
@@ -180,10 +203,10 @@ export function ReflectionEditor({ reflection, saving, error, onSaveDraft, onSub
                 !validation.valid
                   ? `Mínimo ${REFLECTION_MIN_LENGTH} caracteres (atual: ${charCount})`
                   : saving
-                  ? 'Salvando...'
-                  : submittedNotReviewed
-                  ? 'Reenviar para revisão'
-                  : 'Enviar para revisão'
+                    ? 'Salvando...'
+                    : submittedNotReviewed
+                      ? 'Reenviar para revisão'
+                      : 'Enviar para revisão'
               }
             >
               <button

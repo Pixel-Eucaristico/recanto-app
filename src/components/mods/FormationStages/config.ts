@@ -9,21 +9,25 @@ export const formationStagesConfig: ModConfig = {
   icon: GraduationCap,
   defaultProps: {
     title: 'Um Caminho de Crescimento e Entrega',
-    subtitle: 'Experiência Carismática de dois anos - porta de entrada à Comunidade de Vida, com acompanhamento vocacional dedicado.',
+    subtitle:
+      'Experiência Carismática de dois anos - porta de entrada à Comunidade de Vida, com acompanhamento vocacional dedicado.',
     stages: [
       {
         title: 'Encarnação',
-        description: 'Chamado à humildade e serviço. Um tempo de autoconhecimento e primeiros atos de misericórdia.',
+        description:
+          'Chamado à humildade e serviço. Um tempo de autoconhecimento e primeiros atos de misericórdia.',
         lottieUrl: '/animations/glurtr-anmation.json',
       },
       {
         title: 'Crucificação',
-        description: 'Aprofundamos a entrega. Compreendemos o valor do sacrifício por amor ao próximo.',
+        description:
+          'Aprofundamos a entrega. Compreendemos o valor do sacrifício por amor ao próximo.',
         lottieUrl: '/animations/glurtr-anmation.json',
       },
       {
         title: 'Eucaristia',
-        description: 'Mergulho na fonte do Amor Misericordioso, que nos capacita a transbordar esse amor no mundo.',
+        description:
+          'Mergulho na fonte do Amor Misericordioso, que nos capacita a transbordar esse amor no mundo.',
         lottieUrl: '/animations/glurtr-anmation.json',
       },
     ],
@@ -56,7 +60,8 @@ export const formationStagesConfig: ModConfig = {
       label: 'Etapas',
       type: 'formation-stages-editor',
       required: true,
-      description: 'Use os botões +/- para adicionar ou remover etapas. Configure título, descrição e animação para cada.',
+      description:
+        'Use os botões +/- para adicionar ou remover etapas. Configure título, descrição e animação para cada.',
     },
     {
       name: 'columns',

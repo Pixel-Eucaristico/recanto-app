@@ -44,12 +44,12 @@ export class DirectusBookRepository
 
   async findByCategory(categoryId: string): Promise<Book[]> {
     const books = await this.listAll();
-    return books.filter(book => book.category_ids.includes(categoryId));
+    return books.filter((book) => book.category_ids.includes(categoryId));
   }
 
   async findByIds(ids: string[]): Promise<Book[]> {
     if (ids.length === 0) return [];
-    const books = await Promise.all(ids.map(id => this.get(id)));
+    const books = await Promise.all(ids.map((id) => this.get(id)));
     return books.filter((book): book is Book => Boolean(book)).map(this.normalizeBook);
   }
 
@@ -140,7 +140,7 @@ export class DirectusBookChapterRepository
 
   async deleteAllByBook(bookId: string): Promise<void> {
     const chapters = await this.findByBook(bookId);
-    await Promise.all(chapters.map(chapter => super.delete(chapter.id)));
+    await Promise.all(chapters.map((chapter) => super.delete(chapter.id)));
   }
 }
 
@@ -197,14 +197,16 @@ export class DirectusBookReadingProgressRepository
     delta: 1 | -1,
   ): Promise<void> {
     const current = await this.get(userId, bookId);
-    const base = current ?? {
-      id: progressId(userId, bookId),
-      user_id: userId,
-      book_id: bookId,
-      last_chapter_order: 1,
-      percent: 0,
-      updated_at: new Date().toISOString(),
-    } as BookReadingProgress;
+    const base =
+      current ??
+      ({
+        id: progressId(userId, bookId),
+        user_id: userId,
+        book_id: bookId,
+        last_chapter_order: 1,
+        percent: 0,
+        updated_at: new Date().toISOString(),
+      } as BookReadingProgress);
 
     await this.upsert({
       ...base,

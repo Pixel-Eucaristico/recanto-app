@@ -21,7 +21,11 @@ export interface IReflectionRepository {
   findByUser(userId: string): Promise<Reflection[]>;
   findByLesson(userId: string, lessonId: string): Promise<Reflection | null>;
   findByTracks(trackIds: string[], opts?: TrackQueryOptions): Promise<Reflection[]>;
-  findByTracksAndStatus(trackIds: string[], status: ReflectionStatus, opts?: TrackQueryOptions): Promise<Reflection[]>;
+  findByTracksAndStatus(
+    trackIds: string[],
+    status: ReflectionStatus,
+    opts?: TrackQueryOptions,
+  ): Promise<Reflection[]>;
   create(data: Omit<Reflection, 'id'>): Promise<Reflection>;
   update(id: string, data: Partial<Omit<Reflection, 'id'>>): Promise<Reflection | null>;
   remove(id: string): Promise<void>;
@@ -40,10 +44,10 @@ export class FirebaseReflectionRepository
   }
 
   async findByUser(userId: string): Promise<Reflection[]> {
-    return this.queryByFilters(
-      [{ field: 'user_id', operator: '==', value: userId }],
-      { orderByField: 'created_at', direction: 'desc' }
-    );
+    return this.queryByFilters([{ field: 'user_id', operator: '==', value: userId }], {
+      orderByField: 'created_at',
+      direction: 'desc',
+    });
   }
 
   async findByLesson(userId: string, lessonId: string): Promise<Reflection | null> {
@@ -89,13 +93,15 @@ export class FirebaseReflectionRepository
 
     const results: Reflection[] = [];
     for (const batch of batches) {
-      const trackFilter = batch.length === 1
-        ? { field: 'track_id', operator: '==' as const, value: batch[0] }
-        : { field: 'track_id', operator: 'in' as const, value: batch };
-      const page = await this.queryByFilters(
-        [trackFilter, ...extraFilters],
-        { orderByField, direction: 'desc', limitCount: opts?.limitCount },
-      );
+      const trackFilter =
+        batch.length === 1
+          ? { field: 'track_id', operator: '==' as const, value: batch[0] }
+          : { field: 'track_id', operator: 'in' as const, value: batch };
+      const page = await this.queryByFilters([trackFilter, ...extraFilters], {
+        orderByField,
+        direction: 'desc',
+        limitCount: opts?.limitCount,
+      });
       results.push(...page);
     }
 

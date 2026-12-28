@@ -16,7 +16,13 @@ interface CommunityItemProps {
  * Renderer unificado — escolhe o componente certo pelo `kind`.
  * Usado por ForumThread, SharingWall e PollList pra mostrar tudo misturado.
  */
-export function CommunityItem({ post, userId, userName, canComment = true, canVote = true }: CommunityItemProps) {
+export function CommunityItem({
+  post,
+  userId,
+  userName,
+  canComment = true,
+  canVote = true,
+}: CommunityItemProps) {
   if (post.kind === 'poll') {
     return <QuickPoll post={post} userId={userId} canVote={canVote} />;
   }

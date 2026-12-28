@@ -21,11 +21,15 @@ const QuizPlugin: LessonComponent<QuizConfig> = {
   EditorComponent: ({ config, required, onChange }) => (
     <div className="space-y-2">
       <label className="form-control">
-        <span className="label-text text-xs mb-1">ID do quiz (opcional — se vazio usa o vinculado à aula)</span>
+        <span className="label-text text-xs mb-1">
+          ID do quiz (opcional — se vazio usa o vinculado à aula)
+        </span>
         <input
           className="input input-bordered input-sm"
           value={config.quiz_id ?? ''}
-          onChange={e => onChange({ config: { quiz_id: e.target.value || undefined } as Partial<QuizConfig> })}
+          onChange={(e) =>
+            onChange({ config: { quiz_id: e.target.value || undefined } as Partial<QuizConfig> })
+          }
           placeholder="quiz_id"
         />
       </label>
@@ -34,7 +38,7 @@ const QuizPlugin: LessonComponent<QuizConfig> = {
           type="checkbox"
           className="checkbox checkbox-sm"
           checked={required}
-          onChange={e => onChange({ required: e.target.checked })}
+          onChange={(e) => onChange({ required: e.target.checked })}
         />
         <span className="text-sm">Obrigatório</span>
       </label>
@@ -57,7 +61,7 @@ const QuizPlugin: LessonComponent<QuizConfig> = {
       quizId = quiz.id;
     }
     const attempts = await attemptRepository.findByUserAndQuiz(ctx.userId, quizId);
-    return attempts.some(a => a.passed);
+    return attempts.some((a) => a.passed);
   },
 
   summary() {

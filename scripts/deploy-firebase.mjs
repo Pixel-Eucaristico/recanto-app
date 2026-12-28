@@ -9,7 +9,10 @@ import dotenv from 'dotenv';
 if (existsSync('.env.local')) dotenv.config({ path: '.env.local' });
 if (existsSync('.env')) dotenv.config({ path: '.env' });
 
-const projectId = process.env.FIREBASE_PROJECT_ID || process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || 'recanto-app-dev';
+const projectId =
+  process.env.FIREBASE_PROJECT_ID ||
+  process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID ||
+  'recanto-app-dev';
 
 function buildServiceAccountJson() {
   if (process.env.FIREBASE_SERVICE_ACCOUNT_KEY) {
@@ -27,17 +30,13 @@ function buildServiceAccountJson() {
   const rawKey = process.env.FIREBASE_PRIVATE_KEY;
 
   if (projectIdVar && clientEmail && rawKey) {
-    const privateKey = rawKey
-      .trim()
-      .replace(/^"/, '')
-      .replace(/"$/, '')
-      .replace(/\\n/g, '\n');
+    const privateKey = rawKey.trim().replace(/^"/, '').replace(/"$/, '').replace(/\\n/g, '\n');
     return JSON.stringify({
       type: 'service_account',
       project_id: projectIdVar,
       private_key: privateKey,
       client_email: clientEmail,
-      token_uri: 'https://oauth2.googleapis.com/token'
+      token_uri: 'https://oauth2.googleapis.com/token',
     });
   }
 
@@ -46,7 +45,9 @@ function buildServiceAccountJson() {
 
 const sa = buildServiceAccountJson();
 if (!sa) {
-  console.warn('[deploy-firebase] No service account credentials found (FIREBASE_SERVICE_ACCOUNT_KEY or FIREBASE_PROJECT_ID+FIREBASE_CLIENT_EMAIL+FIREBASE_PRIVATE_KEY). Skipping deploy.');
+  console.warn(
+    '[deploy-firebase] No service account credentials found (FIREBASE_SERVICE_ACCOUNT_KEY or FIREBASE_PROJECT_ID+FIREBASE_CLIENT_EMAIL+FIREBASE_PRIVATE_KEY). Skipping deploy.',
+  );
   process.exit(0);
 }
 
@@ -59,8 +60,8 @@ try {
     `npx --yes --loglevel=error firebase-tools deploy --only firestore:rules,firestore:indexes --project ${projectId} --non-interactive`,
     {
       stdio: 'inherit',
-      env: { ...process.env, GOOGLE_APPLICATION_CREDENTIALS: tmpFile }
-    }
+      env: { ...process.env, GOOGLE_APPLICATION_CREDENTIALS: tmpFile },
+    },
   );
   console.log('[deploy-firebase] Deploy complete.');
 } catch (err) {

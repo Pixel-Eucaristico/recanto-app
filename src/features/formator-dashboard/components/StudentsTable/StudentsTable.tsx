@@ -5,11 +5,16 @@ import Link from 'next/link';
 import { ArrowDown, ArrowUp, ChevronRight } from 'lucide-react';
 import { formatRelative } from '@/shared/utils/datetime';
 import {
-  buildTrackProgress, formatProgressCount, formatProgressPercent, progressBadgeClass,
+  buildTrackProgress,
+  formatProgressCount,
+  formatProgressPercent,
+  progressBadgeClass,
 } from '@/domain/formation/progress';
 import {
-  activityBand, ACTIVITY_BAND_LABELS,
-  type ActivityBand, type StudentSummary,
+  activityBand,
+  ACTIVITY_BAND_LABELS,
+  type ActivityBand,
+  type StudentSummary,
 } from '@/application/formation/FormatorService';
 
 interface StudentsTableProps {
@@ -32,23 +37,31 @@ type SortKey = 'name' | 'progress' | 'lastActivity';
  * Mostra o NOME das trilhas: antes só a contagem chegava à tela, e o export CSV
  * tinha mais informação que a interface.
  */
-export function StudentsTable({ students, lessonCountByTrack, trackTitleById }: StudentsTableProps) {
+export function StudentsTable({
+  students,
+  lessonCountByTrack,
+  trackTitleById,
+}: StudentsTableProps) {
   const [sortKey, setSortKey] = useState<SortKey>('lastActivity');
   const [asc, setAsc] = useState(false);
 
-  const linhas = useMemo(() => students.map(s => {
-    const total = s.trackIds.reduce<number | null>((soma, id) => {
-      const t = lessonCountByTrack.get(id);
-      return soma === null || t === undefined ? null : soma + t;
-    }, 0);
-    return {
-      student: s,
-      progress: buildTrackProgress(s.totalLessonsCompleted, total),
-      band: activityBand(s.lastActivityAt),
-      nome: s.user.name || s.user.email || s.user.id,
-      trilhas: s.trackIds.map(id => trackTitleById.get(id) ?? id),
-    };
-  }), [students, lessonCountByTrack, trackTitleById]);
+  const linhas = useMemo(
+    () =>
+      students.map((s) => {
+        const total = s.trackIds.reduce<number | null>((soma, id) => {
+          const t = lessonCountByTrack.get(id);
+          return soma === null || t === undefined ? null : soma + t;
+        }, 0);
+        return {
+          student: s,
+          progress: buildTrackProgress(s.totalLessonsCompleted, total),
+          band: activityBand(s.lastActivityAt),
+          nome: s.user.name || s.user.email || s.user.id,
+          trilhas: s.trackIds.map((id) => trackTitleById.get(id) ?? id),
+        };
+      }),
+    [students, lessonCountByTrack, trackTitleById],
+  );
 
   const ordenadas = useMemo(() => {
     const dir = asc ? 1 : -1;
@@ -65,8 +78,11 @@ export function StudentsTable({ students, lessonCountByTrack, trackTitleById }: 
   }, [linhas, sortKey, asc]);
 
   function alternar(key: SortKey) {
-    if (sortKey === key) setAsc(v => !v);
-    else { setSortKey(key); setAsc(key === 'name'); }
+    if (sortKey === key) setAsc((v) => !v);
+    else {
+      setSortKey(key);
+      setAsc(key === 'name');
+    }
   }
 
   return (
@@ -76,10 +92,26 @@ export function StudentsTable({ students, lessonCountByTrack, trackTitleById }: 
         <table className="table table-sm">
           <thead>
             <tr>
-              <SortHeader label="Aluno" active={sortKey === 'name'} asc={asc} onClick={() => alternar('name')} />
+              <SortHeader
+                label="Aluno"
+                active={sortKey === 'name'}
+                asc={asc}
+                onClick={() => alternar('name')}
+              />
               <th>Trilhas</th>
-              <SortHeader label="Progresso" numeric active={sortKey === 'progress'} asc={asc} onClick={() => alternar('progress')} />
-              <SortHeader label="Última atividade" active={sortKey === 'lastActivity'} asc={asc} onClick={() => alternar('lastActivity')} />
+              <SortHeader
+                label="Progresso"
+                numeric
+                active={sortKey === 'progress'}
+                asc={asc}
+                onClick={() => alternar('progress')}
+              />
+              <SortHeader
+                label="Última atividade"
+                active={sortKey === 'lastActivity'}
+                asc={asc}
+                onClick={() => alternar('lastActivity')}
+              />
               <th>Situação</th>
               <th aria-label="Abrir" />
             </tr>
@@ -150,11 +182,24 @@ export function StudentsTable({ students, lessonCountByTrack, trackTitleById }: 
   );
 }
 
-function SortHeader({ label, active, asc, numeric, onClick }: {
-  label: string; active: boolean; asc: boolean; numeric?: boolean; onClick: () => void;
+function SortHeader({
+  label,
+  active,
+  asc,
+  numeric,
+  onClick,
+}: {
+  label: string;
+  active: boolean;
+  asc: boolean;
+  numeric?: boolean;
+  onClick: () => void;
 }) {
   return (
-    <th className={numeric ? 'text-right' : undefined} aria-sort={active ? (asc ? 'ascending' : 'descending') : 'none'}>
+    <th
+      className={numeric ? 'text-right' : undefined}
+      aria-sort={active ? (asc ? 'ascending' : 'descending') : 'none'}
+    >
       <button
         type="button"
         onClick={onClick}

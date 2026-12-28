@@ -24,7 +24,7 @@ export async function detectVideoDuration(url: string): Promise<number | null> {
   }
   if (!src.value) return null;
 
-  return new Promise(resolve => {
+  return new Promise((resolve) => {
     const video = document.createElement('video');
     video.preload = 'metadata';
     video.crossOrigin = 'anonymous';
@@ -66,8 +66,8 @@ export function formatDuration(seconds: number): string {
 export function parseDurationString(input: string): number | null {
   const trimmed = input.trim();
   if (!trimmed) return null;
-  const parts = trimmed.split(':').map(p => parseInt(p, 10));
-  if (parts.some(p => Number.isNaN(p))) return null;
+  const parts = trimmed.split(':').map((p) => parseInt(p, 10));
+  if (parts.some((p) => Number.isNaN(p))) return null;
   if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
   if (parts.length === 2) return parts[0] * 60 + parts[1];
   if (parts.length === 1) return parts[0];

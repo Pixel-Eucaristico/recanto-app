@@ -5,9 +5,8 @@ export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   // Verifica se é uma rota estática (assets, api, etc)
-  const isStaticFile = pathname.startsWith('/_next') ||
-                       pathname.startsWith('/api') ||
-                       pathname.includes('.');
+  const isStaticFile =
+    pathname.startsWith('/_next') || pathname.startsWith('/api') || pathname.includes('.');
 
   // Se for arquivo estático, permite acesso direto
   if (isStaticFile) {

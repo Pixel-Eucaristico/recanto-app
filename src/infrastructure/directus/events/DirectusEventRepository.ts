@@ -8,10 +8,7 @@ function startOfTodayIso(): string {
   return new Date(now.getFullYear(), now.getMonth(), now.getDate()).toISOString();
 }
 
-export class DirectusEventRepository
-  extends DirectusRepository<Event>
-  implements EventRepository
-{
+export class DirectusEventRepository extends DirectusRepository<Event> implements EventRepository {
   constructor() {
     super('events');
   }
@@ -23,7 +20,7 @@ export class DirectusEventRepository
   async getEventsByRole(role: Role): Promise<Event[]> {
     if (!role) return [];
     const events = await this.list('start', 'asc');
-    return events.filter(event => event.target_audience?.includes(role));
+    return events.filter((event) => event.target_audience?.includes(role));
   }
 
   getEventsByPeriod(startDate: string, endDate: string): Promise<Event[]> {

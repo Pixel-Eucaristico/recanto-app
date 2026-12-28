@@ -57,7 +57,10 @@ export function useVideoSession(input: UseVideoSessionInput) {
 
         // Conta apenas visualizações COMPLETAS já armazenadas
         try {
-          const count = await videoWatchSessionRepository.countByUserAndLesson(input.userId!, input.lessonId);
+          const count = await videoWatchSessionRepository.countByUserAndLesson(
+            input.userId!,
+            input.lessonId,
+          );
           if (!cancelled) setWatchCount(count);
         } catch {
           // count é nice-to-have
@@ -68,8 +71,18 @@ export function useVideoSession(input: UseVideoSessionInput) {
         if (!cancelled) setLoading(false);
       }
     })();
-    return () => { cancelled = true; };
-  }, [input.userId, input.lessonId, input.moduleId, input.trackId, input.minWatchPercent, input.minWatchSeconds, input.durationSeconds]);
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    input.userId,
+    input.lessonId,
+    input.moduleId,
+    input.trackId,
+    input.minWatchPercent,
+    input.minWatchSeconds,
+    input.durationSeconds,
+  ]);
 
   const flushSave = useCallback(async () => {
     if (!latestSession.current) return;
@@ -82,7 +95,9 @@ export function useVideoSession(input: UseVideoSessionInput) {
 
   const scheduleSave = useCallback(() => {
     if (saveTimer.current) clearTimeout(saveTimer.current);
-    saveTimer.current = setTimeout(() => { flushSave(); }, SAVE_DEBOUNCE_MS);
+    saveTimer.current = setTimeout(() => {
+      flushSave();
+    }, SAVE_DEBOUNCE_MS);
   }, [flushSave]);
 
   /** Registra UMA entry de sessão completa quando o usuário cruza o mínimo nessa montagem. */
@@ -108,38 +123,47 @@ export function useVideoSession(input: UseVideoSessionInput) {
       // Já que é "completa", também grava ended_at imediatamente
       // (o repo.start não inclui ended_at, então fazemos um update aqui se necessário —
       //  pra simplicidade, considera que a sessão termina ao atingir o mínimo)
-      const newCount = await videoWatchSessionRepository.countByUserAndLesson(input.userId, input.lessonId);
+      const newCount = await videoWatchSessionRepository.countByUserAndLesson(
+        input.userId,
+        input.lessonId,
+      );
       setWatchCount(newCount);
     } catch {
       // log não-crítico
     }
   }, [input.userId, input.lessonId, input.moduleId, input.trackId]);
 
-  const tick = useCallback((t: VideoTickInput) => {
-    let justReachedMin = false;
-    setSession(prev => {
-      if (!prev) return prev;
-      const next = VideoSessionEntity.tick(prev, t);
-      const wasMet = VideoSessionEntity.isMinimumReached(prev);
-      const isMet = VideoSessionEntity.isMinimumReached(next);
-      if (!wasMet && isMet) justReachedMin = true;
-      latestSession.current = next;
-      return next;
-    });
-    if (justReachedMin) {
-      if (saveTimer.current) clearTimeout(saveTimer.current);
-      flushSave();
-      logCompletedSession();
-    } else {
-      scheduleSave();
-    }
-  }, [scheduleSave, flushSave, logCompletedSession]);
+  const tick = useCallback(
+    (t: VideoTickInput) => {
+      let justReachedMin = false;
+      setSession((prev) => {
+        if (!prev) return prev;
+        const next = VideoSessionEntity.tick(prev, t);
+        const wasMet = VideoSessionEntity.isMinimumReached(prev);
+        const isMet = VideoSessionEntity.isMinimumReached(next);
+        if (!wasMet && isMet) justReachedMin = true;
+        latestSession.current = next;
+        return next;
+      });
+      if (justReachedMin) {
+        if (saveTimer.current) clearTimeout(saveTimer.current);
+        flushSave();
+        logCompletedSession();
+      } else {
+        scheduleSave();
+      }
+    },
+    [scheduleSave, flushSave, logCompletedSession],
+  );
 
   // Flush no unmount (não cria sessão se não chegou ao mínimo)
-  useEffect(() => () => {
-    if (saveTimer.current) clearTimeout(saveTimer.current);
-    flushSave();
-  }, [flushSave]);
+  useEffect(
+    () => () => {
+      if (saveTimer.current) clearTimeout(saveTimer.current);
+      flushSave();
+    },
+    [flushSave],
+  );
 
   return { session, loading, error, tick, flushSave, watchCount };
 }

@@ -25,21 +25,25 @@ export function useQuizBuilder({ lessonId, createdBy, initial, onSaved }: UseQui
   const [savedMsg, setSavedMsg] = useState<string | null>(null);
 
   function updateQuestion(idx: number, patch: Partial<QuizQuestion>) {
-    setQuestions(prev => prev.map((q, i) => (i === idx ? ({ ...q, ...patch } as QuizQuestion) : q)));
+    setQuestions((prev) =>
+      prev.map((q, i) => (i === idx ? ({ ...q, ...patch } as QuizQuestion) : q)),
+    );
   }
 
   function addQuestion(kind: QuestionKind) {
-    setQuestions(prev => [...prev, newQuestion(kind)]);
+    setQuestions((prev) => [...prev, newQuestion(kind)]);
   }
 
   function removeQuestion(idx: number) {
     if (questions.length <= 1) return;
-    setQuestions(prev => prev.filter((_, i) => i !== idx));
+    setQuestions((prev) => prev.filter((_, i) => i !== idx));
   }
 
   function changeKind(idx: number, kind: QuestionKind) {
-    setQuestions(prev =>
-      prev.map((q, i) => (i === idx ? { ...newQuestion(kind), text: q.text, explanation: q.explanation } : q)),
+    setQuestions((prev) =>
+      prev.map((q, i) =>
+        i === idx ? { ...newQuestion(kind), text: q.text, explanation: q.explanation } : q,
+      ),
     );
   }
 
@@ -57,7 +61,10 @@ export function useQuizBuilder({ lessonId, createdBy, initial, onSaved }: UseQui
       created_by: initial?.created_by ?? createdBy,
     };
     const validation = QuizEntity.validate(payload);
-    if (!validation.valid) { setError(validation.errors.join(' ')); return; }
+    if (!validation.valid) {
+      setError(validation.errors.join(' '));
+      return;
+    }
     setSaving(true);
     try {
       const saved = await quizService.save(payload as Quiz);
@@ -71,12 +78,20 @@ export function useQuizBuilder({ lessonId, createdBy, initial, onSaved }: UseQui
   }
 
   return {
-    title, setTitle,
-    description, setDescription,
-    passingScore, setPassingScore,
+    title,
+    setTitle,
+    description,
+    setDescription,
+    passingScore,
+    setPassingScore,
     questions,
-    saving, error, savedMsg,
-    updateQuestion, addQuestion, removeQuestion, changeKind,
+    saving,
+    error,
+    savedMsg,
+    updateQuestion,
+    addQuestion,
+    removeQuestion,
+    changeKind,
     save,
   };
 }

@@ -20,17 +20,24 @@ export interface FlipCardProps {
 const TEXT_RATIO = 4 / 3;
 
 export function FlipCard({
-  frontContent, backContent,
-  frontImageUrl, backImageUrl,
-  frontTitle = 'Frente', backTitle = 'Verso',
-  resetKey, onFlip,
-  maxWidthRem = 28, maxHeightVh = 75,
+  frontContent,
+  backContent,
+  frontImageUrl,
+  backImageUrl,
+  frontTitle = 'Frente',
+  backTitle = 'Verso',
+  resetKey,
+  onFlip,
+  maxWidthRem = 28,
+  maxHeightVh = 75,
 }: FlipCardProps) {
   const [flipped, setFlipped] = useState(false);
   const frontRatio = useImageAspect(frontImageUrl) ?? TEXT_RATIO;
   const backRatio = useImageAspect(backImageUrl) ?? TEXT_RATIO;
 
-  useEffect(() => { setFlipped(false); }, [resetKey]);
+  useEffect(() => {
+    setFlipped(false);
+  }, [resetKey]);
 
   const frontLandscape = frontRatio >= 1;
   const backLandscape = backRatio >= 1;
@@ -38,7 +45,9 @@ export function FlipCard({
   const currentRatio = flipped ? backRatio : frontRatio;
 
   const flipTransform = flipped
-    ? sameOrientation ? 'rotateY(180deg)' : 'rotateY(180deg) rotateZ(90deg)'
+    ? sameOrientation
+      ? 'rotateY(180deg)'
+      : 'rotateY(180deg) rotateZ(90deg)'
     : 'rotateY(0deg)';
 
   const backFaceTransform = sameOrientation ? 'rotateY(180deg)' : 'rotateY(180deg) rotateZ(90deg)';
@@ -50,7 +59,7 @@ export function FlipCard({
   };
 
   function toggle() {
-    setFlipped(f => {
+    setFlipped((f) => {
       const next = !f;
       onFlip?.(next);
       return next;
@@ -71,10 +80,23 @@ export function FlipCard({
             style={{ transform: flipTransform, transition: 'transform 700ms' }}
           >
             <div className="absolute inset-0 [backface-visibility:hidden]">
-              <FlipCardFace title={frontTitle} accent="primary" imageUrl={frontImageUrl} content={frontContent} />
+              <FlipCardFace
+                title={frontTitle}
+                accent="primary"
+                imageUrl={frontImageUrl}
+                content={frontContent}
+              />
             </div>
-            <div className="absolute inset-0 [backface-visibility:hidden]" style={{ transform: backFaceTransform }}>
-              <FlipCardFace title={backTitle} accent="secondary" imageUrl={backImageUrl} content={backContent} />
+            <div
+              className="absolute inset-0 [backface-visibility:hidden]"
+              style={{ transform: backFaceTransform }}
+            >
+              <FlipCardFace
+                title={backTitle}
+                accent="secondary"
+                imageUrl={backImageUrl}
+                content={backContent}
+              />
             </div>
           </div>
         </div>

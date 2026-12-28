@@ -8,7 +8,9 @@ import { LoadingCard } from '@/shared/components/LoadingCard';
 import { StatCard } from '@/shared/components/StatCard';
 import {
   WRITING_KIND_LABELS,
-  type StudentWriting, type WritingKind, type WritingsCounts,
+  type StudentWriting,
+  type WritingKind,
+  type WritingsCounts,
 } from '@/domain/formation/writings';
 import type { ReflectionStatus } from '@/domain/spiritual-notebook/types';
 import { useStudentWritings } from '../../hooks/useStudentWritings';
@@ -37,8 +39,11 @@ type KindFilter = 'all' | WritingKind;
  */
 export function StudentWritingsSection({ studentId, onCountsChange }: StudentWritingsSectionProps) {
   const { user, isAdmin } = useAccess();
-  const { writings, counts, warnings, truncated, loading, error, patch } =
-    useStudentWritings(user?.id, isAdmin, studentId);
+  const { writings, counts, warnings, truncated, loading, error, patch } = useStudentWritings(
+    user?.id,
+    isAdmin,
+    studentId,
+  );
 
   // Ref pra não disparar o efeito quando o pai recria a função.
   const onCountsRef = useRef(onCountsChange);
@@ -56,21 +61,21 @@ export function StudentWritingsSection({ studentId, onCountsChange }: StudentWri
 
   /** Só oferece filtro de tipo para o que o aluno realmente produziu. */
   const kindsDisponiveis = useMemo(() => {
-    const presentes = new Set(writings.map(w => w.kind));
-    return (Object.keys(WRITING_KIND_LABELS) as WritingKind[]).filter(k => presentes.has(k));
+    const presentes = new Set(writings.map((w) => w.kind));
+    return (Object.keys(WRITING_KIND_LABELS) as WritingKind[]).filter((k) => presentes.has(k));
   }, [writings]);
 
   const filtrados = useMemo(() => {
     let lista = writings;
-    if (statusFilter !== 'all') lista = lista.filter(w => w.status === statusFilter);
-    if (kindFilter !== 'all') lista = lista.filter(w => w.kind === kindFilter);
+    if (statusFilter !== 'all') lista = lista.filter((w) => w.status === statusFilter);
+    if (kindFilter !== 'all') lista = lista.filter((w) => w.kind === kindFilter);
     return lista;
   }, [writings, statusFilter, kindFilter]);
 
   const exibidos = filtrados.slice(0, visible);
 
   function aplicarStatus(next: StatusFilter) {
-    setStatusFilter(prev => (prev === next ? 'all' : next));
+    setStatusFilter((prev) => (prev === next ? 'all' : next));
     setVisible(PAGE_SIZE);
   }
 
@@ -80,10 +85,16 @@ export function StudentWritingsSection({ studentId, onCountsChange }: StudentWri
         <PenLine className="w-4 h-4 text-primary" /> Escritos do aluno
       </h2>
 
-      {error && <div className="alert alert-error text-sm"><span>{error}</span></div>}
+      {error && (
+        <div className="alert alert-error text-sm">
+          <span>{error}</span>
+        </div>
+      )}
 
-      {warnings.map(w => (
-        <div key={w} className="alert alert-warning text-sm"><span>{w}</span></div>
+      {warnings.map((w) => (
+        <div key={w} className="alert alert-warning text-sm">
+          <span>{w}</span>
+        </div>
       ))}
 
       {truncated && (
@@ -136,15 +147,21 @@ export function StudentWritingsSection({ studentId, onCountsChange }: StudentWri
             label="Todos"
             count={writings.length}
             active={kindFilter === 'all'}
-            onClick={() => { setKindFilter('all'); setVisible(PAGE_SIZE); }}
+            onClick={() => {
+              setKindFilter('all');
+              setVisible(PAGE_SIZE);
+            }}
           />
-          {kindsDisponiveis.map(kind => (
+          {kindsDisponiveis.map((kind) => (
             <KindChip
               key={kind}
               label={WRITING_KIND_LABELS[kind]}
               count={counts?.byKind[kind] ?? 0}
               active={kindFilter === kind}
-              onClick={() => { setKindFilter(kind); setVisible(PAGE_SIZE); }}
+              onClick={() => {
+                setKindFilter(kind);
+                setVisible(PAGE_SIZE);
+              }}
             />
           ))}
         </div>
@@ -162,7 +179,7 @@ export function StudentWritingsSection({ studentId, onCountsChange }: StudentWri
       )}
 
       <div className="space-y-2">
-        {exibidos.map(w => (
+        {exibidos.map((w) => (
           <WritingCard
             key={w.key}
             writing={w}
@@ -177,33 +194,41 @@ export function StudentWritingsSection({ studentId, onCountsChange }: StudentWri
         <button
           type="button"
           className="btn btn-ghost btn-sm w-full"
-          onClick={() => setVisible(v => v + PAGE_SIZE)}
+          onClick={() => setVisible((v) => v + PAGE_SIZE)}
         >
           Ver mais ({filtrados.length - exibidos.length} restantes)
         </button>
       )}
 
-      {historyOf && (
-        <WritingHistoryModal writing={historyOf} onClose={() => setHistoryOf(null)} />
-      )}
+      {historyOf && <WritingHistoryModal writing={historyOf} onClose={() => setHistoryOf(null)} />}
 
       {reviewOf && (
         <WritingReviewModal
           writing={reviewOf}
           onClose={() => setReviewOf(null)}
-          onReviewed={updated => patch(reviewOf.key, {
-            status: updated.status,
-            review_notes: updated.review_notes,
-            reviewed_by: updated.reviewed_by,
-          })}
+          onReviewed={(updated) =>
+            patch(reviewOf.key, {
+              status: updated.status,
+              review_notes: updated.review_notes,
+              reviewed_by: updated.reviewed_by,
+            })
+          }
         />
       )}
     </section>
   );
 }
 
-function KindChip({ label, count, active, onClick }: {
-  label: string; count: number; active: boolean; onClick: () => void;
+function KindChip({
+  label,
+  count,
+  active,
+  onClick,
+}: {
+  label: string;
+  count: number;
+  active: boolean;
+  onClick: () => void;
 }) {
   return (
     <button

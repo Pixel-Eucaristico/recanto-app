@@ -41,10 +41,16 @@ export function TrackForm({ track, allTracks, saving, onSave, onCancel }: TrackF
   const [isPublished, setIsPublished] = useState(track?.is_published ?? false);
   const [requiredRoles, setRequiredRoles] = useState<Role[]>(track?.required_roles ?? []);
   const [thumbnailUrl, setThumbnailUrl] = useState(track?.thumbnail_url ?? '');
-  const [requiresTrackIds, setRequiresTrackIds] = useState<string[]>(track?.requires_track_ids ?? []);
-  const [requiresApproval, setRequiresApproval] = useState(track?.requires_formator_approval ?? false);
+  const [requiresTrackIds, setRequiresTrackIds] = useState<string[]>(
+    track?.requires_track_ids ?? [],
+  );
+  const [requiresApproval, setRequiresApproval] = useState(
+    track?.requires_formator_approval ?? false,
+  );
   const [formatorIds, setFormatorIds] = useState<string[]>(track?.formator_ids ?? []);
-  const [lessonVisibility, setLessonVisibility] = useState<FormationTrack['lesson_visibility']>(track?.lesson_visibility ?? 'all');
+  const [lessonVisibility, setLessonVisibility] = useState<FormationTrack['lesson_visibility']>(
+    track?.lesson_visibility ?? 'all',
+  );
   const [ageRating, setAgeRating] = useState<AgeRating>(track?.age_rating ?? 'L');
   const [allowedUserIds, setAllowedUserIds] = useState<string[]>([]);
   const [trackTypes, setTrackTypes] = useState<FormationTrackType[]>([]);
@@ -70,68 +76,86 @@ export function TrackForm({ track, allTracks, saving, onSave, onCancel }: TrackF
 
   // Carrega grants existentes do track
   useEffect(() => {
-    if (!track?.id) { setAllowedUserIds([]); return; }
+    if (!track?.id) {
+      setAllowedUserIds([]);
+      return;
+    }
     let alive = true;
-    contentGrantService.listForContent(track.id, 'track').then(grants => {
-      if (alive) setAllowedUserIds(grants.map(g => g.user_id));
-    }).catch(err => console.error('[TrackForm] erro carregar grants:', err));
-    return () => { alive = false; };
+    contentGrantService
+      .listForContent(track.id, 'track')
+      .then((grants) => {
+        if (alive) setAllowedUserIds(grants.map((g) => g.user_id));
+      })
+      .catch((err) => console.error('[TrackForm] erro carregar grants:', err));
+    return () => {
+      alive = false;
+    };
   }, [track?.id]);
 
   useEffect(() => {
-    formationAdminService.listTrackTypes().then(setTrackTypes).catch(() => setTrackTypes([]));
+    formationAdminService
+      .listTrackTypes()
+      .then(setTrackTypes)
+      .catch(() => setTrackTypes([]));
     // Carrega missionários + admins (candidatos a formador)
-    Promise.all([
-      userService.getUsersByRole('missionario'),
-      userService.getUsersByRole('admin'),
-    ]).then(([missio, admins]) => {
-      const merged = [...missio, ...admins].filter((u, i, arr) => arr.findIndex(x => x.id === u.id) === i);
-      setEligibleFormators(merged);
-    }).catch(() => setEligibleFormators([]));
+    Promise.all([userService.getUsersByRole('missionario'), userService.getUsersByRole('admin')])
+      .then(([missio, admins]) => {
+        const merged = [...missio, ...admins].filter(
+          (u, i, arr) => arr.findIndex((x) => x.id === u.id) === i,
+        );
+        setEligibleFormators(merged);
+      })
+      .catch(() => setEligibleFormators([]));
   }, []);
 
   function toggleRole(role: Role) {
-    setRequiredRoles(prev =>
-      prev.includes(role) ? prev.filter(r => r !== role) : [...prev, role],
+    setRequiredRoles((prev) =>
+      prev.includes(role) ? prev.filter((r) => r !== role) : [...prev, role],
     );
   }
 
   function toggleRequiredTrack(id: string) {
-    setRequiresTrackIds(prev =>
-      prev.includes(id) ? prev.filter(t => t !== id) : [...prev, id],
+    setRequiresTrackIds((prev) =>
+      prev.includes(id) ? prev.filter((t) => t !== id) : [...prev, id],
     );
   }
 
   function toggleFormator(id: string) {
-    setFormatorIds(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]);
+    setFormatorIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
   }
 
   async function handleSubmit() {
     setError(null);
-    if (!title.trim()) { setError('Título obrigatório.'); return; }
+    if (!title.trim()) {
+      setError('Título obrigatório.');
+      return;
+    }
     try {
-      await onSave({
-        id: track?.id,
-        title,
-        description,
-        type,
-        order,
-        is_published: isPublished,
-        required_roles: requiredRoles,
-        thumbnail_url: thumbnailUrl || undefined,
-        requires_track_ids: requiresTrackIds.length ? requiresTrackIds : undefined,
-        requires_formator_approval: requiresApproval || undefined,
-        formator_ids: formatorIds.length ? formatorIds : undefined,
-        lesson_visibility: lessonVisibility !== 'all' ? lessonVisibility : undefined,
-        age_rating: ageRating,
-      }, allowedUserIds);
+      await onSave(
+        {
+          id: track?.id,
+          title,
+          description,
+          type,
+          order,
+          is_published: isPublished,
+          required_roles: requiredRoles,
+          thumbnail_url: thumbnailUrl || undefined,
+          requires_track_ids: requiresTrackIds.length ? requiresTrackIds : undefined,
+          requires_formator_approval: requiresApproval || undefined,
+          formator_ids: formatorIds.length ? formatorIds : undefined,
+          lesson_visibility: lessonVisibility !== 'all' ? lessonVisibility : undefined,
+          age_rating: ageRating,
+        },
+        allowedUserIds,
+      );
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     }
   }
 
   // Outras trilhas pro picker de pré-requisito (exclui a própria)
-  const candidateTracks = allTracks.filter(t => t.id !== track?.id);
+  const candidateTracks = allTracks.filter((t) => t.id !== track?.id);
 
   return (
     <div className="space-y-3">
@@ -142,7 +166,11 @@ export function TrackForm({ track, allTracks, saving, onSave, onCancel }: TrackF
         <h2 className="text-base font-bold">{track ? 'Editar trilha' : 'Nova trilha'}</h2>
       </div>
 
-      {error && <div className="alert alert-error text-sm"><span>{error}</span></div>}
+      {error && (
+        <div className="alert alert-error text-sm">
+          <span>{error}</span>
+        </div>
+      )}
 
       <div className="card bg-base-100 border border-base-300">
         <div className="card-body p-4 gap-3">
@@ -151,13 +179,15 @@ export function TrackForm({ track, allTracks, saving, onSave, onCancel }: TrackF
             <input
               className="input input-bordered input-sm"
               value={title}
-              onChange={e => setTitle(e.target.value)}
+              onChange={(e) => setTitle(e.target.value)}
               placeholder="Ex: Catequese — Etapa 1"
             />
           </label>
 
           <div className="flex flex-col gap-1.5">
-            <span className="label-text text-xs font-medium text-base-content/80">Descrição (markdown)</span>
+            <span className="label-text text-xs font-medium text-base-content/80">
+              Descrição (markdown)
+            </span>
             <RichTextEditor
               value={description}
               onChange={setDescription}
@@ -172,11 +202,14 @@ export function TrackForm({ track, allTracks, saving, onSave, onCancel }: TrackF
               <select
                 className="select select-bordered select-sm"
                 value={type}
-                onChange={e => setType(e.target.value as TrackType)}
+                onChange={(e) => setType(e.target.value as TrackType)}
               >
                 <option value="">— escolha um tipo —</option>
-                {trackTypes.map(t => (
-                  <option key={t.id} value={t.slug}>{t.label}{t.description ? ` — ${t.description}` : ''}</option>
+                {trackTypes.map((t) => (
+                  <option key={t.id} value={t.slug}>
+                    {t.label}
+                    {t.description ? ` — ${t.description}` : ''}
+                  </option>
                 ))}
               </select>
               {trackTypes.length === 0 && (
@@ -193,7 +226,7 @@ export function TrackForm({ track, allTracks, saving, onSave, onCancel }: TrackF
                 className="input input-bordered input-sm"
                 value={order}
                 min={1}
-                onChange={e => setOrder(Number(e.target.value) || 1)}
+                onChange={(e) => setOrder(Number(e.target.value) || 1)}
               />
             </label>
           </div>
@@ -212,7 +245,9 @@ export function TrackForm({ track, allTracks, saving, onSave, onCancel }: TrackF
             <select
               className="select select-bordered select-sm"
               value={lessonVisibility ?? 'all'}
-              onChange={e => setLessonVisibility(e.target.value as FormationTrack['lesson_visibility'])}
+              onChange={(e) =>
+                setLessonVisibility(e.target.value as FormationTrack['lesson_visibility'])
+              }
             >
               <option value="all">Todas as aulas (default)</option>
               <option value="current_only">Só a aula atual</option>
@@ -223,9 +258,11 @@ export function TrackForm({ track, allTracks, saving, onSave, onCancel }: TrackF
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <div>
-              <span className="label-text text-xs mb-1 block">Quem pode acessar (vazio = todos)</span>
+              <span className="label-text text-xs mb-1 block">
+                Quem pode acessar (vazio = todos)
+              </span>
               <div className="flex flex-wrap gap-1">
-                {ROLES.map(r => (
+                {ROLES.map((r) => (
                   <button
                     key={r.value}
                     type="button"
@@ -243,10 +280,12 @@ export function TrackForm({ track, allTracks, saving, onSave, onCancel }: TrackF
               <select
                 className="select select-bordered select-sm"
                 value={ageRating}
-                onChange={e => setAgeRating(e.target.value as AgeRating)}
+                onChange={(e) => setAgeRating(e.target.value as AgeRating)}
               >
-                {AGE_RATINGS.map(r => (
-                  <option key={r.value} value={r.value}>{r.label}</option>
+                {AGE_RATINGS.map((r) => (
+                  <option key={r.value} value={r.value}>
+                    {r.label}
+                  </option>
                 ))}
               </select>
               <div className="mt-2 flex items-center gap-2">
@@ -272,7 +311,7 @@ export function TrackForm({ track, allTracks, saving, onSave, onCancel }: TrackF
                 Pré-requisitos (concluir antes de liberar esta)
               </span>
               <div className="flex flex-wrap gap-1">
-                {candidateTracks.map(t => (
+                {candidateTracks.map((t) => (
                   <button
                     key={t.id}
                     type="button"
@@ -291,7 +330,7 @@ export function TrackForm({ track, allTracks, saving, onSave, onCancel }: TrackF
               type="checkbox"
               className="checkbox checkbox-sm checkbox-secondary mt-0.5"
               checked={requiresApproval}
-              onChange={e => setRequiresApproval(e.target.checked)}
+              onChange={(e) => setRequiresApproval(e.target.checked)}
             />
             <div className="flex-1">
               <span className="text-sm font-medium">Exigir aprovação do formador</span>
@@ -308,7 +347,7 @@ export function TrackForm({ track, allTracks, saving, onSave, onCancel }: TrackF
                 Formadores responsáveis (podem ver progresso dos alunos)
               </span>
               <div className="flex flex-wrap gap-1">
-                {eligibleFormators.map(u => (
+                {eligibleFormators.map((u) => (
                   <button
                     key={u.id}
                     type="button"
@@ -332,7 +371,7 @@ export function TrackForm({ track, allTracks, saving, onSave, onCancel }: TrackF
               type="checkbox"
               className="toggle toggle-sm toggle-primary"
               checked={isPublished}
-              onChange={e => setIsPublished(e.target.checked)}
+              onChange={(e) => setIsPublished(e.target.checked)}
             />
             <span className="text-sm">Publicada (visível para alunos)</span>
           </label>
@@ -340,7 +379,9 @@ export function TrackForm({ track, allTracks, saving, onSave, onCancel }: TrackF
       </div>
 
       <div className="flex justify-end gap-2">
-        <button type="button" className="btn btn-ghost btn-sm" onClick={onCancel}>Cancelar</button>
+        <button type="button" className="btn btn-ghost btn-sm" onClick={onCancel}>
+          Cancelar
+        </button>
         <button
           type="button"
           className="btn btn-primary btn-sm gap-1"

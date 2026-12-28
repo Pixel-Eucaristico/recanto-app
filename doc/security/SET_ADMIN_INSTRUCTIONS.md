@@ -3,6 +3,7 @@
 ## ✅ Segurança Implementada
 
 ### 1. **DevRoleSelector - APENAS para ADMINS** 🔧
+
 - ✅ Visível **APENAS** para usuários com `role: 'admin'`
 - ✅ Cor alterada para **VERMELHO** indicando poder de admin
 - ✅ Oculto em produção (`NODE_ENV === 'production'`)
@@ -11,6 +12,7 @@
 ### 2. **Firebase Rules - MÁXIMA SEGURANÇA** 🛡️
 
 #### Proteções Adicionadas:
+
 - ✅ **Apenas admins podem alterar roles**
 - ✅ **Validação de campos obrigatórios** em todas as entidades
 - ✅ **Doações visíveis apenas para admin e dono**
@@ -26,6 +28,7 @@
 ### Método 1: Login pelo App (RECOMENDADO)
 
 1. **Faça login com Google:**
+
    ```bash
    npm run dev
    ```
@@ -63,74 +66,82 @@ node scripts/set-admin-secure.mjs
 ## 🔒 Regras de Segurança Aplicadas
 
 ### Users (Usuários)
+
 ```json
 {
   ".read": "auth != null",
   ".write": "auth.uid == $uid || admin",
   "role": {
-    ".write": "admin only"  // 🔒 Apenas admins mudam roles
+    ".write": "admin only" // 🔒 Apenas admins mudam roles
   }
 }
 ```
 
 ### Materials (Materiais)
+
 ```json
 {
   ".read": "auth != null",
-  ".write": "admin only",  // 🔒 Apenas admins criam
+  ".write": "admin only", // 🔒 Apenas admins criam
   ".validate": "campos obrigatórios"
 }
 ```
 
 ### Donations (Doações)
+
 ```json
 {
-  ".read": "admin OR próprio doador",  // 🔒 Privacidade
+  ".read": "admin OR próprio doador", // 🔒 Privacidade
   ".write": "auth != null",
   ".validate": "campos obrigatórios"
 }
 ```
 
 ### Forum Topics/Posts
+
 ```json
 {
   ".read": "auth != null",
-  ".write": "admin, missionário ou recantiano",  // 🔒 Restrito
+  ".write": "admin, missionário ou recantiano", // 🔒 Restrito
   ".validate": "campos obrigatórios"
 }
 ```
 
 ### Events (Eventos)
+
 ```json
 {
   ".read": "auth != null",
-  ".write": "admin ou missionário",  // 🔒 Gestão restrita
+  ".write": "admin ou missionário", // 🔒 Gestão restrita
   ".validate": "campos obrigatórios"
 }
 ```
 
 ### Acompanhamentos
+
 ```json
 {
-  ".read": "admin, missionário, pai, ou próprio recantiano",  // 🔒 Privacidade
+  ".read": "admin, missionário, pai, ou próprio recantiano", // 🔒 Privacidade
   ".write": "admin ou missionário",
   ".validate": "campos obrigatórios"
 }
 ```
 
 ### Desafios
+
 ```json
 {
   ".read": "auth != null",
-  ".write": "admin only",  // 🔒 Apenas admins criam desafios
+  ".write": "admin only", // 🔒 Apenas admins criam desafios
   ".validate": "campos obrigatórios"
 }
 ```
 
 ### Desafio Registros
+
 ```json
 {
-  ".read": "admin, missionário, ou próprio recantiano",  // 🔒 Privacidade
+  ".read": "admin, missionário, ou próprio recantiano", // 🔒 Privacidade
   ".write": "auth != null",
   ".validate": "campos obrigatórios"
 }
@@ -141,6 +152,7 @@ node scripts/set-admin-secure.mjs
 ## ✅ Checklist de Segurança
 
 ### Implementado ✅
+
 - [x] Firebase Rules com validação de campos
 - [x] Proteção de roles (apenas admin altera)
 - [x] DevRoleSelector apenas para admins
@@ -150,6 +162,7 @@ node scripts/set-admin-secure.mjs
 - [x] Oculto em produção
 
 ### Próximos Passos (Produção) 🔜
+
 - [ ] Firebase App Check (anti-bot)
 - [ ] Rate limiting
 - [ ] Logging de ações sensíveis
@@ -161,6 +174,7 @@ node scripts/set-admin-secure.mjs
 ## 🧪 Testar Segurança
 
 ### 1. Teste - Apenas admin vê DevRoleSelector:
+
 ```
 1. Login como recantiano
 2. Resultado: ❌ DevRoleSelector não aparece
@@ -170,6 +184,7 @@ node scripts/set-admin-secure.mjs
 ```
 
 ### 2. Teste - Não-admin não pode criar material:
+
 ```javascript
 // Login como recantiano
 await materialService.create({ title: 'Teste' });
@@ -177,6 +192,7 @@ await materialService.create({ title: 'Teste' });
 ```
 
 ### 3. Teste - Não pode mudar próprio role:
+
 ```javascript
 // Login como recantiano
 await userService.update(userId, { role: 'admin' });

@@ -50,7 +50,7 @@ export function EChartCanvas({
     chartRef.current = instance;
     setHost(hostRef.current);
 
-    instance.on('click', params => {
+    instance.on('click', (params) => {
       if (typeof params.name === 'string') {
         clickRef.current?.(params.name, params.dataIndex ?? 0);
       }

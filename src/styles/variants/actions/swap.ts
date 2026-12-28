@@ -20,13 +20,13 @@ const swap = tv({
       },
       flip: {
         base: 'swap-flip',
-      }
+      },
     },
     active: {
       true: {
         base: 'swap-active',
       },
-    }
+    },
   },
 });
 

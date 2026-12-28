@@ -37,13 +37,13 @@ export class DirectusCmsPageRepository
 
   async listPublic(): Promise<CMSPage[]> {
     const pages = await this.getPublished();
-    return pages.filter(page => !page.target_audience || page.target_audience.includes(null));
+    return pages.filter((page) => !page.target_audience || page.target_audience.includes(null));
   }
 
   async getMenuPages(): Promise<CMSPage[]> {
     const pages = await this.getPublished();
     return pages
-      .filter(page => page.show_in_menu)
+      .filter((page) => page.show_in_menu)
       .sort((a, b) => (a.menu_order ?? 0) - (b.menu_order ?? 0));
   }
 
@@ -75,7 +75,7 @@ export class DirectusCmsModRepository
 }
 
 function normalizeMenuItems(items: MenuItem[]): MenuItem[] {
-  return items.map(item => ({
+  return items.map((item) => ({
     id: item.id,
     title: item.title,
     url: item.url,
@@ -140,8 +140,13 @@ export class DirectusCmsMenuRepository
     await this.saveMainMenu({ ...config, is_published: false });
   }
 
-  async initializeFromDefault(defaultMenu: Array<Partial<MenuItem> & { items?: MenuItem[] }>): Promise<MenuConfig> {
-    const convert = (items: Array<Partial<MenuItem> & { items?: MenuItem[] }>, parentOrder = 0): MenuItem[] =>
+  async initializeFromDefault(
+    defaultMenu: Array<Partial<MenuItem> & { items?: MenuItem[] }>,
+  ): Promise<MenuConfig> {
+    const convert = (
+      items: Array<Partial<MenuItem> & { items?: MenuItem[] }>,
+      parentOrder = 0,
+    ): MenuItem[] =>
       items.map((item, index) => ({
         id: item.id ?? generateMenuItemId(),
         title: item.title ?? '',
@@ -170,20 +175,26 @@ export class DirectusAppConfigRepository
 
   async getGlobalConfig(): Promise<AppGlobalConfigType | null> {
     const config = await this.get(GLOBAL_CONFIG_ID);
-    return config ?? {
-      id: GLOBAL_CONFIG_ID,
-      dashboard_theme_light: 'recanto-light',
-      dashboard_theme_dark: 'recanto-dark',
-      updated_at: new Date().toISOString(),
-    };
+    return (
+      config ?? {
+        id: GLOBAL_CONFIG_ID,
+        dashboard_theme_light: 'recanto-light',
+        dashboard_theme_dark: 'recanto-dark',
+        updated_at: new Date().toISOString(),
+      }
+    );
   }
 
-  async updateGlobalConfig(data: Partial<AppGlobalConfigType>): Promise<AppGlobalConfigType | null> {
+  async updateGlobalConfig(
+    data: Partial<AppGlobalConfigType>,
+  ): Promise<AppGlobalConfigType | null> {
     const current = await this.getGlobalConfig();
     const next: AppGlobalConfigType = {
       id: GLOBAL_CONFIG_ID,
-      dashboard_theme_light: data.dashboard_theme_light ?? current?.dashboard_theme_light ?? 'recanto-light',
-      dashboard_theme_dark: data.dashboard_theme_dark ?? current?.dashboard_theme_dark ?? 'recanto-dark',
+      dashboard_theme_light:
+        data.dashboard_theme_light ?? current?.dashboard_theme_light ?? 'recanto-light',
+      dashboard_theme_dark:
+        data.dashboard_theme_dark ?? current?.dashboard_theme_dark ?? 'recanto-dark',
       updated_at: new Date().toISOString(),
     };
 

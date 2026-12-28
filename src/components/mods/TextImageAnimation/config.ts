@@ -4,7 +4,8 @@ import { FileText } from 'lucide-react';
 export const textImageAnimationConfig: ModConfig = {
   id: 'TextImageAnimation',
   name: 'Texto + Imagem + Animação',
-  description: 'Seção com texto (parágrafos HTML), imagem e animação Lottie em layout de duas colunas',
+  description:
+    'Seção com texto (parágrafos HTML), imagem e animação Lottie em layout de duas colunas',
   category: 'content',
   icon: FileText,
   defaultProps: {
@@ -14,7 +15,8 @@ export const textImageAnimationConfig: ModConfig = {
       '<p>Primeiro parágrafo com texto <strong>em negrito</strong> e <em>itálico</em>.</p>',
       '<p>Segundo parágrafo com mais informações.</p>',
     ],
-    image: 'https://cdn2.picryl.com/photo/1672/12/31/santa-teresa-doutora-mistica-inspirada-pelo-espirito-santo-c-1672-josefa-de-73ffbc-640.png',
+    image:
+      'https://cdn2.picryl.com/photo/1672/12/31/santa-teresa-doutora-mistica-inspirada-pelo-espirito-santo-c-1672-josefa-de-73ffbc-640.png',
     imageAlt: 'Descrição da imagem',
     lottieUrl: '/animations/mudar.json',
     layout: 'text-left',

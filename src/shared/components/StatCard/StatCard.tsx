@@ -38,10 +38,20 @@ export interface StatCardProps {
  * barra de uma barra só.
  */
 export function StatCard({
-  label, value, icon, color, onClick, active, delta, hint, trend,
+  label,
+  value,
+  icon,
+  color,
+  onClick,
+  active,
+  delta,
+  hint,
+  trend,
 }: StatCardProps) {
   const content = (
-    <div className={`card bg-base-100 border ${active ? 'border-primary' : 'border-base-300'} h-full`}>
+    <div
+      className={`card bg-base-100 border ${active ? 'border-primary' : 'border-base-300'} h-full`}
+    >
       <div className="card-body p-3 gap-1">
         <div className={`flex items-center gap-1 ${color}`}>
           {icon}
@@ -84,9 +94,7 @@ function DeltaBadge({ value, label, upIsGood = true }: StatCardDelta) {
   const bom = parado ? null : subiu === upIsGood;
 
   // Classes literais — Tailwind não enxerga classe montada em runtime.
-  const tone = bom === null
-    ? 'text-base-content/50'
-    : bom ? 'text-success' : 'text-error';
+  const tone = bom === null ? 'text-base-content/50' : bom ? 'text-success' : 'text-error';
 
   const Icon = parado ? Minus : subiu ? ArrowUp : ArrowDown;
 

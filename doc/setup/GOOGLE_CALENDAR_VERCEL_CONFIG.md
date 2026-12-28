@@ -78,11 +78,13 @@ Guia completo para configurar a integração do Google Calendar após deploy na 
 4. Name: `Recanto App - Web Client`
 
 5. **Authorized JavaScript origins**:
+
    ```
    https://seu-projeto.vercel.app
    ```
 
 6. **Authorized redirect URIs** (IMPORTANTE):
+
    ```
    https://seu-projeto.vercel.app/api/calendar/callback
    ```
@@ -120,6 +122,7 @@ NEXT_PUBLIC_APP_URL=https://seu-projeto.vercel.app
 ### 2.2. Aplicar nos Ambientes
 
 Para cada variável, marque:
+
 - ✅ **Production**
 - ✅ **Preview** (opcional)
 - ✅ **Development** (opcional)
@@ -160,6 +163,7 @@ Aguarde 1-2 minutos para completar.
 Após autorizar, você será redirecionado de volta para a agenda.
 
 Verifique se:
+
 - ✅ O botão mudou para **"Sincronizar"**
 - ✅ Eventos do Google Calendar aparecem na lista
 - ✅ Não há mensagens de erro
@@ -200,16 +204,19 @@ Verifique se:
 Agora você tem sincronização automática:
 
 ### Google Calendar → Aplicação
+
 - ✅ Eventos criados no Google Calendar aparecem na área logada
 - ✅ Eventos editados no Google Calendar são atualizados
 - ✅ Eventos deletados no Google Calendar são removidos
 
 ### Aplicação → Google Calendar
+
 - ✅ Eventos criados na app são adicionados ao Google Calendar
 - ✅ Eventos editados na app atualizam no Google Calendar
 - ✅ Eventos deletados na app são removidos do Google Calendar
 
 ### Controle de Visibilidade Pública
+
 - ✅ Admin pode marcar eventos como **públicos**
 - ✅ Eventos públicos aparecem na **página inicial**
 - ✅ Apenas admin pode alterar visibilidade
@@ -223,6 +230,7 @@ Agora você tem sincronização automática:
 **Causa**: O redirect URI configurado no Google Cloud não corresponde à URL da Vercel.
 
 **Solução**:
+
 1. Vá para Google Cloud Console → Credentials
 2. Edite o OAuth 2.0 Client ID
 3. Verifique se o redirect URI é exatamente:
@@ -236,6 +244,7 @@ Agora você tem sincronização automática:
 **Causa**: Seu email não está na lista de test users.
 
 **Solução**:
+
 1. Google Cloud Console → OAuth consent screen → Test users
 2. Adicione seu email
 3. Tente novamente
@@ -245,6 +254,7 @@ Agora você tem sincronização automática:
 **Causa**: Tokens expirados ou variáveis de ambiente incorretas.
 
 **Solução**:
+
 1. Vercel → Settings → Environment Variables
 2. Verifique se `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` e `GOOGLE_REDIRECT_URI` estão corretos
 3. Redeploy o projeto
@@ -255,6 +265,7 @@ Agora você tem sincronização automática:
 **Causa**: Usuário não é admin.
 
 **Solução**:
+
 1. Firebase Console → Firestore Database
 2. Encontre seu usuário em `users/{userId}`
 3. Edite o campo `role` para `"admin"`
@@ -267,15 +278,18 @@ Agora você tem sincronização automática:
 ### Boas Práticas
 
 ✅ **Nunca exponha o Client Secret**:
+
 - Não commite no Git
 - Use apenas em variáveis de ambiente server-side
 - Não use `NEXT_PUBLIC_` no Client Secret
 
 ✅ **Limite test users**:
+
 - Adicione apenas emails confiáveis
 - Para produção, publique o app (veja abaixo)
 
 ✅ **Revise permissões**:
+
 - Conceda apenas permissões necessárias
 - Use scopes mínimos necessários
 

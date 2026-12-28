@@ -11,7 +11,11 @@ interface ModuleAccordionProps {
   defaultOpen?: boolean;
 }
 
-export function ModuleAccordion({ moduleWithProgress, trackId, defaultOpen = false }: ModuleAccordionProps) {
+export function ModuleAccordion({
+  moduleWithProgress,
+  trackId,
+  defaultOpen = false,
+}: ModuleAccordionProps) {
   const [open, setOpen] = useState(defaultOpen);
   const { module, lessons, completedCount } = moduleWithProgress;
   const total = lessons.length;
@@ -20,7 +24,7 @@ export function ModuleAccordion({ moduleWithProgress, trackId, defaultOpen = fal
   return (
     <div className="border border-base-300 rounded-2xl overflow-hidden">
       <button
-        onClick={() => setOpen(o => !o)}
+        onClick={() => setOpen((o) => !o)}
         className="w-full flex items-center justify-between p-4 bg-base-200/60 hover:bg-base-200 transition-colors text-left"
       >
         <div className="flex items-center gap-3">
@@ -34,7 +38,9 @@ export function ModuleAccordion({ moduleWithProgress, trackId, defaultOpen = fal
         </div>
 
         <div className="flex items-center gap-3 flex-shrink-0">
-          <span className="text-sm text-base-content/60">{completedCount}/{total}</span>
+          <span className="text-sm text-base-content/60">
+            {completedCount}/{total}
+          </span>
           {open ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
         </div>
       </button>
@@ -42,15 +48,12 @@ export function ModuleAccordion({ moduleWithProgress, trackId, defaultOpen = fal
       {open && (
         <div className="p-4 space-y-2 bg-base-100">
           {lessons.map((lp, idx) => (
-            <LessonCard
-              key={lp.lesson.id}
-              lessonWithProgress={lp}
-              trackId={trackId}
-              index={idx}
-            />
+            <LessonCard key={lp.lesson.id} lessonWithProgress={lp} trackId={trackId} index={idx} />
           ))}
           {lessons.length === 0 && (
-            <p className="text-sm text-base-content/40 text-center py-4">Nenhuma aula neste módulo.</p>
+            <p className="text-sm text-base-content/40 text-center py-4">
+              Nenhuma aula neste módulo.
+            </p>
           )}
         </div>
       )}

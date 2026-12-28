@@ -4,13 +4,15 @@ import { Church } from 'lucide-react';
 export const vocationalBannerConfig: ModConfig = {
   id: 'VocationalBanner',
   name: 'Banner Vocacional',
-  description: 'Banner hero de página inteira com imagem de fundo, título, subtítulo e animação Lottie',
+  description:
+    'Banner hero de página inteira com imagem de fundo, título, subtítulo e animação Lottie',
   category: 'hero',
   icon: Church,
   defaultProps: {
     title: 'Vocacional: Acolha o Chamado',
     subtitle: 'Sente no coração o desejo de uma vida plena no Amor Misericordioso?',
-    backgroundImage: 'https://images.unsplash.com/photo-1683009427513-28e163402d16?q=80&w=870&auto=format&fit=crop',
+    backgroundImage:
+      'https://images.unsplash.com/photo-1683009427513-28e163402d16?q=80&w=870&auto=format&fit=crop',
     lottieUrl: '/animations/career-animation.json',
     backgroundOpacity: 'medium',
     titleColor: 'primary',

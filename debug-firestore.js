@@ -8,7 +8,7 @@ if (!admin.apps.length) {
       projectId: process.env.FIREBASE_PROJECT_ID,
       clientEmail: process.env.FIREBASE_CLIENT_EMAIL,
       privateKey: process.env.FIREBASE_PRIVATE_KEY?.replace(/\\n/g, '\n'),
-    })
+    }),
   });
 }
 
@@ -54,7 +54,7 @@ async function debug() {
     console.log('   2. Documento não foi salvo corretamente');
     console.log('   3. Collection name errada\n');
   } else {
-    vocacionalQuery.forEach(doc => {
+    vocacionalQuery.forEach((doc) => {
       console.log('✅ Documento encontrado!');
       console.log(JSON.stringify(doc.data(), null, 2));
     });
@@ -62,16 +62,13 @@ async function debug() {
 
   // 3. Tentar buscar sem barra
   console.log('\n3️⃣ Tentando buscar slug = "vocacional" (sem barra):\n');
-  const semBarra = await db
-    .collection('content_pages')
-    .where('slug', '==', 'vocacional')
-    .get();
+  const semBarra = await db.collection('content_pages').where('slug', '==', 'vocacional').get();
 
   console.log(`📊 Resultados: ${semBarra.size}\n`);
 
   if (!semBarra.empty) {
     console.log('⚠️ ENCONTRADO SEM BARRA! O slug está salvo errado.');
-    semBarra.forEach(doc => {
+    semBarra.forEach((doc) => {
       console.log('Dados:', JSON.stringify(doc.data(), null, 2));
     });
   }
@@ -79,7 +76,7 @@ async function debug() {
   process.exit(0);
 }
 
-debug().catch(err => {
+debug().catch((err) => {
   console.error('❌ Erro:', err);
   process.exit(1);
 });

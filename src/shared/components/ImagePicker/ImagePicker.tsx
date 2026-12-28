@@ -17,7 +17,12 @@ interface ImagePickerProps {
  * Picker de imagem com preview + galeria + upload.
  * Usa `MediaPickerModal` (busca em arquivos já subidos no R2 — evita duplicar).
  */
-export function ImagePicker({ label, value, onChange, folder = 'library/inline' }: ImagePickerProps) {
+export function ImagePicker({
+  label,
+  value,
+  onChange,
+  folder = 'library/inline',
+}: ImagePickerProps) {
   const [open, setOpen] = useState(false);
 
   return (

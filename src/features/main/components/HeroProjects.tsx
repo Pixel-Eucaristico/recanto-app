@@ -8,7 +8,8 @@ const defaultProjects: Project[] = [
   {
     id: 1,
     title: 'Retiros Espirituais',
-    description: 'Retiros de fim de semana para crianças, jovens e famílias, promovendo encontro com Cristo e renovação espiritual.',
+    description:
+      'Retiros de fim de semana para crianças, jovens e famílias, promovendo encontro com Cristo e renovação espiritual.',
     image: 'https://images.unsplash.com/photo-1507692049790-de58290a4334?w=400',
     category: 'retiro',
     link: '/sobre',
@@ -16,7 +17,8 @@ const defaultProjects: Project[] = [
   {
     id: 2,
     title: 'Formação Continuada',
-    description: 'Encontros semanais de formação humana e espiritual para todas as idades, focando no desenvolvimento de virtudes.',
+    description:
+      'Encontros semanais de formação humana e espiritual para todas as idades, focando no desenvolvimento de virtudes.',
     image: 'https://images.unsplash.com/photo-1509062522246-3755977927d7?w=400',
     category: 'formacao',
     link: '/espritualidade',
@@ -24,7 +26,8 @@ const defaultProjects: Project[] = [
   {
     id: 3,
     title: 'Evangelização de Rua',
-    description: 'Ações missionárias nas ruas de Sumaré, levando a Palavra de Deus e o amor misericordioso às pessoas.',
+    description:
+      'Ações missionárias nas ruas de Sumaré, levando a Palavra de Deus e o amor misericordioso às pessoas.',
     image: 'https://images.unsplash.com/photo-1469571486292-0ba58a3f068b?w=400',
     category: 'evangelizacao',
   },
@@ -61,9 +64,7 @@ const HeroProjects = () => {
   return (
     <section className="max-w-6xl mx-auto px-6 py-16 bg-base-100">
       <div className="text-center mb-12">
-        <h2 className="text-4xl font-bold text-base-content mb-4">
-          Nossos Projetos
-        </h2>
+        <h2 className="text-4xl font-bold text-base-content mb-4">Nossos Projetos</h2>
         <p className="text-lg text-base-content/70 max-w-2xl mx-auto">
           Conheça as iniciativas que transformam vidas e fortalecem nossa comunidade
         </p>
@@ -95,15 +96,10 @@ const HeroProjects = () => {
                   {project.category}
                 </span>
               </div>
-              <p className="text-base-content/80 leading-relaxed">
-                {project.description}
-              </p>
+              <p className="text-base-content/80 leading-relaxed">{project.description}</p>
               {project.link && (
                 <div className="card-actions justify-end mt-4">
-                  <a
-                    href={project.link}
-                    className="btn btn-primary btn-sm"
-                  >
+                  <a href={project.link} className="btn btn-primary btn-sm">
                     Saiba Mais
                   </a>
                 </div>

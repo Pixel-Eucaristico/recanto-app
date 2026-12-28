@@ -27,7 +27,13 @@ export function ClassifyEditor({ question, onChange }: ClassifyEditorProps) {
               <input
                 className="input input-bordered input-sm flex-1"
                 value={b.label}
-                onChange={e => setBuckets(question.buckets.map((bb, idx) => (idx === i ? { ...bb, label: e.target.value } : bb)))}
+                onChange={(e) =>
+                  setBuckets(
+                    question.buckets.map((bb, idx) =>
+                      idx === i ? { ...bb, label: e.target.value } : bb,
+                    ),
+                  )
+                }
                 placeholder={`Categoria ${i + 1}`}
               />
               <button
@@ -39,7 +45,10 @@ export function ClassifyEditor({ question, onChange }: ClassifyEditorProps) {
               </button>
             </div>
           ))}
-          <button className="btn btn-ghost btn-xs gap-1" onClick={() => setBuckets([...question.buckets, { id: gid('b'), label: '' }])}>
+          <button
+            className="btn btn-ghost btn-xs gap-1"
+            onClick={() => setBuckets([...question.buckets, { id: gid('b'), label: '' }])}
+          >
             <Plus className="w-3.5 h-3.5" /> Categoria
           </button>
         </div>
@@ -52,17 +61,31 @@ export function ClassifyEditor({ question, onChange }: ClassifyEditorProps) {
               <input
                 className="input input-bordered input-sm flex-1"
                 value={c.text}
-                onChange={e => setCards(question.cards.map((cc, idx) => (idx === i ? { ...cc, text: e.target.value } : cc)))}
+                onChange={(e) =>
+                  setCards(
+                    question.cards.map((cc, idx) =>
+                      idx === i ? { ...cc, text: e.target.value } : cc,
+                    ),
+                  )
+                }
                 placeholder={`Card ${i + 1}`}
               />
               <select
                 className="select select-bordered select-sm"
                 value={c.bucket_id}
-                onChange={e => setCards(question.cards.map((cc, idx) => (idx === i ? { ...cc, bucket_id: e.target.value } : cc)))}
+                onChange={(e) =>
+                  setCards(
+                    question.cards.map((cc, idx) =>
+                      idx === i ? { ...cc, bucket_id: e.target.value } : cc,
+                    ),
+                  )
+                }
               >
                 <option value="">— categoria —</option>
-                {question.buckets.map(b => (
-                  <option key={b.id} value={b.id}>{b.label}</option>
+                {question.buckets.map((b) => (
+                  <option key={b.id} value={b.id}>
+                    {b.label}
+                  </option>
                 ))}
               </select>
               <button
@@ -75,7 +98,12 @@ export function ClassifyEditor({ question, onChange }: ClassifyEditorProps) {
           ))}
           <button
             className="btn btn-ghost btn-xs gap-1"
-            onClick={() => setCards([...question.cards, { id: gid('c'), text: '', bucket_id: question.buckets[0]?.id ?? '' }])}
+            onClick={() =>
+              setCards([
+                ...question.cards,
+                { id: gid('c'), text: '', bucket_id: question.buckets[0]?.id ?? '' },
+              ])
+            }
           >
             <Plus className="w-3.5 h-3.5" /> Card
           </button>

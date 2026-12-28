@@ -14,10 +14,7 @@ export async function POST(request: NextRequest) {
 
     // Validate required fields
     if (!formData.name || !formData.email || !formData.story || formData.consent === undefined) {
-      return NextResponse.json(
-        { error: 'Missing required fields' },
-        { status: 400 }
-      );
+      return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
     }
 
     // Create submission in Firestore
@@ -53,9 +50,6 @@ export async function POST(request: NextRequest) {
     });
   } catch (error) {
     console.error('Error submitting story form:', error);
-    return NextResponse.json(
-      { error: 'Failed to submit story form' },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'Failed to submit story form' }, { status: 500 });
   }
 }

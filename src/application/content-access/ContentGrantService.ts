@@ -8,7 +8,7 @@ export class ContentGrantService {
 
   async listGrantedContentIds(userId: string, contentType: ContentType): Promise<Set<string>> {
     const grants = await contentGrantRepository.listForUser(userId, contentType);
-    return new Set(grants.map(g => g.content_id));
+    return new Set(grants.map((g) => g.content_id));
   }
 
   async listForContent(contentId: string, contentType: ContentType): Promise<ContentGrant[]> {
@@ -47,14 +47,14 @@ export class ContentGrantService {
     grantedBy: string,
   ): Promise<void> {
     const existing = await contentGrantRepository.listForContent(contentId, contentType);
-    const existingByUser = new Map(existing.map(g => [g.user_id, g]));
+    const existingByUser = new Map(existing.map((g) => [g.user_id, g]));
     const desiredSet = new Set(desiredUserIds);
 
-    const toCreate = desiredUserIds.filter(uid => !existingByUser.has(uid));
-    const toRemove = existing.filter(g => !desiredSet.has(g.user_id));
+    const toCreate = desiredUserIds.filter((uid) => !existingByUser.has(uid));
+    const toRemove = existing.filter((g) => !desiredSet.has(g.user_id));
 
     await Promise.all([
-      ...toCreate.map(uid =>
+      ...toCreate.map((uid) =>
         contentGrantRepository.create({
           user_id: uid,
           content_id: contentId,
@@ -63,7 +63,7 @@ export class ContentGrantService {
           granted_by: grantedBy,
         }),
       ),
-      ...toRemove.map(g => contentGrantRepository.delete(g.id)),
+      ...toRemove.map((g) => contentGrantRepository.delete(g.id)),
     ]);
   }
 }

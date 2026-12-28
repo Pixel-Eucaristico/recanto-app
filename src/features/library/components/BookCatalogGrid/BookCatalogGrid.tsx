@@ -19,7 +19,14 @@ interface BookCatalogGridProps {
   onDelete?: (book: Book) => void;
 }
 
-export function BookCatalogGrid({ books, manager = false, canDownload = true, onEdit, onEditChapters, onDelete }: BookCatalogGridProps) {
+export function BookCatalogGrid({
+  books,
+  manager = false,
+  canDownload = true,
+  onEdit,
+  onEditChapters,
+  onDelete,
+}: BookCatalogGridProps) {
   if (books.length === 0) {
     return (
       <div className="text-center py-12 text-base-content/60">
@@ -31,7 +38,7 @@ export function BookCatalogGrid({ books, manager = false, canDownload = true, on
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-      {books.map(book => (
+      {books.map((book) => (
         <BookCard
           key={book.id}
           book={book}
@@ -59,7 +66,14 @@ async function downloadBook(bookId: string, _bookTitle: string, format: 'epub' |
   await exportBookClientSide(bookId, format);
 }
 
-function BookCard({ book, manager, canDownload = true, onEdit, onEditChapters, onDelete }: BookCardProps) {
+function BookCard({
+  book,
+  manager,
+  canDownload = true,
+  onEdit,
+  onEditChapters,
+  onDelete,
+}: BookCardProps) {
   const hasCover = !!book.cover_url;
   const hasBackCover = !!book.back_cover_url;
   const showGallery = hasCover && hasBackCover;
@@ -98,7 +112,9 @@ function BookCard({ book, manager, canDownload = true, onEdit, onEditChapters, o
             </span>
           )}
           {book.spoiler_mode === 'progressive' && (
-            <span className="absolute bottom-2 left-2 badge badge-info badge-xs z-10">progressivo</span>
+            <span className="absolute bottom-2 left-2 badge badge-info badge-xs z-10">
+              progressivo
+            </span>
           )}
           <span className="absolute bottom-2 right-2 z-10">
             <AgeRatingBadge rating={book.age_rating ?? 'L'} size="sm" />
@@ -109,9 +125,7 @@ function BookCard({ book, manager, canDownload = true, onEdit, onEditChapters, o
           {book.author && (
             <p className="text-xs text-base-content/60 line-clamp-1">{book.author}</p>
           )}
-          {book.year && (
-            <p className="text-xs text-base-content/40">{book.year}</p>
-          )}
+          {book.year && <p className="text-xs text-base-content/40">{book.year}</p>}
         </div>
       </Link>
 
@@ -123,7 +137,11 @@ function BookCard({ book, manager, canDownload = true, onEdit, onEditChapters, o
               <button
                 type="button"
                 className="btn btn-circle btn-xs bg-base-100/90 hover:bg-primary hover:text-primary-content border-base-300"
-                onClick={e => { e.preventDefault(); e.stopPropagation(); onEdit(book); }}
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  onEdit(book);
+                }}
               >
                 <Pencil className="w-3.5 h-3.5" />
               </button>
@@ -134,7 +152,11 @@ function BookCard({ book, manager, canDownload = true, onEdit, onEditChapters, o
               <button
                 type="button"
                 className="btn btn-circle btn-xs bg-base-100/90 hover:bg-primary hover:text-primary-content border-base-300"
-                onClick={e => { e.preventDefault(); e.stopPropagation(); onEditChapters(book); }}
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  onEditChapters(book);
+                }}
               >
                 <BookMarked className="w-3.5 h-3.5" />
               </button>
@@ -146,7 +168,11 @@ function BookCard({ book, manager, canDownload = true, onEdit, onEditChapters, o
                 <button
                   type="button"
                   className="btn btn-circle btn-xs bg-base-100/90 hover:bg-secondary hover:text-secondary-content border-base-300"
-                  onClick={e => { e.preventDefault(); e.stopPropagation(); downloadBook(book.id, book.title, 'epub'); }}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    downloadBook(book.id, book.title, 'epub');
+                  }}
                 >
                   <BookText className="w-3.5 h-3.5" />
                 </button>
@@ -155,7 +181,11 @@ function BookCard({ book, manager, canDownload = true, onEdit, onEditChapters, o
                 <button
                   type="button"
                   className="btn btn-circle btn-xs bg-base-100/90 hover:bg-secondary hover:text-secondary-content border-base-300"
-                  onClick={e => { e.preventDefault(); e.stopPropagation(); downloadBook(book.id, book.title, 'pdf'); }}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    downloadBook(book.id, book.title, 'pdf');
+                  }}
                 >
                   <FileText className="w-3.5 h-3.5" />
                 </button>
@@ -167,7 +197,11 @@ function BookCard({ book, manager, canDownload = true, onEdit, onEditChapters, o
               <button
                 type="button"
                 className="btn btn-circle btn-xs bg-base-100/90 hover:bg-error hover:text-error-content border-base-300"
-                onClick={e => { e.preventDefault(); e.stopPropagation(); onDelete(book); }}
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  onDelete(book);
+                }}
               >
                 <Trash2 className="w-3.5 h-3.5" />
               </button>

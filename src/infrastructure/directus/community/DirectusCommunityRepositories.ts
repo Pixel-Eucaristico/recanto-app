@@ -43,13 +43,13 @@ export class DirectusCommunityPostRepository
 
   async findGlobal(): Promise<CommunityPost[]> {
     const posts = await this.list('created_at', 'desc');
-    return posts.filter(post => post.visibility.scope === 'global');
+    return posts.filter((post) => post.visibility.scope === 'global');
   }
 
   async findByModule(trackId: string, moduleId: string): Promise<CommunityPost[]> {
     const posts = await this.list('created_at', 'desc');
     return posts.filter(
-      post =>
+      (post) =>
         post.visibility.scope === 'module' &&
         post.visibility.track_id === trackId &&
         post.visibility.module_id === moduleId,
@@ -59,7 +59,7 @@ export class DirectusCommunityPostRepository
   async findByLesson(trackId: string, lessonId: string): Promise<CommunityPost[]> {
     const posts = await this.list('created_at', 'desc');
     return posts.filter(
-      post =>
+      (post) =>
         post.visibility.scope === 'lesson' &&
         post.visibility.track_id === trackId &&
         post.visibility.lesson_id === lessonId,
@@ -69,7 +69,7 @@ export class DirectusCommunityPostRepository
   async findByTrack(trackId: string): Promise<CommunityPost[]> {
     const posts = await this.list('created_at', 'desc');
     return posts.filter(
-      post => post.visibility.scope === 'track' && post.visibility.track_id === trackId,
+      (post) => post.visibility.scope === 'track' && post.visibility.track_id === trackId,
     );
   }
 

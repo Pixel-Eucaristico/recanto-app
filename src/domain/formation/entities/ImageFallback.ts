@@ -16,10 +16,10 @@ export function resolveTrackImage(
 ): string | undefined {
   if (track.thumbnail_url) return track.thumbnail_url;
   // Próximo nível: primeiro módulo com imagem
-  const firstModuleWithImage = (modules ?? []).find(m => m.thumbnail_url);
+  const firstModuleWithImage = (modules ?? []).find((m) => m.thumbnail_url);
   if (firstModuleWithImage?.thumbnail_url) return firstModuleWithImage.thumbnail_url;
   // Último fallback: primeira aula com imagem (de qualquer módulo)
-  const firstLessonWithImage = (lessons ?? []).find(l => l.thumbnail_url);
+  const firstLessonWithImage = (lessons ?? []).find((l) => l.thumbnail_url);
   return firstLessonWithImage?.thumbnail_url;
 }
 
@@ -30,8 +30,8 @@ export function resolveModuleImage(
   if (module.thumbnail_url) return module.thumbnail_url;
   // Fallback: primeira aula do módulo com imagem
   const firstLessonWithImage = (lessons ?? [])
-    .filter(l => l.module_id === module.id)
-    .find(l => l.thumbnail_url);
+    .filter((l) => l.module_id === module.id)
+    .find((l) => l.thumbnail_url);
   return firstLessonWithImage?.thumbnail_url;
 }
 

@@ -1,10 +1,10 @@
-"use client";
+'use client';
 
-import * as React from "react";
-import { cn } from "@/lib/utils";
+import * as React from 'react';
+import { cn } from '@/lib/utils';
 
 export interface AlertProps extends React.HTMLAttributes<HTMLDivElement> {
-  variant?: "info" | "success" | "warning" | "error";
+  variant?: 'info' | 'success' | 'warning' | 'error';
   shadow?: boolean;
 }
 
@@ -14,19 +14,14 @@ const Alert = React.forwardRef<HTMLDivElement, AlertProps>(
       <div
         ref={ref}
         role="alert"
-        className={cn(
-          "alert",
-          variant && `alert-${variant}`,
-          shadow && "shadow-sm",
-          className
-        )}
+        className={cn('alert', variant && `alert-${variant}`, shadow && 'shadow-sm', className)}
         {...props}
       >
         {children}
       </div>
     );
-  }
+  },
 );
-Alert.displayName = "Alert";
+Alert.displayName = 'Alert';
 
 export { Alert };

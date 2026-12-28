@@ -10,7 +10,11 @@ interface UseTrackChecklistArgs {
   userHabitsBlocked?: boolean;
 }
 
-export function useTrackChecklist({ userId, trackId, userHabitsBlocked = false }: UseTrackChecklistArgs) {
+export function useTrackChecklist({
+  userId,
+  trackId,
+  userHabitsBlocked = false,
+}: UseTrackChecklistArgs) {
   const [data, setData] = useState<TrackWithProgress | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -23,7 +27,11 @@ export function useTrackChecklist({ userId, trackId, userHabitsBlocked = false }
     setLoading(true);
     setError(null);
     try {
-      const result = await formationService.getTrackWithProgress(trackId, userId, userHabitsBlocked);
+      const result = await formationService.getTrackWithProgress(
+        trackId,
+        userId,
+        userHabitsBlocked,
+      );
       setData(result);
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
@@ -36,9 +44,10 @@ export function useTrackChecklist({ userId, trackId, userHabitsBlocked = false }
     reload();
   }, [reload]);
 
-  const percent = data && data.totalLessons > 0
-    ? Math.round((data.completedLessons / data.totalLessons) * 100)
-    : 0;
+  const percent =
+    data && data.totalLessons > 0
+      ? Math.round((data.completedLessons / data.totalLessons) * 100)
+      : 0;
 
   return { data, percent, loading, error, reload };
 }

@@ -35,7 +35,10 @@ export const env = createEnv({
     // Google OAuth — opcional (Calendar/Gmail/YouTube unificados)
     GOOGLE_CLIENT_ID: z
       .string()
-      .endsWith('.apps.googleusercontent.com', 'GOOGLE_CLIENT_ID deve terminar com .apps.googleusercontent.com')
+      .endsWith(
+        '.apps.googleusercontent.com',
+        'GOOGLE_CLIENT_ID deve terminar com .apps.googleusercontent.com',
+      )
       .optional(),
     GOOGLE_CLIENT_SECRET: z.string().min(1).optional(),
 
@@ -45,18 +48,22 @@ export const env = createEnv({
     GOOGLE_OAUTH_CALLBACK_URL: z
       .string()
       .url('GOOGLE_OAUTH_CALLBACK_URL deve ser URL completa')
-      .refine(uri => {
+      .refine((uri) => {
         try {
           const u = new URL(uri);
           // Google OAuth rejeita https em localhost (sem cert válido)
           if (u.hostname === 'localhost' && u.protocol === 'https:') return false;
           return true;
-        } catch { return false; }
+        } catch {
+          return false;
+        }
       }, 'Use http://localhost:* (não https) para callback em localhost')
-      .refine(uri => {
+      .refine((uri) => {
         try {
           return new URL(uri).pathname === '/api/google/callback';
-        } catch { return false; }
+        } catch {
+          return false;
+        }
       }, 'Path deve ser exatamente "/api/google/callback"')
       .optional(),
     /** Legacy — callback do Calendar. Deprecado, use GOOGLE_OAUTH_CALLBACK_URL. */
@@ -66,7 +73,10 @@ export const env = createEnv({
   client: {
     // Backend provider exposed to client-side feature code
     NEXT_PUBLIC_BACKEND_PROVIDER: z.enum(['firebase', 'directus']).default('firebase'),
-    NEXT_PUBLIC_DIRECTUS_URL: z.string().url('NEXT_PUBLIC_DIRECTUS_URL deve ser URL valida').optional(),
+    NEXT_PUBLIC_DIRECTUS_URL: z
+      .string()
+      .url('NEXT_PUBLIC_DIRECTUS_URL deve ser URL valida')
+      .optional(),
 
     // Firebase Web SDK
     NEXT_PUBLIC_FIREBASE_API_KEY: z.string().min(1, 'NEXT_PUBLIC_FIREBASE_API_KEY ausente'),
@@ -89,13 +99,15 @@ export const env = createEnv({
     NEXT_PUBLIC_APP_URL: z
       .string()
       .url()
-      .refine(uri => {
+      .refine((uri) => {
         try {
           const u = new URL(uri);
           // localhost com https quebra OAuth do Google
           if (u.hostname === 'localhost' && u.protocol === 'https:') return false;
           return true;
-        } catch { return false; }
+        } catch {
+          return false;
+        }
       }, 'NEXT_PUBLIC_APP_URL deve ser http (não https) em localhost')
       .optional(),
     NEXT_PUBLIC_MEDIA_MAX_MB: z.coerce.number().int().positive().default(10),
@@ -149,9 +161,15 @@ export const env = createEnv({
     const errors = Array.isArray(issues)
       ? issues
       : // @ts-expect-error — ZodError legacy shape
-        issues?.issues ?? [];
+        (issues?.issues ?? []);
     // eslint-disable-next-line no-console
-    console.error('\n❌ Env inválido / faltando:\n' + errors.map((e: { path: string[]; message: string }) => `  • ${e.path.join('.')}: ${e.message}`).join('\n') + '\n');
+    console.error(
+      '\n❌ Env inválido / faltando:\n' +
+        errors
+          .map((e: { path: string[]; message: string }) => `  • ${e.path.join('.')}: ${e.message}`)
+          .join('\n') +
+        '\n',
+    );
     throw new Error('Variáveis de ambiente inválidas — ver log acima.');
   },
 

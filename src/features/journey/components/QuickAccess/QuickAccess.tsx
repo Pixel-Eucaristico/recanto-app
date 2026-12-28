@@ -32,7 +32,13 @@ export function QuickAccess({ canHabits, canNotebook, canChallenges }: QuickAcce
       icon: <ListTodo className="w-5 h-5" />,
       color: 'bg-warning/10 text-warning',
     },
-  ].filter(Boolean) as { href: string; label: string; description: string; icon: React.ReactNode; color: string }[];
+  ].filter(Boolean) as {
+    href: string;
+    label: string;
+    description: string;
+    icon: React.ReactNode;
+    color: string;
+  }[];
 
   if (items.length === 0) return null;
 
@@ -40,7 +46,7 @@ export function QuickAccess({ canHabits, canNotebook, canChallenges }: QuickAcce
     <section>
       <h2 className="font-semibold text-sm sm:text-base mb-2">Atalhos</h2>
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-        {items.map(it => (
+        {items.map((it) => (
           <Link
             key={it.href}
             href={it.href}

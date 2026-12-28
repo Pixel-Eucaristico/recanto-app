@@ -1,7 +1,12 @@
 import { LessonProgress, ProgressStatus } from '@/domain/formation/types';
 
 export class Progress {
-  static initial(userId: string, lessonId: string, moduleId: string, trackId: string): Omit<LessonProgress, 'id'> {
+  static initial(
+    userId: string,
+    lessonId: string,
+    moduleId: string,
+    trackId: string,
+  ): Omit<LessonProgress, 'id'> {
     const now = new Date().toISOString();
     // Firestore rejects `undefined` in setDoc — omit optional fields that have no value yet.
     return {
@@ -32,7 +37,7 @@ export class Progress {
     progress: LessonProgress,
     percent: number,
     positionSeconds: number,
-    minWatchPercent: number
+    minWatchPercent: number,
   ): Partial<LessonProgress> {
     const now = new Date().toISOString();
     const justCompleted = percent >= minWatchPercent && !progress.video_completed_at;

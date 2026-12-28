@@ -2,7 +2,13 @@
 
 import Link from 'next/link';
 import { ArrowLeft, Lock, Clock } from 'lucide-react';
-import { FormationTrack, FormationModule, FormationLesson, LessonProgress, UnlockResult } from '@/domain/formation/types';
+import {
+  FormationTrack,
+  FormationModule,
+  FormationLesson,
+  LessonProgress,
+  UnlockResult,
+} from '@/domain/formation/types';
 import { UnlockCountdown } from '@/features/lesson/video-player';
 
 interface LessonHeaderProps {
@@ -43,23 +49,27 @@ export function LessonHeader({ track, module, lesson, progress, unlock }: Lesson
             )}
           </div>
           <div className="flex items-center gap-2">
-            <span className={`badge gap-1 ${unlock.isUnlocked ? 'badge-success' : 'badge-warning'}`}>
+            <span
+              className={`badge gap-1 ${unlock.isUnlocked ? 'badge-success' : 'badge-warning'}`}
+            >
               <Lock className="w-3 h-3" />
               {unlockLabel}
             </span>
           </div>
         </div>
 
-        {unlock.blockedBy.includes('time_lock') && progress?.video_completed_at && lesson.unlock_after_hours > 0 && (
-          <div className="mt-3 flex items-center gap-2 text-sm text-base-content/60">
-            <Clock className="w-4 h-4" />
-            <span>Destrava em:</span>
-            <UnlockCountdown
-              startedAt={progress.video_completed_at}
-              unlockAfterHours={lesson.unlock_after_hours}
-            />
-          </div>
-        )}
+        {unlock.blockedBy.includes('time_lock') &&
+          progress?.video_completed_at &&
+          lesson.unlock_after_hours > 0 && (
+            <div className="mt-3 flex items-center gap-2 text-sm text-base-content/60">
+              <Clock className="w-4 h-4" />
+              <span>Destrava em:</span>
+              <UnlockCountdown
+                startedAt={progress.video_completed_at}
+                unlockAfterHours={lesson.unlock_after_hours}
+              />
+            </div>
+          )}
       </header>
     </div>
   );

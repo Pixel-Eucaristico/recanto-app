@@ -69,10 +69,7 @@ export async function GET() {
     });
   } catch (error) {
     console.error('Error checking Gmail status:', error);
-    return NextResponse.json(
-      { error: 'Failed to check Gmail status' },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'Failed to check Gmail status' }, { status: 500 });
   }
 }
 
@@ -91,9 +88,6 @@ export async function DELETE() {
     });
   } catch (error) {
     console.error('Error disconnecting Gmail:', error);
-    return NextResponse.json(
-      { error: 'Failed to disconnect Gmail' },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'Failed to disconnect Gmail' }, { status: 500 });
   }
 }

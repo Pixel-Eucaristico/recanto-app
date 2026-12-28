@@ -5,11 +5,7 @@ interface SidebarFooterProps {
 }
 
 export function SidebarFooter({ children }: SidebarFooterProps) {
-  return (
-    <div className="w-full border-t border-base-300">
-      {children}
-    </div>
-  );
+  return <div className="w-full border-t border-base-300">{children}</div>;
 }
 
 interface SidebarQuoteProps {

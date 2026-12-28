@@ -1,14 +1,14 @@
 // features/nossa-senhora/NossaSenhoraPage.tsx
-"use client";
+'use client';
 
-import Image from "next/image";
-import CardInfografico from "./CardInfografico";
-import NossaSenhoraDoAmorMissericordioso from "./images/NSenhoraAM.svg";
+import Image from 'next/image';
+import CardInfografico from './CardInfografico';
+import NossaSenhoraDoAmorMissericordioso from './images/NSenhoraAM.svg';
 // import { cormorant, lora } from './fonts';
-import { infograficoData } from "./infograficoData";
+import { infograficoData } from './infograficoData';
 
-import { useState } from "react";
-import { LuLayoutGrid, LuStretchHorizontal } from "react-icons/lu";
+import { useState } from 'react';
+import { LuLayoutGrid, LuStretchHorizontal } from 'react-icons/lu';
 
 export default function OurLadyPage() {
   const [columns, setColumns] = useState(2);
@@ -33,7 +33,7 @@ export default function OurLadyPage() {
         <div className="flex justify-center gap-4 mb-6">
           <button
             onClick={() => setColumns(1)}
-            className={`btn btn-sm ${columns === 1 ? "btn-primary" : "btn-outline btn-primary"}`}
+            className={`btn btn-sm ${columns === 1 ? 'btn-primary' : 'btn-outline btn-primary'}`}
             title="Ver em 1 coluna"
           >
             <LuStretchHorizontal size={18} />
@@ -41,7 +41,7 @@ export default function OurLadyPage() {
           </button>
           <button
             onClick={() => setColumns(2)}
-            className={`btn btn-sm ${columns === 2 ? "btn-primary" : "btn-outline btn-primary"}`}
+            className={`btn btn-sm ${columns === 2 ? 'btn-primary' : 'btn-outline btn-primary'}`}
             title="Ver em 2 colunas"
           >
             <LuLayoutGrid size={18} />
@@ -50,9 +50,9 @@ export default function OurLadyPage() {
         </div>
       </header>
 
-      <main 
+      <main
         className={`grid gap-6 transition-all duration-500 ease-in-out ${
-          columns === 1 ? "grid-cols-1" : "grid-cols-1 md:grid-cols-2"
+          columns === 1 ? 'grid-cols-1' : 'grid-cols-1 md:grid-cols-2'
         }`}
       >
         {infograficoData.map((item) => (

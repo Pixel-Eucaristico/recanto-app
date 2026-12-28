@@ -6,18 +6,12 @@ export async function POST(request: NextRequest) {
     const file = formData.get('file') as File;
 
     if (!file) {
-      return NextResponse.json(
-        { error: 'Nenhum arquivo enviado' },
-        { status: 400 }
-      );
+      return NextResponse.json({ error: 'Nenhum arquivo enviado' }, { status: 400 });
     }
 
     // Validar se é JSON
     if (!file.name.endsWith('.json')) {
-      return NextResponse.json(
-        { error: 'Apenas arquivos JSON são permitidos' },
-        { status: 400 }
-      );
+      return NextResponse.json({ error: 'Apenas arquivos JSON são permitidos' }, { status: 400 });
     }
 
     // Ler o conteúdo do arquivo
@@ -32,14 +26,11 @@ export async function POST(request: NextRequest) {
       if (!jsonData.v || !jsonData.layers || !Array.isArray(jsonData.layers)) {
         return NextResponse.json(
           { error: 'O conteúdo do arquivo não é uma animação Lottie válida (formato incorreto).' },
-          { status: 400 }
+          { status: 400 },
         );
       }
     } catch (e) {
-      return NextResponse.json(
-        { error: 'Arquivo corrompido ou JSON inválido.' },
-        { status: 400 }
-      );
+      return NextResponse.json({ error: 'Arquivo corrompido ou JSON inválido.' }, { status: 400 });
     }
 
     // Fazer upload para o Cloudflare R2 com organização: cms/animations/ANO/MES/DIA/
@@ -49,14 +40,10 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({
       success: true,
       filename: publicUrl, // Retornamos a URL completa do R2
-      message: 'Animação enviada com sucesso para a nuvem!'
+      message: 'Animação enviada com sucesso para a nuvem!',
     });
-
   } catch (error) {
     console.error('Erro ao fazer upload:', error);
-    return NextResponse.json(
-      { error: 'Erro ao processar arquivo' },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'Erro ao processar arquivo' }, { status: 500 });
   }
 }

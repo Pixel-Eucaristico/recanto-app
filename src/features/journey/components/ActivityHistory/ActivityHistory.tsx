@@ -81,7 +81,7 @@ export function ActivityHistory({ data }: ActivityHistoryProps) {
         <button
           type="button"
           className="btn btn-ghost btn-sm w-full mt-2"
-          onClick={() => setVisible(v => v + PAGE_SIZE)}
+          onClick={() => setVisible((v) => v + PAGE_SIZE)}
         >
           Ver mais ({events.length - shown.length} restantes)
         </button>
@@ -91,7 +91,9 @@ export function ActivityHistory({ data }: ActivityHistoryProps) {
 }
 
 function EventIcon({ kind }: { kind: Event['kind'] }) {
-  if (kind === 'lesson_completed') return <GraduationCap className="w-4 h-4 text-primary shrink-0 mt-0.5" />;
-  if (kind === 'book_finished') return <CheckCircle2 className="w-4 h-4 text-success shrink-0 mt-0.5" />;
+  if (kind === 'lesson_completed')
+    return <GraduationCap className="w-4 h-4 text-primary shrink-0 mt-0.5" />;
+  if (kind === 'book_finished')
+    return <CheckCircle2 className="w-4 h-4 text-success shrink-0 mt-0.5" />;
   return <BookOpen className="w-4 h-4 text-info shrink-0 mt-0.5" />;
 }

@@ -14,8 +14,12 @@ interface QuizMetaFormProps {
 }
 
 export function QuizMetaForm({
-  title, description, passingScore,
-  onTitleChange, onDescriptionChange, onPassingScoreChange,
+  title,
+  description,
+  passingScore,
+  onTitleChange,
+  onDescriptionChange,
+  onPassingScoreChange,
 }: QuizMetaFormProps) {
   return (
     <EditableCard
@@ -45,12 +49,14 @@ export function QuizMetaForm({
             <input
               className="input input-bordered input-sm w-full"
               value={title}
-              onChange={e => onTitleChange(e.target.value)}
+              onChange={(e) => onTitleChange(e.target.value)}
               placeholder="Ex.: Avaliação — O despertar do sentido"
             />
           </div>
           <div>
-            <span className="label-text text-xs mb-1 block">Descrição (Markdown + imagens + YouTube)</span>
+            <span className="label-text text-xs mb-1 block">
+              Descrição (Markdown + imagens + YouTube)
+            </span>
             <MarkdownField
               value={description}
               onChange={onDescriptionChange}
@@ -67,7 +73,7 @@ export function QuizMetaForm({
               value={passingScore}
               min={0}
               max={100}
-              onChange={e => onPassingScoreChange(Number(e.target.value))}
+              onChange={(e) => onPassingScoreChange(Number(e.target.value))}
             />
           </div>
         </div>

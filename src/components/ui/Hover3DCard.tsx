@@ -34,15 +34,12 @@ export function Hover3DCard({
   children,
   className,
   as: Component = 'div',
-  href
+  href,
 }: Hover3DCardProps) {
   const props = href ? { href } : {};
 
   return (
-    <Component
-      {...props}
-      className={cn('hover-3d', className)}
-    >
+    <Component {...props} className={cn('hover-3d', className)}>
       {children}
       {/* 8 empty divs required for the 3D hover effect */}
       <div />
@@ -74,20 +71,11 @@ interface Hover3DImageCardProps {
  *   className="w-64"
  * />
  */
-export function Hover3DImageCard({
-  src,
-  alt,
-  className,
-  imageClassName
-}: Hover3DImageCardProps) {
+export function Hover3DImageCard({ src, alt, className, imageClassName }: Hover3DImageCardProps) {
   return (
     <Hover3DCard className={className}>
       <figure className="rounded-xl overflow-hidden">
-        <img
-          src={src}
-          alt={alt}
-          className={cn('w-full h-full object-cover', imageClassName)}
-        />
+        <img src={src} alt={alt} className={cn('w-full h-full object-cover', imageClassName)} />
       </figure>
     </Hover3DCard>
   );

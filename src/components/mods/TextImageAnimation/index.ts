@@ -1,2 +1,2 @@
-export { default } from "./TextImageAnimation";
-export type { TextImageAnimationProps } from "./TextImageAnimation";
+export { default } from './TextImageAnimation';
+export type { TextImageAnimationProps } from './TextImageAnimation';

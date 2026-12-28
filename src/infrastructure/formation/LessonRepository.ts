@@ -30,7 +30,7 @@ export class FirebaseLessonRepository
 
   async findByIds(ids: string[]): Promise<FormationLesson[]> {
     if (ids.length === 0) return [];
-    const all = await Promise.all(ids.map(id => this.get(id)));
+    const all = await Promise.all(ids.map((id) => this.get(id)));
     return all.filter((l): l is FormationLesson => l !== null);
   }
 
@@ -38,7 +38,10 @@ export class FirebaseLessonRepository
     return super.create({ ...data, created_at: new Date().toISOString() });
   }
 
-  async update(id: string, data: Partial<Omit<FormationLesson, 'id'>>): Promise<FormationLesson | null> {
+  async update(
+    id: string,
+    data: Partial<Omit<FormationLesson, 'id'>>,
+  ): Promise<FormationLesson | null> {
     return super.update(id, data);
   }
 

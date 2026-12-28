@@ -12,7 +12,13 @@ interface FillBlankPlayerProps {
   feedback?: { correctBlanks: FillBlankSlot[]; isCorrect: boolean };
 }
 
-export function FillBlankPlayer({ question, value, onChange, disabled = false, feedback }: FillBlankPlayerProps) {
+export function FillBlankPlayer({
+  question,
+  value,
+  onChange,
+  disabled = false,
+  feedback,
+}: FillBlankPlayerProps) {
   const tokens = useMemo(() => FillBlankEntity.tokenize(question.template), [question.template]);
 
   function updateBlank(i: number, v: string) {
@@ -38,7 +44,7 @@ export function FillBlankPlayer({ question, value, onChange, disabled = false, f
           const i = blankIndex;
           const isCorrect = feedback
             ? (feedback.correctBlanks[i]?.accepted ?? []).some(
-                a => a.trim().toLowerCase() === (value[i] ?? '').trim().toLowerCase(),
+                (a) => a.trim().toLowerCase() === (value[i] ?? '').trim().toLowerCase(),
               )
             : false;
           return (
@@ -46,10 +52,14 @@ export function FillBlankPlayer({ question, value, onChange, disabled = false, f
               key={`b-${idx}`}
               type="text"
               className={`input input-bordered input-sm inline-block min-w-32 ${
-                feedback ? (isCorrect ? 'border-success text-success' : 'border-error text-error') : ''
+                feedback
+                  ? isCorrect
+                    ? 'border-success text-success'
+                    : 'border-error text-error'
+                  : ''
               }`}
               value={value[i] ?? ''}
-              onChange={e => updateBlank(i, e.target.value)}
+              onChange={(e) => updateBlank(i, e.target.value)}
               disabled={disabled}
             />
           );
@@ -60,7 +70,7 @@ export function FillBlankPlayer({ question, value, onChange, disabled = false, f
           Respostas esperadas:{' '}
           {question.blanks.map((slot, i) => (
             <span key={i} className="badge badge-outline badge-sm mr-1">
-              {slot.accepted.filter(a => a.trim().length > 0).join(' / ') || '—'}
+              {slot.accepted.filter((a) => a.trim().length > 0).join(' / ') || '—'}
             </span>
           ))}
         </p>

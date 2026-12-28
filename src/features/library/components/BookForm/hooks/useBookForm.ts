@@ -67,40 +67,40 @@ export function useBookForm(book: Book | null, userId: string) {
     let alive = true;
     contentGrantService
       .listForContent(book.id, 'book')
-      .then(grants => {
-        if (alive) setForm(f => ({ ...f, allowed_user_ids: grants.map(g => g.user_id) }));
+      .then((grants) => {
+        if (alive) setForm((f) => ({ ...f, allowed_user_ids: grants.map((g) => g.user_id) }));
       })
-      .catch(err => console.error('[useBookForm] erro carregar grants:', err));
+      .catch((err) => console.error('[useBookForm] erro carregar grants:', err));
     return () => {
       alive = false;
     };
   }, [book?.id]);
 
   function patch(p: Partial<BookFormState>) {
-    setForm(f => ({ ...f, ...p }));
+    setForm((f) => ({ ...f, ...p }));
   }
 
   function toggleCategory(id: string) {
-    setForm(f => ({
+    setForm((f) => ({
       ...f,
       category_ids: f.category_ids.includes(id)
-        ? f.category_ids.filter(x => x !== id)
+        ? f.category_ids.filter((x) => x !== id)
         : [...f.category_ids, id],
     }));
   }
 
   function toggleRole(role: Role) {
     if (!role) return;
-    setForm(f => ({
+    setForm((f) => ({
       ...f,
       required_roles: f.required_roles.includes(role)
-        ? f.required_roles.filter(r => r !== role)
+        ? f.required_roles.filter((r) => r !== role)
         : [...f.required_roles, role],
     }));
   }
 
   function setAllowedUserIds(ids: string[]) {
-    setForm(f => ({ ...f, allowed_user_ids: ids }));
+    setForm((f) => ({ ...f, allowed_user_ids: ids }));
   }
 
   return { form, patch, toggleCategory, toggleRole, setAllowedUserIds };

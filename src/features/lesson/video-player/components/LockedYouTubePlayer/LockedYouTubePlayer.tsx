@@ -61,7 +61,9 @@ export function LockedYouTubePlayer({ videoId, session, onTick }: LockedYouTubeP
     const next = !muted;
     setMuted(next);
     if (!p) return;
-    try { next ? p.mute() : p.unMute(); } catch {}
+    try {
+      next ? p.mute() : p.unMute();
+    } catch {}
   }
 
   // tick loop — lê player e repassa
@@ -141,7 +143,7 @@ export function LockedYouTubePlayer({ videoId, session, onTick }: LockedYouTubeP
               ? 'relative w-full h-full'
               : 'relative rounded-2xl aspect-video'
         }`}
-        onPointerMove={e => {
+        onPointerMove={(e) => {
           if (e.pointerType === 'mouse') controls.show();
         }}
         onMouseLeave={controls.hide}
@@ -174,7 +176,7 @@ export function LockedYouTubePlayer({ videoId, session, onTick }: LockedYouTubeP
         {/* Overlay transparente bloqueia clicks no iframe (impede link "Watch on YouTube") */}
         <div
           className={`absolute inset-0 pointer-events-auto touch-manipulation ${controls.visible ? 'cursor-pointer' : 'cursor-none'}`}
-          onPointerDown={e => {
+          onPointerDown={(e) => {
             lastPointerTypeRef.current = e.pointerType;
           }}
           onClick={handleOverlayClick}
@@ -225,8 +227,8 @@ export function LockedYouTubePlayer({ videoId, session, onTick }: LockedYouTubeP
           </button>
           <div
             className={`relative flex-1 min-w-0 h-8 md:h-2 touch-none group ${VideoSessionEntity.isMinimumReached(session) ? 'cursor-pointer' : ''}`}
-            onClick={e => e.stopPropagation()}
-            onPointerDown={e => {
+            onClick={(e) => e.stopPropagation()}
+            onPointerDown={(e) => {
               if (!VideoSessionEntity.isMinimumReached(session)) return;
               const p = playerRef.current;
               if (!p || duration <= 0) return;
@@ -238,7 +240,9 @@ export function LockedYouTubePlayer({ videoId, session, onTick }: LockedYouTubeP
                 const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
                 setCurrentTime(ratio * duration);
                 controls.show();
-                try { p.seekTo(ratio * duration, true); } catch {}
+                try {
+                  p.seekTo(ratio * duration, true);
+                } catch {}
               };
               seekFromEvent(e.clientX);
               const onMove = (ev: PointerEvent) => seekFromEvent(ev.clientX);
@@ -275,21 +279,30 @@ export function LockedYouTubePlayer({ videoId, session, onTick }: LockedYouTubeP
           <div className="text-[10px] sm:text-xs text-white/80 whitespace-nowrap font-mono shrink-0">
             {formatTime(currentTime)} / {formatTime(duration)}
           </div>
-          <div className="flex items-center gap-1 group shrink-0" onClick={e => e.stopPropagation()}>
+          <div
+            className="flex items-center gap-1 group shrink-0"
+            onClick={(e) => e.stopPropagation()}
+          >
             <button
               type="button"
               onClick={toggleMute}
               className="btn btn-ghost btn-xs btn-circle text-white hover:bg-white/20"
               aria-label={muted ? 'Ativar som' : 'Silenciar'}
             >
-              {muted || volume === 0 ? <VolumeX className="w-4 h-4" /> : volume < 50 ? <Volume1 className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
+              {muted || volume === 0 ? (
+                <VolumeX className="w-4 h-4" />
+              ) : volume < 50 ? (
+                <Volume1 className="w-4 h-4" />
+              ) : (
+                <Volume2 className="w-4 h-4" />
+              )}
             </button>
             <input
               type="range"
               min={0}
               max={100}
               value={muted ? 0 : volume}
-              onChange={e => applyVolume(Number(e.target.value))}
+              onChange={(e) => applyVolume(Number(e.target.value))}
               className="range range-xs w-16 hidden md:block"
               aria-label="Volume"
             />
@@ -302,7 +315,11 @@ export function LockedYouTubePlayer({ videoId, session, onTick }: LockedYouTubeP
             aria-pressed={captions.enabled}
             title={captions.enabled ? 'Desativar legendas' : 'Ativar legendas'}
           >
-            {captions.enabled ? <Captions className="w-4 h-4" /> : <CaptionsOff className="w-4 h-4" />}
+            {captions.enabled ? (
+              <Captions className="w-4 h-4" />
+            ) : (
+              <CaptionsOff className="w-4 h-4" />
+            )}
           </button>
           <button
             type="button"
@@ -311,7 +328,11 @@ export function LockedYouTubePlayer({ videoId, session, onTick }: LockedYouTubeP
             aria-label={fullscreen.isFullscreen ? 'Sair da tela cheia' : 'Tela cheia'}
             title={fullscreen.isFullscreen ? 'Sair da tela cheia' : 'Tela cheia'}
           >
-            {fullscreen.isFullscreen ? <Minimize className="w-4 h-4" /> : <Maximize className="w-4 h-4" />}
+            {fullscreen.isFullscreen ? (
+              <Minimize className="w-4 h-4" />
+            ) : (
+              <Maximize className="w-4 h-4" />
+            )}
           </button>
         </div>
 
@@ -339,7 +360,10 @@ export function LockedYouTubePlayer({ videoId, session, onTick }: LockedYouTubeP
 
       <div className="space-y-1">
         <div className="flex justify-between text-xs text-base-content/60">
-          <span>Assistido {formatTime(session.watchSeconds)}{session.minWatchSeconds > 0 ? ` / mín. ${formatTime(session.minWatchSeconds)}` : ''}</span>
+          <span>
+            Assistido {formatTime(session.watchSeconds)}
+            {session.minWatchSeconds > 0 ? ` / mín. ${formatTime(session.minWatchSeconds)}` : ''}
+          </span>
           <span>{session.watchPercent.toFixed(1)}%</span>
         </div>
       </div>

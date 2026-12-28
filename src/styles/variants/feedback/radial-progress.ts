@@ -1,8 +1,8 @@
 // DOCS: https://daisyui.com/components/radial-progress/
-import { tv } from "tailwind-variants";
+import { tv } from 'tailwind-variants';
 
 const radialProgress = tv({
-    base: "radial-progress",
+  base: 'radial-progress',
 });
 
 export default radialProgress;

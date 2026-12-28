@@ -25,7 +25,11 @@ const MindMapPlugin: LessonComponent<MindMapConfig> = {
         <input
           className="input input-bordered input-sm"
           value={config.template_id ?? ''}
-          onChange={e => onChange({ config: { template_id: e.target.value || undefined } as Partial<MindMapConfig> })}
+          onChange={(e) =>
+            onChange({
+              config: { template_id: e.target.value || undefined } as Partial<MindMapConfig>,
+            })
+          }
         />
       </label>
       <p className="text-[11px] text-base-content/60">
@@ -34,7 +38,11 @@ const MindMapPlugin: LessonComponent<MindMapConfig> = {
     </div>
   ),
 
-  PlayerComponent: () => <div className="alert alert-info text-sm"><span>Edite o mapa na aba Mapa mental.</span></div>,
+  PlayerComponent: () => (
+    <div className="alert alert-info text-sm">
+      <span>Edite o mapa na aba Mapa mental.</span>
+    </div>
+  ),
 
   ChecklistRowComponent: () => <div className="text-sm">Mapa mental · salvar versão própria</div>,
 
@@ -49,7 +57,9 @@ const MindMapPlugin: LessonComponent<MindMapConfig> = {
     return Boolean(saved);
   },
 
-  summary() { return { label: 'Mapa mental', description: 'Salvar versão própria' }; },
+  summary() {
+    return { label: 'Mapa mental', description: 'Salvar versão própria' };
+  },
 
   /**
    * TODO: hoje sempre retorna [] — nada grava versões de `student_mind_maps`
@@ -67,7 +77,7 @@ const MindMapPlugin: LessonComponent<MindMapConfig> = {
     const saved = await studentMindMapRepository.findByUserAndTemplate(ctx.userId, templateId);
     if (!saved) return [];
     const versions = await contentVersionService.listByTarget('student_mind_maps', saved.id);
-    return versions.map(v => ({
+    return versions.map((v) => ({
       id: v.id,
       created_at: v.created_at,
       created_by: v.created_by,

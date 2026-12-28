@@ -3,8 +3,8 @@ import RoleProtectedRoute from '@/components/common/RoleProtectedRoute';
 
 export default function FormationLayout({ children }: { children: React.ReactNode }) {
   return (
-    <RoleProtectedRoute 
-      allowedRoles={['admin', 'missionario', 'recantiano']} 
+    <RoleProtectedRoute
+      allowedRoles={['admin', 'missionario', 'recantiano']}
       fallbackPath="/app/dashboard"
     >
       {children}

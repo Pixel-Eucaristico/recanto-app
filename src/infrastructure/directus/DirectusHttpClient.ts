@@ -9,9 +9,7 @@ const REFRESH_TOKEN_KEY = 'recanto.directus.refresh_token';
 
 function getDirectusUrl(): string {
   const url =
-    typeof window === 'undefined'
-      ? process.env.DIRECTUS_URL
-      : process.env.NEXT_PUBLIC_DIRECTUS_URL;
+    typeof window === 'undefined' ? process.env.DIRECTUS_URL : process.env.NEXT_PUBLIC_DIRECTUS_URL;
 
   if (!url) {
     throw new Error('DIRECTUS_URL/NEXT_PUBLIC_DIRECTUS_URL nao configurada.');

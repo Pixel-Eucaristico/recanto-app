@@ -82,7 +82,7 @@ function validateManifest(schema, roles, permissions, seed) {
     }
   }
 
-  const roleKeys = new Set((roles.roles ?? []).map(role => role.key));
+  const roleKeys = new Set((roles.roles ?? []).map((role) => role.key));
   for (const permission of permissions.permissions ?? []) {
     if (permission.collection !== '*' && !collections.has(permission.collection)) {
       throw new Error(`Permission referencia collection inexistente: ${permission.collection}`);
@@ -158,7 +158,7 @@ async function ensureField(collectionName, field) {
 
 async function getRolesByName() {
   const roles = await directus('/roles?limit=-1');
-  return new Map((roles ?? []).map(role => [role.name, role]));
+  return new Map((roles ?? []).map((role) => [role.name, role]));
 }
 
 async function ensureRoles(roleManifest) {
@@ -192,9 +192,9 @@ async function ensureRoles(roleManifest) {
 async function ensurePermissions(permissionManifest, roleIds) {
   const existing = await directus('/permissions?limit=-1');
   const existingKeys = new Set(
-    (existing ?? []).map(permission => (
-      `${permission.role}:${permission.collection}:${permission.action}`
-    )),
+    (existing ?? []).map(
+      (permission) => `${permission.role}:${permission.collection}:${permission.action}`,
+    ),
   );
 
   for (const permission of permissionManifest.permissions) {

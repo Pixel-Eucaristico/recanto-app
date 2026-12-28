@@ -12,9 +12,12 @@ import { progressRepository } from '@/infrastructure/formation/ProgressRepositor
  */
 function mergeStable(prev: LessonPageData | null, next: LessonPageData): LessonPageData {
   if (!prev) return next;
-  const lessonStable = prev.lesson.id === next.lesson.id && prev.lesson.updated_at === next.lesson.updated_at;
-  const trackStable = prev.track.id === next.track.id && prev.track.updated_at === next.track.updated_at;
-  const moduleStable = prev.module.id === next.module.id && prev.module.updated_at === next.module.updated_at;
+  const lessonStable =
+    prev.lesson.id === next.lesson.id && prev.lesson.updated_at === next.lesson.updated_at;
+  const trackStable =
+    prev.track.id === next.track.id && prev.track.updated_at === next.track.updated_at;
+  const moduleStable =
+    prev.module.id === next.module.id && prev.module.updated_at === next.module.updated_at;
   return {
     ...next,
     track: trackStable ? prev.track : next.track,
@@ -23,7 +26,12 @@ function mergeStable(prev: LessonPageData | null, next: LessonPageData): LessonP
   };
 }
 
-export function useLessonPage(trackId: string, lessonId: string, userId: string | null, habitsBlocked = false) {
+export function useLessonPage(
+  trackId: string,
+  lessonId: string,
+  userId: string | null,
+  habitsBlocked = false,
+) {
   const [data, setData] = useState<LessonPageData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -40,19 +48,34 @@ export function useLessonPage(trackId: string, lessonId: string, userId: string 
     setLoading(true);
     setError(null);
     try {
-      const result = await lessonPageService.getLessonPage(trackId, lessonId, userId, habitsBlocked);
+      const result = await lessonPageService.getLessonPage(
+        trackId,
+        lessonId,
+        userId,
+        habitsBlocked,
+      );
       const key = `${userId}_${lessonId}`;
       if (reconciledKey.current !== key) {
         reconciledKey.current = key;
-        const rc = await lessonProgressReconciler.reconcile(userId, result.lesson, result.module.id, result.track.id);
+        const rc = await lessonProgressReconciler.reconcile(
+          userId,
+          result.lesson,
+          result.module.id,
+          result.track.id,
+        );
         if (rc.updated) {
-          const fresh = await lessonPageService.getLessonPage(trackId, lessonId, userId, habitsBlocked);
-          setData(prev => mergeStable(prev, fresh));
+          const fresh = await lessonPageService.getLessonPage(
+            trackId,
+            lessonId,
+            userId,
+            habitsBlocked,
+          );
+          setData((prev) => mergeStable(prev, fresh));
           lastStatusRef.current = fresh.progress?.status ?? null;
           return;
         }
       }
-      setData(prev => mergeStable(prev, result));
+      setData((prev) => mergeStable(prev, result));
       lastStatusRef.current = result.progress?.status ?? null;
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
@@ -75,7 +98,7 @@ export function useLessonPage(trackId: string, lessonId: string, userId: string 
     if (!userId || !lessonId) return;
     let initial = true;
     let reconciling = false;
-    const unsub = progressRepository.subscribe(userId, lessonId, async snap => {
+    const unsub = progressRepository.subscribe(userId, lessonId, async (snap) => {
       if (initial) {
         initial = false;
         lastStatusRef.current = snap?.status ?? null;
@@ -90,7 +113,7 @@ export function useLessonPage(trackId: string, lessonId: string, userId: string 
       // Atualiza data.progress granular SEM re-fetch da lesson — push real-time.
       // Componentes que dependem de progress (header, checklist) re-renderizam só.
       // lesson/track/module refs preservadas → LockedYouTubePlayer não remonta.
-      setData(prev => prev ? { ...prev, progress: snap } : prev);
+      setData((prev) => (prev ? { ...prev, progress: snap } : prev));
 
       // Status mudou (ex: -> completed): reload pra atualizar unlock da próxima
       if (snap.status !== prevStatus) {

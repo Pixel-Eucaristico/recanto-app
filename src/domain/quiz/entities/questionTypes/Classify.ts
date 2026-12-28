@@ -10,7 +10,8 @@ export class ClassifyEntity {
     });
     q.cards?.forEach((c, i) => {
       if (!c.text?.trim()) errors.push(`Card ${i + 1}: texto vazio.`);
-      if (!q.buckets.some(b => b.id === c.bucket_id)) errors.push(`Card ${i + 1}: categoria inválida.`);
+      if (!q.buckets.some((b) => b.id === c.bucket_id))
+        errors.push(`Card ${i + 1}: categoria inválida.`);
     });
     return errors;
   }

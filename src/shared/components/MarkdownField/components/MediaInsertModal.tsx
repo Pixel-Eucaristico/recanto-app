@@ -24,10 +24,30 @@ interface MediaInsertModalProps {
 }
 
 export function MediaInsertModal({
-  mediaKind, pendingUrl, altText, gallery, galleryLoading, gallerySearch, uploadFolder,
-  onKindChange, onUrlChange, onAltChange, onGallerySearch, onGallerySelect, onUploaded, onInsert, onClose,
+  mediaKind,
+  pendingUrl,
+  altText,
+  gallery,
+  galleryLoading,
+  gallerySearch,
+  uploadFolder,
+  onKindChange,
+  onUrlChange,
+  onAltChange,
+  onGallerySearch,
+  onGallerySelect,
+  onUploaded,
+  onInsert,
+  onClose,
 }: MediaInsertModalProps) {
-  const acceptType = mediaKind === 'video' ? 'video' : mediaKind === 'audio' ? 'audio' : mediaKind.startsWith('image') ? 'image' : 'all';
+  const acceptType =
+    mediaKind === 'video'
+      ? 'video'
+      : mediaKind === 'audio'
+        ? 'audio'
+        : mediaKind.startsWith('image')
+          ? 'image'
+          : 'all';
 
   return (
     <div className="modal modal-open">
@@ -36,7 +56,11 @@ export function MediaInsertModal({
         <div className="space-y-3">
           <label className="form-control">
             <span className="label-text text-xs mb-1">Tipo de mídia</span>
-            <select className="select select-bordered select-sm" value={mediaKind} onChange={e => onKindChange(e.target.value as MediaKind)}>
+            <select
+              className="select select-bordered select-sm"
+              value={mediaKind}
+              onChange={(e) => onKindChange(e.target.value as MediaKind)}
+            >
               <option value="image">Imagem centralizada</option>
               <option value="image-left">Imagem à esquerda (texto envolve)</option>
               <option value="image-right">Imagem à direita (texto envolve)</option>
@@ -46,18 +70,34 @@ export function MediaInsertModal({
             </select>
           </label>
 
-          <MediaUpload accept={acceptType as 'image' | 'video' | 'audio' | 'all'} folder={uploadFolder} onUploaded={onUploaded} />
+          <MediaUpload
+            accept={acceptType as 'image' | 'video' | 'audio' | 'all'}
+            folder={uploadFolder}
+            onUploaded={onUploaded}
+          />
 
           {mediaKind === 'youtube' && (
             <label className="form-control">
               <span className="label-text text-xs mb-1">URL do YouTube</span>
-              <input type="url" className="input input-bordered input-sm" value={pendingUrl} onChange={e => onUrlChange(e.target.value)} placeholder="https://youtube.com/watch?v=..." />
+              <input
+                type="url"
+                className="input input-bordered input-sm"
+                value={pendingUrl}
+                onChange={(e) => onUrlChange(e.target.value)}
+                placeholder="https://youtube.com/watch?v=..."
+              />
             </label>
           )}
 
           <label className="form-control">
             <span className="label-text text-xs mb-1">Texto alternativo / título</span>
-            <input type="text" className="input input-bordered input-sm" value={altText} onChange={e => onAltChange(e.target.value)} placeholder="descreva o conteúdo" />
+            <input
+              type="text"
+              className="input input-bordered input-sm"
+              value={altText}
+              onChange={(e) => onAltChange(e.target.value)}
+              placeholder="descreva o conteúdo"
+            />
           </label>
 
           <MediaGalleryPicker
@@ -79,8 +119,12 @@ export function MediaInsertModal({
           )}
         </div>
         <div className="modal-action">
-          <button className="btn btn-ghost" onClick={onClose}>Cancelar</button>
-          <button className="btn btn-primary" onClick={onInsert} disabled={!pendingUrl.trim()}>Inserir</button>
+          <button className="btn btn-ghost" onClick={onClose}>
+            Cancelar
+          </button>
+          <button className="btn btn-primary" onClick={onInsert} disabled={!pendingUrl.trim()}>
+            Inserir
+          </button>
         </div>
       </div>
       <div className="modal-backdrop" onClick={onClose} />

@@ -60,10 +60,10 @@ const defaultProjects: Project[] = [
 ];
 
 export default function ProjectsShowcase({
-  title = "",
-  subtitle = "",
+  title = '',
+  subtitle = '',
   projects,
-  bgColor = "base-100"
+  bgColor = 'base-100',
 }: ProjectsShowcaseProps & { bgColor?: 'base-100' | 'base-200' | 'base-300' }) {
   // Parse projects from JSON string or use default
   let parsedProjects: Project[] = [];
@@ -135,10 +135,7 @@ export default function ProjectsShowcase({
               </div>
               {project.link && (
                 <div className="card-actions justify-end mt-4">
-                  <a
-                    href={project.link}
-                    className="btn btn-primary btn-sm"
-                  >
+                  <a href={project.link} className="btn btn-primary btn-sm">
                     Saiba Mais
                   </a>
                 </div>

@@ -8,11 +8,7 @@ export function CandleOnIcon(props: React.SVGProps<SVGSVGElement>) {
       preserveAspectRatio="xMidYMid meet"
     >
       <g id="SVGRepo_bgCarrier" strokeWidth="0"></g>
-      <g
-        id="SVGRepo_tracerCarrier"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      ></g>
+      <g id="SVGRepo_tracerCarrier" strokeLinecap="round" strokeLinejoin="round"></g>
       <g id="SVGRepo_iconCarrier">
         <g>
           <path d="M290.15,307.307h-17.609v-17.609c0-4.42-3.583-8.004-8.004-8.004s-8.004,3.584-8.004,8.004v17.609h-17.609c-4.421,0-8.004,3.584-8.004,8.004c0,4.42,3.583,8.004,8.004,8.004h17.609v43.222c0,4.42,3.583,8.004,8.004,8.004s8.004-3.584,8.004-8.004v-43.222h17.609c4.421,0,8.004-3.584,8.004-8.004C298.154,310.891,294.571,307.307,290.15,307.307z" />

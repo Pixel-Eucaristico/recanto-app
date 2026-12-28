@@ -96,7 +96,7 @@ function Dock({
         height: height,
         scrollbarWidth: 'none',
       }}
-      className='mx-2 flex max-w-full items-end overflow-x-auto'
+      className="mx-2 flex max-w-full items-end overflow-x-auto"
     >
       <motion.div
         onMouseMove={({ pageX }) => {
@@ -107,17 +107,12 @@ function Dock({
           isHovered.set(0);
           mouseX.set(Infinity);
         }}
-        className={cn(
-          'mx-auto flex w-fit gap-4 rounded-2xl bg-base-100 px-4',
-          className
-        )}
+        className={cn('mx-auto flex w-fit gap-4 rounded-2xl bg-base-100 px-4', className)}
         style={{ height: panelHeight }}
-        role='toolbar'
-        aria-label='Application dock'
+        role="toolbar"
+        aria-label="Application dock"
       >
-        <DockProvider value={{ mouseX, spring, distance, magnification }}>
-          {children}
-        </DockProvider>
+        <DockProvider value={{ mouseX, spring, distance, magnification }}>{children}</DockProvider>
       </motion.div>
     </motion.div>
   );
@@ -138,7 +133,7 @@ function DockItem({ children, className }: DockItemProps) {
   const widthTransform = useTransform(
     mouseDistance,
     [-distance, 0, distance],
-    [40, magnification, 40]
+    [40, magnification, 40],
   );
 
   const width = useSpring(widthTransform, spring);
@@ -151,16 +146,19 @@ function DockItem({ children, className }: DockItemProps) {
       onHoverEnd={() => isHovered.set(0)}
       onFocus={() => isHovered.set(1)}
       onBlur={() => isHovered.set(0)}
-      className={cn(
-        'relative inline-flex items-center justify-center',
-        className
-      )}
+      className={cn('relative inline-flex items-center justify-center', className)}
       tabIndex={0}
-      role='button'
-      aria-haspopup='true'
+      role="button"
+      aria-haspopup="true"
     >
       {Children.map(children, (child) =>
-        cloneElement(child as React.ReactElement<{ width: MotionValue<number>; isHovered: MotionValue<number> }>, { width, isHovered })
+        cloneElement(
+          child as React.ReactElement<{
+            width: MotionValue<number>;
+            isHovered: MotionValue<number>;
+          }>,
+          { width, isHovered },
+        ),
       )}
     </motion.div>
   );
@@ -189,9 +187,9 @@ function DockLabel({ children, className, ...rest }: DockLabelProps) {
           transition={{ duration: 0.2 }}
           className={cn(
             'absolute -top-6 left-1/2 w-fit whitespace-pre rounded-md border border-base-200 bg-base-100 px-2 py-0.5 text-xs text-base-content',
-            className
+            className,
           )}
-          role='tooltip'
+          role="tooltip"
           style={{ x: '-50%' }}
         >
           {children}

@@ -2,7 +2,10 @@
 
 import { BookText, FileText, AlertCircle, Loader2 } from 'lucide-react';
 import { Tooltip } from '@/shared/components/Tooltip';
-import { useClientBookExport, type ExportFormat } from '@/features/library/hooks/useClientBookExport';
+import {
+  useClientBookExport,
+  type ExportFormat,
+} from '@/features/library/hooks/useClientBookExport';
 
 interface BookExportButtonsProps {
   bookId: string;
@@ -26,7 +29,10 @@ export function BookExportButtons({ bookId, truncated, visibleUntil }: BookExpor
   }
 
   const spoilerBadge = truncated && visibleUntil && (
-    <Tooltip tip={`Conteúdo disponível até ${visibleUntil} — conclua as aulas para liberar mais`} position="bottom">
+    <Tooltip
+      tip={`Conteúdo disponível até ${visibleUntil} — conclua as aulas para liberar mais`}
+      position="bottom"
+    >
       <span className="badge badge-warning badge-xs gap-1 cursor-help shrink-0">
         <AlertCircle className="w-3 h-3" />
         parcial
@@ -48,9 +54,11 @@ export function BookExportButtons({ bookId, truncated, visibleUntil }: BookExpor
           disabled={busy}
           aria-label="Exportar EPUB"
         >
-          {isLoading('epub')
-            ? <Loader2 className="w-4 h-4 animate-spin" />
-            : <BookText className="w-4 h-4" />}
+          {isLoading('epub') ? (
+            <Loader2 className="w-4 h-4 animate-spin" />
+          ) : (
+            <BookText className="w-4 h-4" />
+          )}
         </button>
       </Tooltip>
 
@@ -62,17 +70,19 @@ export function BookExportButtons({ bookId, truncated, visibleUntil }: BookExpor
           disabled={busy}
           aria-label="Exportar PDF"
         >
-          {isLoading('pdf')
-            ? <Loader2 className="w-4 h-4 animate-spin" />
-            : <FileText className="w-4 h-4" />}
+          {isLoading('pdf') ? (
+            <Loader2 className="w-4 h-4 animate-spin" />
+          ) : (
+            <FileText className="w-4 h-4" />
+          )}
         </button>
       </Tooltip>
 
-      {label && (
-        <span className="text-[10px] text-base-content/60">{label}</span>
-      )}
+      {label && <span className="text-[10px] text-base-content/60">{label}</span>}
       {state.error && (
-        <span className="text-error text-[10px] max-w-32 truncate" title={state.error}>{state.error}</span>
+        <span className="text-error text-[10px] max-w-32 truncate" title={state.error}>
+          {state.error}
+        </span>
       )}
     </div>
   );

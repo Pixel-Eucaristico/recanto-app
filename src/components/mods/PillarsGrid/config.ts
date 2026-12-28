@@ -34,7 +34,8 @@ export const pillarsGridConfig: ModConfig = {
           iconColor: 'secondary',
         },
       ],
-      description: 'Use os botões +/- para adicionar ou remover pilares. Escolha ícone, cor, título e descrição visualmente.',
+      description:
+        'Use os botões +/- para adicionar ou remover pilares. Escolha ícone, cor, título e descrição visualmente.',
     },
     {
       name: 'columns',

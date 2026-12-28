@@ -2,8 +2,16 @@
 
 import { Activity, CalendarCheck, GraduationCap, PenLine } from 'lucide-react';
 import { formatRelative } from '@/shared/utils/datetime';
-import { buildTrackProgress, formatProgressCount, formatProgressPercent } from '@/domain/formation/progress';
-import { activityBand, ACTIVITY_BAND_LABELS, type ActivityBand } from '@/application/formation/FormatorService';
+import {
+  buildTrackProgress,
+  formatProgressCount,
+  formatProgressPercent,
+} from '@/domain/formation/progress';
+import {
+  activityBand,
+  ACTIVITY_BAND_LABELS,
+  type ActivityBand,
+} from '@/application/formation/FormatorService';
 
 interface StudentSummaryHeaderProps {
   name: string;
@@ -30,8 +38,14 @@ interface StudentSummaryHeaderProps {
  * `activeDays` eram calculados e descartados.
  */
 export function StudentSummaryHeader({
-  name, email, completedLessons, totalLessons, lastActivityAt, activeDays,
-  pendingReviews, loading,
+  name,
+  email,
+  completedLessons,
+  totalLessons,
+  lastActivityAt,
+  activeDays,
+  pendingReviews,
+  loading,
 }: StudentSummaryHeaderProps) {
   const progresso = buildTrackProgress(completedLessons, totalLessons);
   const banda = activityBand(lastActivityAt);
@@ -93,7 +107,13 @@ export function StudentSummaryHeader({
   );
 }
 
-function Metric({ icon, color, label, value, hint }: {
+function Metric({
+  icon,
+  color,
+  label,
+  value,
+  hint,
+}: {
   icon: React.ReactNode;
   color: string;
   label: string;

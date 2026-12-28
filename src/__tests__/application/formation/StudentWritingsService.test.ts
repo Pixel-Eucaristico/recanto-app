@@ -63,42 +63,67 @@ const TRACK_A = { id: 't-a', title: 'Trilha A', formator_ids: ['u-formador'] };
 const TRACK_B = { id: 't-b', title: 'Trilha B', formator_ids: ['u-outro'] };
 
 const reflectionA = {
-  id: 'r1', user_id: 'aluno1', lesson_id: 'l1', lesson_title: 'Aula 1',
-  module_title: 'Módulo 1', track_id: 't-a', track_title: 'Trilha A',
-  content: 'Minha reflexão sobre a misericórdia.', status: 'submitted',
-  created_at: '2026-01-10T10:00:00.000Z', submitted_at: '2026-01-10T10:00:00.000Z',
+  id: 'r1',
+  user_id: 'aluno1',
+  lesson_id: 'l1',
+  lesson_title: 'Aula 1',
+  module_title: 'Módulo 1',
+  track_id: 't-a',
+  track_title: 'Trilha A',
+  content: 'Minha reflexão sobre a misericórdia.',
+  status: 'submitted',
+  created_at: '2026-01-10T10:00:00.000Z',
+  submitted_at: '2026-01-10T10:00:00.000Z',
 };
 
 /** Fora do escopo do formador — mora na trilha B. */
 const reflectionB = {
-  ...reflectionA, id: 'r2', user_id: 'aluno2',
-  track_id: 't-b', track_title: 'Trilha B',
-  content: 'Reflexão de outra trilha.', created_at: '2026-01-11T10:00:00.000Z',
+  ...reflectionA,
+  id: 'r2',
+  user_id: 'aluno2',
+  track_id: 't-b',
+  track_title: 'Trilha B',
+  content: 'Reflexão de outra trilha.',
+  created_at: '2026-01-11T10:00:00.000Z',
 };
 
 const postLesson = {
-  id: 'p1', kind: 'forum', title: 'Dúvida da aula', body: 'Não entendi o trecho.',
+  id: 'p1',
+  kind: 'forum',
+  title: 'Dúvida da aula',
+  body: 'Não entendi o trecho.',
   visibility: { scope: 'lesson', track_id: 't-a', lesson_id: 'l1' },
-  created_by: 'aluno1', created_by_name: 'Aluno Um',
+  created_by: 'aluno1',
+  created_by_name: 'Aluno Um',
   created_at: '2026-01-12T10:00:00.000Z',
 };
 
 const postGlobal = {
-  id: 'p2', kind: 'forum', title: 'Assunto geral', body: 'Fora de curso.',
+  id: 'p2',
+  kind: 'forum',
+  title: 'Assunto geral',
+  body: 'Fora de curso.',
   visibility: { scope: 'global' },
-  created_by: 'aluno1', created_by_name: 'Aluno Um',
+  created_by: 'aluno1',
+  created_by_name: 'Aluno Um',
   created_at: '2026-01-13T10:00:00.000Z',
 };
 
 const replyInScope = {
-  id: 'rep1', post_id: 'p1', body: 'Também fiquei com essa dúvida.',
-  created_by: 'aluno1', created_by_name: 'Aluno Um',
+  id: 'rep1',
+  post_id: 'p1',
+  body: 'Também fiquei com essa dúvida.',
+  created_by: 'aluno1',
+  created_by_name: 'Aluno Um',
   created_at: '2026-01-14T10:00:00.000Z',
 };
 
 const replyOutOfScope = {
-  id: 'rep2', post_id: 'p2', body: 'Comentário no post global.',
-  created_by: 'aluno1', created_by_name: 'Aluno Um',
+  id: 'rep2',
+  post_id: 'p2',
+  body: 'Comentário no post global.',
+  created_by: 'aluno1',
+  created_by_name: 'Aluno Um',
   created_at: '2026-01-15T10:00:00.000Z',
 };
 
@@ -157,7 +182,7 @@ describe('listForStudent', () => {
 
     const { writings } = await studentWritingsService.listForStudent(base);
 
-    expect(writings.map(w => w.doc_id)).toEqual(['r1']);
+    expect(writings.map((w) => w.doc_id)).toEqual(['r1']);
   });
 
   it('inclui post com escopo de aula e descarta post global', async () => {
@@ -165,7 +190,7 @@ describe('listForStudent', () => {
 
     const { writings } = await studentWritingsService.listForStudent(base);
 
-    expect(writings.map(w => w.doc_id)).toEqual(['p1']);
+    expect(writings.map((w) => w.doc_id)).toEqual(['p1']);
     expect(writings[0]).toMatchObject({
       kind: 'forum_post',
       title: 'Dúvida da aula',
@@ -203,16 +228,28 @@ describe('listForStudent', () => {
     mockReflectionFindByUser.mockResolvedValue([reflectionA]);
     mockPostFindByUser.mockResolvedValue([postLesson]);
     mockVersionListByUser.mockResolvedValue([
-      { id: 'v1', target_collection: 'spiritual_reflections', target_id: 'r1', created_at: '2026-01-09T00:00:00.000Z', payload: {} },
-      { id: 'v2', target_collection: 'spiritual_reflections', target_id: 'r1', created_at: '2026-01-08T00:00:00.000Z', payload: {} },
+      {
+        id: 'v1',
+        target_collection: 'spiritual_reflections',
+        target_id: 'r1',
+        created_at: '2026-01-09T00:00:00.000Z',
+        payload: {},
+      },
+      {
+        id: 'v2',
+        target_collection: 'spiritual_reflections',
+        target_id: 'r1',
+        created_at: '2026-01-08T00:00:00.000Z',
+        payload: {},
+      },
     ]);
 
     const { writings } = await studentWritingsService.listForStudent(base);
 
     expect(mockVersionListByUser).toHaveBeenCalledTimes(1);
-    expect(writings.find(w => w.doc_id === 'r1')?.version_count).toBe(2);
+    expect(writings.find((w) => w.doc_id === 'r1')?.version_count).toBe(2);
     // Post nunca editado: aparece na lista, mas sem histórico.
-    expect(writings.find(w => w.doc_id === 'p1')?.version_count).toBe(0);
+    expect(writings.find((w) => w.doc_id === 'p1')?.version_count).toBe(0);
   });
 
   it('mostra escrito sem nenhuma versão — getHistory dos plugins não cobriria isso', async () => {
@@ -232,7 +269,7 @@ describe('listForStudent', () => {
 
     const { writings } = await studentWritingsService.listForStudent(base);
 
-    expect(writings.map(w => w.doc_id)).toEqual(['p1', 'r1']);
+    expect(writings.map((w) => w.doc_id)).toEqual(['p1', 'r1']);
   });
 
   it('registra warning em vez de virar lista vazia silenciosa', async () => {
@@ -242,7 +279,7 @@ describe('listForStudent', () => {
     const { writings, warnings } = await studentWritingsService.listForStudent(base);
 
     // A falha de uma fonte não derruba as outras...
-    expect(writings.map(w => w.doc_id)).toEqual(['p1']);
+    expect(writings.map((w) => w.doc_id)).toEqual(['p1']);
     // ...mas fica visível.
     expect(warnings).toHaveLength(1);
     expect(warnings[0]).toContain('reflexões');
@@ -254,10 +291,12 @@ describe('listForStudent', () => {
     mockReflectionFindByUser.mockResolvedValue([reflectionA, reflectionB]);
 
     const { writings } = await studentWritingsService.listForStudent({
-      viewerId: 'u-admin', isAdmin: true, studentId: 'aluno1',
+      viewerId: 'u-admin',
+      isAdmin: true,
+      studentId: 'aluno1',
     });
 
-    expect(writings.map(w => w.doc_id).sort()).toEqual(['r1', 'r2']);
+    expect(writings.map((w) => w.doc_id).sort()).toEqual(['r1', 'r2']);
   });
 
   it('usa o nome do usuário resolvido, com fallback pro id', async () => {
@@ -313,7 +352,9 @@ describe('listForScope', () => {
     mockGetMyTracks.mockResolvedValue([TRACK_A, TRACK_B]);
 
     const result = await studentWritingsService.listForScope({
-      viewerId: 'u-admin', isAdmin: true, filter: { trackIds: ['t-b'] },
+      viewerId: 'u-admin',
+      isAdmin: true,
+      filter: { trackIds: ['t-b'] },
     });
 
     expect(mockReflectionFindByTracks).toHaveBeenCalledWith(['t-b'], expect.anything());
@@ -330,7 +371,8 @@ describe('listForScope', () => {
     ]);
 
     const { counts } = await studentWritingsService.listForScope({
-      viewerId: 'u-formador', isAdmin: false,
+      viewerId: 'u-formador',
+      isAdmin: false,
     });
 
     expect(counts.total).toBe(3);
@@ -350,7 +392,8 @@ describe('listForScope', () => {
     );
 
     const { truncated } = await studentWritingsService.listForScope({
-      viewerId: 'u-formador', isAdmin: false,
+      viewerId: 'u-formador',
+      isAdmin: false,
     });
 
     expect(truncated).toBe(true);
@@ -369,38 +412,44 @@ describe('filtros', () => {
 
   it('filtra por tipo', async () => {
     const { writings } = await studentWritingsService.listForStudent({
-      ...base, filter: { kinds: ['reflection'] },
+      ...base,
+      filter: { kinds: ['reflection'] },
     });
-    expect(writings.map(w => w.doc_id)).toEqual(['r1']);
+    expect(writings.map((w) => w.doc_id)).toEqual(['r1']);
   });
 
   it('filtra por status', async () => {
     const { writings } = await studentWritingsService.listForStudent({
-      ...base, filter: { statuses: ['submitted'] },
+      ...base,
+      filter: { statuses: ['submitted'] },
     });
-    expect(writings.map(w => w.doc_id)).toEqual(['r1']);
+    expect(writings.map((w) => w.doc_id)).toEqual(['r1']);
   });
 
   it('filtra por período', async () => {
     const { writings } = await studentWritingsService.listForStudent({
-      ...base, filter: { from: '2026-01-11', to: '2026-01-13' },
+      ...base,
+      filter: { from: '2026-01-11', to: '2026-01-13' },
     });
-    expect(writings.map(w => w.doc_id)).toEqual(['p1']);
+    expect(writings.map((w) => w.doc_id)).toEqual(['p1']);
   });
 
   it('busca no texto, no título e no nome do aluno', async () => {
     const porTexto = await studentWritingsService.listForStudent({
-      ...base, filter: { search: 'misericórdia' },
+      ...base,
+      filter: { search: 'misericórdia' },
     });
-    expect(porTexto.writings.map(w => w.doc_id)).toEqual(['r1']);
+    expect(porTexto.writings.map((w) => w.doc_id)).toEqual(['r1']);
 
     const porTitulo = await studentWritingsService.listForStudent({
-      ...base, filter: { search: 'Dúvida' },
+      ...base,
+      filter: { search: 'Dúvida' },
     });
-    expect(porTitulo.writings.map(w => w.doc_id)).toEqual(['p1']);
+    expect(porTitulo.writings.map((w) => w.doc_id)).toEqual(['p1']);
 
     const porAluno = await studentWritingsService.listForStudent({
-      ...base, filter: { search: 'aluno um' },
+      ...base,
+      filter: { search: 'aluno um' },
     });
     expect(porAluno.writings).toHaveLength(2);
   });
@@ -414,11 +463,14 @@ describe('fila de revisão', () => {
     mockReflectionFindByTracksAndStatus.mockResolvedValue([reflectionA]);
 
     const pending = await studentWritingsService.listPendingReviews({
-      viewerId: 'u-formador', isAdmin: false,
+      viewerId: 'u-formador',
+      isAdmin: false,
     });
 
     expect(mockReflectionFindByTracksAndStatus).toHaveBeenCalledWith(
-      ['t-a'], 'submitted', expect.objectContaining({ batchSize: 1 }),
+      ['t-a'],
+      'submitted',
+      expect.objectContaining({ batchSize: 1 }),
     );
     expect(pending).toHaveLength(1);
     expect(pending[0].status).toBe('submitted');
@@ -426,18 +478,17 @@ describe('fila de revisão', () => {
 
   it('conta zero quando o formador não tem trilha', async () => {
     mockGetMyTracks.mockResolvedValue([]);
-    await expect(
-      studentWritingsService.countPendingReviews('u-x', false),
-    ).resolves.toBe(0);
+    await expect(studentWritingsService.countPendingReviews('u-x', false)).resolves.toBe(0);
   });
 
   it('conta os pendentes pro badge', async () => {
     mockGetMyTracks.mockResolvedValue([TRACK_A]);
-    mockReflectionFindByTracksAndStatus.mockResolvedValue([reflectionA, { ...reflectionA, id: 'r9' }]);
+    mockReflectionFindByTracksAndStatus.mockResolvedValue([
+      reflectionA,
+      { ...reflectionA, id: 'r9' },
+    ]);
 
-    await expect(
-      studentWritingsService.countPendingReviews('u-formador', false),
-    ).resolves.toBe(2);
+    await expect(studentWritingsService.countPendingReviews('u-formador', false)).resolves.toBe(2);
   });
 });
 
@@ -446,7 +497,12 @@ describe('fila de revisão', () => {
 describe('loadVersions', () => {
   it('extrai o texto do payload da reflexão', async () => {
     mockVersionListByTarget.mockResolvedValue([
-      { id: 'v1', created_at: '2026-01-09T00:00:00.000Z', label: 'Rascunho anterior', payload: { content: 'Texto antigo.' } },
+      {
+        id: 'v1',
+        created_at: '2026-01-09T00:00:00.000Z',
+        label: 'Rascunho anterior',
+        payload: { content: 'Texto antigo.' },
+      },
     ]);
 
     const versions = await studentWritingsService.loadVersions('reflection', 'r1');
@@ -457,7 +513,11 @@ describe('loadVersions', () => {
 
   it('extrai body e título do payload do post', async () => {
     mockVersionListByTarget.mockResolvedValue([
-      { id: 'v2', created_at: '2026-01-09T00:00:00.000Z', payload: { body: 'Corpo antigo.', title: 'Título antigo' } },
+      {
+        id: 'v2',
+        created_at: '2026-01-09T00:00:00.000Z',
+        payload: { body: 'Corpo antigo.', title: 'Título antigo' },
+      },
     ]);
 
     const versions = await studentWritingsService.loadVersions('forum_post', 'p1');
@@ -481,7 +541,8 @@ describe('loadVersions', () => {
   it('resume os nós do mapa mental em texto', async () => {
     mockVersionListByTarget.mockResolvedValue([
       {
-        id: 'v4', created_at: '2026-01-09T00:00:00.000Z',
+        id: 'v4',
+        created_at: '2026-01-09T00:00:00.000Z',
         payload: { nodes: [{ label: 'Misericórdia' }, { data: { label: 'Perdão' } }] },
       },
     ]);

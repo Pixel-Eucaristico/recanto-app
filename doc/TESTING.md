@@ -50,15 +50,18 @@ The project currently has **100% test coverage** for the tested files:
 ## Test Examples
 
 ### Utility Function Tests
+
 - Tests for the `cn` utility function covering class merging, conditional classes, and Tailwind CSS class merging
 
 ### Component Tests
+
 - Button component tests covering all variants (default, destructive, outline, secondary, ghost, link)
 - Button size tests (default, sm, lg, icon)
 - Event handling tests
 - Card component tests for all sub-components (Card, CardHeader, CardTitle, CardDescription, CardAction, CardContent, CardFooter)
 
 ### Configuration Tests
+
 - Navigation menu structure validation
 - Route configuration validation
 - Authentication configuration tests

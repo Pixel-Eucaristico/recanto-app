@@ -4,17 +4,17 @@ import type { BookSectionKind } from '@/domain/library/types';
 
 const SECTION_KINDS: { value: BookSectionKind; label: string; group: string }[] = [
   // Front matter
-  { value: 'preface',      label: 'Prefácio',          group: 'Pré-textual' },
-  { value: 'introduction', label: 'Introdução',         group: 'Pré-textual' },
-  { value: 'credits',      label: 'Créditos / Folha de Rosto', group: 'Pré-textual' },
+  { value: 'preface', label: 'Prefácio', group: 'Pré-textual' },
+  { value: 'introduction', label: 'Introdução', group: 'Pré-textual' },
+  { value: 'credits', label: 'Créditos / Folha de Rosto', group: 'Pré-textual' },
   // Body matter
-  { value: 'chapter',     label: 'Capítulo',           group: 'Conteúdo' },
+  { value: 'chapter', label: 'Capítulo', group: 'Conteúdo' },
   // Back matter
-  { value: 'appendix',    label: 'Apêndice',           group: 'Pós-textual' },
-  { value: 'notes',       label: 'Notas de Estudo',    group: 'Pós-textual' },
-  { value: 'glossary',    label: 'Glossário',          group: 'Pós-textual' },
-  { value: 'bibliography',label: 'Bibliografia',       group: 'Pós-textual' },
-  { value: 'about',       label: 'Sobre o Projeto',    group: 'Pós-textual' },
+  { value: 'appendix', label: 'Apêndice', group: 'Pós-textual' },
+  { value: 'notes', label: 'Notas de Estudo', group: 'Pós-textual' },
+  { value: 'glossary', label: 'Glossário', group: 'Pós-textual' },
+  { value: 'bibliography', label: 'Bibliografia', group: 'Pós-textual' },
+  { value: 'about', label: 'Sobre o Projeto', group: 'Pós-textual' },
 ];
 
 const GROUPS = ['Pré-textual', 'Conteúdo', 'Pós-textual'];
@@ -35,8 +35,18 @@ interface ChapterMetaFormProps {
 }
 
 export function ChapterMetaForm({
-  title, subtitle, order, kind, isDirty, chapterLabel, orderLocked,
-  onTitleChange, onSubtitleChange, onOrderChange, onKindChange, onBack,
+  title,
+  subtitle,
+  order,
+  kind,
+  isDirty,
+  chapterLabel,
+  orderLocked,
+  onTitleChange,
+  onSubtitleChange,
+  onOrderChange,
+  onKindChange,
+  onBack,
 }: ChapterMetaFormProps) {
   return (
     <div className="card bg-base-100 border border-base-300">
@@ -57,12 +67,14 @@ export function ChapterMetaForm({
           <select
             className="select select-bordered select-sm"
             value={kind}
-            onChange={e => onKindChange(e.target.value as BookSectionKind)}
+            onChange={(e) => onKindChange(e.target.value as BookSectionKind)}
           >
-            {GROUPS.map(group => (
+            {GROUPS.map((group) => (
               <optgroup key={group} label={group}>
-                {SECTION_KINDS.filter(k => k.group === group).map(k => (
-                  <option key={k.value} value={k.value}>{k.label}</option>
+                {SECTION_KINDS.filter((k) => k.group === group).map((k) => (
+                  <option key={k.value} value={k.value}>
+                    {k.label}
+                  </option>
                 ))}
               </optgroup>
             ))}
@@ -75,7 +87,7 @@ export function ChapterMetaForm({
             <input
               className="input input-bordered input-sm"
               value={title}
-              onChange={e => onTitleChange(e.target.value)}
+              onChange={(e) => onTitleChange(e.target.value)}
             />
           </label>
           <label className="form-control">
@@ -84,7 +96,7 @@ export function ChapterMetaForm({
               type="number"
               className="input input-bordered input-sm"
               value={order}
-              onChange={e => onOrderChange(Number(e.target.value) || 1)}
+              onChange={(e) => onOrderChange(Number(e.target.value) || 1)}
               min={1}
               disabled={orderLocked}
               title={orderLocked ? 'Ordem fixada após criação' : ''}
@@ -96,7 +108,7 @@ export function ChapterMetaForm({
           <input
             className="input input-bordered input-sm"
             value={subtitle}
-            onChange={e => onSubtitleChange(e.target.value)}
+            onChange={(e) => onSubtitleChange(e.target.value)}
           />
         </label>
       </div>

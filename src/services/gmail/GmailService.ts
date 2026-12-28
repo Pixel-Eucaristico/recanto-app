@@ -53,7 +53,7 @@ class GmailService {
     const response = await fetch('https://gmail.googleapis.com/gmail/v1/users/me/messages/send', {
       method: 'POST',
       headers: {
-        'Authorization': `Bearer ${this.accessToken}`,
+        Authorization: `Bearer ${this.accessToken}`,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
@@ -102,12 +102,16 @@ class GmailService {
                 <div class="label">Email:</div>
                 <div class="value">${formData.email}</div>
               </div>
-              ${formData.phone ? `
+              ${
+                formData.phone
+                  ? `
                 <div class="field">
                   <div class="label">Telefone:</div>
                   <div class="value">${formData.phone}</div>
                 </div>
-              ` : ''}
+              `
+                  : ''
+              }
               <div class="field">
                 <div class="label">Assunto:</div>
                 <div class="value">${formData.subject}</div>
@@ -170,24 +174,36 @@ class GmailService {
                 <div class="label">Email:</div>
                 <div class="value">${formData.email}</div>
               </div>
-              ${formData.phone ? `
+              ${
+                formData.phone
+                  ? `
                 <div class="field">
                   <div class="label">Telefone:</div>
                   <div class="value">${formData.phone}</div>
                 </div>
-              ` : ''}
-              ${formData.age ? `
+              `
+                  : ''
+              }
+              ${
+                formData.age
+                  ? `
                 <div class="field">
                   <div class="label">Idade:</div>
                   <div class="value">${formData.age} anos</div>
                 </div>
-              ` : ''}
-              ${formData.city ? `
+              `
+                  : ''
+              }
+              ${
+                formData.city
+                  ? `
                 <div class="field">
                   <div class="label">Cidade:</div>
                   <div class="value">${formData.city}</div>
                 </div>
-              ` : ''}
+              `
+                  : ''
+              }
               <div class="field">
                 <div class="label">História:</div>
                 <div class="story">${formData.story.replace(/\n/g, '<br>')}</div>

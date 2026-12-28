@@ -24,15 +24,16 @@ export function useReadingHistory(userId: string | undefined): UseReadingHistory
   useEffect(() => {
     if (!userId) return;
     setLoading(true);
-    bookReadingProgressRepository.findByUser(userId)
+    bookReadingProgressRepository
+      .findByUser(userId)
       .then(setAll)
-      .catch(err => setError(err instanceof Error ? err.message : String(err)))
+      .catch((err) => setError(err instanceof Error ? err.message : String(err)))
       .finally(() => setLoading(false));
   }, [userId]);
 
-  const reading = all.filter(p => p.percent > 0 && p.percent < 100);
-  const completed = all.filter(p => p.percent >= 100);
-  const wantToRead = all.filter(p => p.percent === 0);
+  const reading = all.filter((p) => p.percent > 0 && p.percent < 100);
+  const completed = all.filter((p) => p.percent >= 100);
+  const wantToRead = all.filter((p) => p.percent === 0);
 
   return { reading, completed, wantToRead, loading, error };
 }

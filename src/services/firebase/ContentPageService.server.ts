@@ -46,10 +46,13 @@ class ContentPageServerService {
         .orderBy('created_at', 'desc')
         .get();
 
-      return snapshot.docs.map(docSnap => ({
-        id: docSnap.id,
-        ...docSnap.data(),
-      } as CMSPage));
+      return snapshot.docs.map(
+        (docSnap) =>
+          ({
+            id: docSnap.id,
+            ...docSnap.data(),
+          }) as CMSPage,
+      );
     } catch (error) {
       console.error('Erro ao listar páginas publicadas:', error);
       return [];
@@ -63,10 +66,7 @@ class ContentPageServerService {
    */
   async getById(pageId: string): Promise<CMSPage | null> {
     try {
-      const docSnap = await firestore
-        .collection(this.collectionName)
-        .doc(pageId)
-        .get();
+      const docSnap = await firestore.collection(this.collectionName).doc(pageId).get();
 
       if (!docSnap.exists) {
         return null;

@@ -31,8 +31,8 @@ export function useWordSearch({ lessonId, puzzleId }: UseWordSearchInput) {
       const p = lessonId
         ? await wordSearchService.getByLesson(lessonId)
         : puzzleId
-        ? await wordSearchService.getById(puzzleId)
-        : null;
+          ? await wordSearchService.getById(puzzleId)
+          : null;
       setPuzzle(p);
       // Carrega resultado prévio se existir — mostra direto, retake não persiste.
       if (p && user) {
@@ -55,10 +55,12 @@ export function useWordSearch({ lessonId, puzzleId }: UseWordSearchInput) {
     }
   }, [lessonId, puzzleId, user?.id]);
 
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    load();
+  }, [load]);
 
   const markFound = useCallback((word: string) => {
-    setFound(prev => (prev.includes(word) ? prev : [...prev, word]));
+    setFound((prev) => (prev.includes(word) ? prev : [...prev, word]));
   }, []);
 
   const submit = useCallback(async () => {
@@ -87,5 +89,16 @@ export function useWordSearch({ lessonId, puzzleId }: UseWordSearchInput) {
     setResult(null);
   }, []);
 
-  return { puzzle, loading, error, found, markFound, submit, submitting, result, restart, reload: load };
+  return {
+    puzzle,
+    loading,
+    error,
+    found,
+    markFound,
+    submit,
+    submitting,
+    result,
+    restart,
+    reload: load,
+  };
 }

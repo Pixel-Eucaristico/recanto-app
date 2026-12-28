@@ -21,7 +21,7 @@ export function CategoryPicker({ value, onChange, visibility, lockedTo }: Catego
     let active = true;
     communityService
       .listCategories()
-      .then(list => {
+      .then((list) => {
         if (!active) return;
         setCategories(list);
         if (!value) {
@@ -55,10 +55,10 @@ export function CategoryPicker({ value, onChange, visibility, lockedTo }: Catego
       className="select select-bordered select-sm"
       value={value ?? ''}
       disabled={!!lockedTo}
-      onChange={e => onChange(e.target.value || undefined)}
+      onChange={(e) => onChange(e.target.value || undefined)}
     >
       <option value="">Sem categoria</option>
-      {categories.map(c => (
+      {categories.map((c) => (
         <option key={c.id} value={c.id}>
           {c.name}
         </option>

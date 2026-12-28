@@ -2,17 +2,16 @@
 
 import { useTheme } from '@/components/ui/daisyui/theme-controller/hooks/useTheme';
 import { useSystemTheme } from '@/components/ui/daisyui/theme-controller/hooks/useSystemTheme';
-import { CandleOffIcon, CandleOnIcon } from "@/components/svg";
+import { CandleOffIcon, CandleOnIcon } from '@/components/svg';
 
 export function SidebarThemeToggle() {
   const [theme, setTheme] = useTheme();
   const systemTheme = useSystemTheme();
 
-  const isDarkMode =
-    theme === "system" ? systemTheme === "dark" : theme === "dark";
+  const isDarkMode = theme === 'system' ? systemTheme === 'dark' : theme === 'dark';
 
   const toggleTheme = () => {
-    setTheme(isDarkMode ? "light" : "dark");
+    setTheme(isDarkMode ? 'light' : 'dark');
   };
 
   return (
@@ -27,9 +26,7 @@ export function SidebarThemeToggle() {
           <CandleOnIcon className="swap-on size-5 fill-current text-primary" />
           <CandleOffIcon className="swap-off size-5 fill-current" />
         </div>
-        <span className="is-drawer-close:hidden whitespace-nowrap">
-          Alterar Tema
-        </span>
+        <span className="is-drawer-close:hidden whitespace-nowrap">Alterar Tema</span>
       </button>
     </li>
   );

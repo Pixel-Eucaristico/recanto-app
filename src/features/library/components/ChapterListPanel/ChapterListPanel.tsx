@@ -4,27 +4,27 @@ import { Plus, Edit2, Trash2 } from 'lucide-react';
 import type { BookChapter, BookSectionKind } from '@/domain/library/types';
 
 const KIND_LABELS: Record<BookSectionKind, string> = {
-  chapter:      'Capítulo',
-  preface:      'Prefácio',
+  chapter: 'Capítulo',
+  preface: 'Prefácio',
   introduction: 'Introdução',
-  credits:      'Créditos',
-  appendix:     'Apêndice',
-  notes:        'Notas',
-  glossary:     'Glossário',
+  credits: 'Créditos',
+  appendix: 'Apêndice',
+  notes: 'Notas',
+  glossary: 'Glossário',
   bibliography: 'Bibliografia',
-  about:        'Sobre',
+  about: 'Sobre',
 };
 
 const KIND_BADGE: Record<BookSectionKind, string> = {
-  chapter:      'badge-primary',
-  preface:      'badge-secondary',
+  chapter: 'badge-primary',
+  preface: 'badge-secondary',
   introduction: 'badge-secondary',
-  credits:      'badge-secondary',
-  appendix:     'badge-accent',
-  notes:        'badge-accent',
-  glossary:     'badge-accent',
+  credits: 'badge-secondary',
+  appendix: 'badge-accent',
+  notes: 'badge-accent',
+  glossary: 'badge-accent',
   bibliography: 'badge-accent',
-  about:        'badge-accent',
+  about: 'badge-accent',
 };
 
 interface ChapterListPanelProps {
@@ -50,9 +50,11 @@ export function ChapterListPanel({ chapters, onCreate, onEdit, onDelete }: Chapt
         </div>
       ) : (
         <ul className="space-y-2">
-          {chapters.map(c => {
+          {chapters.map((c) => {
             const k = c.kind ?? 'chapter';
-            const numberedCount = c.blocks.filter(b => b.kind === 'paragraph' || b.kind === 'quote').length;
+            const numberedCount = c.blocks.filter(
+              (b) => b.kind === 'paragraph' || b.kind === 'quote',
+            ).length;
             return (
               <li key={c.id} className="card bg-base-100 border border-base-300">
                 <div className="card-body p-3 flex-row items-center gap-2 flex-wrap">
@@ -64,13 +66,24 @@ export function ChapterListPanel({ chapters, onCreate, onEdit, onDelete }: Chapt
                     </div>
                     <p className="text-xs text-base-content/60 mt-1">
                       {c.blocks.length} {c.blocks.length === 1 ? 'bloco' : 'blocos'}
-                      {k === 'chapter' && ` · ${numberedCount} numerado${numberedCount === 1 ? '' : 's'} (${c.order}:1–${c.order}:${numberedCount || 0})`}
+                      {k === 'chapter' &&
+                        ` · ${numberedCount} numerado${numberedCount === 1 ? '' : 's'} (${c.order}:1–${c.order}:${numberedCount || 0})`}
                     </p>
                   </div>
-                  <button type="button" className="btn btn-ghost btn-xs" onClick={() => onEdit(c)} aria-label="Editar">
+                  <button
+                    type="button"
+                    className="btn btn-ghost btn-xs"
+                    onClick={() => onEdit(c)}
+                    aria-label="Editar"
+                  >
                     <Edit2 className="w-3.5 h-3.5" />
                   </button>
-                  <button type="button" className="btn btn-ghost btn-xs text-error" onClick={() => onDelete(c)} aria-label="Remover">
+                  <button
+                    type="button"
+                    className="btn btn-ghost btn-xs text-error"
+                    onClick={() => onDelete(c)}
+                    aria-label="Remover"
+                  >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
                 </div>

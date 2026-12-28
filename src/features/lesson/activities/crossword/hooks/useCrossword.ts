@@ -16,7 +16,12 @@ export function useCrossword({ lessonId, puzzleId }: UseCrosswordInput) {
   const [loading, setLoading] = useState<boolean>(!!(lessonId || puzzleId));
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
-  const [result, setResult] = useState<{ persisted: boolean; score: number; correct: number; total: number } | null>(null);
+  const [result, setResult] = useState<{
+    persisted: boolean;
+    score: number;
+    correct: number;
+    total: number;
+  } | null>(null);
   const loadedKey = useRef<string | null>(null);
 
   const load = useCallback(async () => {
@@ -30,14 +35,19 @@ export function useCrossword({ lessonId, puzzleId }: UseCrosswordInput) {
       const p = lessonId
         ? await crosswordService.getByLesson(lessonId)
         : puzzleId
-        ? await crosswordService.getById(puzzleId)
-        : null;
+          ? await crosswordService.getById(puzzleId)
+          : null;
       setPuzzle(p);
       // Carrega resultado prévio se existir.
       if (p && user) {
         const prev = await crosswordService.getLatestResult(user.id, p.id);
         if (prev) {
-          setResult({ persisted: true, score: prev.score, correct: prev.correct, total: prev.total });
+          setResult({
+            persisted: true,
+            score: prev.score,
+            correct: prev.correct,
+            total: prev.total,
+          });
         } else {
           setResult(null);
         }
@@ -51,33 +61,38 @@ export function useCrossword({ lessonId, puzzleId }: UseCrosswordInput) {
     }
   }, [lessonId, puzzleId, user?.id]);
 
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    load();
+  }, [load]);
 
-  const submit = useCallback(async (correctEntries: number[]) => {
-    if (!puzzle || !user) return null;
-    setSubmitting(true);
-    setError(null);
-    try {
-      const res = await crosswordService.submitResult({
-        userId: user.id,
-        puzzleId: puzzle.id,
-        correctEntries,
-        totalEntries: puzzle.entries.length,
-      });
-      setResult({
-        persisted: res.persisted,
-        score: res.result.score,
-        correct: correctEntries.length,
-        total: puzzle.entries.length,
-      });
-      return res;
-    } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
-      throw err;
-    } finally {
-      setSubmitting(false);
-    }
-  }, [puzzle, user]);
+  const submit = useCallback(
+    async (correctEntries: number[]) => {
+      if (!puzzle || !user) return null;
+      setSubmitting(true);
+      setError(null);
+      try {
+        const res = await crosswordService.submitResult({
+          userId: user.id,
+          puzzleId: puzzle.id,
+          correctEntries,
+          totalEntries: puzzle.entries.length,
+        });
+        setResult({
+          persisted: res.persisted,
+          score: res.result.score,
+          correct: correctEntries.length,
+          total: puzzle.entries.length,
+        });
+        return res;
+      } catch (err) {
+        setError(err instanceof Error ? err.message : String(err));
+        throw err;
+      } finally {
+        setSubmitting(false);
+      }
+    },
+    [puzzle, user],
+  );
 
   return { puzzle, loading, error, submit, submitting, result, reload: load };
 }

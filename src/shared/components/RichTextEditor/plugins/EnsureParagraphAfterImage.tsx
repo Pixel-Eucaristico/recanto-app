@@ -9,7 +9,7 @@ export function EnsureParagraphAfterImagePlugin() {
   const [editor] = useLexicalComposerContext();
 
   useEffect(() => {
-    return editor.registerNodeTransform(ImageNode, node => {
+    return editor.registerNodeTransform(ImageNode, (node) => {
       const next = node.getNextSibling();
       if (!next) {
         node.insertAfter($createParagraphNode());

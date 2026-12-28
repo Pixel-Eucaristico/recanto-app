@@ -40,20 +40,21 @@ Cada evento salvo no Firestore pode ter um campo `google_calendar_id`:
 // Código em: src/app/api/calendar/export/route.ts
 
 // Pega APENAS eventos que NÃO têm google_calendar_id
-const unsyncedEvents = allEvents.filter(event => !event.google_calendar_id);
+const unsyncedEvents = allEvents.filter((event) => !event.google_calendar_id);
 
 // Para cada evento não sincronizado:
 for (const event of unsyncedEvents) {
   const googleEventId = await createEventInGoogle(event);
-  
+
   // Salva o ID do Google no Firestore
   await eventService.update(event.id, {
-    google_calendar_id: googleEventId  // ✅ Marcado como sincronizado
+    google_calendar_id: googleEventId, // ✅ Marcado como sincronizado
   });
 }
 ```
 
 **Resultado**:
+
 - ✅ Evento vai para o Google **UMA VEZ**
 - ✅ `google_calendar_id` salvo no Firestore
 - ✅ Próxima exportação **IGNORA** este evento (já tem google_calendar_id)
@@ -70,14 +71,12 @@ const googleEvents = await fetchGoogleCalendarEvents();
 
 // Busca eventos já sincronizados no Firestore
 const existingEventsMap = new Map(
-  existingEvents
-    .filter(e => e.google_calendar_id)
-    .map(e => [e.google_calendar_id, e])  // Mapeia por google_calendar_id
+  existingEvents.filter((e) => e.google_calendar_id).map((e) => [e.google_calendar_id, e]), // Mapeia por google_calendar_id
 );
 
 for (const googleEvent of googleEvents) {
   const existingEvent = existingEventsMap.get(googleEvent.id);
-  
+
   if (existingEvent) {
     // ✅ ATUALIZA (não duplica)
     await eventService.update(existingEvent.id, updates);
@@ -85,13 +84,14 @@ for (const googleEvent of googleEvents) {
     // ✅ CRIA NOVO
     await eventService.create({
       ...newEvent,
-      google_calendar_id: googleEvent.id  // Salva ID do Google
+      google_calendar_id: googleEvent.id, // Salva ID do Google
     });
   }
 }
 ```
 
 **Resultado**:
+
 - ✅ Se o evento JÁ existe no Firestore → **ATUALIZA**
 - ✅ Se o evento NÃO existe → **CRIA**
 - ✅ **NUNCA duplica**
@@ -174,13 +174,13 @@ for (const googleEvent of googleEvents) {
 
 ## 📋 Resumo da Proteção
 
-| Ação | Como Evita Duplicação |
-|------|----------------------|
-| **Exportar → Google** | Filtra apenas eventos SEM `google_calendar_id` |
-| **Importar ← Google** | Verifica se já existe por `google_calendar_id` antes de criar |
-| **Criar novo no sistema** | Envia para Google UMA VEZ e salva o `google_calendar_id` |
-| **Editar sincronizado** | Atualiza em AMBOS usando o `google_calendar_id` |
-| **Excluir sincronizado** | Remove de AMBOS usando o `google_calendar_id` |
+| Ação                      | Como Evita Duplicação                                         |
+| ------------------------- | ------------------------------------------------------------- |
+| **Exportar → Google**     | Filtra apenas eventos SEM `google_calendar_id`                |
+| **Importar ← Google**     | Verifica se já existe por `google_calendar_id` antes de criar |
+| **Criar novo no sistema** | Envia para Google UMA VEZ e salva o `google_calendar_id`      |
+| **Editar sincronizado**   | Atualiza em AMBOS usando o `google_calendar_id`               |
+| **Excluir sincronizado**  | Remove de AMBOS usando o `google_calendar_id`                 |
 
 ---
 

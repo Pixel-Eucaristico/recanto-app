@@ -1,9 +1,9 @@
-"use client";
+'use client';
 
-import { useState } from "react";
-import { useAuth } from "@/features/dashboard/contexts/AuthContext";
-import { useRouter } from "next/navigation";
-import { registerSchema, loginSchema } from "@/features/auth/schemas/registerSchema";
+import { useState } from 'react';
+import { useAuth } from '@/features/dashboard/contexts/AuthContext';
+import { useRouter } from 'next/navigation';
+import { registerSchema, loginSchema } from '@/features/auth/schemas/registerSchema';
 
 interface LoginFormProps {
   isRegister?: boolean;
@@ -32,7 +32,13 @@ export function LoginForm({ isRegister = false }: LoginFormProps) {
           setIsLoading(false);
           return;
         }
-        await register(parsed.data.email, parsed.data.password, parsed.data.name, null, parsed.data.birthdate);
+        await register(
+          parsed.data.email,
+          parsed.data.password,
+          parsed.data.name,
+          null,
+          parsed.data.birthdate,
+        );
       } else {
         const parsed = loginSchema.safeParse({ email, password });
         if (!parsed.success) {

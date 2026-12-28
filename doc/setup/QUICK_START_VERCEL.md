@@ -49,6 +49,7 @@ NODE_ENV=production
 ```
 
 > 💡 **Dica**: Para o `FIREBASE_SERVICE_ACCOUNT_KEY`:
+>
 > 1. Firebase Console → Project Settings → Service Accounts
 > 2. Generate New Private Key → Download JSON
 > 3. Abra o arquivo JSON e copie TODO o conteúdo (incluindo `{}`)
@@ -80,6 +81,7 @@ NODE_ENV=production
 Se quiser integração com Google Calendar:
 
 1. Adicione as variáveis na Vercel:
+
    ```env
    GOOGLE_CLIENT_ID=seu-client-id.apps.googleusercontent.com
    GOOGLE_CLIENT_SECRET=seu-client-secret
@@ -132,6 +134,7 @@ npm run build
 ## 📚 Documentação Completa
 
 Para mais detalhes, veja:
+
 - `VERCEL_DEPLOYMENT.md` - Guia completo com troubleshooting
 - `GOOGLE_CALENDAR_SETUP.md` - Setup do Google Calendar
 - `SET_ADMIN_INSTRUCTIONS.md` - Como criar usuários admin
@@ -141,6 +144,7 @@ Para mais detalhes, veja:
 Seu projeto está online em: `https://seu-projeto.vercel.app`
 
 **Próximos passos**:
+
 1. ✅ Testar login
 2. ✅ Criar usuário admin
 3. ✅ Configurar Google Calendar (opcional)

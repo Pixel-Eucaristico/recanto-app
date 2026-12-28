@@ -42,10 +42,7 @@ export class DirectusUserRepository
     } as Partial<Omit<FirebaseUser, 'id'>>);
   }
 
-  vincularPaiAFilho(
-    paiId: string,
-    filhoRecantianoId: string,
-  ): Promise<FirebaseUser | null> {
+  vincularPaiAFilho(paiId: string, filhoRecantianoId: string): Promise<FirebaseUser | null> {
     return this.update(paiId, {
       filho_recantiano_id: filhoRecantianoId,
     } as Partial<Omit<FirebaseUser, 'id'>>);

@@ -35,8 +35,8 @@ export function useCaseStudy({ lessonId, caseId }: UseCaseStudyInput) {
       const cs = lessonId
         ? await caseStudyService.getByLesson(lessonId)
         : caseId
-        ? await caseStudyService.getById(caseId)
-        : null;
+          ? await caseStudyService.getById(caseId)
+          : null;
       setCaseStudy(cs);
       if (cs) {
         setCurrentNodeId(cs.start_node_id);
@@ -55,17 +55,22 @@ export function useCaseStudy({ lessonId, caseId }: UseCaseStudyInput) {
     }
   }, [lessonId, caseId, user?.id]);
 
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    load();
+  }, [load]);
 
-  const choose = useCallback((choiceId: string) => {
-    if (!caseStudy || !currentNodeId) return;
-    const node = caseStudy.nodes[currentNodeId];
-    const choice = CaseStudyEntity.getChoice(node, choiceId);
-    if (!choice) return;
-    const nextPath = CaseRunEntity.withChoice(path, currentNodeId, choiceId, choice.next_node_id);
-    setPath(nextPath);
-    setCurrentNodeId(choice.next_node_id);
-  }, [caseStudy, currentNodeId, path]);
+  const choose = useCallback(
+    (choiceId: string) => {
+      if (!caseStudy || !currentNodeId) return;
+      const node = caseStudy.nodes[currentNodeId];
+      const choice = CaseStudyEntity.getChoice(node, choiceId);
+      if (!choice) return;
+      const nextPath = CaseRunEntity.withChoice(path, currentNodeId, choiceId, choice.next_node_id);
+      setPath(nextPath);
+      setCurrentNodeId(choice.next_node_id);
+    },
+    [caseStudy, currentNodeId, path],
+  );
 
   const finish = useCallback(async () => {
     if (!caseStudy || !user || !currentNodeId) return null;

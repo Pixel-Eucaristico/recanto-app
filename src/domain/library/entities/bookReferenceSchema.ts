@@ -2,48 +2,51 @@ import { z } from 'zod';
 import type { BookReference, BookAuthor, ReferenceType } from '@/domain/library/types';
 
 const REFERENCE_TYPES: [ReferenceType, ...ReferenceType[]] = [
-  'book', 'article', 'website', 'chapter_in_book', 'thesis',
+  'book',
+  'article',
+  'website',
+  'chapter_in_book',
+  'thesis',
 ];
 
 /** Zod schema para BookAuthor — sobrenome obrigatório, nome próprio opcional. */
 export const bookAuthorSchema = z.object({
-  surname: z.string()
-    .trim()
-    .min(1, 'Sobrenome é obrigatório')
-    .max(120, 'Máximo 120 caracteres'),
-  given_name: z.string()
-    .trim()
-    .max(200, 'Máximo 200 caracteres')
-    .default(''),
+  surname: z.string().trim().min(1, 'Sobrenome é obrigatório').max(120, 'Máximo 120 caracteres'),
+  given_name: z.string().trim().max(200, 'Máximo 200 caracteres').default(''),
 });
 
 /** Validação ISBN — 10 ou 13 dígitos com hífens permitidos. */
-const isbnSchema = z.string()
+const isbnSchema = z
+  .string()
   .trim()
   .regex(/^[\d-]{10,17}X?$/i, 'ISBN inválido (use 10 ou 13 dígitos com hífens)')
   .optional()
   .or(z.literal(''));
 
 /** DOI — formato 10.XXXX/algo */
-const doiSchema = z.string()
+const doiSchema = z
+  .string()
   .trim()
   .regex(/^10\.\d{4,9}\/[\w\-.;()\/:]+$/i, 'DOI inválido (formato: 10.XXXX/identificador)')
   .optional()
   .or(z.literal(''));
 
-const urlSchema = z.string()
+const urlSchema = z
+  .string()
   .trim()
   .url('URL inválida (precisa começar com http:// ou https://)')
   .optional()
   .or(z.literal(''));
 
-const yearSchema = z.number()
+const yearSchema = z
+  .number()
   .int('Ano deve ser número inteiro')
   .min(0, 'Ano inválido')
   .max(2099, 'Ano inválido')
   .optional();
 
-const editionSchema = z.number()
+const editionSchema = z
+  .number()
   .int('Edição deve ser número inteiro')
   .min(1, 'Edição mínima: 1')
   .max(99, 'Edição máxima: 99')
@@ -53,7 +56,8 @@ const editionSchema = z.number()
 export const bookReferenceSchema = z.object({
   id: z.string(),
   type: z.enum(REFERENCE_TYPES),
-  authors: z.array(bookAuthorSchema)
+  authors: z
+    .array(bookAuthorSchema)
     .min(1, 'Adicione pelo menos um autor')
     .max(20, 'Máximo 20 autores'),
   title: z.string().trim().min(1, 'Título obrigatório').max(500),
@@ -63,7 +67,12 @@ export const bookReferenceSchema = z.object({
   city: z.string().trim().max(100).optional().or(z.literal('')),
   year: yearSchema,
   edition: editionSchema,
-  pages: z.string().trim().regex(/^(\d+(-\d+)?)?$/, 'Use formato 45 ou 45-67').optional().or(z.literal('')),
+  pages: z
+    .string()
+    .trim()
+    .regex(/^(\d+(-\d+)?)?$/, 'Use formato 45 ou 45-67')
+    .optional()
+    .or(z.literal('')),
   journal: z.string().trim().max(200).optional().or(z.literal('')),
   volume: z.string().trim().max(20).optional().or(z.literal('')),
   issue: z.string().trim().max(20).optional().or(z.literal('')),

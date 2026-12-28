@@ -21,23 +21,18 @@ export async function POST(req: NextRequest) {
     console.log('✅ [Calendar Sync] Iniciando sync para role:', session.role);
 
     // Perform sync
-    const result = await googleCalendarService.syncFromGoogleCalendar(
-      session.uid
-    );
+    const result = await googleCalendarService.syncFromGoogleCalendar(session.uid);
 
     console.log('📊 [Calendar Sync] Resultado:', {
       success: result.success,
       added: result.eventsAdded,
       updated: result.eventsUpdated,
-      errors: result.errors?.length || 0
+      errors: result.errors?.length || 0,
     });
 
     if (!result.success) {
       console.error('❌ [Calendar Sync] Falhou:', result.errors);
-      return NextResponse.json(
-        { error: 'Sync failed', details: result.errors },
-        { status: 500 }
-      );
+      return NextResponse.json({ error: 'Sync failed', details: result.errors }, { status: 500 });
     }
 
     return NextResponse.json({
@@ -50,11 +45,17 @@ export async function POST(req: NextRequest) {
       },
     });
   } catch (error) {
-    console.error('❌ [Calendar Sync] Erro exception:', error instanceof Error ? error.message : error);
+    console.error(
+      '❌ [Calendar Sync] Erro exception:',
+      error instanceof Error ? error.message : error,
+    );
     console.error('❌ [Calendar Sync] Stack:', error instanceof Error ? error.stack : '');
     return NextResponse.json(
-      { error: 'Failed to sync calendar', details: error instanceof Error ? error.message : 'Unknown error' },
-      { status: 500 }
+      {
+        error: 'Failed to sync calendar',
+        details: error instanceof Error ? error.message : 'Unknown error',
+      },
+      { status: 500 },
     );
   }
 }

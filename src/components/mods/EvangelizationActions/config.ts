@@ -7,11 +7,11 @@ export const EvangelizationActionsConfig: ModConfig = {
   category: 'content',
   icon: 'Sparkles',
   defaultProps: {
-    title: "",
-    subtitle: "",
-    actions: "[]",
-    ctaText: "",
-    ctaLink: "",
+    title: '',
+    subtitle: '',
+    actions: '[]',
+    ctaText: '',
+    ctaLink: '',
     bgColor: 'base-200',
   },
   fields: [

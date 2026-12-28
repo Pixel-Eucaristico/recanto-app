@@ -4,7 +4,13 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { FileUp, Library, Plus, FolderOpen, History } from 'lucide-react';
 import Link from 'next/link';
-import { BookCatalogGrid, BookEpubImportModal, CategoryFilter, useLibraryCatalog, useBooksAdmin } from '@/features/library';
+import {
+  BookCatalogGrid,
+  BookEpubImportModal,
+  CategoryFilter,
+  useLibraryCatalog,
+  useBooksAdmin,
+} from '@/features/library';
 import { useAccess } from '@/shared/hooks/useAccess';
 import { Book } from '@/domain/library/types';
 
@@ -16,7 +22,18 @@ export default function LibraryPage() {
   const hasDownloadLibrary = isManager || can('download:library');
 
   // Progress gate: when user lacks `read:library`, show only books unlocked via courses
-  const { books, categories, loading, error, search, setSearch, activeCategoryId, setActiveCategoryId, progressGated, unlockedCount } = useLibraryCatalog({
+  const {
+    books,
+    categories,
+    loading,
+    error,
+    search,
+    setSearch,
+    activeCategoryId,
+    setActiveCategoryId,
+    progressGated,
+    unlockedCount,
+  } = useLibraryCatalog({
     onlyPublished: !isManager,
     userId: user?.id,
     userRole: user?.role,
@@ -36,8 +53,8 @@ export default function LibraryPage() {
       <div className="p-6">
         <div className="alert alert-warning">
           <span>
-            Sem acesso à biblioteca. Comece um curso que use livros para liberar acesso aos respectivos títulos,
-            ou solicite a permissão <code>read:library</code>.
+            Sem acesso à biblioteca. Comece um curso que use livros para liberar acesso aos
+            respectivos títulos, ou solicite a permissão <code>read:library</code>.
           </span>
         </div>
       </div>
@@ -75,7 +92,8 @@ export default function LibraryPage() {
             <div>
               <h1 className="text-xl md:text-2xl font-bold text-base-content">Biblioteca</h1>
               <p className="text-base-content/60 text-xs md:text-sm">
-                Apostilas e livros da comunidade. {books.length} {books.length === 1 ? 'livro' : 'livros'}.
+                Apostilas e livros da comunidade. {books.length}{' '}
+                {books.length === 1 ? 'livro' : 'livros'}.
               </p>
             </div>
           </div>
@@ -85,13 +103,23 @@ export default function LibraryPage() {
             </Link>
             {isManager && (
               <>
-                <Link href="/app/dashboard/admin/library?view=categories" className="btn btn-ghost btn-sm gap-1">
+                <Link
+                  href="/app/dashboard/admin/library?view=categories"
+                  className="btn btn-ghost btn-sm gap-1"
+                >
                   <FolderOpen className="w-4 h-4" /> Categorias
                 </Link>
-                <button type="button" className="btn btn-ghost btn-sm gap-1" onClick={() => setImportOpen(true)}>
+                <button
+                  type="button"
+                  className="btn btn-ghost btn-sm gap-1"
+                  onClick={() => setImportOpen(true)}
+                >
                   <FileUp className="w-4 h-4" /> EPUB
                 </button>
-                <Link href="/app/dashboard/admin/library?view=form" className="btn btn-primary btn-sm gap-1">
+                <Link
+                  href="/app/dashboard/admin/library?view=form"
+                  className="btn btn-primary btn-sm gap-1"
+                >
                   <Plus className="w-4 h-4" /> Novo livro
                 </Link>
               </>
@@ -103,8 +131,8 @@ export default function LibraryPage() {
       {progressGated && (
         <div className="alert alert-info text-sm">
           <span>
-            Você está vendo apenas livros liberados pelos cursos que iniciou ({unlockedCount} {unlockedCount === 1 ? 'liberado' : 'liberados'}).
-            Avance nas aulas para liberar mais.
+            Você está vendo apenas livros liberados pelos cursos que iniciou ({unlockedCount}{' '}
+            {unlockedCount === 1 ? 'liberado' : 'liberados'}). Avance nas aulas para liberar mais.
           </span>
         </div>
       )}
@@ -118,8 +146,16 @@ export default function LibraryPage() {
           onChangeSearch={setSearch}
         />
 
-        {loading && <div className="alert alert-info text-sm"><span>Carregando catálogo...</span></div>}
-        {error && <div className="alert alert-error text-sm"><span>{error}</span></div>}
+        {loading && (
+          <div className="alert alert-info text-sm">
+            <span>Carregando catálogo...</span>
+          </div>
+        )}
+        {error && (
+          <div className="alert alert-error text-sm">
+            <span>{error}</span>
+          </div>
+        )}
 
         {!loading && !error && (
           <BookCatalogGrid
@@ -128,7 +164,7 @@ export default function LibraryPage() {
             canDownload={hasDownloadLibrary}
             onEdit={goEdit}
             onEditChapters={goChapters}
-            onDelete={book => setDeleteTarget(book)}
+            onDelete={(book) => setDeleteTarget(book)}
           />
         )}
       </div>
@@ -138,10 +174,17 @@ export default function LibraryPage() {
           <div className="modal-box max-w-sm">
             <h3 className="font-bold text-lg mb-2">Remover livro</h3>
             <p className="text-sm text-base-content/70 mb-3">
-              Remover <strong>{deleteTarget.title}</strong>? Capítulos e referências em aulas serão perdidos.
+              Remover <strong>{deleteTarget.title}</strong>? Capítulos e referências em aulas serão
+              perdidos.
             </p>
             <div className="modal-action">
-              <button className="btn btn-ghost btn-sm" onClick={() => setDeleteTarget(null)} disabled={deleting}>Cancelar</button>
+              <button
+                className="btn btn-ghost btn-sm"
+                onClick={() => setDeleteTarget(null)}
+                disabled={deleting}
+              >
+                Cancelar
+              </button>
               <button className="btn btn-error btn-sm" onClick={confirmDelete} disabled={deleting}>
                 {deleting ? 'Removendo...' : 'Remover'}
               </button>

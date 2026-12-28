@@ -9,7 +9,10 @@ export interface ICaseStudyRepository {
   remove(id: string): Promise<void>;
 }
 
-export class FirebaseCaseStudyRepository extends BaseRepository<CaseStudy> implements ICaseStudyRepository {
+export class FirebaseCaseStudyRepository
+  extends BaseRepository<CaseStudy>
+  implements ICaseStudyRepository
+{
   constructor() {
     super('case_studies');
   }
@@ -19,7 +22,9 @@ export class FirebaseCaseStudyRepository extends BaseRepository<CaseStudy> imple
   }
 
   async findByLesson(lessonId: string): Promise<CaseStudy | null> {
-    const results = await this.queryByFilters([{ field: 'lesson_id', operator: '==', value: lessonId }]);
+    const results = await this.queryByFilters([
+      { field: 'lesson_id', operator: '==', value: lessonId },
+    ]);
     return results[0] ?? null;
   }
 

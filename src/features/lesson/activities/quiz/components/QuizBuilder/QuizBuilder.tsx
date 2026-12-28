@@ -17,12 +17,20 @@ interface QuizBuilderProps {
 
 export function QuizBuilder({ lessonId, createdBy, initial, onSaved }: QuizBuilderProps) {
   const {
-    title, setTitle,
-    description, setDescription,
-    passingScore, setPassingScore,
+    title,
+    setTitle,
+    description,
+    setDescription,
+    passingScore,
+    setPassingScore,
     questions,
-    saving, error, savedMsg,
-    updateQuestion, addQuestion, removeQuestion, changeKind,
+    saving,
+    error,
+    savedMsg,
+    updateQuestion,
+    addQuestion,
+    removeQuestion,
+    changeKind,
     save,
   } = useQuizBuilder({ lessonId, createdBy, initial, onSaved });
 
@@ -45,14 +53,14 @@ export function QuizBuilder({ lessonId, createdBy, initial, onSaved }: QuizBuild
               question={q}
               index={qIdx}
               totalCount={questions.length}
-              onUpdate={patch => updateQuestion(qIdx, patch)}
+              onUpdate={(patch) => updateQuestion(qIdx, patch)}
               onRemove={() => removeQuestion(qIdx)}
-              onChangeKind={kind => changeKind(qIdx, kind)}
+              onChangeKind={(kind) => changeKind(qIdx, kind)}
             />
           ))}
 
           <div className="flex flex-wrap gap-2">
-            {(Object.keys(KIND_LABELS) as QuestionKind[]).map(k => (
+            {(Object.keys(KIND_LABELS) as QuestionKind[]).map((k) => (
               <button key={k} className="btn btn-ghost btn-sm gap-1" onClick={() => addQuestion(k)}>
                 <Plus className="w-4 h-4" />
                 {KIND_LABELS[k]}
@@ -61,8 +69,16 @@ export function QuizBuilder({ lessonId, createdBy, initial, onSaved }: QuizBuild
           </div>
         </div>
 
-        {error && <div className="alert alert-error text-sm"><span>{error}</span></div>}
-        {savedMsg && <div className="alert alert-success text-sm"><span>{savedMsg}</span></div>}
+        {error && (
+          <div className="alert alert-error text-sm">
+            <span>{error}</span>
+          </div>
+        )}
+        {savedMsg && (
+          <div className="alert alert-success text-sm">
+            <span>{savedMsg}</span>
+          </div>
+        )}
 
         <div className="flex justify-end">
           <button className="btn btn-primary gap-1" onClick={save} disabled={saving}>

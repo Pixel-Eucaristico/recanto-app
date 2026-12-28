@@ -2,7 +2,16 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { Bell, Check, X, Loader2, MessageCircle, ShieldCheck, GraduationCap, MessageSquare } from 'lucide-react';
+import {
+  Bell,
+  Check,
+  X,
+  Loader2,
+  MessageCircle,
+  ShieldCheck,
+  GraduationCap,
+  MessageSquare,
+} from 'lucide-react';
 import { useCurrentUser } from '@/shared/hooks/useCurrentUser';
 import { notificationService } from '@/application/notifications/NotificationService';
 import type { Notification, NotificationKind } from '@/domain/notifications/types';
@@ -22,7 +31,7 @@ export function NotificationBell() {
   const [loading, setLoading] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
-  const unreadCount = items.filter(n => !n.read).length;
+  const unreadCount = items.filter((n) => !n.read).length;
 
   async function load() {
     if (!user) return;
@@ -30,7 +39,9 @@ export function NotificationBell() {
     try {
       const list = await notificationService.list(user.id, 20);
       setItems(list);
-    } catch {/* ignora */} finally {
+    } catch {
+      /* ignora */
+    } finally {
       setLoading(false);
     }
   }
@@ -55,7 +66,7 @@ export function NotificationBell() {
   async function handleClickItem(n: Notification) {
     if (!n.read) {
       await notificationService.markRead(n.id);
-      setItems(prev => prev.map(x => x.id === n.id ? { ...x, read: true } : x));
+      setItems((prev) => prev.map((x) => (x.id === n.id ? { ...x, read: true } : x)));
     }
     setOpen(false);
   }
@@ -63,7 +74,7 @@ export function NotificationBell() {
   async function handleMarkAllRead() {
     if (!user) return;
     await notificationService.markAllRead(user.id);
-    setItems(prev => prev.map(x => ({ ...x, read: true })));
+    setItems((prev) => prev.map((x) => ({ ...x, read: true })));
   }
 
   if (!user) return null;
@@ -73,7 +84,7 @@ export function NotificationBell() {
       <button
         type="button"
         className="btn btn-ghost btn-sm btn-circle relative"
-        onClick={() => setOpen(o => !o)}
+        onClick={() => setOpen((o) => !o)}
         aria-label="Notificações"
       >
         <Bell className="w-5 h-5" />
@@ -117,22 +128,30 @@ export function NotificationBell() {
             )}
 
             {!loading && items.length === 0 && (
-              <p className="text-sm text-base-content/60 text-center p-4">
-                Sem notificações.
-              </p>
+              <p className="text-sm text-base-content/60 text-center p-4">Sem notificações.</p>
             )}
 
             <ul className="space-y-1">
-              {items.map(n => {
+              {items.map((n) => {
                 const Icon = KIND_ICON[n.kind] ?? MessageCircle;
                 const inner = (
-                  <div className={`card border ${n.read ? 'border-base-300 bg-base-100' : 'border-primary/40 bg-primary/5'}`}>
+                  <div
+                    className={`card border ${n.read ? 'border-base-300 bg-base-100' : 'border-primary/40 bg-primary/5'}`}
+                  >
                     <div className="card-body p-2 flex-row items-start gap-2">
                       <Icon className="w-4 h-4 text-primary shrink-0 mt-0.5" />
                       <div className="flex-1 min-w-0">
-                        <p className={`text-xs font-semibold ${!n.read ? 'text-primary' : ''}`}>{n.title}</p>
-                        {n.body && <p className="text-[11px] text-base-content/70 line-clamp-2 mt-0.5">{n.body}</p>}
-                        <p className="text-[10px] text-base-content/40 mt-0.5">{formatRelative(n.created_at)}</p>
+                        <p className={`text-xs font-semibold ${!n.read ? 'text-primary' : ''}`}>
+                          {n.title}
+                        </p>
+                        {n.body && (
+                          <p className="text-[11px] text-base-content/70 line-clamp-2 mt-0.5">
+                            {n.body}
+                          </p>
+                        )}
+                        <p className="text-[10px] text-base-content/40 mt-0.5">
+                          {formatRelative(n.created_at)}
+                        </p>
                       </div>
                     </div>
                   </div>
@@ -144,7 +163,11 @@ export function NotificationBell() {
                         {inner}
                       </Link>
                     ) : (
-                      <button type="button" onClick={() => handleClickItem(n)} className="block w-full text-left">
+                      <button
+                        type="button"
+                        onClick={() => handleClickItem(n)}
+                        className="block w-full text-left"
+                      >
                         {inner}
                       </button>
                     )}

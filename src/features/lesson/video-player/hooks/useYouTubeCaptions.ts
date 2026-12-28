@@ -61,7 +61,7 @@ export function useYouTubeCaptions(playerRef: RefObject<YouTubePlayer | null>) {
             try {
               const tracks = (p.getOption?.('captions', 'tracklist') ?? []) as CaptionTrack[];
               const preferred =
-                tracks.find(t => t.languageCode?.startsWith(PREFERRED_LANGUAGE)) ?? tracks[0];
+                tracks.find((t) => t.languageCode?.startsWith(PREFERRED_LANGUAGE)) ?? tracks[0];
               if (preferred?.languageCode) {
                 p.setOption?.('captions', 'track', { languageCode: preferred.languageCode });
               }
@@ -75,7 +75,7 @@ export function useYouTubeCaptions(playerRef: RefObject<YouTubePlayer | null>) {
         // player detached
       }
     },
-    [playerRef]
+    [playerRef],
   );
 
   /** Call when the player enters the "playing" state to enforce the current preference. */

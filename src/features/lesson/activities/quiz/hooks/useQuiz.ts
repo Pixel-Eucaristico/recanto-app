@@ -17,7 +17,11 @@ export function useQuiz({ lessonId, quizId }: UseQuizOptions) {
   const [loading, setLoading] = useState<boolean>(!!(lessonId || quizId));
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
-  const [result, setResult] = useState<{ attempt: QuizAttempt; scoreDetail: ScoreResult; persisted: boolean } | null>(null);
+  const [result, setResult] = useState<{
+    attempt: QuizAttempt;
+    scoreDetail: ScoreResult;
+    persisted: boolean;
+  } | null>(null);
   const [passed, setPassed] = useState<boolean>(false);
   const [hasAttempted, setHasAttempted] = useState<boolean>(false);
 
@@ -29,8 +33,8 @@ export function useQuiz({ lessonId, quizId }: UseQuizOptions) {
       const q = lessonId
         ? await quizService.getShuffledForLesson(lessonId)
         : quizId
-        ? await quizService.getShuffled(quizId)
-        : null;
+          ? await quizService.getShuffled(quizId)
+          : null;
       setShuffled(q);
       if (q && user) {
         setPassed(await quizService.hasPassed(user.id, q.quiz.id));
@@ -49,30 +53,35 @@ export function useQuiz({ lessonId, quizId }: UseQuizOptions) {
     }
   }, [lessonId, quizId, user?.id]);
 
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    load();
+  }, [load]);
 
-  const submit = useCallback(async (answers: Record<string, QuestionAnswer>) => {
-    if (!shuffled || !user) return null;
-    setSubmitting(true);
-    setError(null);
-    try {
-      const res = await quizService.submit({
-        userId: user.id,
-        quizId: shuffled.quiz.id,
-        answers,
-        questionOrder: shuffled.order,
-      });
-      setResult(res);
-      setPassed(res.attempt.passed || passed);
-      if (res.persisted) setHasAttempted(true);
-      return res;
-    } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
-      throw err;
-    } finally {
-      setSubmitting(false);
-    }
-  }, [shuffled, user, passed]);
+  const submit = useCallback(
+    async (answers: Record<string, QuestionAnswer>) => {
+      if (!shuffled || !user) return null;
+      setSubmitting(true);
+      setError(null);
+      try {
+        const res = await quizService.submit({
+          userId: user.id,
+          quizId: shuffled.quiz.id,
+          answers,
+          questionOrder: shuffled.order,
+        });
+        setResult(res);
+        setPassed(res.attempt.passed || passed);
+        if (res.persisted) setHasAttempted(true);
+        return res;
+      } catch (err) {
+        setError(err instanceof Error ? err.message : String(err));
+        throw err;
+      } finally {
+        setSubmitting(false);
+      }
+    },
+    [shuffled, user, passed],
+  );
 
   const restart = useCallback(() => {
     // Só limpa result — não re-fetch (sobrescreveria pra mostrar resultado anterior de novo).

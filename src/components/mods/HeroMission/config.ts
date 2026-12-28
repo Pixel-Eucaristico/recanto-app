@@ -12,7 +12,7 @@ export const HeroMissionConfig: ModConfig = {
       type: 'string',
       required: true,
       default: 'Recanto do Amor Misericordioso',
-      placeholder: 'Digite o título principal...'
+      placeholder: 'Digite o título principal...',
     },
     {
       name: 'description',
@@ -20,8 +20,9 @@ export const HeroMissionConfig: ModConfig = {
       type: 'string',
       multiline: true,
       required: true,
-      default: 'Somos uma comunidade católica em Sumaré dedicada a "vivenciar o Amor Misericordioso de Jesus Cristo", realizando retiros e encontros que avivam os corações e transformam histórias de vida.',
-      placeholder: 'Descreva a missão da comunidade...'
+      default:
+        'Somos uma comunidade católica em Sumaré dedicada a "vivenciar o Amor Misericordioso de Jesus Cristo", realizando retiros e encontros que avivam os corações e transformam histórias de vida.',
+      placeholder: 'Descreva a missão da comunidade...',
     },
     {
       name: 'titleSize',
@@ -75,7 +76,7 @@ export const HeroMissionConfig: ModConfig = {
       required: false,
       default: 'Participe de um Retiro',
       placeholder: 'Texto do botão...',
-      description: 'Deixe em branco se não quiser mostrar botão'
+      description: 'Deixe em branco se não quiser mostrar botão',
     },
     {
       name: 'buttonLink',
@@ -84,7 +85,7 @@ export const HeroMissionConfig: ModConfig = {
       required: false,
       default: '/sobre',
       placeholder: '/sobre, /contatos, etc...',
-      description: 'URL para onde o botão vai levar'
+      description: 'URL para onde o botão vai levar',
     },
     {
       name: 'backgroundImage',
@@ -92,7 +93,7 @@ export const HeroMissionConfig: ModConfig = {
       type: 'image',
       required: false,
       default: 'https://images.unsplash.com/photo-1438032005730-c779502df39b?w=1200',
-      placeholder: 'https://...'
+      placeholder: 'https://...',
     },
     {
       name: 'overlayOpacity',
@@ -110,7 +111,7 @@ export const HeroMissionConfig: ModConfig = {
         { value: '10', label: 'Quase Transparente (10%)' },
       ],
       default: '50',
-      description: 'Quanto a imagem fica escurecida para destacar o texto (maior = mais escuro)'
-    }
-  ]
+      description: 'Quanto a imagem fica escurecida para destacar o texto (maior = mais escuro)',
+    },
+  ],
 };

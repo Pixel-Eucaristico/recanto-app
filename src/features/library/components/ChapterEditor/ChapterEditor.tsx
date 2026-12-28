@@ -32,15 +32,36 @@ interface ChapterEditorProps {
 }
 
 export function ChapterEditor({
-  bookId, chapter, defaultOrder, saving, onSave, onCancel,
-  bookReferences, bookCitationStyle, onUpdateBookReferences, existingChapters,
+  bookId,
+  chapter,
+  defaultOrder,
+  saving,
+  onSave,
+  onCancel,
+  bookReferences,
+  bookCitationStyle,
+  onUpdateBookReferences,
+  existingChapters,
 }: ChapterEditorProps) {
-  const ed = useChapterEditor({ bookId, chapter, defaultOrder, saving, onSave, onCancel, existingChapters });
-  const [citationPicker, setCitationPicker] = useState<{ insertAtCursor: (text: string) => void } | null>(null);
-  const [footnotePicker, setFootnotePicker] = useState<{ insertAtCursor: (text: string) => void } | null>(null);
+  const ed = useChapterEditor({
+    bookId,
+    chapter,
+    defaultOrder,
+    saving,
+    onSave,
+    onCancel,
+    existingChapters,
+  });
+  const [citationPicker, setCitationPicker] = useState<{
+    insertAtCursor: (text: string) => void;
+  } | null>(null);
+  const [footnotePicker, setFootnotePicker] = useState<{
+    insertAtCursor: (text: string) => void;
+  } | null>(null);
 
   // Sections that use a markdown editor (with optional footnotes)
-  const isMarkdownSection = ed.kind !== 'bibliography' && ed.kind !== 'glossary' && ed.kind !== 'credits';
+  const isMarkdownSection =
+    ed.kind !== 'bibliography' && ed.kind !== 'glossary' && ed.kind !== 'credits';
 
   function handleRequestCitation(insertAtCursor: (text: string) => void) {
     setCitationPicker({ insertAtCursor });
@@ -81,7 +102,11 @@ export function ChapterEditor({
         onBack={ed.handleBack}
       />
 
-      {ed.error && <div className="alert alert-error text-sm"><span>{ed.error}</span></div>}
+      {ed.error && (
+        <div className="alert alert-error text-sm">
+          <span>{ed.error}</span>
+        </div>
+      )}
 
       {/* Special editor by section kind */}
       {ed.kind === 'bibliography' && (
@@ -90,10 +115,18 @@ export function ChapterEditor({
             <BibliographyEditor
               references={ed.references}
               citationStyle={ed.citationStyle}
-              onChange={(refs, style) => { ed.setReferences(refs); ed.setCitationStyle(style); }}
+              onChange={(refs, style) => {
+                ed.setReferences(refs);
+                ed.setCitationStyle(style);
+              }}
             />
             <div className="flex justify-end mt-4">
-              <button type="button" className="btn btn-primary btn-sm" onClick={ed.handleSave} disabled={saving}>
+              <button
+                type="button"
+                className="btn btn-primary btn-sm"
+                onClick={ed.handleSave}
+                disabled={saving}
+              >
                 {saving ? 'Salvando...' : 'Salvar bibliografia'}
               </button>
             </div>
@@ -104,12 +137,14 @@ export function ChapterEditor({
       {ed.kind === 'glossary' && (
         <div className="card bg-base-100 border border-base-300">
           <div className="card-body p-4">
-            <GlossaryEditor
-              terms={ed.glossaryTerms}
-              onChange={ed.setGlossaryTerms}
-            />
+            <GlossaryEditor terms={ed.glossaryTerms} onChange={ed.setGlossaryTerms} />
             <div className="flex justify-end mt-4">
-              <button type="button" className="btn btn-primary btn-sm" onClick={ed.handleSave} disabled={saving}>
+              <button
+                type="button"
+                className="btn btn-primary btn-sm"
+                onClick={ed.handleSave}
+                disabled={saving}
+              >
                 {saving ? 'Salvando...' : 'Salvar glossário'}
               </button>
             </div>
@@ -122,7 +157,12 @@ export function ChapterEditor({
           <div className="card-body p-4">
             <CreditsEditor credits={ed.credits} onChange={ed.setCredits} />
             <div className="flex justify-end mt-4">
-              <button type="button" className="btn btn-primary btn-sm" onClick={ed.handleSave} disabled={saving}>
+              <button
+                type="button"
+                className="btn btn-primary btn-sm"
+                onClick={ed.handleSave}
+                disabled={saving}
+              >
                 {saving ? 'Salvando...' : 'Salvar créditos'}
               </button>
             </div>
@@ -183,10 +223,10 @@ export function ChapterEditor({
           }}
           onCreate={(content) => ed.createFootnoteWithContent(content)}
           onUpdate={(id, content) => {
-            ed.setFootnotes(ed.footnotes.map(f => f.id === id ? { ...f, content } : f));
+            ed.setFootnotes(ed.footnotes.map((f) => (f.id === id ? { ...f, content } : f)));
           }}
           onDelete={(id) => {
-            ed.setFootnotes(ed.footnotes.filter(f => f.id !== id));
+            ed.setFootnotes(ed.footnotes.filter((f) => f.id !== id));
           }}
           onClose={() => setFootnotePicker(null)}
         />
@@ -197,7 +237,11 @@ export function ChapterEditor({
           saving={saving}
           titleEmpty={ed.title.trim().length === 0}
           onContinue={() => ed.setConfirmDiscard(false)}
-          onDiscard={() => { ed.clearDraft(); ed.setConfirmDiscard(false); onCancel(); }}
+          onDiscard={() => {
+            ed.clearDraft();
+            ed.setConfirmDiscard(false);
+            onCancel();
+          }}
           onSaveAndExit={ed.handleSaveAndClose}
         />
       )}
@@ -205,8 +249,21 @@ export function ChapterEditor({
   );
 }
 
-function DraftRestoredBanner({ ts, onDiscard, onDismiss }: { ts: number; onDiscard: () => void; onDismiss: () => void }) {
-  const when = new Date(ts).toLocaleString('pt-BR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+function DraftRestoredBanner({
+  ts,
+  onDiscard,
+  onDismiss,
+}: {
+  ts: number;
+  onDiscard: () => void;
+  onDismiss: () => void;
+}) {
+  const when = new Date(ts).toLocaleString('pt-BR', {
+    day: '2-digit',
+    month: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
   return (
     <div className="alert alert-info text-sm flex items-center gap-3 py-2.5">
       <RotateCcw className="w-4 h-4 shrink-0" />
@@ -215,10 +272,20 @@ function DraftRestoredBanner({ ts, onDiscard, onDismiss }: { ts: number; onDisca
         <p className="text-xs opacity-80">Editado em {when} — você pode continuar de onde parou.</p>
       </div>
       <div className="flex gap-1 shrink-0">
-        <button type="button" className="btn btn-ghost btn-xs" onClick={onDiscard} title="Descartar rascunho">
+        <button
+          type="button"
+          className="btn btn-ghost btn-xs"
+          onClick={onDiscard}
+          title="Descartar rascunho"
+        >
           Descartar
         </button>
-        <button type="button" className="btn btn-ghost btn-xs btn-circle" onClick={onDismiss} title="Fechar aviso">
+        <button
+          type="button"
+          className="btn btn-ghost btn-xs btn-circle"
+          onClick={onDismiss}
+          title="Fechar aviso"
+        >
           <X className="w-3 h-3" />
         </button>
       </div>

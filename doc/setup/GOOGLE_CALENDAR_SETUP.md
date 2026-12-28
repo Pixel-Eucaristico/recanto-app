@@ -1,6 +1,7 @@
 # 🗓️ Guia Completo: Configurar Google Calendar API
 
 ## ✅ Pré-requisitos
+
 - Conta Google (Gmail)
 - Projeto já criado no Firebase (você já tem)
 - 15 minutos de tempo
@@ -83,4 +84,3 @@ Clique em "Conectar Google Calendar" e autorize!
 - [ ] .env.local configurado
 - [ ] Servidor reiniciado
 - [ ] Botão aparece no dashboard
-

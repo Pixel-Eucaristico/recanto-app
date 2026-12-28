@@ -1,7 +1,13 @@
 import { resolve } from 'node:path';
 import type {
-  Book, BookChapter, BookBlock, BookReference, BookGlossaryTerm, BookCredits,
-  BookFootnote, CitationStyle,
+  Book,
+  BookChapter,
+  BookBlock,
+  BookReference,
+  BookGlossaryTerm,
+  BookCredits,
+  BookFootnote,
+  CitationStyle,
 } from '@/domain/library/types';
 import { CitationFormatter } from '@/domain/library/entities/CitationFormatter';
 import { BookEntity } from '@/domain/library/entities/Book';
@@ -80,8 +86,11 @@ function collectFootnotes(text: string, footnotes?: BookFootnote[]): BookFootnot
   while ((m = re.exec(text)) !== null) {
     const num = Number(m[1]);
     if (seen.has(num)) continue;
-    const fn = footnotes.find(f => f.number === num);
-    if (fn) { seen.add(num); out.push(fn); }
+    const fn = footnotes.find((f) => f.number === num);
+    if (fn) {
+      seen.add(num);
+      out.push(fn);
+    }
   }
   return out;
 }
@@ -105,7 +114,7 @@ function markdownInlineToTypst(raw: string, footnotes?: BookFootnote[]): string 
   if (footnotes && footnotes.length > 0) {
     content = content.replace(FOOTNOTE_MARKER_RE, (_, n) => {
       const num = Number(n);
-      const fn = footnotes.find(f => f.number === num);
+      const fn = footnotes.find((f) => f.number === num);
       if (!fn) return '';
       const fnContent = markdownInlineToTypst(fn.content, footnotes);
       return reserve(`#footnote[${fnContent}]`);
@@ -122,14 +131,24 @@ function markdownInlineToTypst(raw: string, footnotes?: BookFootnote[]): string 
     return reserve(`#link("${safeUrl}")[${safeText}]`);
   });
   // Bold+italic ***text***
-  content = content.replace(/\*\*\*(.+?)\*\*\*/g, (_, t) => reserve(`#strong[#emph[${markdownInlineToTypst(t, footnotes)}]]`));
+  content = content.replace(/\*\*\*(.+?)\*\*\*/g, (_, t) =>
+    reserve(`#strong[#emph[${markdownInlineToTypst(t, footnotes)}]]`),
+  );
   // Bold **text**
-  content = content.replace(/\*\*(.+?)\*\*/g, (_, t) => reserve(`#strong[${markdownInlineToTypst(t, footnotes)}]`));
+  content = content.replace(/\*\*(.+?)\*\*/g, (_, t) =>
+    reserve(`#strong[${markdownInlineToTypst(t, footnotes)}]`),
+  );
   // Strikethrough ~~text~~
-  content = content.replace(/~~(.+?)~~/g, (_, t) => reserve(`#strike[${markdownInlineToTypst(t, footnotes)}]`));
+  content = content.replace(/~~(.+?)~~/g, (_, t) =>
+    reserve(`#strike[${markdownInlineToTypst(t, footnotes)}]`),
+  );
   // Italic *text* ou _text_
-  content = content.replace(/(?<!\*)\*([^*]+?)\*(?!\*)/g, (_, t) => reserve(`#emph[${markdownInlineToTypst(t, footnotes)}]`));
-  content = content.replace(/(?<!_)_([^_]+?)_(?!_)/g, (_, t) => reserve(`#emph[${markdownInlineToTypst(t, footnotes)}]`));
+  content = content.replace(/(?<!\*)\*([^*]+?)\*(?!\*)/g, (_, t) =>
+    reserve(`#emph[${markdownInlineToTypst(t, footnotes)}]`),
+  );
+  content = content.replace(/(?<!_)_([^_]+?)_(?!_)/g, (_, t) =>
+    reserve(`#emph[${markdownInlineToTypst(t, footnotes)}]`),
+  );
   // Inline code `code`
   content = content.replace(/`([^`]+)`/g, (_, t) => reserve(`#raw("${escapeTypstString(t)}")`));
 
@@ -176,12 +195,18 @@ function blockToTypst(block: BookBlock, footnotes?: BookFootnote[]): string {
     }
     case 'list': {
       const lines = block.content.split('\n').filter(Boolean);
-      return '\n' + lines.map(l => {
-        const isOrdered = /^\s*\d+\./.test(l);
-        const text = l.replace(/^(\s*)([-*+]|\d+\.)\s+/, '');
-        const marker = isOrdered ? '+' : '-';
-        return `${marker} ${markdownInlineToTypst(text, footnotes)}`;
-      }).join('\n') + '\n';
+      return (
+        '\n' +
+        lines
+          .map((l) => {
+            const isOrdered = /^\s*\d+\./.test(l);
+            const text = l.replace(/^(\s*)([-*+]|\d+\.)\s+/, '');
+            const marker = isOrdered ? '+' : '-';
+            return `${marker} ${markdownInlineToTypst(text, footnotes)}`;
+          })
+          .join('\n') +
+        '\n'
+      );
     }
     case 'code': {
       return `\n\`\`\`\n${block.content}\n\`\`\`\n`;
@@ -191,7 +216,9 @@ function blockToTypst(block: BookBlock, footnotes?: BookFootnote[]): string {
       const caption = captionParts.join('|');
       const hasExt = /\.(jpe?g|png|gif|webp|bmp|svg)(\?|$)/i.test(url ?? '');
       if (!url || !hasExt) {
-        return caption ? `\n#text(size: 9pt, fill: rgb("#888"))[\\[imagem: ${escapeTypst(caption)}\\]]\n` : '';
+        return caption
+          ? `\n#text(size: 9pt, fill: rgb("#888"))[\\[imagem: ${escapeTypst(caption)}\\]]\n`
+          : '';
       }
       const safeCaption = caption ? escapeTypst(caption) : '';
       const captionPart = safeCaption ? `, caption: [${safeCaption}]` : '';
@@ -209,38 +236,76 @@ function bibliographyToTypst(refs: BookReference[], style: CitationStyle): strin
   const sorted = [...refs].sort((a, b) =>
     (a.authors[0]?.surname ?? '').localeCompare(b.authors[0]?.surname ?? ''),
   );
-  return sorted.map(r => {
-    const formatted = CitationFormatter.format(r, style);
-    return `\n${markdownInlineToTypst(formatted)}\n`;
-  }).join('\n');
+  return sorted
+    .map((r) => {
+      const formatted = CitationFormatter.format(r, style);
+      return `\n${markdownInlineToTypst(formatted)}\n`;
+    })
+    .join('\n');
 }
 
 function glossaryToTypst(terms: BookGlossaryTerm[]): string {
-  const sorted = [...terms].sort((a, b) => a.term.localeCompare(b.term, 'pt-BR', { sensitivity: 'base' }));
-  return sorted.map(t =>
-    `\n*${escapeTypst(t.term)}* \\\n#h(1em)${markdownInlineToTypst(t.definition)}\n`,
-  ).join('\n');
+  const sorted = [...terms].sort((a, b) =>
+    a.term.localeCompare(b.term, 'pt-BR', { sensitivity: 'base' }),
+  );
+  return sorted
+    .map((t) => `\n*${escapeTypst(t.term)}* \\\n#h(1em)${markdownInlineToTypst(t.definition)}\n`)
+    .join('\n');
 }
 
 function creditsToTypst(credits: BookCredits): string {
   const parts: string[] = [];
-  if (credits.title) parts.push(`#align(center)[#text(size: 18pt, weight: "bold")[${escapeTypst(credits.title)}]]`);
-  if (credits.subtitle) parts.push(`#align(center)[#text(size: 13pt, fill: rgb("#555"))[${escapeTypst(credits.subtitle)}]]`);
-  if (credits.authors?.length) parts.push(`#align(center)[Autor${credits.authors.length > 1 ? 'es' : ''}: ${credits.authors.map(escapeTypst).join(', ')}]`);
-  if (credits.translators?.length) parts.push(`#align(center)[Tradutor${credits.translators.length > 1 ? 'es' : ''}: ${credits.translators.map(escapeTypst).join(', ')}]`);
-  if (credits.illustrators?.length) parts.push(`#align(center)[Ilustrador${credits.illustrators.length > 1 ? 'es' : ''}: ${credits.illustrators.map(escapeTypst).join(', ')}]`);
-  if (credits.editors?.length) parts.push(`#align(center)[Editor${credits.editors.length > 1 ? 'es' : ''}: ${credits.editors.map(escapeTypst).join(', ')}]`);
-  const pubLine = [credits.publisher, credits.city, credits.edition ? `${credits.edition} ed.` : '', credits.year].filter(Boolean).join(' · ');
-  if (pubLine) parts.push(`#align(center)[#text(size: 10pt, fill: rgb("#666"))[${escapeTypst(pubLine)}]]`);
-  if (credits.isbn) parts.push(`#align(center)[#text(size: 9pt, fill: rgb("#777"))[ISBN: ${escapeTypst(credits.isbn)}]]`);
-  if (credits.copyright) parts.push(`#align(center)[#text(size: 9pt, fill: rgb("#777"))[${escapeTypst(credits.copyright)}]]`);
-  if (credits.license) parts.push(`#align(center)[#text(size: 9pt, fill: rgb("#777"))[Licença: ${escapeTypst(credits.license)}]]`);
-  if (credits.notes) parts.push(`\n#text(size: 10pt, fill: rgb("#666"))[${markdownInlineToTypst(credits.notes)}]`);
+  if (credits.title)
+    parts.push(`#align(center)[#text(size: 18pt, weight: "bold")[${escapeTypst(credits.title)}]]`);
+  if (credits.subtitle)
+    parts.push(
+      `#align(center)[#text(size: 13pt, fill: rgb("#555"))[${escapeTypst(credits.subtitle)}]]`,
+    );
+  if (credits.authors?.length)
+    parts.push(
+      `#align(center)[Autor${credits.authors.length > 1 ? 'es' : ''}: ${credits.authors.map(escapeTypst).join(', ')}]`,
+    );
+  if (credits.translators?.length)
+    parts.push(
+      `#align(center)[Tradutor${credits.translators.length > 1 ? 'es' : ''}: ${credits.translators.map(escapeTypst).join(', ')}]`,
+    );
+  if (credits.illustrators?.length)
+    parts.push(
+      `#align(center)[Ilustrador${credits.illustrators.length > 1 ? 'es' : ''}: ${credits.illustrators.map(escapeTypst).join(', ')}]`,
+    );
+  if (credits.editors?.length)
+    parts.push(
+      `#align(center)[Editor${credits.editors.length > 1 ? 'es' : ''}: ${credits.editors.map(escapeTypst).join(', ')}]`,
+    );
+  const pubLine = [
+    credits.publisher,
+    credits.city,
+    credits.edition ? `${credits.edition} ed.` : '',
+    credits.year,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+  if (pubLine)
+    parts.push(`#align(center)[#text(size: 10pt, fill: rgb("#666"))[${escapeTypst(pubLine)}]]`);
+  if (credits.isbn)
+    parts.push(
+      `#align(center)[#text(size: 9pt, fill: rgb("#777"))[ISBN: ${escapeTypst(credits.isbn)}]]`,
+    );
+  if (credits.copyright)
+    parts.push(
+      `#align(center)[#text(size: 9pt, fill: rgb("#777"))[${escapeTypst(credits.copyright)}]]`,
+    );
+  if (credits.license)
+    parts.push(
+      `#align(center)[#text(size: 9pt, fill: rgb("#777"))[Licença: ${escapeTypst(credits.license)}]]`,
+    );
+  if (credits.notes)
+    parts.push(`\n#text(size: 10pt, fill: rgb("#666"))[${markdownInlineToTypst(credits.notes)}]`);
   return parts.join('\n\n');
 }
 
 function manualTocToTypst(entries: TypstTocEntry[]): string {
-  const rows = entries.map(entry => {
+  const rows = entries.map((entry) => {
     const level = Math.min(6, Math.max(1, entry.level));
     const indent = (level - 1) * 1.1;
     const size = level === 1 ? '10pt' : '9pt';
@@ -264,7 +329,7 @@ function extractTocEntries(raw: unknown): TypstTocEntry[] {
   if (!Array.isArray(raw)) return [];
 
   return raw
-    .map(item => {
+    .map((item) => {
       const value = (item as { value?: unknown })?.value as Record<string, unknown> | undefined;
       if (!value || value.toc !== true) return null;
       const level = typeof value.level === 'number' ? value.level : null;
@@ -304,22 +369,43 @@ function normalizeTypstLocale(language?: string): { lang: string; region?: strin
 }
 
 function imageExtensionFromBuffer(buffer: Buffer): 'jpg' | 'png' | 'webp' | 'gif' {
-  if (buffer.length >= 8 && buffer.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]))) {
+  if (
+    buffer.length >= 8 &&
+    buffer.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))
+  ) {
     return 'png';
   }
-  if (buffer.length >= 3 && buffer[0] === 0xFF && buffer[1] === 0xD8 && buffer[2] === 0xFF) {
+  if (buffer.length >= 3 && buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff) {
     return 'jpg';
   }
-  if (buffer.length >= 12 && buffer.subarray(0, 4).toString('ascii') === 'RIFF' && buffer.subarray(8, 12).toString('ascii') === 'WEBP') {
+  if (
+    buffer.length >= 12 &&
+    buffer.subarray(0, 4).toString('ascii') === 'RIFF' &&
+    buffer.subarray(8, 12).toString('ascii') === 'WEBP'
+  ) {
     return 'webp';
   }
-  if (buffer.length >= 6 && ['GIF87a', 'GIF89a'].includes(buffer.subarray(0, 6).toString('ascii'))) {
+  if (
+    buffer.length >= 6 &&
+    ['GIF87a', 'GIF89a'].includes(buffer.subarray(0, 6).toString('ascii'))
+  ) {
     return 'gif';
   }
   return 'png';
 }
 
-function buildTypstSource({ book, chapters, coverImage, backCoverImage, truncatedAt, skipCover, skipToc, skipBackCover, startPageNumber, tocEntries }: BuildArgs): string {
+function buildTypstSource({
+  book,
+  chapters,
+  coverImage,
+  backCoverImage,
+  truncatedAt,
+  skipCover,
+  skipToc,
+  skipBackCover,
+  startPageNumber,
+  tocEntries,
+}: BuildArgs): string {
   const sorted = BookEntity.sortChapters(chapters);
   // Title e author são usados em DOIS contextos: string literal (set document)
   // e markup `[...]`. Geramos as duas versões.
@@ -332,8 +418,12 @@ function buildTypstSource({ book, chapters, coverImage, backCoverImage, truncate
   const out: string[] = [];
 
   // Document metadata + page setup base
-  out.push(`#set document(title: "${docTitleStr}"${docAuthorStr ? `, author: "${docAuthorStr}"` : ''})`);
-  out.push(`#set text(lang: "${locale.lang}"${locale.region ? `, region: "${locale.region}"` : ''}, font: ("New Computer Modern", "Liberation Serif", "Times New Roman"), size: 11pt)`);
+  out.push(
+    `#set document(title: "${docTitleStr}"${docAuthorStr ? `, author: "${docAuthorStr}"` : ''})`,
+  );
+  out.push(
+    `#set text(lang: "${locale.lang}"${locale.region ? `, region: "${locale.region}"` : ''}, font: ("New Computer Modern", "Liberation Serif", "Times New Roman"), size: 11pt)`,
+  );
   out.push(`#set par(justify: true, leading: 0.7em)`);
   out.push(`#set page(paper: "a5", margin: (top: 2cm, bottom: 2cm, left: 2cm, right: 2cm))`);
   out.push('');
@@ -341,9 +431,13 @@ function buildTypstSource({ book, chapters, coverImage, backCoverImage, truncate
   // 1. Cover full-bleed (não conta paginação, sem header/footer) — SÓ no primeiro chunk
   if (!skipCover) {
     if (coverImage) {
-      out.push(`#page(margin: 0pt, footer: none, header: none, numbering: none)[#image("${coverImage.path}", width: 100%, height: 100%, fit: "cover")]`);
+      out.push(
+        `#page(margin: 0pt, footer: none, header: none, numbering: none)[#image("${coverImage.path}", width: 100%, height: 100%, fit: "cover")]`,
+      );
     } else {
-      out.push(`#page(footer: none, header: none, numbering: none)[#align(center + horizon)[#text(size: 24pt, weight: "bold")[${docTitleMd}]${docAuthorMd ? `\\\n#text(size: 14pt)[${docAuthorMd}]` : ''}]]`);
+      out.push(
+        `#page(footer: none, header: none, numbering: none)[#align(center + horizon)[#text(size: 24pt, weight: "bold")[${docTitleMd}]${docAuthorMd ? `\\\n#text(size: 14pt)[${docAuthorMd}]` : ''}]]`,
+      );
     }
     // Blank page após capa (sem numeração)
     out.push(`#page(footer: none, header: none, numbering: none)[]`);
@@ -361,15 +455,17 @@ function buildTypstSource({ book, chapters, coverImage, backCoverImage, truncate
   // 3. Pre-process: separa em credits / preface+body+back
   // Ordem livro literário: cover → credits → SUMÁRIO → [prefácio + body + back com numeração]
   // Prefácio conta na paginação e aparece no sumário (padrão livro comercial).
-  const credits = sorted.filter(c => (c.kind ?? 'chapter') === 'credits');
-  const numberedSections = sorted.filter(c => (c.kind ?? 'chapter') !== 'credits');
+  const credits = sorted.filter((c) => (c.kind ?? 'chapter') === 'credits');
+  const numberedSections = sorted.filter((c) => (c.kind ?? 'chapter') !== 'credits');
 
   function emitFrontChapter(ch: BookChapter) {
     const k = ch.kind ?? 'chapter';
     // Strip markers do título/subtítulo. Footnotes referenciadas viram #footnote[] APÓS a tag visível.
     const titleClean = markdownInlineToTypst(stripFootnoteMarkers(ch.title), ch.footnotes);
     const titleFns = collectFootnotes(ch.title, ch.footnotes);
-    const subtitleClean = ch.subtitle ? markdownInlineToTypst(stripFootnoteMarkers(ch.subtitle), ch.footnotes) : '';
+    const subtitleClean = ch.subtitle
+      ? markdownInlineToTypst(stripFootnoteMarkers(ch.subtitle), ch.footnotes)
+      : '';
     const subtitleFns = ch.subtitle ? collectFootnotes(ch.subtitle, ch.footnotes) : [];
 
     out.push(`#pagebreak(weak: true, to: "odd")`);
@@ -383,7 +479,9 @@ function buildTypstSource({ book, chapters, coverImage, backCoverImage, truncate
     }
     if (subtitleClean) {
       out.push(`#v(0.4em)`);
-      out.push(`#align(center)[#text(size: 12pt, fill: rgb("#666"), style: "italic")[${subtitleClean}]]`);
+      out.push(
+        `#align(center)[#text(size: 12pt, fill: rgb("#666"), style: "italic")[${subtitleClean}]]`,
+      );
       for (const fn of subtitleFns) {
         const fnContent = markdownInlineToTypst(fn.content, ch.footnotes);
         out.push(`#footnote[${fnContent}]`);
@@ -410,7 +508,11 @@ function buildTypstSource({ book, chapters, coverImage, backCoverImage, truncate
     out.push(`#v(2em)`);
     out.push(`#align(center)[#text(size: 18pt, weight: "bold")[Sumário]]`);
     out.push(`#v(2em)`);
-    out.push(tocEntries?.length ? manualTocToTypst(tocEntries) : `#outline(title: none, indent: 1em, depth: 6)`);
+    out.push(
+      tocEntries?.length
+        ? manualTocToTypst(tocEntries)
+        : `#outline(title: none, indent: 1em, depth: 6)`,
+    );
   }
 
   // Prefácio + body + back: numeração ativa, todos via #heading() → entram no TOC
@@ -421,7 +523,9 @@ function buildTypstSource({ book, chapters, coverImage, backCoverImage, truncate
     // Title/subtitle: strip markers pra TOC. Footnotes emitidas após heading na página.
     const titleClean = markdownInlineToTypst(stripFootnoteMarkers(ch.title), ch.footnotes);
     const titleFns = collectFootnotes(ch.title, ch.footnotes);
-    const subtitleClean = ch.subtitle ? markdownInlineToTypst(stripFootnoteMarkers(ch.subtitle), ch.footnotes) : '';
+    const subtitleClean = ch.subtitle
+      ? markdownInlineToTypst(stripFootnoteMarkers(ch.subtitle), ch.footnotes)
+      : '';
     const subtitleFns = ch.subtitle ? collectFootnotes(ch.subtitle, ch.footnotes) : [];
 
     if (!numberingStarted) {
@@ -430,9 +534,13 @@ function buildTypstSource({ book, chapters, coverImage, backCoverImage, truncate
       out.push(`  header: context {`);
       out.push(`    let n = counter(page).get().first()`);
       out.push(`    if calc.odd(n) {`);
-      out.push(`      align(right)[#text(size: 8pt, fill: rgb("#888"), style: "italic")[${docTitleMd}]]`);
+      out.push(
+        `      align(right)[#text(size: 8pt, fill: rgb("#888"), style: "italic")[${docTitleMd}]]`,
+      );
       out.push(`    } else {`);
-      out.push(`      align(left)[#text(size: 8pt, fill: rgb("#888"), style: "italic")[${docTitleMd}]]`);
+      out.push(
+        `      align(left)[#text(size: 8pt, fill: rgb("#888"), style: "italic")[${docTitleMd}]]`,
+      );
       out.push(`    }`);
       out.push(`  },`);
       out.push(`  footer: context {`);
@@ -475,7 +583,9 @@ function buildTypstSource({ book, chapters, coverImage, backCoverImage, truncate
       out.push(`#footnote[${fnContent}]`);
     }
     if (subtitleClean) {
-      out.push(`#align(center)[#text(size: 12pt, fill: rgb("#666"), style: "italic")[${subtitleClean}]]`);
+      out.push(
+        `#align(center)[#text(size: 12pt, fill: rgb("#666"), style: "italic")[${subtitleClean}]]`,
+      );
       for (const fn of subtitleFns) {
         const fnContent = markdownInlineToTypst(fn.content, ch.footnotes);
         out.push(`#footnote[${fnContent}]`);
@@ -502,11 +612,15 @@ function buildTypstSource({ book, chapters, coverImage, backCoverImage, truncate
           let m: RegExpExecArray | null;
           while ((m = re.exec(b.content)) !== null) allCited.add(Number(m[1]));
         }
-        const orphans = ch.footnotes.filter(f => !allCited.has(f.number));
+        const orphans = ch.footnotes.filter((f) => !allCited.has(f.number));
         if (orphans.length > 0) {
-          out.push(`\n#v(2em)\n#line(length: 100%, stroke: 0.5pt + rgb("#ccc"))\n#text(size: 9pt, weight: "bold")[Notas]\n`);
+          out.push(
+            `\n#v(2em)\n#line(length: 100%, stroke: 0.5pt + rgb("#ccc"))\n#text(size: 9pt, weight: "bold")[Notas]\n`,
+          );
           for (const fn of orphans) {
-            out.push(`\n#text(size: 8pt)[#super[${fn.number}] ${markdownInlineToTypst(fn.content)}]`);
+            out.push(
+              `\n#text(size: 8pt)[#super[${fn.number}] ${markdownInlineToTypst(fn.content)}]`,
+            );
           }
         }
       }
@@ -516,14 +630,18 @@ function buildTypstSource({ book, chapters, coverImage, backCoverImage, truncate
   // 4. Spoiler page se cortado
   if (truncatedAt) {
     out.push(`#pagebreak(to: "odd")`);
-    out.push(`#align(center + horizon)[#box(stroke: 1pt + rgb("#ffca28"), inset: 1em)[#text(size: 11pt, fill: rgb("#666"))[Conteúdo cortado em ${escapeTypst(truncatedAt)}.\\\nConclua as aulas relacionadas para liberar o restante.]]]`);
+    out.push(
+      `#align(center + horizon)[#box(stroke: 1pt + rgb("#ffca28"), inset: 1em)[#text(size: 11pt, fill: rgb("#666"))[Conteúdo cortado em ${escapeTypst(truncatedAt)}.\\\nConclua as aulas relacionadas para liberar o restante.]]]`,
+    );
   }
 
   // 5. Back cover full-bleed na última página — SÓ no último chunk
   if (backCoverImage && !skipBackCover) {
     out.push(`#pagebreak()`);
     out.push(`#pagebreak(to: "even")`);
-    out.push(`#page(margin: 0pt, footer: none, header: none)[#image("${backCoverImage.path}", width: 100%, height: 100%, fit: "cover")]`);
+    out.push(
+      `#page(margin: 0pt, footer: none, header: none)[#image("${backCoverImage.path}", width: 100%, height: 100%, fit: "cover")]`,
+    );
   }
 
   return out.join('\n');
@@ -581,16 +699,20 @@ export class BookPdfGeneratorTypst {
 
     const cwd = process.cwd();
     const coverExt = coverImageBuffer ? imageExtensionFromBuffer(coverImageBuffer) : undefined;
-    const backCoverExt = backCoverImageBuffer ? imageExtensionFromBuffer(backCoverImageBuffer) : undefined;
-    const coverImage = coverImageBuffer && coverExt
-      ? { path: `cover.${coverExt}`, ext: coverExt }
+    const backCoverExt = backCoverImageBuffer
+      ? imageExtensionFromBuffer(backCoverImageBuffer)
       : undefined;
-    const backCoverImage = backCoverImageBuffer && backCoverExt
-      ? { path: `back-cover.${backCoverExt}`, ext: backCoverExt }
-      : undefined;
+    const coverImage =
+      coverImageBuffer && coverExt ? { path: `cover.${coverExt}`, ext: coverExt } : undefined;
+    const backCoverImage =
+      backCoverImageBuffer && backCoverExt
+        ? { path: `back-cover.${backCoverExt}`, ext: backCoverExt }
+        : undefined;
 
-    if (coverImageBuffer && coverImage) compiler.mapShadow(resolve(cwd, coverImage.path), coverImageBuffer);
-    if (backCoverImageBuffer && backCoverImage) compiler.mapShadow(resolve(cwd, backCoverImage.path), backCoverImageBuffer);
+    if (coverImageBuffer && coverImage)
+      compiler.mapShadow(resolve(cwd, coverImage.path), coverImageBuffer);
+    if (backCoverImageBuffer && backCoverImage)
+      compiler.mapShadow(resolve(cwd, backCoverImage.path), backCoverImageBuffer);
 
     const source = buildTypstSource({
       book,

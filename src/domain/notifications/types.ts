@@ -11,11 +11,7 @@
  */
 
 export type NotificationKind =
-  | 'enrollment_request'
-  | 'enrollment_decision'
-  | 'lesson_completed'
-  | 'forum_reply'
-  | 'generic';
+  'enrollment_request' | 'enrollment_decision' | 'lesson_completed' | 'forum_reply' | 'generic';
 
 export interface Notification {
   id: string;

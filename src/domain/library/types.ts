@@ -33,15 +33,15 @@ export interface BookBlock {
  * Front matter ordena ANTES dos capítulos; back matter DEPOIS.
  */
 export type BookSectionKind =
-  | 'chapter'       // body matter (padrão)
-  | 'preface'       // front — Prefácio
-  | 'introduction'  // front — Introdução
-  | 'credits'       // front — Créditos / Folha de Rosto
-  | 'appendix'      // back  — Apêndice
-  | 'notes'         // back  — Notas de Estudo
-  | 'glossary'      // back  — Glossário
-  | 'bibliography'  // back  — Bibliografia
-  | 'about';        // back  — Sobre o Projeto
+  | 'chapter' // body matter (padrão)
+  | 'preface' // front — Prefácio
+  | 'introduction' // front — Introdução
+  | 'credits' // front — Créditos / Folha de Rosto
+  | 'appendix' // back  — Apêndice
+  | 'notes' // back  — Notas de Estudo
+  | 'glossary' // back  — Glossário
+  | 'bibliography' // back  — Bibliografia
+  | 'about'; // back  — Sobre o Projeto
 
 export interface BookChapter {
   id: string;

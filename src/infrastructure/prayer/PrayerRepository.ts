@@ -11,10 +11,10 @@ export class PrayerIntentionRepository extends BaseRepository<PrayerIntention> {
   }
 
   async listByUser(userId: string): Promise<PrayerIntention[]> {
-    return this.queryByFilters(
-      [{ field: 'created_by', operator: '==', value: userId }],
-      { orderByField: 'created_at', direction: 'desc' },
-    );
+    return this.queryByFilters([{ field: 'created_by', operator: '==', value: userId }], {
+      orderByField: 'created_at',
+      direction: 'desc',
+    });
   }
 }
 

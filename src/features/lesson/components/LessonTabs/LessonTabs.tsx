@@ -1,7 +1,21 @@
 'use client';
 
 import { useEffect, useLayoutEffect, useRef, useState, ReactNode } from 'react';
-import { BookOpen, PenLine, Award, MessageSquare, Quote, Activity, Megaphone, Layers, Search, Grid3x3, Network, Maximize2, X } from 'lucide-react';
+import {
+  BookOpen,
+  PenLine,
+  Award,
+  MessageSquare,
+  Quote,
+  Activity,
+  Megaphone,
+  Layers,
+  Search,
+  Grid3x3,
+  Network,
+  Maximize2,
+  X,
+} from 'lucide-react';
 import { FormationLesson } from '@/domain/formation/types';
 import { RichContent } from '@/shared/components/RichContent';
 import { useReflection } from '@/features/spiritual-notebook';
@@ -11,13 +25,26 @@ import { ForumThread } from '@/features/community';
 import { LessonBookExcerpt } from '@/features/lesson/components/LessonBookExcerpt';
 import { bookReadingProgressRepository } from '@/infrastructure/library/BookReadingProgressRepository';
 import { useFlashcardDeck, FlashcardDeckPlayer } from '@/features/lesson/activities/flashcards';
-import { useCaseStudy, CaseStudyPlayer, CaseStudySummary } from '@/features/lesson/activities/case-studies';
+import {
+  useCaseStudy,
+  CaseStudyPlayer,
+  CaseStudySummary,
+} from '@/features/lesson/activities/case-studies';
 import { useWordSearch, WordSearchGrid } from '@/features/lesson/activities/word-search';
 import { useCrossword, CrosswordGrid } from '@/features/lesson/activities/crossword';
 import { useMindMap, MindMapCanvas } from '@/features/lesson/activities/mind-maps';
 
-type TabId = 'apostila' | 'reflection' | 'quiz' | 'forum' | 'practical'
-  | 'flashcards' | 'case_study' | 'word_search' | 'crossword' | 'mind_map';
+type TabId =
+  | 'apostila'
+  | 'reflection'
+  | 'quiz'
+  | 'forum'
+  | 'practical'
+  | 'flashcards'
+  | 'case_study'
+  | 'word_search'
+  | 'crossword'
+  | 'mind_map';
 
 export interface LessonTabsHandle {
   /** Bump ou valor diferente pra forçar abrir fórum + composer. */
@@ -35,7 +62,15 @@ interface LessonTabsProps {
   openForumComposerKey?: number;
 }
 
-export function LessonTabs({ lesson, track, module, userId, userName, onProgress, openForumComposerKey }: LessonTabsProps) {
+export function LessonTabs({
+  lesson,
+  track,
+  module,
+  userId,
+  userName,
+  onProgress,
+  openForumComposerKey,
+}: LessonTabsProps) {
   const [tab, setTab] = useState<TabId>('apostila');
   const [forumAutoOpen, setForumAutoOpen] = useState(0);
   const [fullscreen, setFullscreen] = useState(false);
@@ -45,7 +80,7 @@ export function LessonTabs({ lesson, track, module, userId, userName, onProgress
   useEffect(() => {
     if (openForumComposerKey !== undefined && openForumComposerKey > 0) {
       setTab('forum');
-      setForumAutoOpen(k => k + 1);
+      setForumAutoOpen((k) => k + 1);
     }
   }, [openForumComposerKey]);
 
@@ -83,73 +118,117 @@ export function LessonTabs({ lesson, track, module, userId, userName, onProgress
 
   useEffect(() => {
     if (!fullscreen) return;
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setFullscreen(false); };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setFullscreen(false);
+    };
     window.addEventListener('keydown', onKey);
     document.body.style.overflow = 'hidden';
-    return () => { window.removeEventListener('keydown', onKey); document.body.style.overflow = ''; };
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      document.body.style.overflow = '';
+    };
   }, [fullscreen]);
 
   // Plugin instances também ativam a aba (paralelo aos flags requires_*)
-  const hasPluginKind = (kind: string) => (lesson.components ?? []).some(c => c.kind === kind);
+  const hasPluginKind = (kind: string) => (lesson.components ?? []).some((c) => c.kind === kind);
 
   const tabs: { id: TabId; label: string; icon: ReactNode; enabled: boolean }[] = [
-    { id: 'apostila', label: 'Apostila', icon: <BookOpen className="w-4 h-4" />, enabled: !!lesson.apostila_content || lesson.highlight_quotes.length > 0 || (lesson.book_citations?.length ?? 0) > 0 },
-    { id: 'reflection', label: 'Caderno', icon: <PenLine className="w-4 h-4" />, enabled: lesson.requires_reflection || hasPluginKind('reflection') },
-    { id: 'quiz', label: 'Quiz', icon: <Award className="w-4 h-4" />, enabled: !!lesson.requires_quiz || hasPluginKind('quiz') },
-    { id: 'flashcards', label: 'Flashcards', icon: <Layers className="w-4 h-4" />, enabled: !!lesson.requires_flashcards || hasPluginKind('flashcards') },
-    { id: 'case_study', label: 'Caso', icon: <Network className="w-4 h-4" />, enabled: !!lesson.requires_case_study || hasPluginKind('case_study') },
-    { id: 'word_search', label: 'Caça-palavras', icon: <Search className="w-4 h-4" />, enabled: !!lesson.requires_word_search || hasPluginKind('word_search') },
-    { id: 'crossword', label: 'Cruzadas', icon: <Grid3x3 className="w-4 h-4" />, enabled: !!lesson.requires_crossword || hasPluginKind('crossword') },
-    { id: 'mind_map', label: 'Mapa mental', icon: <Network className="w-4 h-4" />, enabled: !!lesson.requires_mind_map || hasPluginKind('mind_map') },
-    { id: 'practical', label: 'Prática', icon: <Activity className="w-4 h-4" />, enabled: !!lesson.practical_activity },
+    {
+      id: 'apostila',
+      label: 'Apostila',
+      icon: <BookOpen className="w-4 h-4" />,
+      enabled:
+        !!lesson.apostila_content ||
+        lesson.highlight_quotes.length > 0 ||
+        (lesson.book_citations?.length ?? 0) > 0,
+    },
+    {
+      id: 'reflection',
+      label: 'Caderno',
+      icon: <PenLine className="w-4 h-4" />,
+      enabled: lesson.requires_reflection || hasPluginKind('reflection'),
+    },
+    {
+      id: 'quiz',
+      label: 'Quiz',
+      icon: <Award className="w-4 h-4" />,
+      enabled: !!lesson.requires_quiz || hasPluginKind('quiz'),
+    },
+    {
+      id: 'flashcards',
+      label: 'Flashcards',
+      icon: <Layers className="w-4 h-4" />,
+      enabled: !!lesson.requires_flashcards || hasPluginKind('flashcards'),
+    },
+    {
+      id: 'case_study',
+      label: 'Caso',
+      icon: <Network className="w-4 h-4" />,
+      enabled: !!lesson.requires_case_study || hasPluginKind('case_study'),
+    },
+    {
+      id: 'word_search',
+      label: 'Caça-palavras',
+      icon: <Search className="w-4 h-4" />,
+      enabled: !!lesson.requires_word_search || hasPluginKind('word_search'),
+    },
+    {
+      id: 'crossword',
+      label: 'Cruzadas',
+      icon: <Grid3x3 className="w-4 h-4" />,
+      enabled: !!lesson.requires_crossword || hasPluginKind('crossword'),
+    },
+    {
+      id: 'mind_map',
+      label: 'Mapa mental',
+      icon: <Network className="w-4 h-4" />,
+      enabled: !!lesson.requires_mind_map || hasPluginKind('mind_map'),
+    },
+    {
+      id: 'practical',
+      label: 'Prática',
+      icon: <Activity className="w-4 h-4" />,
+      enabled: !!lesson.practical_activity,
+    },
     { id: 'forum', label: 'Fórum', icon: <MessageSquare className="w-4 h-4" />, enabled: true },
   ];
 
-  const visibleTabs = tabs.filter(t => t.enabled);
+  const visibleTabs = tabs.filter((t) => t.enabled);
 
-  const activeTabMeta = visibleTabs.find(t => t.id === tab);
+  const activeTabMeta = visibleTabs.find((t) => t.id === tab);
   const isActivity = tab !== 'apostila' && tab !== 'forum';
 
   const tabContent = (
     <>
       {tab === 'apostila' && <ApostilaTab lesson={lesson} userId={userId} />}
       {tab === 'reflection' && (
-        <ReflectionTab
-          lesson={lesson}
-          track={track}
-          module={module}
-          onSaved={onProgress}
-        />
+        <ReflectionTab lesson={lesson} track={track} module={module} onSaved={onProgress} />
       )}
       {tab === 'quiz' && (
-        <QuizTab lessonId={lesson.id} quizId={lesson.quiz_id ?? ''} userId={userId} onPassed={onProgress} />
+        <QuizTab
+          lessonId={lesson.id}
+          quizId={lesson.quiz_id ?? ''}
+          userId={userId}
+          onPassed={onProgress}
+        />
       )}
-      {tab === 'flashcards' && (
-        <FlashcardsTab lessonId={lesson.id} onCompleted={onProgress} />
-      )}
-      {tab === 'case_study' && (
-        <CaseStudyTab lessonId={lesson.id} onCompleted={onProgress} />
-      )}
-      {tab === 'word_search' && (
-        <WordSearchTab lessonId={lesson.id} onCompleted={onProgress} />
-      )}
-      {tab === 'crossword' && (
-        <CrosswordTab lessonId={lesson.id} onCompleted={onProgress} />
-      )}
-      {tab === 'mind_map' && (
-        <MindMapTab lessonId={lesson.id} onCompleted={onProgress} />
-      )}
-      {tab === 'practical' && lesson.practical_activity && (
-        <PracticalTab lesson={lesson} />
-      )}
+      {tab === 'flashcards' && <FlashcardsTab lessonId={lesson.id} onCompleted={onProgress} />}
+      {tab === 'case_study' && <CaseStudyTab lessonId={lesson.id} onCompleted={onProgress} />}
+      {tab === 'word_search' && <WordSearchTab lessonId={lesson.id} onCompleted={onProgress} />}
+      {tab === 'crossword' && <CrosswordTab lessonId={lesson.id} onCompleted={onProgress} />}
+      {tab === 'mind_map' && <MindMapTab lessonId={lesson.id} onCompleted={onProgress} />}
+      {tab === 'practical' && lesson.practical_activity && <PracticalTab lesson={lesson} />}
     </>
   );
 
   return (
     <div className="space-y-3" ref={tablistRef} style={{ scrollMarginTop: '8px' }}>
       <div className="flex items-center gap-2 flex-wrap">
-        <div role="tablist" className="tabs tabs-boxed bg-base-100 border border-base-300 flex-wrap">
-          {visibleTabs.map(t => (
+        <div
+          role="tablist"
+          className="tabs tabs-boxed bg-base-100 border border-base-300 flex-wrap"
+        >
+          {visibleTabs.map((t) => (
             <button
               key={t.id}
               type="button"
@@ -199,7 +278,9 @@ export function LessonTabs({ lesson, track, module, userId, userName, onProgress
         </div>
       )}
 
-      <div className={`bg-base-100 border border-base-300 rounded-2xl p-4 ${fullscreen ? 'hidden' : ''}`}>
+      <div
+        className={`bg-base-100 border border-base-300 rounded-2xl p-4 ${fullscreen ? 'hidden' : ''}`}
+      >
         {tab !== 'forum' && tabContent}
         {tab === 'forum' && (
           <div className="space-y-3">
@@ -233,18 +314,20 @@ function ApostilaTab({ lesson, userId }: { lesson: FormationLesson; userId: stri
   // create reading_progress entry to grant library access to those books.
   useEffect(() => {
     if (citations.length === 0 || !userId) return;
-    citations.forEach(c => {
+    citations.forEach((c) => {
       if (!c.book_id) return;
-      bookReadingProgressRepository.get(userId, c.book_id).then(existing => {
+      bookReadingProgressRepository.get(userId, c.book_id).then((existing) => {
         if (existing) return; // Already unlocked, don't overwrite progress
         // Bootstrap empty progress entry — counts as "unlocked via course"
-        bookReadingProgressRepository.upsert({
-          user_id: userId,
-          book_id: c.book_id,
-          last_chapter_order: 0,
-          percent: 0,
-          updated_at: new Date().toISOString(),
-        }).catch(err => console.warn('[lesson] failed to unlock book', c.book_id, err));
+        bookReadingProgressRepository
+          .upsert({
+            user_id: userId,
+            book_id: c.book_id,
+            last_chapter_order: 0,
+            percent: 0,
+            updated_at: new Date().toISOString(),
+          })
+          .catch((err) => console.warn('[lesson] failed to unlock book', c.book_id, err));
       });
     });
   }, [citations, userId]);
@@ -262,7 +345,9 @@ function ApostilaTab({ lesson, userId }: { lesson: FormationLesson; userId: stri
       {citations.length > 0 && (
         <div className="space-y-3">
           {Array.from(
-            new Map(citations.map(c => [`${c.book_id}|${c.start_ref ?? ''}|${c.end_ref ?? ''}`, c])).values(),
+            new Map(
+              citations.map((c) => [`${c.book_id}|${c.start_ref ?? ''}|${c.end_ref ?? ''}`, c]),
+            ).values(),
           ).map((c, i) => (
             <LessonBookExcerpt key={`${c.book_id}_${i}`} citation={c} />
           ))}
@@ -277,7 +362,9 @@ function ApostilaTab({ lesson, userId }: { lesson: FormationLesson; userId: stri
           {lesson.highlight_quotes.map((q, i) => (
             <figure key={i} className="text-sm italic">
               <blockquote>&ldquo;{q.text}&rdquo;</blockquote>
-              <figcaption className="text-xs text-base-content/60 not-italic mt-1">— {q.source}</figcaption>
+              <figcaption className="text-xs text-base-content/60 not-italic mt-1">
+                — {q.source}
+              </figcaption>
             </figure>
           ))}
         </div>
@@ -310,15 +397,15 @@ function ReflectionTab({
       reflection={reflection}
       saving={saving}
       error={error}
-      onSaveDraft={async content => {
+      onSaveDraft={async (content) => {
         await saveDraft(content);
         onSaved?.();
       }}
-      onSubmit={async content => {
+      onSubmit={async (content) => {
         await submit(content);
         onSaved?.();
       }}
-      onAddNote={async content => {
+      onAddNote={async (content) => {
         await addNote(content);
         onSaved?.();
       }}
@@ -326,11 +413,26 @@ function ReflectionTab({
   );
 }
 
-function QuizTab({ lessonId, quizId: _quizId, userId: _userId, onPassed }: { lessonId: string; quizId: string; userId: string; onPassed?: () => void }) {
+function QuizTab({
+  lessonId,
+  quizId: _quizId,
+  userId: _userId,
+  onPassed,
+}: {
+  lessonId: string;
+  quizId: string;
+  userId: string;
+  onPassed?: () => void;
+}) {
   const { shuffled, result, loading, error, submitting, submit, restart } = useQuiz({ lessonId });
 
   if (loading) return <div className="text-sm text-base-content/60">Carregando quiz...</div>;
-  if (error) return <div className="alert alert-error text-sm"><span>{error}</span></div>;
+  if (error)
+    return (
+      <div className="alert alert-error text-sm">
+        <span>{error}</span>
+      </div>
+    );
   if (!shuffled) return <div className="text-sm text-base-content/60">Quiz não configurado.</div>;
 
   if (result) {
@@ -348,7 +450,7 @@ function QuizTab({ lessonId, quizId: _quizId, userId: _userId, onPassed }: { les
     <QuizPlayer
       shuffled={shuffled}
       submitting={submitting}
-      onSubmit={async answers => {
+      onSubmit={async (answers) => {
         const r = await submit(answers);
         if (r?.attempt.passed) onPassed?.();
       }}
@@ -370,7 +472,9 @@ function PracticalTab({ lesson }: { lesson: FormationLesson }) {
           <span className="badge badge-info badge-xs">permanente</span>
         )}
         {lesson.practical_deadline_days && lesson.practical_deadline_days > 0 && (
-          <span className="badge badge-outline badge-xs">prazo: {lesson.practical_deadline_days} dias</span>
+          <span className="badge badge-outline badge-xs">
+            prazo: {lesson.practical_deadline_days} dias
+          </span>
         )}
       </div>
       <RichContent markdown={lesson.practical_activity} />
@@ -378,7 +482,8 @@ function PracticalTab({ lesson }: { lesson: FormationLesson }) {
         <div className="alert alert-info text-xs gap-2">
           <Activity className="w-4 h-4 shrink-0" />
           <span>
-            Esta prática é permanente — vai aparecer em &quot;Minha Jornada&quot; como tarefa diária após você desbloquear esta aula.
+            Esta prática é permanente — vai aparecer em &quot;Minha Jornada&quot; como tarefa diária
+            após você desbloquear esta aula.
           </span>
         </div>
       )}
@@ -391,7 +496,9 @@ function PracticalTab({ lesson }: { lesson: FormationLesson }) {
 function NotConfigured({ label }: { label: string }) {
   return (
     <div className="alert alert-warning text-sm">
-      <span>Esta aula tem {label} marcado como obrigatório, mas o formador ainda não configurou.</span>
+      <span>
+        Esta aula tem {label} marcado como obrigatório, mas o formador ainda não configurou.
+      </span>
     </div>
   );
 }
@@ -401,8 +508,14 @@ function FlashcardsTab({ lessonId, onCompleted }: { lessonId: string; onComplete
   useEffect(() => {
     if (fc.result?.persisted) onCompleted?.();
   }, [fc.result?.persisted]);
-  if (fc.loading) return <div className="text-sm text-base-content/60">Carregando flashcards...</div>;
-  if (fc.error) return <div className="alert alert-error text-sm"><span>{fc.error}</span></div>;
+  if (fc.loading)
+    return <div className="text-sm text-base-content/60">Carregando flashcards...</div>;
+  if (fc.error)
+    return (
+      <div className="alert alert-error text-sm">
+        <span>{fc.error}</span>
+      </div>
+    );
   if (!fc.deck) return <NotConfigured label="flashcards" />;
   return (
     <FlashcardDeckPlayer
@@ -420,8 +533,14 @@ function CaseStudyTab({ lessonId, onCompleted }: { lessonId: string; onCompleted
   useEffect(() => {
     if (cs.result?.persisted) onCompleted?.();
   }, [cs.result?.persisted]);
-  if (cs.loading) return <div className="text-sm text-base-content/60">Carregando estudo de caso...</div>;
-  if (cs.error) return <div className="alert alert-error text-sm"><span>{cs.error}</span></div>;
+  if (cs.loading)
+    return <div className="text-sm text-base-content/60">Carregando estudo de caso...</div>;
+  if (cs.error)
+    return (
+      <div className="alert alert-error text-sm">
+        <span>{cs.error}</span>
+      </div>
+    );
   if (!cs.caseStudy) return <NotConfigured label="estudo de caso" />;
   if (cs.result && cs.currentNode) {
     return (
@@ -433,7 +552,8 @@ function CaseStudyTab({ lessonId, onCompleted }: { lessonId: string; onCompleted
       />
     );
   }
-  if (!cs.currentNode) return <div className="text-sm text-base-content/60">Nó inicial não encontrado.</div>;
+  if (!cs.currentNode)
+    return <div className="text-sm text-base-content/60">Nó inicial não encontrado.</div>;
   return (
     <CaseStudyPlayer
       caseStudy={cs.caseStudy}
@@ -451,8 +571,14 @@ function WordSearchTab({ lessonId, onCompleted }: { lessonId: string; onComplete
   useEffect(() => {
     if (ws.result?.persisted && ws.result.score >= 100) onCompleted?.();
   }, [ws.result?.persisted, ws.result?.score]);
-  if (ws.loading) return <div className="text-sm text-base-content/60">Carregando caça-palavras...</div>;
-  if (ws.error) return <div className="alert alert-error text-sm"><span>{ws.error}</span></div>;
+  if (ws.loading)
+    return <div className="text-sm text-base-content/60">Carregando caça-palavras...</div>;
+  if (ws.error)
+    return (
+      <div className="alert alert-error text-sm">
+        <span>{ws.error}</span>
+      </div>
+    );
   if (!ws.puzzle) return <NotConfigured label="caça-palavras" />;
   return (
     <WordSearchGrid
@@ -472,8 +598,14 @@ function CrosswordTab({ lessonId, onCompleted }: { lessonId: string; onCompleted
   useEffect(() => {
     if (cw.result?.persisted && cw.result.correct === cw.result.total) onCompleted?.();
   }, [cw.result?.persisted, cw.result?.correct, cw.result?.total]);
-  if (cw.loading) return <div className="text-sm text-base-content/60">Carregando palavras cruzadas...</div>;
-  if (cw.error) return <div className="alert alert-error text-sm"><span>{cw.error}</span></div>;
+  if (cw.loading)
+    return <div className="text-sm text-base-content/60">Carregando palavras cruzadas...</div>;
+  if (cw.error)
+    return (
+      <div className="alert alert-error text-sm">
+        <span>{cw.error}</span>
+      </div>
+    );
   if (!cw.puzzle) return <NotConfigured label="palavras cruzadas" />;
   return (
     <CrosswordGrid
@@ -488,8 +620,14 @@ function CrosswordTab({ lessonId, onCompleted }: { lessonId: string; onCompleted
 
 function MindMapTab({ lessonId, onCompleted }: { lessonId: string; onCompleted?: () => void }) {
   const mm = useMindMap({ lessonId });
-  if (mm.loading) return <div className="text-sm text-base-content/60">Carregando mapa mental...</div>;
-  if (mm.error) return <div className="alert alert-error text-sm"><span>{mm.error}</span></div>;
+  if (mm.loading)
+    return <div className="text-sm text-base-content/60">Carregando mapa mental...</div>;
+  if (mm.error)
+    return (
+      <div className="alert alert-error text-sm">
+        <span>{mm.error}</span>
+      </div>
+    );
   if (!mm.template || !mm.state) return <NotConfigured label="mapa mental" />;
   return (
     <MindMapCanvas

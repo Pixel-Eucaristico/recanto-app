@@ -6,7 +6,10 @@ import { $getRoot, type LexicalNode } from 'lexical';
 import { FootnoteRefNode, $isFootnoteRefNode } from '../FootnoteRefNode';
 
 function collect(node: LexicalNode, out: FootnoteRefNode[]): void {
-  if ($isFootnoteRefNode(node)) { out.push(node); return; }
+  if ($isFootnoteRefNode(node)) {
+    out.push(node);
+    return;
+  }
   const e = node as { getChildren?: () => LexicalNode[] };
   if (typeof e.getChildren === 'function') {
     for (const c of e.getChildren()) collect(c, out);
@@ -26,17 +29,24 @@ export function FootnoteRenumberPlugin() {
     return editor.registerMutationListener(FootnoteRefNode, () => {
       if (renumbering) return; // evita loop dentro do próprio update
       renumbering = true;
-      editor.update(() => {
-        const refs: FootnoteRefNode[] = [];
-        collect($getRoot(), refs);
-        refs.forEach((node, idx) => {
-          const expected = idx + 1;
-          if (node.__number !== expected) {
-            const w = node.getWritable();
-            w.__number = expected;
-          }
-        });
-      }, { onUpdate: () => { renumbering = false; } });
+      editor.update(
+        () => {
+          const refs: FootnoteRefNode[] = [];
+          collect($getRoot(), refs);
+          refs.forEach((node, idx) => {
+            const expected = idx + 1;
+            if (node.__number !== expected) {
+              const w = node.getWritable();
+              w.__number = expected;
+            }
+          });
+        },
+        {
+          onUpdate: () => {
+            renumbering = false;
+          },
+        },
+      );
     });
   }, [editor]);
 

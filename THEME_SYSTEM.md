@@ -18,11 +18,11 @@
 
 O sistema de temas usa **DUAS bibliotecas trabalhando juntas**:
 
-| Biblioteca | Responsabilidade | LocalStorage Key |
-|------------|------------------|------------------|
-| **Jotai** | Gerenciar estado do tema (`light`/`dark`/`system`) | `theme-preference` |
-| **next-themes** | Wrapper para compatibilidade | `theme` |
-| **DaisyUI** | Aplicar temas visuais (ex: `recanto-light`, `cupcake`) | - |
+| Biblioteca      | Responsabilidade                                       | LocalStorage Key   |
+| --------------- | ------------------------------------------------------ | ------------------ |
+| **Jotai**       | Gerenciar estado do tema (`light`/`dark`/`system`)     | `theme-preference` |
+| **next-themes** | Wrapper para compatibilidade                           | `theme`            |
+| **DaisyUI**     | Aplicar temas visuais (ex: `recanto-light`, `cupcake`) | -                  |
 
 ### Por Que Duas Bibliotecas?
 
@@ -80,7 +80,7 @@ O sistema de temas usa **DUAS bibliotecas trabalhando juntas**:
 ```typescript
 // ThemeController.tsx
 const handleThemeChange = (event) => {
-  setTheme(event.target.checked ? "dark" : "light");
+  setTheme(event.target.checked ? 'dark' : 'light');
   // ✅ Salva em localStorage['theme-preference']
 };
 ```
@@ -90,12 +90,12 @@ const handleThemeChange = (event) => {
 ```typescript
 // ThemeProvider.tsx
 useEffect(() => {
-  setTheme(theme);  // Sincroniza com next-themes
+  setTheme(theme); // Sincroniza com next-themes
 
-  const selectedTheme = theme === "system" ? systemTheme : theme;
-  const appliedTheme = selectedTheme === "dark" ? darkTheme : lightTheme;
+  const selectedTheme = theme === 'system' ? systemTheme : theme;
+  const appliedTheme = selectedTheme === 'dark' ? darkTheme : lightTheme;
 
-  setResolvedTheme(appliedTheme);  // Ex: 'recanto-dark'
+  setResolvedTheme(appliedTheme); // Ex: 'recanto-dark'
 }, [theme, systemTheme, darkTheme, lightTheme, setTheme]);
 ```
 
@@ -119,6 +119,7 @@ useEffect(() => {
 ```
 
 **Fluxo completo:**
+
 1. Usuário em modo `dark`
 2. Navega para `/sobre` (tema: `cupcake` light, `dracula` dark)
 3. ThemeProvider recebe `darkTheme="dracula"`
@@ -130,10 +131,10 @@ useEffect(() => {
 
 ### Chaves Usadas
 
-| Chave | Usado Por | Valores | Descrição |
-|-------|-----------|---------|-----------|
-| `theme-preference` | Jotai | `"light"`, `"dark"`, `"system"` | Preferência do usuário |
-| `theme` | next-themes | `"light"`, `"dark"`, `"system"` | Sincronizado do Jotai |
+| Chave              | Usado Por   | Valores                         | Descrição              |
+| ------------------ | ----------- | ------------------------------- | ---------------------- |
+| `theme-preference` | Jotai       | `"light"`, `"dark"`, `"system"` | Preferência do usuário |
+| `theme`            | next-themes | `"light"`, `"dark"`, `"system"` | Sincronizado do Jotai  |
 
 ### ⚠️ CRÍTICO: NÃO Mude as Chaves!
 
@@ -151,6 +152,7 @@ export const dualThemeAtom = atomWithStorage<ThemeType>('theme-preference', 'sys
 
 **Por Quê?**
 Se ambos usarem `'theme'`, eles brigarão pelo mesmo espaço no localStorage, causando:
+
 - ⚡ Tema pisca mas não muda
 - ⚡ Volta para o tema anterior
 - ⚡ Loop infinito de re-renders
@@ -162,13 +164,14 @@ Se ambos usarem `'theme'`, eles brigarão pelo mesmo espaço no localStorage, ca
 ### 1. `theme.atom.ts` - Estado Global
 
 ```typescript
-import { atomWithStorage } from 'jotai/utils'
+import { atomWithStorage } from 'jotai/utils';
 import { ThemeType } from './theme.types';
 
 export const dualThemeAtom = atomWithStorage<ThemeType>('theme-preference', 'system');
 ```
 
 **Responsabilidade:**
+
 - Armazenar preferência do usuário
 - Persistir no localStorage
 - Fonte única da verdade
@@ -197,6 +200,7 @@ const ThemeController: FC = () => {
 ```
 
 **Responsabilidade:**
+
 - UI do botão de troca
 - Chamar `setTheme` do Jotai
 - Calcular estado do checkbox
@@ -238,6 +242,7 @@ export function ThemeProvider({
 ```
 
 **Responsabilidade:**
+
 - Sincronizar Jotai → next-themes
 - Resolver tema DaisyUI (ex: `light` → `recanto-light`)
 - Aplicar `data-theme` no HTML
@@ -283,6 +288,7 @@ export function LayoutWithTheme({ children }: LayoutWithThemeProps) {
 ```
 
 **Responsabilidade:**
+
 - Buscar tema da página no CMS
 - Passar temas dinâmicos para ThemeProvider
 - Permitir páginas com temas diferentes
@@ -294,6 +300,7 @@ export function LayoutWithTheme({ children }: LayoutWithThemeProps) {
 ### Problema 1: Tema Pisca mas Não Muda
 
 **Sintoma:**
+
 - Usuário clica no botão
 - Tela pisca branco/escuro
 - Volta para o tema anterior
@@ -302,6 +309,7 @@ export function LayoutWithTheme({ children }: LayoutWithThemeProps) {
 Conflito de chaves no localStorage (`'theme'` vs `'theme'`)
 
 **Solução:**
+
 ```typescript
 // theme.atom.ts
 export const dualThemeAtom = atomWithStorage<ThemeType>('theme-preference', 'system');
@@ -311,15 +319,18 @@ export const dualThemeAtom = atomWithStorage<ThemeType>('theme-preference', 'sys
 ### Problema 2: Tema Não Persiste
 
 **Sintoma:**
+
 - Usuário muda o tema
 - Recarrega a página
 - Volta para o tema padrão
 
 **Causa:**
+
 - `atomWithStorage` não está funcionando
 - localStorage bloqueado (navegação anônima)
 
 **Solução:**
+
 ```typescript
 // Verificar se localStorage está disponível
 if (typeof window !== 'undefined' && window.localStorage) {
@@ -330,15 +341,18 @@ if (typeof window !== 'undefined' && window.localStorage) {
 ### Problema 3: Tema Não Muda em Páginas Específicas
 
 **Sintoma:**
+
 - Tema funciona na home
 - Não funciona em `/sobre`
 
 **Causa:**
+
 - `LayoutWithTheme` não está envolvendo a rota
 - ThemeProvider não aplicado
 
 **Solução:**
 Verificar hierarquia de layouts:
+
 ```
 app/
   (main)/
@@ -351,13 +365,15 @@ app/
 ### Problema 4: Flash/Piscar ao Carregar
 
 **Sintoma:**
+
 - Página carrega com tema errado
 - Depois muda para o tema correto
 - Causa flash visual
 
 **Causa:**
+
 ```typescript
-if (!resolvedTheme) return null;  // SSR/Hydration
+if (!resolvedTheme) return null; // SSR/Hydration
 ```
 
 **Solução (Atual):**
@@ -370,15 +386,17 @@ Aceitar o flash (trade-off necessário para SSR)
 ### 🚫 NUNCA Faça:
 
 1. **Mudar a chave do localStorage**
+
    ```typescript
    // ❌ ERRADO
-   atomWithStorage('theme', 'system')
+   atomWithStorage('theme', 'system');
 
    // ✅ CERTO
-   atomWithStorage('theme-preference', 'system')
+   atomWithStorage('theme-preference', 'system');
    ```
 
 2. **Remover next-themes**
+
    ```typescript
    // ❌ ERRADO - Quebra compatibilidade
    return <div>{children}</div>
@@ -394,15 +412,17 @@ Aceitar o flash (trade-off necessário para SSR)
    ```
 
 3. **Usar apenas next-themes (sem Jotai)**
+
    ```typescript
    // ❌ ERRADO - Perde controle fino
-   const { theme, setTheme } = useTheme();  // next-themes
+   const { theme, setTheme } = useTheme(); // next-themes
 
    // ✅ CERTO - Jotai como fonte da verdade
-   const [theme, setTheme] = useTheme();  // Jotai
+   const [theme, setTheme] = useTheme(); // Jotai
    ```
 
 4. **Tentar "melhorar" com useLayoutEffect**
+
    ```typescript
    // ❌ ERRADO - Causa loops
    useLayoutEffect(() => {
@@ -429,17 +449,20 @@ Aceitar o flash (trade-off necessário para SSR)
 ### ✅ SEMPRE Faça:
 
 1. **Testar mudança de tema**
+
    ```bash
    # Abrir console (F12)
    localStorage.getItem('theme-preference')  # Deve mudar ao clicar
    ```
 
 2. **Testar persistência**
+
    ```bash
    # Mudar tema → F5 → Verificar se manteve
    ```
 
 3. **Testar tema por página**
+
    ```bash
    # CMS → Configurar página com tema custom → Visitar página
    ```
@@ -455,6 +478,7 @@ Aceitar o flash (trade-off necessário para SSR)
 ## 🧪 Como Testar
 
 ### Teste 1: Mudança de Tema
+
 ```
 1. Abrir site
 2. Clicar no botão 🕯️
@@ -463,6 +487,7 @@ Aceitar o flash (trade-off necessário para SSR)
 ```
 
 ### Teste 2: Persistência
+
 ```
 1. Mudar para dark
 2. F5 (recarregar)
@@ -470,6 +495,7 @@ Aceitar o flash (trade-off necessário para SSR)
 ```
 
 ### Teste 3: Tema por Página
+
 ```
 1. CMS → Editar página
 2. Configurar: Light = cupcake, Dark = dracula
@@ -479,6 +505,7 @@ Aceitar o flash (trade-off necessário para SSR)
 ```
 
 ### Teste 4: Navegação entre Páginas
+
 ```
 1. Home (tema padrão)
 2. Navegar para /sobre (tema custom)
@@ -499,10 +526,10 @@ Aceitar o flash (trade-off necessário para SSR)
 
 ## 📝 Histórico de Mudanças
 
-| Data | Mudança | Motivo |
-|------|---------|--------|
+| Data       | Mudança                                   | Motivo                   |
+| ---------- | ----------------------------------------- | ------------------------ |
 | 2025-01-16 | Mudou chave Jotai para `theme-preference` | Conflito com next-themes |
-| 2025-01-16 | Documentação criada | Evitar quebras futuras |
+| 2025-01-16 | Documentação criada                       | Evitar quebras futuras   |
 
 ---
 

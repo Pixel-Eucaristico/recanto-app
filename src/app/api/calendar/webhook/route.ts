@@ -18,10 +18,7 @@ export async function POST(req: NextRequest) {
     const resourceId = req.headers.get('x-goog-resource-id');
 
     if (!channelId || !resourceId) {
-      return NextResponse.json(
-        { error: 'Invalid webhook request' },
-        { status: 400 }
-      );
+      return NextResponse.json({ error: 'Invalid webhook request' }, { status: 400 });
     }
 
     // Ignore 'sync' state (initial verification)
@@ -46,18 +43,13 @@ export async function POST(req: NextRequest) {
 
     // Trigger sync in background
     // Note: In production, use a task queue (Cloud Tasks, BullMQ, etc.)
-    googleCalendarService
-      .syncFromGoogleCalendar(userId)
-      .catch((error) => {
-        console.error('Background sync failed:', error);
-      });
+    googleCalendarService.syncFromGoogleCalendar(userId).catch((error) => {
+      console.error('Background sync failed:', error);
+    });
 
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error('Error handling webhook:', error);
-    return NextResponse.json(
-      { error: 'Failed to process webhook' },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'Failed to process webhook' }, { status: 500 });
   }
 }

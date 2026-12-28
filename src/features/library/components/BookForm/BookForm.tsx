@@ -38,26 +38,46 @@ export function BookForm({ book, categories, saving, userId, onSave, onCancel }:
     <div className="card bg-base-100 border border-base-300">
       <div className="card-body gap-4 p-4 md:p-6">
         <div className="flex items-center justify-between">
-          <h3 className="text-lg font-bold text-base-content">{book ? 'Editar livro' : 'Novo livro'}</h3>
-          <button type="button" className="btn btn-ghost btn-sm" onClick={onCancel}><X className="w-4 h-4" /></button>
+          <h3 className="text-lg font-bold text-base-content">
+            {book ? 'Editar livro' : 'Novo livro'}
+          </h3>
+          <button type="button" className="btn btn-ghost btn-sm" onClick={onCancel}>
+            <X className="w-4 h-4" />
+          </button>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           <label className="form-control md:col-span-2">
             <span className="label-text text-xs mb-1">Título *</span>
-            <input className="input input-bordered input-sm" value={form.title} onChange={e => patch({ title: e.target.value })} />
+            <input
+              className="input input-bordered input-sm"
+              value={form.title}
+              onChange={(e) => patch({ title: e.target.value })}
+            />
           </label>
           <label className="form-control md:col-span-2">
             <span className="label-text text-xs mb-1">Subtítulo</span>
-            <input className="input input-bordered input-sm" value={form.subtitle} onChange={e => patch({ subtitle: e.target.value })} />
+            <input
+              className="input input-bordered input-sm"
+              value={form.subtitle}
+              onChange={(e) => patch({ subtitle: e.target.value })}
+            />
           </label>
           <label className="form-control">
             <span className="label-text text-xs mb-1">Autor</span>
-            <input className="input input-bordered input-sm" value={form.author} onChange={e => patch({ author: e.target.value })} />
+            <input
+              className="input input-bordered input-sm"
+              value={form.author}
+              onChange={(e) => patch({ author: e.target.value })}
+            />
           </label>
           <label className="form-control">
             <span className="label-text text-xs mb-1">Idioma</span>
-            <select className="select select-bordered select-sm" value={form.language} onChange={e => patch({ language: e.target.value })}>
+            <select
+              className="select select-bordered select-sm"
+              value={form.language}
+              onChange={(e) => patch({ language: e.target.value })}
+            >
               <option value="pt">Português</option>
               <option value="en">Inglês</option>
               <option value="es">Espanhol</option>
@@ -66,30 +86,65 @@ export function BookForm({ book, categories, saving, userId, onSave, onCancel }:
           </label>
           <label className="form-control">
             <span className="label-text text-xs mb-1">ISBN</span>
-            <input className="input input-bordered input-sm" value={form.isbn} onChange={e => patch({ isbn: e.target.value })} />
+            <input
+              className="input input-bordered input-sm"
+              value={form.isbn}
+              onChange={(e) => patch({ isbn: e.target.value })}
+            />
           </label>
           <label className="form-control">
             <span className="label-text text-xs mb-1">Edição</span>
-            <input className="input input-bordered input-sm" value={form.edition} onChange={e => patch({ edition: e.target.value })} />
+            <input
+              className="input input-bordered input-sm"
+              value={form.edition}
+              onChange={(e) => patch({ edition: e.target.value })}
+            />
           </label>
           <label className="form-control">
             <span className="label-text text-xs mb-1">Ano</span>
-            <input type="number" className="input input-bordered input-sm" value={form.year} onChange={e => patch({ year: e.target.value })} />
+            <input
+              type="number"
+              className="input input-bordered input-sm"
+              value={form.year}
+              onChange={(e) => patch({ year: e.target.value })}
+            />
           </label>
           <label className="form-control">
             <span className="label-text text-xs mb-1">Tags (separadas por vírgula)</span>
-            <input className="input input-bordered input-sm" value={form.tags} onChange={e => patch({ tags: e.target.value })} placeholder="ex: oração, ascética" />
+            <input
+              className="input input-bordered input-sm"
+              value={form.tags}
+              onChange={(e) => patch({ tags: e.target.value })}
+              placeholder="ex: oração, ascética"
+            />
           </label>
         </div>
 
         <label className="form-control">
           <span className="label-text text-xs mb-1">Descrição (Markdown)</span>
-          <MarkdownField value={form.description} onChange={v => patch({ description: v })} height={120} preview="edit" />
+          <MarkdownField
+            value={form.description}
+            onChange={(v) => patch({ description: v })}
+            height={120}
+            preview="edit"
+          />
         </label>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          <CoverUploader label="Capa frontal" url={form.cover_url} folder="library/covers" onUploaded={url => patch({ cover_url: url })} onClear={() => patch({ cover_url: '' })} />
-          <CoverUploader label="Contracapa" url={form.back_cover_url} folder="library/covers" onUploaded={url => patch({ back_cover_url: url })} onClear={() => patch({ back_cover_url: '' })} />
+          <CoverUploader
+            label="Capa frontal"
+            url={form.cover_url}
+            folder="library/covers"
+            onUploaded={(url) => patch({ cover_url: url })}
+            onClear={() => patch({ cover_url: '' })}
+          />
+          <CoverUploader
+            label="Contracapa"
+            url={form.back_cover_url}
+            folder="library/covers"
+            onUploaded={(url) => patch({ back_cover_url: url })}
+            onClear={() => patch({ back_cover_url: '' })}
+          />
         </div>
 
         <div className="form-control">
@@ -98,9 +153,14 @@ export function BookForm({ book, categories, saving, userId, onSave, onCancel }:
             <p className="text-xs text-base-content/60">Nenhuma categoria cadastrada ainda.</p>
           ) : (
             <div className="flex flex-wrap gap-2">
-              {categories.map(c => (
+              {categories.map((c) => (
                 <label key={c.id} className="label cursor-pointer gap-1 py-0">
-                  <input type="checkbox" className="checkbox checkbox-xs" checked={form.category_ids.includes(c.id)} onChange={() => toggleCategory(c.id)} />
+                  <input
+                    type="checkbox"
+                    className="checkbox checkbox-xs"
+                    checked={form.category_ids.includes(c.id)}
+                    onChange={() => toggleCategory(c.id)}
+                  />
                   <span className="label-text text-xs">{c.name}</span>
                 </label>
               ))}
@@ -111,16 +171,27 @@ export function BookForm({ book, categories, saving, userId, onSave, onCancel }:
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           <label className="form-control">
             <span className="label-text text-xs mb-1">Modo de spoiler</span>
-            <select className="select select-bordered select-sm" value={form.spoiler_mode} onChange={e => patch({ spoiler_mode: e.target.value as BookSpoilerMode })}>
+            <select
+              className="select select-bordered select-sm"
+              value={form.spoiler_mode}
+              onChange={(e) => patch({ spoiler_mode: e.target.value as BookSpoilerMode })}
+            >
               <option value="open">Aberto — leitura integral</option>
               <option value="progressive">Progressivo — corta por aulas concluídas</option>
             </select>
             <span className="text-[10px] text-base-content/50 mt-1">
-              {form.spoiler_mode === 'open' ? 'Qualquer aluno autenticado lê o livro completo.' : 'Aluno só lê até o limite das aulas com apply_spoiler=true.'}
+              {form.spoiler_mode === 'open'
+                ? 'Qualquer aluno autenticado lê o livro completo.'
+                : 'Aluno só lê até o limite das aulas com apply_spoiler=true.'}
             </span>
           </label>
           <label className="label cursor-pointer justify-start gap-2 py-0 mt-6 md:mt-7">
-            <input type="checkbox" className="checkbox checkbox-sm" checked={form.is_published} onChange={e => patch({ is_published: e.target.checked })} />
+            <input
+              type="checkbox"
+              className="checkbox checkbox-sm"
+              checked={form.is_published}
+              onChange={(e) => patch({ is_published: e.target.checked })}
+            />
             <span className="label-text text-xs">Publicado (visível no catálogo)</span>
           </label>
         </div>
@@ -134,9 +205,11 @@ export function BookForm({ book, categories, saving, userId, onSave, onCancel }:
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-3">
             <div>
-              <span className="label-text text-xs font-medium block mb-1">Grupos permitidos (vazio = todos)</span>
+              <span className="label-text text-xs font-medium block mb-1">
+                Grupos permitidos (vazio = todos)
+              </span>
               <div className="flex flex-wrap gap-1">
-                {ROLE_OPTIONS.map(r => (
+                {ROLE_OPTIONS.map((r) => (
                   <button
                     key={r.value}
                     type="button"
@@ -155,10 +228,12 @@ export function BookForm({ book, categories, saving, userId, onSave, onCancel }:
               <select
                 className="select select-bordered select-sm"
                 value={form.age_rating}
-                onChange={e => patch({ age_rating: e.target.value as AgeRating })}
+                onChange={(e) => patch({ age_rating: e.target.value as AgeRating })}
               >
-                {AGE_RATINGS.map(r => (
-                  <option key={r.value} value={r.value}>{r.label}</option>
+                {AGE_RATINGS.map((r) => (
+                  <option key={r.value} value={r.value}>
+                    {r.label}
+                  </option>
                 ))}
               </select>
               <div className="mt-2 flex items-center gap-2">
@@ -170,15 +245,18 @@ export function BookForm({ book, categories, saving, userId, onSave, onCancel }:
             </label>
           </div>
 
-          <UserGrantPicker
-            selectedUserIds={form.allowed_user_ids}
-            onChange={setAllowedUserIds}
-          />
+          <UserGrantPicker selectedUserIds={form.allowed_user_ids} onChange={setAllowedUserIds} />
         </div>
 
         <div className="flex justify-end gap-2">
-          <button className="btn btn-ghost btn-sm" onClick={onCancel}>Cancelar</button>
-          <button className="btn btn-primary btn-sm gap-1" onClick={() => onSave(form)} disabled={saving || form.title.trim().length === 0}>
+          <button className="btn btn-ghost btn-sm" onClick={onCancel}>
+            Cancelar
+          </button>
+          <button
+            className="btn btn-primary btn-sm gap-1"
+            onClick={() => onSave(form)}
+            disabled={saving || form.title.trim().length === 0}
+          >
             <Save className="w-4 h-4" />
             {saving ? 'Salvando...' : 'Salvar'}
           </button>

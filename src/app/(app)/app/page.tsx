@@ -1,9 +1,9 @@
 'use client';
 
-import React, { useEffect } from "react";
-import { useRouter } from "next/navigation";
-import { auth } from "@/domains/auth/services/firebaseClient";
-import { onAuthStateChanged } from "firebase/auth";
+import React, { useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+import { auth } from '@/domains/auth/services/firebaseClient';
+import { onAuthStateChanged } from 'firebase/auth';
 
 export default function AppHomePage() {
   const router = useRouter();
@@ -12,9 +12,9 @@ export default function AppHomePage() {
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (user) => {
       if (user) {
-        router.replace("/app/dashboard");
+        router.replace('/app/dashboard');
       } else {
-        router.replace("/app/login");
+        router.replace('/app/login');
       }
     });
     return () => unsubscribe();

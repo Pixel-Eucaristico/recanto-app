@@ -10,10 +10,7 @@ import {
 } from 'lexical';
 import type { TextMatchTransformer } from '@lexical/markdown';
 
-type SerializedFootnoteRefNode = Spread<
-  { number: number },
-  SerializedLexicalNode
->;
+type SerializedFootnoteRefNode = Spread<{ number: number }, SerializedLexicalNode>;
 
 /**
  * Inline DecoratorNode pra marker de footnote.

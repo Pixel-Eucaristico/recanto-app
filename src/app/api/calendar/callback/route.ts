@@ -57,14 +57,17 @@ export async function GET(req: NextRequest) {
       lastSync: undefined,
     });
 
-    console.log('✅ [Calendar Callback] Tokens salvos. Redirecionando para seleção de calendário...');
+    console.log(
+      '✅ [Calendar Callback] Tokens salvos. Redirecionando para seleção de calendário...',
+    );
 
     // Redirect to calendar selection page
-    return NextResponse.redirect(
-      new URL('/app/dashboard/schedule?step=select_calendar', req.url)
-    );
+    return NextResponse.redirect(new URL('/app/dashboard/schedule?step=select_calendar', req.url));
   } catch (error) {
-    console.error('❌ [Calendar Callback] Erro:', error instanceof Error ? error.message : 'Unknown');
+    console.error(
+      '❌ [Calendar Callback] Erro:',
+      error instanceof Error ? error.message : 'Unknown',
+    );
     return NextResponse.redirect(new URL('/app/dashboard/schedule?error=auth_failed', req.url));
   }
 }

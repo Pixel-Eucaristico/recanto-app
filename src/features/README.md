@@ -17,9 +17,9 @@ tests/
 
 Esse modelo pode funcionar bem em apps pequenos, mas em projetos médios ou grandes, **aumenta a complexidade**:
 
-* Dificulta saber **o que pertence a qual funcionalidade**.
-* Torna mais difícil **reaproveitar e remover código** sem quebrar outras partes.
-* Complica a **colaboração em equipe**, pois as alterações se espalham por múltiplas pastas.
+- Dificulta saber **o que pertence a qual funcionalidade**.
+- Torna mais difícil **reaproveitar e remover código** sem quebrar outras partes.
+- Complica a **colaboração em equipe**, pois as alterações se espalham por múltiplas pastas.
 
 ---
 
@@ -77,10 +77,10 @@ features/users/
 Suponha que você esteja trabalhando no recurso de produtos. Em vez de procurar em:
 
 ```
-components/ProductCard.tsx  
-services/productService.ts  
-store/productSlice.ts  
-hooks/useFetchProducts.ts  
+components/ProductCard.tsx
+services/productService.ts
+store/productSlice.ts
+hooks/useFetchProducts.ts
 tests/ProductCard.test.tsx
 ```
 
@@ -117,7 +117,7 @@ Cada um encapsulado e organizado — **sem colisões, sem caos.**
 
 A estrutura feature-first:
 
-* **Faz sentido semântico e lógico**
-* **Reflete melhor a estrutura do negócio**
-* **Facilita manutenção, refatoração e escalabilidade**
-* **É usada por grandes projetos e equipes**
+- **Faz sentido semântico e lógico**
+- **Reflete melhor a estrutura do negócio**
+- **Facilita manutenção, refatoração e escalabilidade**
+- **É usada por grandes projetos e equipes**

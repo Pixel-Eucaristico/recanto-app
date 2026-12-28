@@ -1,12 +1,5 @@
 export type Role =
-  | 'admin'
-  | 'missionario'
-  | 'recantiano'
-  | 'pai'
-  | 'colaborador'
-  | 'benfeitor'
-  | 'visitante'
-  | null;
+  'admin' | 'missionario' | 'recantiano' | 'pai' | 'colaborador' | 'benfeitor' | 'visitante' | null;
 
 export interface CurrentUser {
   id: string;

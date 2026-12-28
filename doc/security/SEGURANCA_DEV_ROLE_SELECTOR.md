@@ -15,6 +15,7 @@ if (process.env.NODE_ENV === 'production') {
 ```
 
 **Proteção:**
+
 - ✅ DevRoleSelector **NUNCA** aparece em produção
 - ✅ Build de produção remove o código completamente
 - ✅ Impossível acessar via DevTools em produção
@@ -38,6 +39,7 @@ if (!realAdminRole) {
 ```
 
 **Proteção:**
+
 - ✅ Verifica role **no banco de dados** (Firebase)
 - ✅ Não confia apenas no localStorage
 - ✅ Firebase Rules impedem falsificação
@@ -50,7 +52,7 @@ if (!realAdminRole) {
 // src/config/admin-whitelist.ts
 export const ADMIN_WHITELIST = {
   emails: ['williancustodioquintino@gmail.com'],
-  uids: ['seu-uid-aqui']
+  uids: ['seu-uid-aqui'],
 };
 
 const whitelisted = isWhitelistedAdmin(user.email, user.id);
@@ -60,6 +62,7 @@ if (!whitelisted) {
 ```
 
 **Proteção:**
+
 - ✅ **Apenas emails/UIDs autorizados** podem usar
 - ✅ Mesmo admin não autorizado **não vê o componente**
 - ✅ Whitelist mantida em arquivo **não commitado** (.gitignore)
@@ -77,6 +80,7 @@ localStorage.setItem('dev_temp_role', newRole); // ✅
 ```
 
 **Proteção:**
+
 - ✅ **Zero writes** no Firebase
 - ✅ Mudanças apenas em memória local
 - ✅ Firebase Rules ainda validam role real
@@ -98,6 +102,7 @@ localStorage.setItem('dev_temp_role', newRole); // ✅
 ```
 
 **Proteção:**
+
 - ✅ Mesmo se burlar frontend, Firebase bloqueia
 - ✅ Apenas admin real pode alterar roles
 - ✅ Validação no servidor (impossível burlar)
@@ -107,6 +112,7 @@ localStorage.setItem('dev_temp_role', newRole); // ✅
 ## 🚨 Cenários de Ataque e Defesas
 
 ### Ataque 1: Usuário malicioso tenta usar DevTools
+
 ```javascript
 // Atacante abre DevTools e tenta:
 localStorage.setItem('dev_temp_role', 'admin');
@@ -114,6 +120,7 @@ location.reload();
 ```
 
 **Defesa:**
+
 ```
 1. AuthContext verifica: user.role real no banco
 2. Se não for admin real → ignora localStorage
@@ -123,11 +130,13 @@ location.reload();
 ```
 
 ### Ataque 2: Tentar modificar role no banco
+
 ```javascript
 await userService.update(userId, { role: 'admin' });
 ```
 
 **Defesa:**
+
 ```
 1. Firebase Rules verificam auth.uid
 2. Apenas admin pode alterar roles
@@ -136,12 +145,14 @@ await userService.update(userId, { role: 'admin' });
 ```
 
 ### Ataque 3: Falsificar email na whitelist
+
 ```javascript
 // Atacante tenta mudar email no user object
 user.email = 'williancustodioquintino@gmail.com';
 ```
 
 **Defesa:**
+
 ```
 1. Email vem do Firebase Auth (JWT token)
 2. Token assinado criptograficamente
@@ -150,6 +161,7 @@ user.email = 'williancustodioquintino@gmail.com';
 ```
 
 ### Ataque 4: Clonar código e rodar localmente
+
 ```bash
 git clone ...
 npm run dev
@@ -157,6 +169,7 @@ npm run dev
 ```
 
 **Defesa:**
+
 ```
 1. Precisa fazer login (Firebase Auth)
 2. Login valida contra banco de dados
@@ -167,11 +180,13 @@ npm run dev
 ```
 
 ### Ataque 5: Produção - tentar ativar via console
+
 ```javascript
 process.env.NODE_ENV = 'development';
 ```
 
 **Defesa:**
+
 ```
 1. process.env é read-only em runtime
 2. Build de produção remove código do DevRoleSelector
@@ -186,6 +201,7 @@ process.env.NODE_ENV = 'development';
 ### 1. Adicionar Admin à Whitelist
 
 **Passo 1:** Obter UID do Firebase
+
 ```
 1. Firebase Console → Authentication
 2. Encontre o usuário
@@ -193,20 +209,22 @@ process.env.NODE_ENV = 'development';
 ```
 
 **Passo 2:** Editar whitelist (LOCAL, não commitar!)
+
 ```typescript
 // src/config/admin-whitelist.ts
 export const ADMIN_WHITELIST = {
   emails: [
     'williancustodioquintino@gmail.com',
-    'novo-admin@example.com'  // Adicionar aqui
+    'novo-admin@example.com', // Adicionar aqui
   ],
   uids: [
-    'AbCdEf123456...',  // UID do novo admin
-  ]
+    'AbCdEf123456...', // UID do novo admin
+  ],
 };
 ```
 
 **Passo 3:** NÃO commitar arquivo
+
 ```bash
 # Verificar .gitignore
 cat .gitignore | grep admin-whitelist
@@ -216,12 +234,14 @@ cat .gitignore | grep admin-whitelist
 ### 2. Deploy Seguro
 
 **Desenvolvimento:**
+
 ```bash
 npm run dev
 # ✅ DevRoleSelector aparece (se admin autorizado)
 ```
 
 **Produção:**
+
 ```bash
 npm run build
 npm start
@@ -232,13 +252,13 @@ npm start
 
 ## 📊 Matriz de Segurança
 
-| Camada | Proteção | Burlável? | Como Previne |
-|--------|----------|-----------|--------------|
-| **NODE_ENV** | Produção | ❌ Não | Código removido do build |
-| **Role Real** | Firebase | ❌ Não | Validado no servidor |
-| **Whitelist** | Email/UID | ❌ Não | JWT assinado pelo Google |
-| **localStorage** | Temporário | ⚠️ Sim* | *Mas não dá poder real |
-| **Firebase Rules** | Servidor | ❌ Não | Executado no servidor Google |
+| Camada             | Proteção   | Burlável? | Como Previne                 |
+| ------------------ | ---------- | --------- | ---------------------------- |
+| **NODE_ENV**       | Produção   | ❌ Não    | Código removido do build     |
+| **Role Real**      | Firebase   | ❌ Não    | Validado no servidor         |
+| **Whitelist**      | Email/UID  | ❌ Não    | JWT assinado pelo Google     |
+| **localStorage**   | Temporário | ⚠️ Sim*   | *Mas não dá poder real       |
+| **Firebase Rules** | Servidor   | ❌ Não    | Executado no servidor Google |
 
 **\*localStorage burlável:** Pode modificar, mas não ganha privilégios reais porque Firebase Rules validam role do banco.
 
@@ -247,6 +267,7 @@ npm start
 ## ✅ Checklist de Segurança
 
 ### Antes de Deploy:
+
 - [ ] `admin-whitelist.ts` está no `.gitignore`
 - [ ] Whitelist contém apenas admins autorizados
 - [ ] Firebase Rules aplicadas (`firebase deploy --only database`)
@@ -255,6 +276,7 @@ npm start
 - [ ] Variáveis de ambiente configuradas (.env.local)
 
 ### Manutenção:
+
 - [ ] Revisar whitelist periodicamente
 - [ ] Remover admins que saíram
 - [ ] Auditar logs do Firebase
@@ -278,6 +300,7 @@ npm start
    - Build remove código ✅
 
 **NENHUM usuário malicioso consegue:**
+
 - ❌ Ver DevRoleSelector sem ser admin whitelisted
 - ❌ Ganhar privilégios reais
 - ❌ Alterar role no banco

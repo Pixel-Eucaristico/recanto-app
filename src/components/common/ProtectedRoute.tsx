@@ -18,7 +18,7 @@ export default function ProtectedRoute({ children, fallbackPath = '/' }: Protect
     // Verificar autenticação
     const checkAuth = () => {
       const hasSession = localStorage.getItem('session');
-      
+
       if (!user && !hasSession) {
         // Redirecionar para a página inicial se não estiver autenticado
         router.push(fallbackPath);

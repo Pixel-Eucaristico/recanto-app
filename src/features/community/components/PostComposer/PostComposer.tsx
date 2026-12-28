@@ -17,7 +17,14 @@ interface PostComposerProps {
   onCreated?: (post: CommunityPost) => void;
 }
 
-export function PostComposer({ kind, visibility, userId, userName, lockedCategoryId, onCreated }: PostComposerProps) {
+export function PostComposer({
+  kind,
+  visibility,
+  userId,
+  userName,
+  lockedCategoryId,
+  onCreated,
+}: PostComposerProps) {
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
   const [categoryId, setCategoryId] = useState<string | undefined>(lockedCategoryId);
@@ -61,7 +68,7 @@ export function PostComposer({ kind, visibility, userId, userName, lockedCategor
           <input
             className="input input-bordered input-sm"
             value={title}
-            onChange={e => setTitle(e.target.value)}
+            onChange={(e) => setTitle(e.target.value)}
             placeholder="Ex.: Como vivo a caridade no dia a dia?"
           />
         </label>
@@ -78,7 +85,11 @@ export function PostComposer({ kind, visibility, userId, userName, lockedCategor
           <span className="label-text text-xs mb-1">{bodyLabel}</span>
           <MarkdownField value={body} onChange={setBody} height={160} preview="edit" />
         </label>
-        {error && <div className="alert alert-error text-sm"><span>{error}</span></div>}
+        {error && (
+          <div className="alert alert-error text-sm">
+            <span>{error}</span>
+          </div>
+        )}
         <div className="flex justify-end">
           <button
             className="btn btn-primary btn-sm gap-1"

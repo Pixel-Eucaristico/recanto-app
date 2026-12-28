@@ -21,14 +21,18 @@ try {
   });
 
   const db = admin.firestore();
-  console.log(`🔍 [DEBUG] Verificando coleção 'users' no projeto: ${process.env.FIREBASE_PROJECT_ID}`);
+  console.log(
+    `🔍 [DEBUG] Verificando coleção 'users' no projeto: ${process.env.FIREBASE_PROJECT_ID}`,
+  );
 
   const snapshot = await db.collection('users').get();
   console.log(`📊 [DEBUG] Total de usuários encontrados: ${snapshot.size}`);
 
-  snapshot.docs.forEach(doc => {
+  snapshot.docs.forEach((doc) => {
     const data = doc.data();
-    console.log(`👤 ID: ${doc.id} | Nome: ${data.name} | Role: ${data.role} | Email: ${data.email}`);
+    console.log(
+      `👤 ID: ${doc.id} | Nome: ${data.name} | Role: ${data.role} | Email: ${data.email}`,
+    );
   });
 
   process.exit(0);

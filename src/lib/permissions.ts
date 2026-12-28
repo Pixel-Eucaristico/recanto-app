@@ -8,24 +8,27 @@ interface PermissibleUser {
 
 /**
  * Função central para verificar se um usuário possui uma permissão específica.
- * 
+ *
  * Regras de resolução:
  * 1. Se o usuário for Admin (role real) ou possuir a feature '*', tem acesso total.
  * 2. Se a feature solicitada estiver na lista de features individuais do usuário, tem acesso.
  * 3. Se a feature solicitada estiver na lista de features de grupo (Firestore ou Default), tem acesso.
- * 
+ *
  * @param user Usuário (vindo do AuthContext ou banco)
  * @param feature String da permissão (ex: 'manage:calendar')
  * @param dynamicPermissions Mapa de permissões de grupo carregado do Firestore (opcional)
  * @returns boolean
  */
-const ACL_DEBUG = process.env.NODE_ENV !== 'production' && process.env.NEXT_PUBLIC_ACL_DEBUG === 'true';
-const aclLog = (...args: unknown[]) => { if (ACL_DEBUG) console.log('[ACL Debug]', ...args); };
+const ACL_DEBUG =
+  process.env.NODE_ENV !== 'production' && process.env.NEXT_PUBLIC_ACL_DEBUG === 'true';
+const aclLog = (...args: unknown[]) => {
+  if (ACL_DEBUG) console.log('[ACL Debug]', ...args);
+};
 
 export function hasFeature(
   user: PermissibleUser | null | undefined,
   feature: string,
-  dynamicPermissions?: Record<string, string[]>
+  dynamicPermissions?: Record<string, string[]>,
 ): boolean {
   if (!user) return false;
 
@@ -51,7 +54,10 @@ export function hasFeature(
     // Tenta primeiro o dinâmico (Firestore), depois o padrão (Código)
     const rolePermissions = dynamicPermissions?.[userRole] || DEFAULT_ROLE_PERMISSIONS[userRole];
 
-    aclLog(`Dynamic Permissions for '${userRole}':`, dynamicPermissions?.[userRole] ? 'YES' : 'NO (Default)');
+    aclLog(
+      `Dynamic Permissions for '${userRole}':`,
+      dynamicPermissions?.[userRole] ? 'YES' : 'NO (Default)',
+    );
     aclLog(`Final Role Permissions for '${userRole}':`, rolePermissions);
 
     if (rolePermissions) {
@@ -121,15 +127,21 @@ export function isFormatorOfTrack(
  */
 export function getAvailableFeatures(
   user: PermissibleUser | null | undefined,
-  dynamicPermissions?: Record<string, string[]>
+  dynamicPermissions?: Record<string, string[]>,
 ): string[] {
   if (!user) return [];
 
-  const rolePermissions = user.role ? (dynamicPermissions?.[user.role] || DEFAULT_ROLE_PERMISSIONS[user.role] || []) : [];
+  const rolePermissions = user.role
+    ? dynamicPermissions?.[user.role] || DEFAULT_ROLE_PERMISSIONS[user.role] || []
+    : [];
   const individualPermissions = user.features || [];
 
   // Se for admin, retorna '*' que representa tudo
-  if (user.role === 'admin' || individualPermissions.includes('*') || rolePermissions.includes('*')) {
+  if (
+    user.role === 'admin' ||
+    individualPermissions.includes('*') ||
+    rolePermissions.includes('*')
+  ) {
     return ['*'];
   }
 

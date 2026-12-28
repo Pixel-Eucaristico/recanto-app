@@ -8,16 +8,18 @@ import { readFileSync } from 'fs';
 
 // Usar credenciais do .env.local
 const serviceAccount = {
-  projectId: process.env.FIREBASE_PROJECT_ID || "recanto-do-amor-miserico-e5a7b",
-  clientEmail: process.env.FIREBASE_CLIENT_EMAIL || "firebase-adminsdk-hm8ij@recanto-do-amor-miserico-e5a7b.iam.gserviceaccount.com",
-  privateKey: (process.env.FIREBASE_PRIVATE_KEY || "").replace(/\\n/g, '\n')
+  projectId: process.env.FIREBASE_PROJECT_ID || 'recanto-do-amor-miserico-e5a7b',
+  clientEmail:
+    process.env.FIREBASE_CLIENT_EMAIL ||
+    'firebase-adminsdk-hm8ij@recanto-do-amor-miserico-e5a7b.iam.gserviceaccount.com',
+  privateKey: (process.env.FIREBASE_PRIVATE_KEY || '').replace(/\\n/g, '\n'),
 };
 
 // Inicializar Firebase Admin
 if (!admin.apps.length) {
   admin.initializeApp({
     credential: admin.credential.cert(serviceAccount),
-    databaseURL: "https://recanto-do-amor-miserico-e5a7b.firebaseio.com"
+    databaseURL: 'https://recanto-do-amor-miserico-e5a7b.firebaseio.com',
   });
 }
 

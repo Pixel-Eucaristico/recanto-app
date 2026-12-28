@@ -16,23 +16,37 @@ interface HabitChecklistProps {
 }
 
 export function HabitChecklist({ userId, role, scope = 'all', courseId }: HabitChecklistProps) {
-  const { entries, loading, error, toggling, toggleDate, totalToday, totalHabits } = useHabits({ userId, role, scope, courseId });
+  const { entries, loading, error, toggling, toggleDate, totalToday, totalHabits } = useHabits({
+    userId,
+    role,
+    scope,
+    courseId,
+  });
   const now = new Date();
   const days = buildDays(now);
   const monthLabel = now.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
   const pageSize = usePageSize();
-  const todayIdx = days.findIndex(d => d.isToday);
-  const initialStart = pageSize >= days.length ? 0 : Math.max(0, Math.min(days.length - pageSize, todayIdx - Math.floor(pageSize / 2)));
+  const todayIdx = days.findIndex((d) => d.isToday);
+  const initialStart =
+    pageSize >= days.length
+      ? 0
+      : Math.max(0, Math.min(days.length - pageSize, todayIdx - Math.floor(pageSize / 2)));
   const [start, setStart] = useState(initialStart);
 
   useEffect(() => {
     if (pageSize >= days.length) setStart(0);
-    else setStart(Math.max(0, Math.min(days.length - pageSize, todayIdx - Math.floor(pageSize / 2))));
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    else
+      setStart(Math.max(0, Math.min(days.length - pageSize, todayIdx - Math.floor(pageSize / 2))));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pageSize]);
 
   if (loading) return <div className="text-sm text-base-content/60">Carregando hábitos...</div>;
-  if (error) return <div className="alert alert-error text-sm"><span>{error}</span></div>;
+  if (error)
+    return (
+      <div className="alert alert-error text-sm">
+        <span>{error}</span>
+      </div>
+    );
 
   if (entries.length === 0) {
     return (
@@ -56,16 +70,30 @@ export function HabitChecklist({ userId, role, scope = 'all', courseId }: HabitC
           <h3 className="text-sm font-semibold text-base-content">
             Hábitos — <span className="capitalize">{monthLabel}</span>
           </h3>
-          <span className="badge badge-primary">{totalToday} / {totalHabits} hoje</span>
+          <span className="badge badge-primary">
+            {totalToday} / {totalHabits} hoje
+          </span>
         </div>
 
         {pageSize < days.length && (
           <div className="flex items-center justify-between">
-            <button type="button" className="btn btn-ghost btn-xs gap-1" disabled={!canPrev} onClick={() => setStart(s => Math.max(0, s - pageSize))}>
+            <button
+              type="button"
+              className="btn btn-ghost btn-xs gap-1"
+              disabled={!canPrev}
+              onClick={() => setStart((s) => Math.max(0, s - pageSize))}
+            >
               <ChevronLeft className="w-4 h-4" /> Anterior
             </button>
-            <span className="text-xs text-base-content/60">Dias {visibleDays[0]?.day}–{visibleDays[visibleDays.length - 1]?.day}</span>
-            <button type="button" className="btn btn-ghost btn-xs gap-1" disabled={!canNext} onClick={() => setStart(s => Math.min(days.length - pageSize, s + pageSize))}>
+            <span className="text-xs text-base-content/60">
+              Dias {visibleDays[0]?.day}–{visibleDays[visibleDays.length - 1]?.day}
+            </span>
+            <button
+              type="button"
+              className="btn btn-ghost btn-xs gap-1"
+              disabled={!canNext}
+              onClick={() => setStart((s) => Math.min(days.length - pageSize, s + pageSize))}
+            >
               Próximo <ChevronRight className="w-4 h-4" />
             </button>
           </div>
@@ -76,8 +104,11 @@ export function HabitChecklist({ userId, role, scope = 'all', courseId }: HabitC
             <thead>
               <tr>
                 <th className="sticky left-0 bg-base-100 z-10 min-w-[140px]">Hábito</th>
-                {visibleDays.map(d => (
-                  <th key={d.dateKey} className={`text-center px-1 ${d.isToday ? 'bg-primary/10 text-primary' : ''} ${d.isWeekend ? 'text-base-content/60' : ''}`}>
+                {visibleDays.map((d) => (
+                  <th
+                    key={d.dateKey}
+                    className={`text-center px-1 ${d.isToday ? 'bg-primary/10 text-primary' : ''} ${d.isWeekend ? 'text-base-content/60' : ''}`}
+                  >
                     <div className="text-[10px] leading-none">{d.weekdayLetter}</div>
                     <div className="text-xs font-mono">{d.day}</div>
                   </th>
@@ -85,8 +116,15 @@ export function HabitChecklist({ userId, role, scope = 'all', courseId }: HabitC
               </tr>
             </thead>
             <tbody>
-              {entries.map(entry => (
-                <HabitTableRow key={entry.habit.id} entry={entry} days={visibleDays} now={now} toggling={toggling} onToggle={toggleDate} />
+              {entries.map((entry) => (
+                <HabitTableRow
+                  key={entry.habit.id}
+                  entry={entry}
+                  days={visibleDays}
+                  now={now}
+                  toggling={toggling}
+                  onToggle={toggleDate}
+                />
               ))}
             </tbody>
           </table>

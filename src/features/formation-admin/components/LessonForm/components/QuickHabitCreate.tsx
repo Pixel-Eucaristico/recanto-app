@@ -23,7 +23,13 @@ const CATEGORIES: { value: HabitCategory; label: string }[] = [
   { value: 'outro', label: 'Outro' },
 ];
 
-export function QuickHabitCreate({ trackId, lessonId, createdBy, onClose, onCreated }: QuickHabitCreateProps) {
+export function QuickHabitCreate({
+  trackId,
+  lessonId,
+  createdBy,
+  onClose,
+  onCreated,
+}: QuickHabitCreateProps) {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [category, setCategory] = useState<HabitCategory>('oracao');
@@ -34,8 +40,14 @@ export function QuickHabitCreate({ trackId, lessonId, createdBy, onClose, onCrea
   const [error, setError] = useState<string | null>(null);
 
   async function handleSave() {
-    if (!title.trim()) { setError('Título obrigatório.'); return; }
-    if (!trackId) { setError('Trilha não resolvida — salve a aula primeiro.'); return; }
+    if (!title.trim()) {
+      setError('Título obrigatório.');
+      return;
+    }
+    if (!trackId) {
+      setError('Trilha não resolvida — salve a aula primeiro.');
+      return;
+    }
     setSaving(true);
     setError(null);
     try {
@@ -71,7 +83,11 @@ export function QuickHabitCreate({ trackId, lessonId, createdBy, onClose, onCrea
           </button>
         </div>
 
-        {error && <div className="alert alert-error text-sm mb-2"><span>{error}</span></div>}
+        {error && (
+          <div className="alert alert-error text-sm mb-2">
+            <span>{error}</span>
+          </div>
+        )}
 
         <div className="space-y-3">
           <label className="form-control">
@@ -79,7 +95,7 @@ export function QuickHabitCreate({ trackId, lessonId, createdBy, onClose, onCrea
             <input
               className="input input-bordered input-sm"
               value={title}
-              onChange={e => setTitle(e.target.value)}
+              onChange={(e) => setTitle(e.target.value)}
               placeholder="Ex.: Rezar Salmo 23 diariamente"
             />
           </label>
@@ -89,7 +105,7 @@ export function QuickHabitCreate({ trackId, lessonId, createdBy, onClose, onCrea
             <input
               className="input input-bordered input-sm"
               value={description}
-              onChange={e => setDescription(e.target.value)}
+              onChange={(e) => setDescription(e.target.value)}
             />
           </label>
 
@@ -99,9 +115,13 @@ export function QuickHabitCreate({ trackId, lessonId, createdBy, onClose, onCrea
               <select
                 className="select select-bordered select-sm"
                 value={category}
-                onChange={e => setCategory(e.target.value as HabitCategory)}
+                onChange={(e) => setCategory(e.target.value as HabitCategory)}
               >
-                {CATEGORIES.map(c => <option key={c.value} value={c.value}>{c.label}</option>)}
+                {CATEGORIES.map((c) => (
+                  <option key={c.value} value={c.value}>
+                    {c.label}
+                  </option>
+                ))}
               </select>
             </label>
 
@@ -113,7 +133,9 @@ export function QuickHabitCreate({ trackId, lessonId, createdBy, onClose, onCrea
                 max={100}
                 className="input input-bordered input-sm"
                 value={requiredPercent}
-                onChange={e => setRequiredPercent(Math.max(0, Math.min(100, Number(e.target.value) || 0)))}
+                onChange={(e) =>
+                  setRequiredPercent(Math.max(0, Math.min(100, Number(e.target.value) || 0)))
+                }
                 placeholder="ex: 80"
               />
             </label>
@@ -147,7 +169,7 @@ export function QuickHabitCreate({ trackId, lessonId, createdBy, onClose, onCrea
                 min={1}
                 className="input input-bordered input-sm"
                 value={permanent ? '' : durationDays}
-                onChange={e => setDurationDays(Number(e.target.value) || 1)}
+                onChange={(e) => setDurationDays(Number(e.target.value) || 1)}
                 disabled={permanent}
                 placeholder="ex: 7"
               />
@@ -156,12 +178,18 @@ export function QuickHabitCreate({ trackId, lessonId, createdBy, onClose, onCrea
 
           <p className="text-[11px] text-base-content/60 leading-snug">
             <strong>% gate</strong>: bloqueia próxima aula até aluno cumprir o hábito X% dos dias.
-            <strong> Permanente</strong> aparece sempre. <strong>Temporário</strong> roda por N dias após início.
+            <strong> Permanente</strong> aparece sempre. <strong>Temporário</strong> roda por N dias
+            após início.
           </p>
         </div>
 
         <div className="modal-action">
-          <button type="button" className="btn btn-ghost btn-sm" onClick={onClose} disabled={saving}>
+          <button
+            type="button"
+            className="btn btn-ghost btn-sm"
+            onClick={onClose}
+            disabled={saving}
+          >
             Cancelar
           </button>
           <button

@@ -1,5 +1,11 @@
-import { mindMapTemplateRepository, IMindMapTemplateRepository } from '@/infrastructure/mind-maps/MindMapTemplateRepository';
-import { studentMindMapRepository, IStudentMindMapRepository } from '@/infrastructure/mind-maps/StudentMindMapRepository';
+import {
+  mindMapTemplateRepository,
+  IMindMapTemplateRepository,
+} from '@/infrastructure/mind-maps/MindMapTemplateRepository';
+import {
+  studentMindMapRepository,
+  IStudentMindMapRepository,
+} from '@/infrastructure/mind-maps/StudentMindMapRepository';
 import { MindMapEntity } from '@/domain/mind-maps/entities/MindMap';
 import { MindMapTemplate, MindMapState, StudentMindMap } from '@/domain/mind-maps/types';
 import { contentVersionService } from '@/application/content-versions/ContentVersionService';
@@ -18,7 +24,9 @@ export class MindMapService {
     return this.templates.findById(id);
   }
 
-  async saveTemplate(t: MindMapTemplate | (Omit<MindMapTemplate, 'id'> & { id?: string })): Promise<MindMapTemplate> {
+  async saveTemplate(
+    t: MindMapTemplate | (Omit<MindMapTemplate, 'id'> & { id?: string }),
+  ): Promise<MindMapTemplate> {
     const errors = MindMapEntity.validateTemplate(t);
     if (errors.length > 0) throw new Error(errors.join(' '));
     if ('id' in t && t.id) {
@@ -55,19 +63,21 @@ export class MindMapService {
 
     // Snapshot da versão anterior se já existia
     if (existing) {
-      contentVersionService.record({
-        target_collection: 'student_mind_maps',
-        target_id: existing.id,
-        plugin_kind: 'mind_map',
-        user_id: userId,
-        lesson_id: template.lesson_id,
-        payload: {
-          nodes: existing.nodes,
-          edges: existing.edges,
-          positions: existing.positions,
-        },
-        label: 'Versão anterior do mapa',
-      }).catch(() => {});
+      contentVersionService
+        .record({
+          target_collection: 'student_mind_maps',
+          target_id: existing.id,
+          plugin_kind: 'mind_map',
+          user_id: userId,
+          lesson_id: template.lesson_id,
+          payload: {
+            nodes: existing.nodes,
+            edges: existing.edges,
+            positions: existing.positions,
+          },
+          label: 'Versão anterior do mapa',
+        })
+        .catch(() => {});
     }
 
     return this.students.upsert({

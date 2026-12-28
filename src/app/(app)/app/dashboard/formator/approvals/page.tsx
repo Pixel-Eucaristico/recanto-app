@@ -28,7 +28,9 @@ export default function FormatorApprovalsPage() {
     }
   }
 
-  useEffect(() => { reload(); }, [user?.id, isAdmin]);
+  useEffect(() => {
+    reload();
+  }, [user?.id, isAdmin]);
 
   async function handleDecide(req: TrackEnrollmentRequest, decision: 'approve' | 'reject') {
     if (!user) return;
@@ -53,7 +55,9 @@ export default function FormatorApprovalsPage() {
   if (!canApprove) {
     return (
       <div className="p-6">
-        <div className="alert alert-warning"><span>Acesso restrito a formadores.</span></div>
+        <div className="alert alert-warning">
+          <span>Acesso restrito a formadores.</span>
+        </div>
       </div>
     );
   }
@@ -68,7 +72,11 @@ export default function FormatorApprovalsPage() {
           </h1>
         </div>
 
-        {error && <div className="alert alert-error text-sm"><span>{error}</span></div>}
+        {error && (
+          <div className="alert alert-error text-sm">
+            <span>{error}</span>
+          </div>
+        )}
 
         {loading && (
           <div className="card bg-base-100 border border-base-300">
@@ -88,7 +96,7 @@ export default function FormatorApprovalsPage() {
         )}
 
         <ul className="space-y-2">
-          {requests.map(req => (
+          {requests.map((req) => (
             <li key={req.id} className="card bg-base-100 border border-base-300">
               <div className="card-body p-3 sm:p-4 gap-2">
                 <div className="flex items-start gap-2 flex-wrap">
@@ -114,7 +122,9 @@ export default function FormatorApprovalsPage() {
                     className="textarea textarea-bordered textarea-sm"
                     rows={2}
                     value={noteByReq[req.id] ?? ''}
-                    onChange={e => setNoteByReq(prev => ({ ...prev, [req.id]: e.target.value }))}
+                    onChange={(e) =>
+                      setNoteByReq((prev) => ({ ...prev, [req.id]: e.target.value }))
+                    }
                     placeholder="Ex: aprovado após conversa..."
                   />
                 </label>
@@ -126,7 +136,11 @@ export default function FormatorApprovalsPage() {
                     disabled={decidingId === req.id}
                     onClick={() => handleDecide(req, 'reject')}
                   >
-                    {decidingId === req.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <XCircle className="w-3.5 h-3.5" />}
+                    {decidingId === req.id ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    ) : (
+                      <XCircle className="w-3.5 h-3.5" />
+                    )}
                     Rejeitar
                   </button>
                   <button
@@ -135,7 +149,11 @@ export default function FormatorApprovalsPage() {
                     disabled={decidingId === req.id}
                     onClick={() => handleDecide(req, 'approve')}
                   >
-                    {decidingId === req.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <CheckCircle2 className="w-3.5 h-3.5" />}
+                    {decidingId === req.id ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    ) : (
+                      <CheckCircle2 className="w-3.5 h-3.5" />
+                    )}
                     Aprovar
                   </button>
                 </div>
@@ -150,7 +168,10 @@ export default function FormatorApprovalsPage() {
 
 function formatDate(iso: string): string {
   return new Date(iso).toLocaleString('pt-BR', {
-    day: '2-digit', month: 'short', year: 'numeric',
-    hour: '2-digit', minute: '2-digit',
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
   });
 }

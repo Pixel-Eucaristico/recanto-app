@@ -12,7 +12,14 @@ interface BookListProps {
   onDelete: (book: Book) => void;
 }
 
-export function BookList({ books, onCreate, onImportEpub, onEdit, onEditChapters, onDelete }: BookListProps) {
+export function BookList({
+  books,
+  onCreate,
+  onImportEpub,
+  onEdit,
+  onEditChapters,
+  onDelete,
+}: BookListProps) {
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between gap-2 flex-wrap">
@@ -33,7 +40,7 @@ export function BookList({ books, onCreate, onImportEpub, onEdit, onEditChapters
         </div>
       ) : (
         <ul className="space-y-2">
-          {books.map(b => (
+          {books.map((b) => (
             <li key={b.id} className="card bg-base-100 border border-base-300">
               <div className="card-body p-3 md:p-4 flex-row items-center gap-3 flex-wrap">
                 <div className="w-12 h-16 flex-shrink-0 bg-base-200 rounded overflow-hidden">
@@ -48,8 +55,12 @@ export function BookList({ books, onCreate, onImportEpub, onEdit, onEditChapters
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="font-semibold text-sm">{b.title}</span>
-                    {!b.is_published && <span className="badge badge-warning badge-xs">rascunho</span>}
-                    {b.spoiler_mode === 'progressive' && <span className="badge badge-info badge-xs">progressivo</span>}
+                    {!b.is_published && (
+                      <span className="badge badge-warning badge-xs">rascunho</span>
+                    )}
+                    {b.spoiler_mode === 'progressive' && (
+                      <span className="badge badge-info badge-xs">progressivo</span>
+                    )}
                   </div>
                   {b.author && <p className="text-xs text-base-content/60">{b.author}</p>}
                 </div>

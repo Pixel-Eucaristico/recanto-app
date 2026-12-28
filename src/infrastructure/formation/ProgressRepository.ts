@@ -17,8 +17,17 @@ export interface IProgressRepository {
   findByUserAndLesson(userId: string, lessonId: string): Promise<LessonProgress | null>;
   findByUserAndTrack(userId: string, trackId: string): Promise<LessonProgress[]>;
   findByUser(userId: string): Promise<LessonProgress[]>;
-  upsert(userId: string, lessonId: string, data: Partial<Omit<LessonProgress, 'id' | 'user_id' | 'lesson_id'>>): Promise<LessonProgress>;
-  getOrCreate(userId: string, lessonId: string, moduleId: string, trackId: string): Promise<LessonProgress>;
+  upsert(
+    userId: string,
+    lessonId: string,
+    data: Partial<Omit<LessonProgress, 'id' | 'user_id' | 'lesson_id'>>,
+  ): Promise<LessonProgress>;
+  getOrCreate(
+    userId: string,
+    lessonId: string,
+    moduleId: string,
+    trackId: string,
+  ): Promise<LessonProgress>;
   subscribe(userId: string, lessonId: string, cb: (p: LessonProgress | null) => void): () => void;
 }
 
@@ -51,23 +60,23 @@ export class FirebaseProgressRepository implements IProgressRepository {
     const q = query(
       collection(db, this.collectionName),
       where('user_id', '==', userId),
-      where('track_id', '==', trackId)
+      where('track_id', '==', trackId),
     );
     const snap = await getDocs(q);
-    return snap.docs.map(d => ({ id: d.id, ...d.data() } as LessonProgress));
+    return snap.docs.map((d) => ({ id: d.id, ...d.data() }) as LessonProgress);
   }
 
   async findByUser(userId: string): Promise<LessonProgress[]> {
     const q = query(collection(db, this.collectionName), where('user_id', '==', userId));
     const snap = await getDocs(q);
-    return snap.docs.map(d => ({ id: d.id, ...d.data() } as LessonProgress));
+    return snap.docs.map((d) => ({ id: d.id, ...d.data() }) as LessonProgress);
   }
 
   /** Lista progresses de uma trilha (todos alunos). Usado por formador. */
   async findByTrack(trackId: string): Promise<LessonProgress[]> {
     const q = query(collection(db, this.collectionName), where('track_id', '==', trackId));
     const snap = await getDocs(q);
-    return snap.docs.map(d => ({ id: d.id, ...d.data() } as LessonProgress));
+    return snap.docs.map((d) => ({ id: d.id, ...d.data() }) as LessonProgress);
   }
 
   /** Lista progresses de várias trilhas (todos alunos). Usado por formador. */
@@ -80,7 +89,7 @@ export class FirebaseProgressRepository implements IProgressRepository {
     for (const batch of batches) {
       const q = query(collection(db, this.collectionName), where('track_id', 'in', batch));
       const snap = await getDocs(q);
-      results.push(...snap.docs.map(d => ({ id: d.id, ...d.data() } as LessonProgress)));
+      results.push(...snap.docs.map((d) => ({ id: d.id, ...d.data() }) as LessonProgress));
     }
     return results;
   }
@@ -88,7 +97,7 @@ export class FirebaseProgressRepository implements IProgressRepository {
   async upsert(
     userId: string,
     lessonId: string,
-    data: Partial<Omit<LessonProgress, 'id' | 'user_id' | 'lesson_id'>>
+    data: Partial<Omit<LessonProgress, 'id' | 'user_id' | 'lesson_id'>>,
   ): Promise<LessonProgress> {
     const ref = this.docRef(userId, lessonId);
     const payload = stripUndefined({ ...data, updated_at: new Date().toISOString() });
@@ -103,7 +112,7 @@ export class FirebaseProgressRepository implements IProgressRepository {
     userId: string,
     lessonId: string,
     moduleId: string,
-    trackId: string
+    trackId: string,
   ): Promise<LessonProgress> {
     const existing = await this.findByUserAndLesson(userId, lessonId);
     if (existing) return existing;
@@ -116,8 +125,11 @@ export class FirebaseProgressRepository implements IProgressRepository {
 
   /** Listener real-time — notifica sempre que o doc muda. Retorna unsubscribe. */
   subscribe(userId: string, lessonId: string, cb: (p: LessonProgress | null) => void): () => void {
-    return onSnapshot(this.docRef(userId, lessonId), snap => {
-      if (!snap.exists()) { cb(null); return; }
+    return onSnapshot(this.docRef(userId, lessonId), (snap) => {
+      if (!snap.exists()) {
+        cb(null);
+        return;
+      }
       cb({ id: snap.id, ...snap.data() } as LessonProgress);
     });
   }

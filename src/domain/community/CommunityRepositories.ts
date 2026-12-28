@@ -1,9 +1,4 @@
-import type {
-  CommunityCategory,
-  CommunityPost,
-  CommunityReply,
-  PollVote,
-} from './types';
+import type { CommunityCategory, CommunityPost, CommunityReply, PollVote } from './types';
 import type { Repository } from '@/domain/shared/Repository';
 
 export interface CommunityCategoryRepositoryContract extends Repository<CommunityCategory> {

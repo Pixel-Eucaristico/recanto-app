@@ -27,11 +27,14 @@ interface AuthUser {
   features?: string[];
 }
 
-function setAuth(user: AuthUser | null, opts?: {
-  dynamicPermissions?: Record<string, string[]>;
-  loading?: boolean;
-  permissionsLoaded?: boolean;
-}) {
+function setAuth(
+  user: AuthUser | null,
+  opts?: {
+    dynamicPermissions?: Record<string, string[]>;
+    loading?: boolean;
+    permissionsLoaded?: boolean;
+  },
+) {
   const dynamicPermissions = opts?.dynamicPermissions ?? {};
   mockAuth.mockReturnValue({
     user,

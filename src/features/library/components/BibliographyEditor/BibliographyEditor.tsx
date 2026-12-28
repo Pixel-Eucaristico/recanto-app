@@ -2,9 +2,17 @@
 
 import { useState } from 'react';
 import { Plus, Trash2, ChevronDown, ChevronUp, AlertCircle } from 'lucide-react';
-import type { BookReference, BookAuthor, CitationStyle, ReferenceType } from '@/domain/library/types';
+import type {
+  BookReference,
+  BookAuthor,
+  CitationStyle,
+  ReferenceType,
+} from '@/domain/library/types';
 import { CitationFormatter } from '@/domain/library/entities/CitationFormatter';
-import { bookReferenceSchema, validateBookReference } from '@/domain/library/entities/bookReferenceSchema';
+import {
+  bookReferenceSchema,
+  validateBookReference,
+} from '@/domain/library/entities/bookReferenceSchema';
 import { RichContent } from '@/shared/components/RichContent';
 
 const STYLE_LABELS: Record<CitationStyle, string> = {
@@ -40,7 +48,11 @@ interface BibliographyEditorProps {
   onChange: (refs: BookReference[], style: CitationStyle) => void;
 }
 
-export function BibliographyEditor({ references, citationStyle, onChange }: BibliographyEditorProps) {
+export function BibliographyEditor({
+  references,
+  citationStyle,
+  onChange,
+}: BibliographyEditorProps) {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [draft, setDraft] = useState<BookReference | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -71,20 +83,23 @@ export function BibliographyEditor({ references, citationStyle, onChange }: Bibl
       setErrors(validateBookReference(draft));
       return;
     }
-    const exists = references.some(r => r.id === draft.id);
+    const exists = references.some((r) => r.id === draft.id);
     const updated = exists
-      ? references.map(r => r.id === draft.id ? draft : r)
+      ? references.map((r) => (r.id === draft.id ? draft : r))
       : [...references, draft];
     onChange(updated, citationStyle);
     cancelEdit();
   }
 
   function deleteRef(id: string) {
-    onChange(references.filter(r => r.id !== id), citationStyle);
+    onChange(
+      references.filter((r) => r.id !== id),
+      citationStyle,
+    );
   }
 
   function updateDraft(patch: Partial<BookReference>) {
-    setDraft(prev => prev ? { ...prev, ...patch } : prev);
+    setDraft((prev) => (prev ? { ...prev, ...patch } : prev));
   }
 
   function updateAuthor(i: number, field: keyof BookAuthor, value: string) {
@@ -116,7 +131,7 @@ export function BibliographyEditor({ references, citationStyle, onChange }: Bibl
         <div className="card-body p-4 gap-3">
           <h4 className="font-semibold text-sm">Norma de citação</h4>
           <div className="flex gap-2 flex-wrap">
-            {(Object.keys(STYLE_LABELS) as CitationStyle[]).map(s => (
+            {(Object.keys(STYLE_LABELS) as CitationStyle[]).map((s) => (
               <button
                 key={s}
                 type="button"
@@ -134,12 +149,14 @@ export function BibliographyEditor({ references, citationStyle, onChange }: Bibl
       {/* Reference list */}
       {sorted.length > 0 && (
         <div className="space-y-2">
-          {sorted.map(ref => (
+          {sorted.map((ref) => (
             <div key={ref.id} className="card bg-base-100 border border-base-300">
               <div className="card-body p-4 gap-3">
                 <div className="flex items-start gap-2">
                   <div className="flex-1 min-w-0">
-                    <span className="badge badge-outline badge-xs mb-2">{TYPE_LABELS[ref.type]}</span>
+                    <span className="badge badge-outline badge-xs mb-2">
+                      {TYPE_LABELS[ref.type]}
+                    </span>
                     <RichContent
                       markdown={CitationFormatter.format(ref, citationStyle)}
                       className="text-sm leading-relaxed [&>div]:p-0 [&_p]:my-0"
@@ -149,10 +166,14 @@ export function BibliographyEditor({ references, citationStyle, onChange }: Bibl
                     <button
                       type="button"
                       className="btn btn-ghost btn-sm"
-                      onClick={() => editingId === ref.id ? cancelEdit() : startEdit(ref)}
+                      onClick={() => (editingId === ref.id ? cancelEdit() : startEdit(ref))}
                       title={editingId === ref.id ? 'Fechar' : 'Editar'}
                     >
-                      {editingId === ref.id ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+                      {editingId === ref.id ? (
+                        <ChevronUp className="w-4 h-4" />
+                      ) : (
+                        <ChevronDown className="w-4 h-4" />
+                      )}
                     </button>
                     <button
                       type="button"
@@ -184,7 +205,7 @@ export function BibliographyEditor({ references, citationStyle, onChange }: Bibl
       )}
 
       {/* New reference form */}
-      {editingId && !references.some(r => r.id === editingId) && draft ? (
+      {editingId && !references.some((r) => r.id === editingId) && draft ? (
         <div className="card bg-base-100 border border-primary">
           <div className="card-body p-4 md:p-6 gap-4">
             <h4 className="font-semibold text-sm">Nova referência</h4>
@@ -201,11 +222,7 @@ export function BibliographyEditor({ references, citationStyle, onChange }: Bibl
           </div>
         </div>
       ) : (
-        <button
-          type="button"
-          className="btn btn-outline btn-md gap-1 w-full"
-          onClick={startNew}
-        >
+        <button type="button" className="btn btn-outline btn-md gap-1 w-full" onClick={startNew}>
           <Plus className="w-4 h-4" /> Adicionar referência
         </button>
       )}
@@ -235,7 +252,16 @@ function FieldError({ name, errors }: { name: string; errors: Record<string, str
   );
 }
 
-function RefForm({ draft, errors, onUpdate, onAuthorChange, onAddAuthor, onRemoveAuthor, onSave, onCancel }: RefFormProps) {
+function RefForm({
+  draft,
+  errors,
+  onUpdate,
+  onAuthorChange,
+  onAddAuthor,
+  onRemoveAuthor,
+  onSave,
+  onCancel,
+}: RefFormProps) {
   const showJournal = draft.type === 'article' || draft.type === 'chapter_in_book';
   const showPublisher = draft.type !== 'website';
   const showInstitution = draft.type === 'thesis';
@@ -248,10 +274,12 @@ function RefForm({ draft, errors, onUpdate, onAuthorChange, onAddAuthor, onRemov
         <select
           className="select select-bordered select-md"
           value={draft.type}
-          onChange={e => onUpdate({ type: e.target.value as ReferenceType })}
+          onChange={(e) => onUpdate({ type: e.target.value as ReferenceType })}
         >
-          {(Object.keys(TYPE_LABELS) as ReferenceType[]).map(t => (
-            <option key={t} value={t}>{TYPE_LABELS[t]}</option>
+          {(Object.keys(TYPE_LABELS) as ReferenceType[]).map((t) => (
+            <option key={t} value={t}>
+              {TYPE_LABELS[t]}
+            </option>
           ))}
         </select>
       </label>
@@ -268,7 +296,7 @@ function RefForm({ draft, errors, onUpdate, onAuthorChange, onAddAuthor, onRemov
                   className="input input-bordered input-md w-full"
                   value={a.surname}
                   placeholder="SOBRENOME"
-                  onChange={e => onAuthorChange(i, 'surname', e.target.value)}
+                  onChange={(e) => onAuthorChange(i, 'surname', e.target.value)}
                 />
                 <FieldError name={`authors.${i}.surname`} errors={errors} />
               </div>
@@ -277,12 +305,17 @@ function RefForm({ draft, errors, onUpdate, onAuthorChange, onAddAuthor, onRemov
                   className="input input-bordered input-md w-full"
                   value={a.given_name}
                   placeholder="Nome próprio + nomes do meio"
-                  onChange={e => onAuthorChange(i, 'given_name', e.target.value)}
+                  onChange={(e) => onAuthorChange(i, 'given_name', e.target.value)}
                 />
                 <FieldError name={`authors.${i}.given_name`} errors={errors} />
               </div>
               {draft.authors.length > 1 && (
-                <button type="button" className="btn btn-ghost btn-md" onClick={() => onRemoveAuthor(i)} title="Remover autor">
+                <button
+                  type="button"
+                  className="btn btn-ghost btn-md"
+                  onClick={() => onRemoveAuthor(i)}
+                  title="Remover autor"
+                >
                   <Trash2 className="w-4 h-4" />
                 </button>
               )}
@@ -304,7 +337,7 @@ function RefForm({ draft, errors, onUpdate, onAuthorChange, onAddAuthor, onRemov
           <input
             className="input input-bordered input-md"
             value={draft.title}
-            onChange={e => onUpdate({ title: e.target.value })}
+            onChange={(e) => onUpdate({ title: e.target.value })}
           />
           <FieldError name="title" errors={errors} />
         </label>
@@ -313,7 +346,7 @@ function RefForm({ draft, errors, onUpdate, onAuthorChange, onAddAuthor, onRemov
           <input
             className="input input-bordered input-md"
             value={draft.subtitle ?? ''}
-            onChange={e => onUpdate({ subtitle: e.target.value || undefined })}
+            onChange={(e) => onUpdate({ subtitle: e.target.value || undefined })}
           />
           <FieldError name="subtitle" errors={errors} />
         </label>
@@ -328,7 +361,7 @@ function RefForm({ draft, errors, onUpdate, onAuthorChange, onAddAuthor, onRemov
           <input
             className="input input-bordered input-md"
             value={draft.journal ?? ''}
-            onChange={e => onUpdate({ journal: e.target.value || undefined })}
+            onChange={(e) => onUpdate({ journal: e.target.value || undefined })}
           />
           <FieldError name="journal" errors={errors} />
         </label>
@@ -343,7 +376,7 @@ function RefForm({ draft, errors, onUpdate, onAuthorChange, onAddAuthor, onRemov
               className="input input-bordered input-md"
               value={draft.publisher ?? ''}
               placeholder="ex: Editora Vozes"
-              onChange={e => onUpdate({ publisher: e.target.value || undefined })}
+              onChange={(e) => onUpdate({ publisher: e.target.value || undefined })}
             />
             <FieldError name="publisher" errors={errors} />
           </label>
@@ -357,7 +390,7 @@ function RefForm({ draft, errors, onUpdate, onAuthorChange, onAddAuthor, onRemov
               className="input input-bordered input-md"
               value={draft.institution ?? ''}
               placeholder="ex: PUC-SP, UFRJ"
-              onChange={e => onUpdate({ institution: e.target.value || undefined })}
+              onChange={(e) => onUpdate({ institution: e.target.value || undefined })}
             />
             <FieldError name="institution" errors={errors} />
           </label>
@@ -368,7 +401,7 @@ function RefForm({ draft, errors, onUpdate, onAuthorChange, onAddAuthor, onRemov
             className="input input-bordered input-md"
             value={draft.city ?? ''}
             placeholder="ex: São Paulo"
-            onChange={e => onUpdate({ city: e.target.value || undefined })}
+            onChange={(e) => onUpdate({ city: e.target.value || undefined })}
           />
           <FieldError name="city" errors={errors} />
         </label>
@@ -379,7 +412,9 @@ function RefForm({ draft, errors, onUpdate, onAuthorChange, onAddAuthor, onRemov
             className="input input-bordered input-md"
             value={draft.year ?? ''}
             placeholder="2024"
-            onChange={e => onUpdate({ year: e.target.value ? Number(e.target.value) : undefined })}
+            onChange={(e) =>
+              onUpdate({ year: e.target.value ? Number(e.target.value) : undefined })
+            }
             min={0}
             max={2099}
           />
@@ -396,7 +431,9 @@ function RefForm({ draft, errors, onUpdate, onAuthorChange, onAddAuthor, onRemov
             className="input input-bordered input-md"
             value={draft.edition ?? ''}
             placeholder="1, 2, 3..."
-            onChange={e => onUpdate({ edition: e.target.value ? Number(e.target.value) : undefined })}
+            onChange={(e) =>
+              onUpdate({ edition: e.target.value ? Number(e.target.value) : undefined })
+            }
             min={1}
             max={99}
           />
@@ -409,12 +446,20 @@ function RefForm({ draft, errors, onUpdate, onAuthorChange, onAddAuthor, onRemov
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           <label className="form-control">
             <span className="label-text text-sm font-medium mb-1.5">Volume</span>
-            <input className="input input-bordered input-md" value={draft.volume ?? ''} onChange={e => onUpdate({ volume: e.target.value || undefined })} />
+            <input
+              className="input input-bordered input-md"
+              value={draft.volume ?? ''}
+              onChange={(e) => onUpdate({ volume: e.target.value || undefined })}
+            />
             <FieldError name="volume" errors={errors} />
           </label>
           <label className="form-control">
             <span className="label-text text-sm font-medium mb-1.5">Número</span>
-            <input className="input input-bordered input-md" value={draft.issue ?? ''} onChange={e => onUpdate({ issue: e.target.value || undefined })} />
+            <input
+              className="input input-bordered input-md"
+              value={draft.issue ?? ''}
+              onChange={(e) => onUpdate({ issue: e.target.value || undefined })}
+            />
             <FieldError name="issue" errors={errors} />
           </label>
           <label className="form-control">
@@ -423,7 +468,7 @@ function RefForm({ draft, errors, onUpdate, onAuthorChange, onAddAuthor, onRemov
               className="input input-bordered input-md"
               value={draft.pages ?? ''}
               placeholder="ex: 45-67"
-              onChange={e => onUpdate({ pages: e.target.value || undefined })}
+              onChange={(e) => onUpdate({ pages: e.target.value || undefined })}
             />
             <FieldError name="pages" errors={errors} />
           </label>
@@ -438,7 +483,7 @@ function RefForm({ draft, errors, onUpdate, onAuthorChange, onAddAuthor, onRemov
             className="input input-bordered input-md"
             value={draft.pages ?? ''}
             placeholder="ex: 45-67"
-            onChange={e => onUpdate({ pages: e.target.value || undefined })}
+            onChange={(e) => onUpdate({ pages: e.target.value || undefined })}
           />
           <FieldError name="pages" errors={errors} />
         </label>
@@ -453,7 +498,7 @@ function RefForm({ draft, errors, onUpdate, onAuthorChange, onAddAuthor, onRemov
             type="url"
             value={draft.url ?? ''}
             placeholder="https://..."
-            onChange={e => onUpdate({ url: e.target.value || undefined })}
+            onChange={(e) => onUpdate({ url: e.target.value || undefined })}
           />
           <FieldError name="url" errors={errors} />
         </label>
@@ -463,7 +508,7 @@ function RefForm({ draft, errors, onUpdate, onAuthorChange, onAddAuthor, onRemov
             className="input input-bordered input-md"
             value={draft.doi ?? ''}
             placeholder="10.1000/xyz"
-            onChange={e => onUpdate({ doi: e.target.value || undefined })}
+            onChange={(e) => onUpdate({ doi: e.target.value || undefined })}
           />
           <FieldError name="doi" errors={errors} />
         </label>
@@ -473,7 +518,7 @@ function RefForm({ draft, errors, onUpdate, onAuthorChange, onAddAuthor, onRemov
             className="input input-bordered input-md"
             value={draft.isbn ?? ''}
             placeholder="978-85-..."
-            onChange={e => onUpdate({ isbn: e.target.value || undefined })}
+            onChange={(e) => onUpdate({ isbn: e.target.value || undefined })}
           />
           <FieldError name="isbn" errors={errors} />
         </label>
@@ -486,19 +531,17 @@ function RefForm({ draft, errors, onUpdate, onAuthorChange, onAddAuthor, onRemov
             type="date"
             className="input input-bordered input-md"
             value={draft.access_date ?? ''}
-            onChange={e => onUpdate({ access_date: e.target.value || undefined })}
+            onChange={(e) => onUpdate({ access_date: e.target.value || undefined })}
           />
           <FieldError name="access_date" errors={errors} />
         </label>
       )}
 
       <div className="flex gap-2 justify-end pt-2 border-t border-base-300">
-        <button type="button" className="btn btn-ghost btn-md" onClick={onCancel}>Cancelar</button>
-        <button
-          type="button"
-          className="btn btn-primary btn-md"
-          onClick={onSave}
-        >
+        <button type="button" className="btn btn-ghost btn-md" onClick={onCancel}>
+          Cancelar
+        </button>
+        <button type="button" className="btn btn-primary btn-md" onClick={onSave}>
           Salvar referência
         </button>
       </div>

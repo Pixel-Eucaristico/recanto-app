@@ -1,5 +1,5 @@
 @plugin "daisyui/theme" {
-  name: "recanto-dark";
+  name: 'recanto-dark';
   default: false;
   prefersdark: true;
   color-scheme: dark;
@@ -85,4 +85,4 @@
   /* --chart-3: oklch(0.95 0.01 95);        texto claro */
   /* --chart-4: oklch(0.6 0.05 60);         neutro quente */
   /* --chart-5: oklch(0.7 0.1 80); */
-} 
+}

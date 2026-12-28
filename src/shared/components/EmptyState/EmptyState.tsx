@@ -28,9 +28,7 @@ export function EmptyState({ title, description, icon, action, size = 'md' }: Em
       <div className={`card-body ${padding} items-center text-center gap-2`}>
         {icon && <div className="text-base-content/30">{icon}</div>}
         <p className="text-sm font-medium text-base-content">{title}</p>
-        {description && (
-          <p className="text-xs text-base-content/60 max-w-sm">{description}</p>
-        )}
+        {description && <p className="text-xs text-base-content/60 max-w-sm">{description}</p>}
         {action && <div className="mt-1">{action}</div>}
       </div>
     </div>

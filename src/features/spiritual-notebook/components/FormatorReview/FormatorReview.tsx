@@ -60,10 +60,14 @@ export function FormatorReview({ reflection, onReviewed }: FormatorReviewProps) 
               className="textarea textarea-bordered w-full"
               placeholder="Escreva um comentário pastoral para o aluno..."
               value={notes}
-              onChange={e => setNotes(e.target.value)}
+              onChange={(e) => setNotes(e.target.value)}
               disabled={saving}
             />
-            {error && <div className="alert alert-error text-sm"><span>{error}</span></div>}
+            {error && (
+              <div className="alert alert-error text-sm">
+                <span>{error}</span>
+              </div>
+            )}
             <div className="flex justify-end">
               <button
                 className="btn btn-primary btn-sm gap-1"

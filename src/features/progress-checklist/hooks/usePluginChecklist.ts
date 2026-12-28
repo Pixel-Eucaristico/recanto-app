@@ -2,7 +2,10 @@
 
 import { useEffect, useState } from 'react';
 import type { FormationLesson } from '@/domain/formation/types';
-import type { LessonComponentInstance, LessonComponentRuntimeContext } from '@/domain/lesson-components/types';
+import type {
+  LessonComponentInstance,
+  LessonComponentRuntimeContext,
+} from '@/domain/lesson-components/types';
 import { getLessonComponent } from '@/application/lesson/LessonComponentRegistry';
 import { effectiveComponents } from '@/domain/lesson-components/migrationShim';
 
@@ -43,38 +46,44 @@ export function usePluginChecklist({ lesson, ctx, refreshKey }: UsePluginCheckli
     }
 
     setLoading(true);
-    Promise.all(components.map(async inst => {
-      const plugin = getLessonComponent(inst.kind);
-      if (!plugin) {
+    Promise.all(
+      components.map(async (inst) => {
+        const plugin = getLessonComponent(inst.kind);
+        if (!plugin) {
+          return {
+            instance: inst,
+            label: `Plugin "${inst.kind}" ausente`,
+            required: inst.required,
+            done: false,
+            missingPlugin: true,
+          } as PluginChecklistItem;
+        }
+        const summary = plugin.summary(inst.config);
+        const done = await plugin.isCompleted(inst.config, ctx).catch(() => false);
         return {
           instance: inst,
-          label: `Plugin "${inst.kind}" ausente`,
+          label: summary.label,
+          description: summary.description,
           required: inst.required,
-          done: false,
-          missingPlugin: true,
+          done,
         } as PluginChecklistItem;
-      }
-      const summary = plugin.summary(inst.config);
-      const done = await plugin.isCompleted(inst.config, ctx).catch(() => false);
-      return {
-        instance: inst,
-        label: summary.label,
-        description: summary.description,
-        required: inst.required,
-        done,
-      } as PluginChecklistItem;
-    })).then(result => {
-      if (cancelled) return;
-      setItems(result);
-    }).finally(() => {
-      if (!cancelled) setLoading(false);
-    });
+      }),
+    )
+      .then((result) => {
+        if (cancelled) return;
+        setItems(result);
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
 
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, [lesson?.id, ctx?.userId, ctx?.lessonId, refreshKey]);
 
-  const required = items.filter(i => i.required);
-  const completed = required.filter(i => i.done).length;
+  const required = items.filter((i) => i.required);
+  const completed = required.filter((i) => i.done).length;
   const total = required.length;
   const percent = total > 0 ? Math.round((completed / total) * 100) : 0;
 

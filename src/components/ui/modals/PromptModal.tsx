@@ -25,7 +25,7 @@ export function PromptModal({
   placeholder = '',
   defaultValue = '',
   confirmText = 'Confirmar',
-  cancelText = 'Cancelar'
+  cancelText = 'Cancelar',
 }: PromptModalProps) {
   const [value, setValue] = useState(defaultValue);
 
@@ -56,9 +56,7 @@ export function PromptModal({
         </div>
 
         {/* Message */}
-        {message && (
-          <p className="text-base-content/80 mb-4">{message}</p>
-        )}
+        {message && <p className="text-base-content/80 mb-4">{message}</p>}
 
         {/* Input */}
         <input

@@ -18,7 +18,10 @@ export interface TrackProgress {
   percent: number | null;
 }
 
-export function buildTrackProgress(completed: number, total: number | null | undefined): TrackProgress {
+export function buildTrackProgress(
+  completed: number,
+  total: number | null | undefined,
+): TrackProgress {
   const totalValido = typeof total === 'number' && total > 0 ? total : null;
   return {
     completed,

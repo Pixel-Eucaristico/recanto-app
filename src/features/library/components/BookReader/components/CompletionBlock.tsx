@@ -12,7 +12,13 @@ interface CompletionBlockProps {
   onReread: () => Promise<void>;
 }
 
-export function CompletionBlock({ readPercent, progress, completing, onComplete, onReread }: CompletionBlockProps) {
+export function CompletionBlock({
+  readPercent,
+  progress,
+  completing,
+  onComplete,
+  onReread,
+}: CompletionBlockProps) {
   return (
     <div className="border-t border-base-300 pt-8 text-center space-y-3">
       {readPercent >= 100 ? (
@@ -26,11 +32,7 @@ export function CompletionBlock({ readPercent, progress, completing, onComplete,
               ? `Em ${new Date(progress.updated_at).toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' })}`
               : 'Parabéns por completar este livro.'}
           </p>
-          <button
-            type="button"
-            className="btn btn-ghost btn-sm gap-1"
-            onClick={onReread}
-          >
+          <button type="button" className="btn btn-ghost btn-sm gap-1" onClick={onReread}>
             <RefreshCw className="w-3.5 h-3.5" /> Marcar como releitura
           </button>
         </div>
@@ -43,9 +45,11 @@ export function CompletionBlock({ readPercent, progress, completing, onComplete,
             onClick={onComplete}
             disabled={completing}
           >
-            {completing
-              ? <span className="loading loading-spinner loading-xs" />
-              : <CheckCircle className="w-4 h-4" />}
+            {completing ? (
+              <span className="loading loading-spinner loading-xs" />
+            ) : (
+              <CheckCircle className="w-4 h-4" />
+            )}
             Finalizar leitura
           </button>
         </div>

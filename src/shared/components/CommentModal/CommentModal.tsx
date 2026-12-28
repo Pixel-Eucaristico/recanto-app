@@ -15,7 +15,14 @@ interface CommentModalProps {
   onClose: () => void;
 }
 
-export function CommentModal({ refLabel, comments, onAdd, onUpdate, onDelete, onClose }: CommentModalProps) {
+export function CommentModal({
+  refLabel,
+  comments,
+  onAdd,
+  onUpdate,
+  onDelete,
+  onClose,
+}: CommentModalProps) {
   const [newText, setNewText] = useState('');
   const [editId, setEditId] = useState<string | null>(null);
   const [editText, setEditText] = useState('');
@@ -52,7 +59,12 @@ export function CommentModal({ refLabel, comments, onAdd, onUpdate, onDelete, on
             <MessageSquare className="w-4 h-4 text-primary" />
             Notas — ref. <span className="badge badge-primary badge-sm">{refLabel}</span>
           </h3>
-          <button type="button" className="btn btn-ghost btn-xs btn-circle" onClick={onClose} aria-label="Fechar">
+          <button
+            type="button"
+            className="btn btn-ghost btn-xs btn-circle"
+            onClick={onClose}
+            aria-label="Fechar"
+          >
             <X className="w-4 h-4" />
           </button>
         </div>
@@ -60,7 +72,7 @@ export function CommentModal({ refLabel, comments, onAdd, onUpdate, onDelete, on
         {/* Notas existentes */}
         {comments.length > 0 && (
           <div className="space-y-3 max-h-48 md:max-h-64 overflow-y-auto">
-            {comments.map(c => (
+            {comments.map((c) => (
               <div key={c.id} className="bg-base-200 rounded-xl p-3">
                 {editId === c.id ? (
                   <div className="space-y-2">
@@ -72,7 +84,11 @@ export function CommentModal({ refLabel, comments, onAdd, onUpdate, onDelete, on
                       placeholder="Editar nota..."
                     />
                     <div className="flex gap-2 justify-end">
-                      <button type="button" className="btn btn-ghost btn-sm" onClick={() => setEditId(null)}>
+                      <button
+                        type="button"
+                        className="btn btn-ghost btn-sm"
+                        onClick={() => setEditId(null)}
+                      >
                         Cancelar
                       </button>
                       <button
@@ -81,7 +97,11 @@ export function CommentModal({ refLabel, comments, onAdd, onUpdate, onDelete, on
                         onClick={() => handleUpdate(c.id)}
                         disabled={saving || !editText.trim()}
                       >
-                        {saving ? <span className="loading loading-spinner loading-xs" /> : 'Salvar'}
+                        {saving ? (
+                          <span className="loading loading-spinner loading-xs" />
+                        ) : (
+                          'Salvar'
+                        )}
                       </button>
                     </div>
                   </div>

@@ -111,11 +111,21 @@
         { "field": "title", "type": "string", "interface": "input" },
         { "field": "description", "type": "text", "interface": "input-multiline" },
         { "field": "type", "type": "string", "interface": "select-dropdown" },
-        { "field": "start", "type": "dateTime", "interface": "datetime", "directus": { "schema": { "is_indexed": true } } },
+        {
+          "field": "start",
+          "type": "dateTime",
+          "interface": "datetime",
+          "directus": { "schema": { "is_indexed": true } }
+        },
         { "field": "end", "type": "dateTime", "interface": "datetime" },
         { "field": "location", "type": "string", "interface": "input" },
         { "field": "target_audience", "type": "json", "interface": "tags" },
-        { "field": "is_public", "type": "boolean", "interface": "boolean", "directus": { "schema": { "is_indexed": true } } },
+        {
+          "field": "is_public",
+          "type": "boolean",
+          "interface": "boolean",
+          "directus": { "schema": { "is_indexed": true } }
+        },
         { "field": "google_calendar_id", "type": "string", "interface": "input" },
         { "field": "last_synced_at", "type": "dateTime", "interface": "datetime" },
         { "field": "created_by", "type": "string", "interface": "input" },
@@ -225,8 +235,18 @@
       "meta": { "icon": "trending_up", "note": "Progresso de leitura por usuario/livro." },
       "fields": [
         { "field": "id", "type": "string", "interface": "input", "primary": true },
-        { "field": "user_id", "type": "string", "interface": "input", "directus": { "schema": { "is_indexed": true } } },
-        { "field": "book_id", "type": "string", "interface": "input", "directus": { "schema": { "is_indexed": true } } },
+        {
+          "field": "user_id",
+          "type": "string",
+          "interface": "input",
+          "directus": { "schema": { "is_indexed": true } }
+        },
+        {
+          "field": "book_id",
+          "type": "string",
+          "interface": "input",
+          "directus": { "schema": { "is_indexed": true } }
+        },
         { "field": "last_chapter_order", "type": "integer", "interface": "input" },
         { "field": "last_ref", "type": "string", "interface": "input" },
         { "field": "percent", "type": "integer", "interface": "input" },
@@ -245,8 +265,18 @@
       "meta": { "icon": "highlight", "note": "Marcacoes de leitura." },
       "fields": [
         { "field": "id", "type": "uuid", "interface": "input", "primary": true },
-        { "field": "user_id", "type": "string", "interface": "input", "directus": { "schema": { "is_indexed": true } } },
-        { "field": "book_id", "type": "string", "interface": "input", "directus": { "schema": { "is_indexed": true } } },
+        {
+          "field": "user_id",
+          "type": "string",
+          "interface": "input",
+          "directus": { "schema": { "is_indexed": true } }
+        },
+        {
+          "field": "book_id",
+          "type": "string",
+          "interface": "input",
+          "directus": { "schema": { "is_indexed": true } }
+        },
         { "field": "ref", "type": "string", "interface": "input" },
         { "field": "selected_text", "type": "text", "interface": "input-multiline" },
         { "field": "occurrence_index", "type": "integer", "interface": "input" },
@@ -259,8 +289,18 @@
       "meta": { "icon": "notes", "note": "Notas de leitura." },
       "fields": [
         { "field": "id", "type": "uuid", "interface": "input", "primary": true },
-        { "field": "user_id", "type": "string", "interface": "input", "directus": { "schema": { "is_indexed": true } } },
-        { "field": "book_id", "type": "string", "interface": "input", "directus": { "schema": { "is_indexed": true } } },
+        {
+          "field": "user_id",
+          "type": "string",
+          "interface": "input",
+          "directus": { "schema": { "is_indexed": true } }
+        },
+        {
+          "field": "book_id",
+          "type": "string",
+          "interface": "input",
+          "directus": { "schema": { "is_indexed": true } }
+        },
         { "field": "ref", "type": "string", "interface": "input" },
         { "field": "text", "type": "text", "interface": "input-multiline" },
         { "field": "created_at", "type": "dateTime", "interface": "datetime" },
@@ -272,8 +312,18 @@
       "meta": { "icon": "sell", "note": "Etiquetas pessoais de leitura." },
       "fields": [
         { "field": "id", "type": "uuid", "interface": "input", "primary": true },
-        { "field": "user_id", "type": "string", "interface": "input", "directus": { "schema": { "is_indexed": true } } },
-        { "field": "book_id", "type": "string", "interface": "input", "directus": { "schema": { "is_indexed": true } } },
+        {
+          "field": "user_id",
+          "type": "string",
+          "interface": "input",
+          "directus": { "schema": { "is_indexed": true } }
+        },
+        {
+          "field": "book_id",
+          "type": "string",
+          "interface": "input",
+          "directus": { "schema": { "is_indexed": true } }
+        },
         { "field": "chapter_order", "type": "integer", "interface": "input" },
         { "field": "ref", "type": "string", "interface": "input" },
         { "field": "text", "type": "string", "interface": "input" },
@@ -437,9 +487,19 @@
       "meta": { "icon": "how_to_vote", "note": "Votos de enquetes da comunidade." },
       "fields": [
         { "field": "id", "type": "string", "interface": "input", "primary": true },
-        { "field": "poll_id", "type": "string", "interface": "input", "directus": { "schema": { "is_indexed": true } } },
+        {
+          "field": "poll_id",
+          "type": "string",
+          "interface": "input",
+          "directus": { "schema": { "is_indexed": true } }
+        },
         { "field": "option_id", "type": "string", "interface": "input" },
-        { "field": "user_id", "type": "string", "interface": "input", "directus": { "schema": { "is_indexed": true } } },
+        {
+          "field": "user_id",
+          "type": "string",
+          "interface": "input",
+          "directus": { "schema": { "is_indexed": true } }
+        },
         { "field": "voted_at", "type": "dateTime", "interface": "datetime" }
       ]
     },
@@ -478,7 +538,12 @@
       "meta": { "icon": "quiz", "note": "Quizzes de aulas." },
       "fields": [
         { "field": "id", "type": "uuid", "interface": "input", "primary": true },
-        { "field": "lesson_id", "type": "string", "interface": "input", "directus": { "schema": { "is_indexed": true } } },
+        {
+          "field": "lesson_id",
+          "type": "string",
+          "interface": "input",
+          "directus": { "schema": { "is_indexed": true } }
+        },
         { "field": "title", "type": "string", "interface": "input" },
         { "field": "description", "type": "text", "interface": "input-multiline" },
         { "field": "questions", "type": "json", "interface": "list" },
@@ -494,8 +559,18 @@
       "meta": { "icon": "fact_check", "note": "Tentativas de quiz." },
       "fields": [
         { "field": "id", "type": "uuid", "interface": "input", "primary": true },
-        { "field": "user_id", "type": "string", "interface": "input", "directus": { "schema": { "is_indexed": true } } },
-        { "field": "quiz_id", "type": "string", "interface": "input", "directus": { "schema": { "is_indexed": true } } },
+        {
+          "field": "user_id",
+          "type": "string",
+          "interface": "input",
+          "directus": { "schema": { "is_indexed": true } }
+        },
+        {
+          "field": "quiz_id",
+          "type": "string",
+          "interface": "input",
+          "directus": { "schema": { "is_indexed": true } }
+        },
         { "field": "lesson_id", "type": "string", "interface": "input" },
         { "field": "answers", "type": "json", "interface": "input-code" },
         { "field": "question_order", "type": "json", "interface": "tags" },
@@ -509,7 +584,12 @@
       "meta": { "icon": "style", "note": "Decks de flashcards." },
       "fields": [
         { "field": "id", "type": "uuid", "interface": "input", "primary": true },
-        { "field": "lesson_id", "type": "string", "interface": "input", "directus": { "schema": { "is_indexed": true } } },
+        {
+          "field": "lesson_id",
+          "type": "string",
+          "interface": "input",
+          "directus": { "schema": { "is_indexed": true } }
+        },
         { "field": "title", "type": "string", "interface": "input" },
         { "field": "description", "type": "text", "interface": "input-multiline" },
         { "field": "cards", "type": "json", "interface": "list" },
@@ -523,8 +603,18 @@
       "meta": { "icon": "grading", "note": "Revisoes de flashcards." },
       "fields": [
         { "field": "id", "type": "uuid", "interface": "input", "primary": true },
-        { "field": "user_id", "type": "string", "interface": "input", "directus": { "schema": { "is_indexed": true } } },
-        { "field": "deck_id", "type": "string", "interface": "input", "directus": { "schema": { "is_indexed": true } } },
+        {
+          "field": "user_id",
+          "type": "string",
+          "interface": "input",
+          "directus": { "schema": { "is_indexed": true } }
+        },
+        {
+          "field": "deck_id",
+          "type": "string",
+          "interface": "input",
+          "directus": { "schema": { "is_indexed": true } }
+        },
         { "field": "lesson_id", "type": "string", "interface": "input" },
         { "field": "answers", "type": "json", "interface": "input-code" },
         { "field": "correct_count", "type": "integer", "interface": "input" },
@@ -545,7 +635,12 @@
         { "field": "required_for_roles", "type": "json", "interface": "tags" },
         { "field": "order", "type": "integer", "interface": "input" },
         { "field": "grace_days", "type": "integer", "interface": "input" },
-        { "field": "source", "type": "string", "interface": "select-dropdown", "directus": { "schema": { "is_indexed": true } } },
+        {
+          "field": "source",
+          "type": "string",
+          "interface": "select-dropdown",
+          "directus": { "schema": { "is_indexed": true } }
+        },
         { "field": "course_id", "type": "string", "interface": "input" },
         { "field": "lesson_id", "type": "string", "interface": "input" },
         { "field": "duration_days", "type": "integer", "interface": "input" },
@@ -561,8 +656,18 @@
       "meta": { "icon": "event_available", "note": "Registros diarios de habitos." },
       "fields": [
         { "field": "id", "type": "string", "interface": "input", "primary": true },
-        { "field": "user_id", "type": "string", "interface": "input", "directus": { "schema": { "is_indexed": true } } },
-        { "field": "habit_id", "type": "string", "interface": "input", "directus": { "schema": { "is_indexed": true } } },
+        {
+          "field": "user_id",
+          "type": "string",
+          "interface": "input",
+          "directus": { "schema": { "is_indexed": true } }
+        },
+        {
+          "field": "habit_id",
+          "type": "string",
+          "interface": "input",
+          "directus": { "schema": { "is_indexed": true } }
+        },
         { "field": "log_date", "type": "date", "interface": "datetime" },
         { "field": "logged_at", "type": "dateTime", "interface": "datetime" }
       ]
@@ -572,7 +677,12 @@
       "meta": { "icon": "account_tree", "note": "Estudos de caso interativos." },
       "fields": [
         { "field": "id", "type": "uuid", "interface": "input", "primary": true },
-        { "field": "lesson_id", "type": "string", "interface": "input", "directus": { "schema": { "is_indexed": true } } },
+        {
+          "field": "lesson_id",
+          "type": "string",
+          "interface": "input",
+          "directus": { "schema": { "is_indexed": true } }
+        },
         { "field": "title", "type": "string", "interface": "input" },
         { "field": "description", "type": "text", "interface": "input-multiline" },
         { "field": "start_node_id", "type": "string", "interface": "input" },
@@ -588,8 +698,18 @@
       "meta": { "icon": "timeline", "note": "Execucoes de estudos de caso." },
       "fields": [
         { "field": "id", "type": "uuid", "interface": "input", "primary": true },
-        { "field": "user_id", "type": "string", "interface": "input", "directus": { "schema": { "is_indexed": true } } },
-        { "field": "case_id", "type": "string", "interface": "input", "directus": { "schema": { "is_indexed": true } } },
+        {
+          "field": "user_id",
+          "type": "string",
+          "interface": "input",
+          "directus": { "schema": { "is_indexed": true } }
+        },
+        {
+          "field": "case_id",
+          "type": "string",
+          "interface": "input",
+          "directus": { "schema": { "is_indexed": true } }
+        },
         { "field": "lesson_id", "type": "string", "interface": "input" },
         { "field": "path", "type": "json", "interface": "list" },
         { "field": "ended_at_node_id", "type": "string", "interface": "input" },
@@ -601,7 +721,12 @@
       "meta": { "icon": "grid_on", "note": "Palavras cruzadas." },
       "fields": [
         { "field": "id", "type": "uuid", "interface": "input", "primary": true },
-        { "field": "lesson_id", "type": "string", "interface": "input", "directus": { "schema": { "is_indexed": true } } },
+        {
+          "field": "lesson_id",
+          "type": "string",
+          "interface": "input",
+          "directus": { "schema": { "is_indexed": true } }
+        },
         { "field": "title", "type": "string", "interface": "input" },
         { "field": "description", "type": "text", "interface": "input-multiline" },
         { "field": "size", "type": "integer", "interface": "input" },
@@ -617,8 +742,18 @@
       "meta": { "icon": "done_all", "note": "Resultados de palavras cruzadas." },
       "fields": [
         { "field": "id", "type": "uuid", "interface": "input", "primary": true },
-        { "field": "user_id", "type": "string", "interface": "input", "directus": { "schema": { "is_indexed": true } } },
-        { "field": "puzzle_id", "type": "string", "interface": "input", "directus": { "schema": { "is_indexed": true } } },
+        {
+          "field": "user_id",
+          "type": "string",
+          "interface": "input",
+          "directus": { "schema": { "is_indexed": true } }
+        },
+        {
+          "field": "puzzle_id",
+          "type": "string",
+          "interface": "input",
+          "directus": { "schema": { "is_indexed": true } }
+        },
         { "field": "lesson_id", "type": "string", "interface": "input" },
         { "field": "correct_entries", "type": "json", "interface": "tags" },
         { "field": "score", "type": "integer", "interface": "input" },
@@ -630,7 +765,12 @@
       "meta": { "icon": "search", "note": "Caca-palavras." },
       "fields": [
         { "field": "id", "type": "uuid", "interface": "input", "primary": true },
-        { "field": "lesson_id", "type": "string", "interface": "input", "directus": { "schema": { "is_indexed": true } } },
+        {
+          "field": "lesson_id",
+          "type": "string",
+          "interface": "input",
+          "directus": { "schema": { "is_indexed": true } }
+        },
         { "field": "title", "type": "string", "interface": "input" },
         { "field": "description", "type": "text", "interface": "input-multiline" },
         { "field": "size", "type": "integer", "interface": "input" },
@@ -648,8 +788,18 @@
       "meta": { "icon": "done_all", "note": "Resultados de caca-palavras." },
       "fields": [
         { "field": "id", "type": "uuid", "interface": "input", "primary": true },
-        { "field": "user_id", "type": "string", "interface": "input", "directus": { "schema": { "is_indexed": true } } },
-        { "field": "puzzle_id", "type": "string", "interface": "input", "directus": { "schema": { "is_indexed": true } } },
+        {
+          "field": "user_id",
+          "type": "string",
+          "interface": "input",
+          "directus": { "schema": { "is_indexed": true } }
+        },
+        {
+          "field": "puzzle_id",
+          "type": "string",
+          "interface": "input",
+          "directus": { "schema": { "is_indexed": true } }
+        },
         { "field": "lesson_id", "type": "string", "interface": "input" },
         { "field": "found", "type": "json", "interface": "tags" },
         { "field": "score", "type": "integer", "interface": "input" },
@@ -661,7 +811,12 @@
       "meta": { "icon": "hub", "note": "Templates de mapa mental." },
       "fields": [
         { "field": "id", "type": "uuid", "interface": "input", "primary": true },
-        { "field": "lesson_id", "type": "string", "interface": "input", "directus": { "schema": { "is_indexed": true } } },
+        {
+          "field": "lesson_id",
+          "type": "string",
+          "interface": "input",
+          "directus": { "schema": { "is_indexed": true } }
+        },
         { "field": "title", "type": "string", "interface": "input" },
         { "field": "description", "type": "text", "interface": "input-multiline" },
         { "field": "nodes", "type": "json", "interface": "input-code" },
@@ -677,8 +832,18 @@
       "meta": { "icon": "hub", "note": "Mapas mentais de alunos." },
       "fields": [
         { "field": "id", "type": "string", "interface": "input", "primary": true },
-        { "field": "user_id", "type": "string", "interface": "input", "directus": { "schema": { "is_indexed": true } } },
-        { "field": "template_id", "type": "string", "interface": "input", "directus": { "schema": { "is_indexed": true } } },
+        {
+          "field": "user_id",
+          "type": "string",
+          "interface": "input",
+          "directus": { "schema": { "is_indexed": true } }
+        },
+        {
+          "field": "template_id",
+          "type": "string",
+          "interface": "input",
+          "directus": { "schema": { "is_indexed": true } }
+        },
         { "field": "lesson_id", "type": "string", "interface": "input" },
         { "field": "nodes", "type": "json", "interface": "input-code" },
         { "field": "edges", "type": "json", "interface": "input-code" },
@@ -692,8 +857,18 @@
       "meta": { "icon": "menu_book", "note": "Reflexoes do caderno espiritual." },
       "fields": [
         { "field": "id", "type": "uuid", "interface": "input", "primary": true },
-        { "field": "user_id", "type": "string", "interface": "input", "directus": { "schema": { "is_indexed": true } } },
-        { "field": "lesson_id", "type": "string", "interface": "input", "directus": { "schema": { "is_indexed": true } } },
+        {
+          "field": "user_id",
+          "type": "string",
+          "interface": "input",
+          "directus": { "schema": { "is_indexed": true } }
+        },
+        {
+          "field": "lesson_id",
+          "type": "string",
+          "interface": "input",
+          "directus": { "schema": { "is_indexed": true } }
+        },
         { "field": "lesson_title", "type": "string", "interface": "input" },
         { "field": "module_title", "type": "string", "interface": "input" },
         { "field": "track_id", "type": "string", "interface": "input" },
@@ -716,7 +891,12 @@
         { "field": "body", "type": "text", "interface": "input-multiline" },
         { "field": "kind", "type": "string", "interface": "select-dropdown" },
         { "field": "anonymous", "type": "boolean", "interface": "boolean" },
-        { "field": "created_by", "type": "string", "interface": "input", "directus": { "schema": { "is_indexed": true } } },
+        {
+          "field": "created_by",
+          "type": "string",
+          "interface": "input",
+          "directus": { "schema": { "is_indexed": true } }
+        },
         { "field": "created_by_name", "type": "string", "interface": "input" },
         { "field": "prayed_count", "type": "integer", "interface": "input" },
         { "field": "answered", "type": "boolean", "interface": "boolean" },
@@ -730,8 +910,18 @@
       "meta": { "icon": "volunteer_activism", "note": "Logs de eu orei." },
       "fields": [
         { "field": "id", "type": "uuid", "interface": "input", "primary": true },
-        { "field": "intention_id", "type": "string", "interface": "input", "directus": { "schema": { "is_indexed": true } } },
-        { "field": "user_id", "type": "string", "interface": "input", "directus": { "schema": { "is_indexed": true } } },
+        {
+          "field": "intention_id",
+          "type": "string",
+          "interface": "input",
+          "directus": { "schema": { "is_indexed": true } }
+        },
+        {
+          "field": "user_id",
+          "type": "string",
+          "interface": "input",
+          "directus": { "schema": { "is_indexed": true } }
+        },
         { "field": "prayed_at", "type": "dateTime", "interface": "datetime" }
       ]
     },
@@ -740,8 +930,18 @@
       "meta": { "icon": "play_circle", "note": "Sessoes de visualizacao de video." },
       "fields": [
         { "field": "id", "type": "uuid", "interface": "input", "primary": true },
-        { "field": "user_id", "type": "string", "interface": "input", "directus": { "schema": { "is_indexed": true } } },
-        { "field": "lesson_id", "type": "string", "interface": "input", "directus": { "schema": { "is_indexed": true } } },
+        {
+          "field": "user_id",
+          "type": "string",
+          "interface": "input",
+          "directus": { "schema": { "is_indexed": true } }
+        },
+        {
+          "field": "lesson_id",
+          "type": "string",
+          "interface": "input",
+          "directus": { "schema": { "is_indexed": true } }
+        },
         { "field": "module_id", "type": "string", "interface": "input" },
         { "field": "track_id", "type": "string", "interface": "input" },
         { "field": "started_at", "type": "dateTime", "interface": "datetime" },

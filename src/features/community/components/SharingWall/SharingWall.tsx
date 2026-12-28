@@ -15,7 +15,14 @@ interface SharingWallProps {
   canVote?: boolean;
 }
 
-export function SharingWall({ scope, userId, userName, canPost = true, canComment = true, canVote = true }: SharingWallProps) {
+export function SharingWall({
+  scope,
+  userId,
+  userName,
+  canPost = true,
+  canComment = true,
+  canVote = true,
+}: SharingWallProps) {
   const { posts, loading, error, reload } = useCommunityFeed({ scope, kind: ['wall', 'poll'] });
 
   return (
@@ -30,8 +37,16 @@ export function SharingWall({ scope, userId, userName, canPost = true, canCommen
         />
       )}
 
-      {loading && <div className="alert alert-info text-sm"><span>Carregando...</span></div>}
-      {error && <div className="alert alert-error text-sm"><span>{error}</span></div>}
+      {loading && (
+        <div className="alert alert-info text-sm">
+          <span>Carregando...</span>
+        </div>
+      )}
+      {error && (
+        <div className="alert alert-error text-sm">
+          <span>{error}</span>
+        </div>
+      )}
 
       {!loading && posts.length === 0 && (
         <div className="text-center py-8 text-base-content/60 text-sm">
@@ -40,7 +55,7 @@ export function SharingWall({ scope, userId, userName, canPost = true, canCommen
       )}
 
       <div className="space-y-3">
-        {posts.map(p => {
+        {posts.map((p) => {
           if (p.kind === 'poll') {
             return <QuickPoll key={p.id} post={p} userId={userId} canVote={canVote} />;
           }

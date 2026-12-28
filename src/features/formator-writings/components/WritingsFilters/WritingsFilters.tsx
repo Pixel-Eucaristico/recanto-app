@@ -40,9 +40,19 @@ const STATUS_TABS: Array<{ value: StatusFilter; label: string }> = [
 
 export function WritingsFilters(props: WritingsFiltersProps) {
   const {
-    tracks, trackFilter, onTrackFilter,
-    kindFilter, onKindFilter, statusFilter, onStatusFilter,
-    search, onSearch, from, onFrom, to, onTo,
+    tracks,
+    trackFilter,
+    onTrackFilter,
+    kindFilter,
+    onKindFilter,
+    statusFilter,
+    onStatusFilter,
+    search,
+    onSearch,
+    from,
+    onFrom,
+    to,
+    onTo,
   } = props;
 
   return (
@@ -55,7 +65,7 @@ export function WritingsFilters(props: WritingsFiltersProps) {
             className="input input-bordered input-sm flex-1"
             placeholder="Buscar por texto, aluno ou aula..."
             value={search}
-            onChange={e => onSearch(e.target.value)}
+            onChange={(e) => onSearch(e.target.value)}
           />
         </div>
 
@@ -63,11 +73,13 @@ export function WritingsFilters(props: WritingsFiltersProps) {
           <select
             className="select select-bordered select-sm"
             value={trackFilter}
-            onChange={e => onTrackFilter(e.target.value)}
+            onChange={(e) => onTrackFilter(e.target.value)}
           >
             <option value="all">Todas as trilhas ({tracks.length})</option>
-            {tracks.map(t => (
-              <option key={t.id} value={t.id}>{t.title}</option>
+            {tracks.map((t) => (
+              <option key={t.id} value={t.id}>
+                {t.title}
+              </option>
             ))}
           </select>
         )}
@@ -79,7 +91,7 @@ export function WritingsFilters(props: WritingsFiltersProps) {
               type="date"
               className="input input-bordered input-sm"
               value={from}
-              onChange={e => onFrom(e.target.value)}
+              onChange={(e) => onFrom(e.target.value)}
             />
           </label>
           <label className="form-control">
@@ -88,13 +100,13 @@ export function WritingsFilters(props: WritingsFiltersProps) {
               type="date"
               className="input input-bordered input-sm"
               value={to}
-              onChange={e => onTo(e.target.value)}
+              onChange={(e) => onTo(e.target.value)}
             />
           </label>
         </div>
 
         <div role="tablist" className="tabs tabs-bordered">
-          {KIND_TABS.map(tab => (
+          {KIND_TABS.map((tab) => (
             <button
               key={tab.value}
               role="tab"
@@ -109,10 +121,12 @@ export function WritingsFilters(props: WritingsFiltersProps) {
         <select
           className="select select-bordered select-sm"
           value={statusFilter}
-          onChange={e => onStatusFilter(e.target.value as StatusFilter)}
+          onChange={(e) => onStatusFilter(e.target.value as StatusFilter)}
         >
-          {STATUS_TABS.map(tab => (
-            <option key={tab.value} value={tab.value}>{tab.label}</option>
+          {STATUS_TABS.map((tab) => (
+            <option key={tab.value} value={tab.value}>
+              {tab.label}
+            </option>
           ))}
         </select>
       </div>

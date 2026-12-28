@@ -15,18 +15,27 @@ export function useUserGrants(userId: string | undefined, contentType: ContentTy
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    if (!userId) { setGrantedIds(EMPTY); return; }
+    if (!userId) {
+      setGrantedIds(EMPTY);
+      return;
+    }
     let alive = true;
     setLoading(true);
     contentGrantService
       .listGrantedContentIds(userId, contentType)
-      .then(set => { if (alive) setGrantedIds(set); })
-      .catch(err => {
+      .then((set) => {
+        if (alive) setGrantedIds(set);
+      })
+      .catch((err) => {
         console.error('[useUserGrants] erro:', err);
         if (alive) setGrantedIds(EMPTY);
       })
-      .finally(() => { if (alive) setLoading(false); });
-    return () => { alive = false; };
+      .finally(() => {
+        if (alive) setLoading(false);
+      });
+    return () => {
+      alive = false;
+    };
   }, [userId, contentType]);
 
   return { grantedIds, loading };

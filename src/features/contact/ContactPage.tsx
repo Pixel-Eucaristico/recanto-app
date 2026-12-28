@@ -1,9 +1,9 @@
-"use client";
+'use client';
 
-import { motion } from "framer-motion";
-import Lottie from "lottie-react";
-import Image from "next/image";
-import contactAnim from "@/assets/animations/contact-us.json";
+import { motion } from 'framer-motion';
+import Lottie from 'lottie-react';
+import Image from 'next/image';
+import contactAnim from '@/assets/animations/contact-us.json';
 
 export default function ContactPage() {
   return (
@@ -60,11 +60,21 @@ export default function ContactPage() {
             whileInView={{ opacity: 1 }}
             transition={{ duration: 0.6 }}
           >
-            <input type="text" placeholder="Nome Completo" className="input input-bordered w-full" />
+            <input
+              type="text"
+              placeholder="Nome Completo"
+              className="input input-bordered w-full"
+            />
             <input type="email" placeholder="E‑mail" className="input input-bordered w-full" />
-            <input type="tel" placeholder="Telefone (opcional)" className="input input-bordered w-full" />
+            <input
+              type="tel"
+              placeholder="Telefone (opcional)"
+              className="input input-bordered w-full"
+            />
             <select className="select select-bordered w-full" defaultValue="">
-              <option disabled value="">Assunto</option>
+              <option disabled value="">
+                Assunto
+              </option>
               <option>Dúvida Geral</option>
               <option>Ajuda/Apoio</option>
               <option>Vocação</option>
@@ -72,8 +82,13 @@ export default function ContactPage() {
               <option>Parceria</option>
               <option>Outros</option>
             </select>
-            <textarea placeholder="Sua mensagem" className="textarea textarea-bordered w-full h-32" />
-            <button type="submit" className="btn btn-primary w-full">Enviar Mensagem</button>
+            <textarea
+              placeholder="Sua mensagem"
+              className="textarea textarea-bordered w-full h-32"
+            />
+            <button type="submit" className="btn btn-primary w-full">
+              Enviar Mensagem
+            </button>
           </motion.form>
 
           {/* WhatsApp e Telefone */}
@@ -111,9 +126,15 @@ export default function ContactPage() {
         </motion.h3>
         <div className="flex justify-center gap-6">
           {/* Ícones das redes sociais */}
-          <a href="#"><Image src="/icons/instagram.svg" width={40} height={40} alt="Instagram" /></a>
-          <a href="#"><Image src="/icons/facebook.svg" width={40} height={40} alt="Facebook" /></a>
-          <a href="#"><Image src="/icons/youtube.svg" width={40} height={40} alt="YouTube" /></a>
+          <a href="#">
+            <Image src="/icons/instagram.svg" width={40} height={40} alt="Instagram" />
+          </a>
+          <a href="#">
+            <Image src="/icons/facebook.svg" width={40} height={40} alt="Facebook" />
+          </a>
+          <a href="#">
+            <Image src="/icons/youtube.svg" width={40} height={40} alt="YouTube" />
+          </a>
         </div>
       </section>
 

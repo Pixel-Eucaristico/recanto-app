@@ -4,7 +4,7 @@
  */
 export function getLottieUrl(urlOrFile: string | null | undefined): string {
   if (!urlOrFile || urlOrFile === 'none') return '';
-  
+
   // Se já for o caminho do proxy, retorna como está
   if (urlOrFile.includes('/api/animations/proxy')) return urlOrFile;
 

@@ -31,15 +31,13 @@ const iconMap: Record<string, React.ElementType> = {
   Sparkles,
 };
 
-
-
 export default function EvangelizationActions({
-  title = "",
-  subtitle = "",
+  title = '',
+  subtitle = '',
   actions,
-  ctaText = "",
-  ctaLink = "",
-  bgColor = "base-200"
+  ctaText = '',
+  ctaLink = '',
+  bgColor = 'base-200',
 }: EvangelizationActionsProps & { bgColor?: 'base-100' | 'base-200' | 'base-300' }) {
   // Parse actions from JSON string or use default
   let parsedActions: EvangelizationItem[] = [];

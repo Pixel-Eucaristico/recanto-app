@@ -64,11 +64,14 @@ export class CrosswordService {
     return this.puzzleRepo.create(payload);
   }
 
-  async submitResult(input: SubmitCrosswordInput): Promise<{ result: CrosswordResult; persisted: boolean }> {
+  async submitResult(
+    input: SubmitCrosswordInput,
+  ): Promise<{ result: CrosswordResult; persisted: boolean }> {
     const existing = await this.resultRepo.findByUserAndPuzzle(input.userId, input.puzzleId);
-    const score = input.totalEntries > 0
-      ? Math.round((input.correctEntries.length / input.totalEntries) * 10000) / 100
-      : 0;
+    const score =
+      input.totalEntries > 0
+        ? Math.round((input.correctEntries.length / input.totalEntries) * 10000) / 100
+        : 0;
     if (existing.length > 0) {
       return { result: existing[0], persisted: false };
     }
@@ -90,7 +93,10 @@ export class CrosswordService {
   }
 
   /** Último resultado salvo (correct entries + score). */
-  async getLatestResult(userId: string, puzzleId: string): Promise<{ correct: number; total: number; score: number } | null> {
+  async getLatestResult(
+    userId: string,
+    puzzleId: string,
+  ): Promise<{ correct: number; total: number; score: number } | null> {
     const existing = await this.resultRepo.findByUserAndPuzzle(userId, puzzleId);
     if (existing.length === 0) return null;
     const puzzle = await this.puzzleRepo.findById(puzzleId);

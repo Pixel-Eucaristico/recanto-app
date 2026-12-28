@@ -1,8 +1,8 @@
-"use client";
+'use client';
 
-import { motion } from "framer-motion";
-import { Check } from "lucide-react";
-import { MarkdownRenderer } from "@/components/ui/MarkdownRenderer";
+import { motion } from 'framer-motion';
+import { Check } from 'lucide-react';
+import { MarkdownRenderer } from '@/components/ui/MarkdownRenderer';
 
 export interface QualitiesListProps {
   title?: string;
@@ -58,14 +58,14 @@ const textSizeVariants = {
 };
 
 export default function QualitiesList({
-  title = "",
+  title = '',
   items = [],
-  titleColor = "primary",
-  iconColor = "primary",
-  maxWidth = "4xl",
-  bgColor = "base-200",
-  paddingY = "lg",
-  textSize = "lg",
+  titleColor = 'primary',
+  iconColor = 'primary',
+  maxWidth = '4xl',
+  bgColor = 'base-200',
+  paddingY = 'lg',
+  textSize = 'lg',
   showIcons = true,
 }: QualitiesListProps) {
   // Não renderizar se não tiver conteúdo essencial

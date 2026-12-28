@@ -67,7 +67,10 @@ export class WordSearchService {
   }
 
   /** Último resultado salvo (palavras encontradas + score). */
-  async getLatestResult(userId: string, puzzleId: string): Promise<{ found: string[]; score: number } | null> {
+  async getLatestResult(
+    userId: string,
+    puzzleId: string,
+  ): Promise<{ found: string[]; score: number } | null> {
     const existing = await this.resultRepo.findByUserAndPuzzle(userId, puzzleId);
     if (existing.length === 0) return null;
     const latest = existing.sort((a, b) => b.completed_at.localeCompare(a.completed_at))[0];
@@ -75,15 +78,20 @@ export class WordSearchService {
   }
 
   async save(
-    puzzle: WordSearchPuzzle | (Omit<WordSearchPuzzle, 'id' | 'grid' | 'placements'> & {
-      id?: string;
-      grid?: string[];
-      placements?: WordSearchPuzzle['placements'];
-    }),
+    puzzle:
+      | WordSearchPuzzle
+      | (Omit<WordSearchPuzzle, 'id' | 'grid' | 'placements'> & {
+          id?: string;
+          grid?: string[];
+          placements?: WordSearchPuzzle['placements'];
+        }),
   ): Promise<WordSearchPuzzle> {
-    if (!puzzle.title?.trim() || puzzle.title.trim().length < 3) throw new Error('Título com no mínimo 3 caracteres.');
-    if (!puzzle.words || puzzle.words.length < 2) throw new Error('Precisa de ao menos 2 palavras.');
-    if (!puzzle.size || puzzle.size < 8 || puzzle.size > 20) throw new Error('Tamanho do grid entre 8 e 20.');
+    if (!puzzle.title?.trim() || puzzle.title.trim().length < 3)
+      throw new Error('Título com no mínimo 3 caracteres.');
+    if (!puzzle.words || puzzle.words.length < 2)
+      throw new Error('Precisa de ao menos 2 palavras.');
+    if (!puzzle.size || puzzle.size < 8 || puzzle.size > 20)
+      throw new Error('Tamanho do grid entre 8 e 20.');
 
     // Sempre (re)gera grid ao salvar — garante consistência entre palavras e placements.
     const { grid, placements } = WordSearchEntity.generate(puzzle.words, puzzle.size);

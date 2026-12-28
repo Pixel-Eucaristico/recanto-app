@@ -17,10 +17,7 @@ export async function GET() {
     return NextResponse.json(content);
   } catch (error) {
     console.error('Error reading main content:', error);
-    return NextResponse.json(
-      { error: 'Failed to load main content' },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'Failed to load main content' }, { status: 500 });
   }
 }
 
@@ -38,28 +35,18 @@ export async function PUT(request: NextRequest) {
 
     // Validate structure
     if (!body.communityFeedbacks || !body.projects || !body.evangelization) {
-      return NextResponse.json(
-        { error: 'Invalid content structure' },
-        { status: 400 }
-      );
+      return NextResponse.json({ error: 'Invalid content structure' }, { status: 400 });
     }
 
     // Write to file with pretty formatting
-    await fs.writeFile(
-      CONTENT_PATH,
-      JSON.stringify(body, null, 2),
-      'utf-8'
-    );
+    await fs.writeFile(CONTENT_PATH, JSON.stringify(body, null, 2), 'utf-8');
 
     return NextResponse.json({
       success: true,
-      message: 'Content updated successfully'
+      message: 'Content updated successfully',
     });
   } catch (error) {
     console.error('Error updating main content:', error);
-    return NextResponse.json(
-      { error: 'Failed to update main content' },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'Failed to update main content' }, { status: 500 });
   }
 }

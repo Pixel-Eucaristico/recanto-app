@@ -9,7 +9,10 @@ export interface IAttemptRepository {
   create(data: Omit<QuizAttempt, 'id'>): Promise<QuizAttempt>;
 }
 
-export class FirebaseAttemptRepository extends BaseRepository<QuizAttempt> implements IAttemptRepository {
+export class FirebaseAttemptRepository
+  extends BaseRepository<QuizAttempt>
+  implements IAttemptRepository
+{
   constructor() {
     super('quiz_attempts');
   }

@@ -49,7 +49,7 @@ export class FirebaseTrackRepository
     const published = await this.findPublished();
     if (role === 'admin') return published;
     return published.filter(
-      t => t.required_roles.length === 0 || t.required_roles.includes(role)
+      (t) => t.required_roles.length === 0 || t.required_roles.includes(role),
     );
   }
 
@@ -63,7 +63,10 @@ export class FirebaseTrackRepository
     return super.create({ ...data, created_at: new Date().toISOString() });
   }
 
-  async update(id: string, data: Partial<Omit<FormationTrack, 'id'>>): Promise<FormationTrack | null> {
+  async update(
+    id: string,
+    data: Partial<Omit<FormationTrack, 'id'>>,
+  ): Promise<FormationTrack | null> {
     return super.update(id, data);
   }
 

@@ -23,11 +23,16 @@ export function FlipCardFace({ title, accent, imageUrl, content }: FlipCardFaceP
 
   return (
     <div className="hover-3d w-full h-full">
-      <div className={`relative w-full h-full flex flex-col rounded-2xl overflow-hidden border border-base-300 shadow-xl ${bgClass}`}>
+      <div
+        className={`relative w-full h-full flex flex-col rounded-2xl overflow-hidden border border-base-300 shadow-xl ${bgClass}`}
+      >
         {imageUrl && (
           <>
             {!imgLoaded && (
-              <div className="absolute inset-0 bg-base-200 animate-pulse flex items-center justify-center" aria-hidden>
+              <div
+                className="absolute inset-0 bg-base-200 animate-pulse flex items-center justify-center"
+                aria-hidden
+              >
                 <span className="loading loading-spinner loading-md text-base-content/30" />
               </div>
             )}
@@ -39,16 +44,23 @@ export function FlipCardFace({ title, accent, imageUrl, content }: FlipCardFaceP
               aria-hidden
             />
             {hasContent && imgLoaded && (
-              <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/70 to-transparent" aria-hidden />
+              <div
+                className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/70 to-transparent"
+                aria-hidden
+              />
             )}
           </>
         )}
 
         {showChrome && (
           <div className="relative z-10 flex flex-col h-full p-4">
-            <span className={`text-xs font-semibold self-start badge ${badgeClass} badge-sm`}>{title}</span>
+            <span className={`text-xs font-semibold self-start badge ${badgeClass} badge-sm`}>
+              {title}
+            </span>
             {hasContent && (
-              <div className={`flex-1 flex items-end justify-center overflow-auto text-center text-sm ${imageUrl ? 'text-white drop-shadow-lg' : ''}`}>
+              <div
+                className={`flex-1 flex items-end justify-center overflow-auto text-center text-sm ${imageUrl ? 'text-white drop-shadow-lg' : ''}`}
+              >
                 {content}
               </div>
             )}
@@ -56,7 +68,14 @@ export function FlipCardFace({ title, accent, imageUrl, content }: FlipCardFaceP
         )}
       </div>
       {/* hover-3d shim divs required by DaisyUI */}
-      <div /><div /><div /><div /><div /><div /><div /><div />
+      <div />
+      <div />
+      <div />
+      <div />
+      <div />
+      <div />
+      <div />
+      <div />
     </div>
   );
 }

@@ -1,7 +1,14 @@
 'use client';
 
 import { useCallback, useMemo, useRef, useState } from 'react';
-import { addEdge, useEdgesState, useNodesState, type Connection, type Edge, type Node } from '@xyflow/react';
+import {
+  addEdge,
+  useEdgesState,
+  useNodesState,
+  type Connection,
+  type Edge,
+  type Node,
+} from '@xyflow/react';
 import { MarkerType } from '@xyflow/react';
 import type { CaseStudy, CaseNode, CaseChoice } from '@/domain/case-studies/types';
 import { CaseStudyEntity } from '@/domain/case-studies/entities/CaseStudy';
@@ -15,30 +22,41 @@ interface UseCaseStudyBuilderOptions {
   onSaved?: (cs: CaseStudy) => void;
 }
 
-export function useCaseStudyBuilder({ lessonId, createdBy, initial, onSaved }: UseCaseStudyBuilderOptions) {
+export function useCaseStudyBuilder({
+  lessonId,
+  createdBy,
+  initial,
+  onSaved,
+}: UseCaseStudyBuilderOptions) {
   const [title, setTitle] = useState(initial?.title ?? '');
   const [description, setDescription] = useState(initial?.description ?? '');
   const [init] = useState(() => buildInitialState(initial));
   const [caseNodes, setCaseNodes] = useState<Record<string, CaseNode>>(init.nodes);
   const [startNodeId, setStartNodeId] = useState<string>(init.startId);
-  const [positions, setPositions] = useState<Record<string, { x: number; y: number }>>(init.positions);
+  const [positions, setPositions] = useState<Record<string, { x: number; y: number }>>(
+    init.positions,
+  );
   const caseIdRef = useRef<string | undefined>(initial?.id);
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [editingEdge, setEditingEdge] = useState<{ parentId: string; edgeId: string; label: string } | null>(null);
+  const [editingEdge, setEditingEdge] = useState<{
+    parentId: string;
+    edgeId: string;
+    label: string;
+  } | null>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [savedMsg, setSavedMsg] = useState<string | null>(null);
 
   const nodeIndexMap = useMemo(() => {
     const map = new Map<string, number>();
-    const rest = Object.keys(caseNodes).filter(id => id !== startNodeId);
+    const rest = Object.keys(caseNodes).filter((id) => id !== startNodeId);
     const ordered = startNodeId && caseNodes[startNodeId] ? [startNodeId, ...rest] : rest;
     ordered.forEach((id, i) => map.set(id, i + 1));
     return map;
   }, [caseNodes, startNodeId]);
 
   const flowNodes: Node<NodeData>[] = useMemo(() => {
-    return Object.values(caseNodes).map(n => ({
+    return Object.values(caseNodes).map((n) => ({
       id: n.id,
       type: 'caseNode',
       position: positions[n.id] ?? { x: 100, y: 100 },
@@ -90,29 +108,34 @@ export function useCaseStudyBuilder({ lessonId, createdBy, initial, onSaved }: U
   useMemo(() => setNodes(flowNodes), [flowNodes, setNodes]);
   useMemo(() => setEdges(flowEdges), [flowEdges, setEdges]);
 
-  const persistPositions = useCallback((nextPositions: Record<string, { x: number; y: number }>) => {
-    if (!caseIdRef.current) return;
-    caseStudyService.save({
-      id: caseIdRef.current,
-      lesson_id: lessonId,
-      title: title.trim() || 'Sem título',
-      description: description.trim() || undefined,
-      start_node_id: startNodeId,
-      nodes: caseNodes,
-      positions: nextPositions,
-      created_at: initial?.created_at ?? new Date().toISOString(),
-      created_by: initial?.created_by ?? createdBy,
-    } as CaseStudy).catch(() => {});
-  }, [lessonId, title, description, startNodeId, caseNodes, initial, createdBy]);
+  const persistPositions = useCallback(
+    (nextPositions: Record<string, { x: number; y: number }>) => {
+      if (!caseIdRef.current) return;
+      caseStudyService
+        .save({
+          id: caseIdRef.current,
+          lesson_id: lessonId,
+          title: title.trim() || 'Sem título',
+          description: description.trim() || undefined,
+          start_node_id: startNodeId,
+          nodes: caseNodes,
+          positions: nextPositions,
+          created_at: initial?.created_at ?? new Date().toISOString(),
+          created_by: initial?.created_by ?? createdBy,
+        } as CaseStudy)
+        .catch(() => {});
+    },
+    [lessonId, title, description, startNodeId, caseNodes, initial, createdBy],
+  );
 
   function updateNode(id: string, patch: Partial<CaseNode>) {
-    setCaseNodes(prev => ({ ...prev, [id]: { ...prev[id], ...patch } }));
+    setCaseNodes((prev) => ({ ...prev, [id]: { ...prev[id], ...patch } }));
   }
 
   function addNode() {
     const n: CaseNode = { id: gid('n'), text: '', choices: [] };
-    setCaseNodes(prev => ({ ...prev, [n.id]: n }));
-    setPositions(prev => ({ ...prev, [n.id]: { x: 400, y: 200 } }));
+    setCaseNodes((prev) => ({ ...prev, [n.id]: n }));
+    setPositions((prev) => ({ ...prev, [n.id]: { x: 400, y: 200 } }));
   }
 
   function removeNode(id: string) {
@@ -120,7 +143,7 @@ export function useCaseStudyBuilder({ lessonId, createdBy, initial, onSaved }: U
     const { [id]: _, ...rest } = caseNodes;
     const cleaned: Record<string, CaseNode> = {};
     for (const [nid, node] of Object.entries(rest)) {
-      cleaned[nid] = { ...node, choices: node.choices?.filter(c => c.next_node_id !== id) };
+      cleaned[nid] = { ...node, choices: node.choices?.filter((c) => c.next_node_id !== id) };
     }
     setCaseNodes(cleaned);
   }
@@ -137,27 +160,39 @@ export function useCaseStudyBuilder({ lessonId, createdBy, initial, onSaved }: U
     setStartNodeId(newStart);
   }
 
-  const onConnect = useCallback((conn: Connection) => {
-    if (!conn.source || !conn.target || conn.source === conn.target) return;
-    const sourceNode = caseNodes[conn.source];
-    if (!sourceNode) return;
-    const duplicated = (sourceNode.choices ?? []).some(c => c.next_node_id === conn.target);
-    if (duplicated) return;
-    const newChoice: CaseChoice = { id: gid('c'), label: 'Nova escolha', next_node_id: conn.target };
-    updateNode(conn.source, { choices: [...(sourceNode.choices ?? []), newChoice], is_end: false });
-    setEdges(eds => addEdge({ ...conn, id: newChoice.id, label: newChoice.label }, eds));
-  }, [caseNodes, setEdges]);
+  const onConnect = useCallback(
+    (conn: Connection) => {
+      if (!conn.source || !conn.target || conn.source === conn.target) return;
+      const sourceNode = caseNodes[conn.source];
+      if (!sourceNode) return;
+      const duplicated = (sourceNode.choices ?? []).some((c) => c.next_node_id === conn.target);
+      if (duplicated) return;
+      const newChoice: CaseChoice = {
+        id: gid('c'),
+        label: 'Nova escolha',
+        next_node_id: conn.target,
+      };
+      updateNode(conn.source, {
+        choices: [...(sourceNode.choices ?? []), newChoice],
+        is_end: false,
+      });
+      setEdges((eds) => addEdge({ ...conn, id: newChoice.id, label: newChoice.label }, eds));
+    },
+    [caseNodes, setEdges],
+  );
 
   function removeChoice(parentNodeId: string, choiceId: string) {
     const parent = caseNodes[parentNodeId];
     if (!parent) return;
-    updateNode(parentNodeId, { choices: parent.choices?.filter(c => c.id !== choiceId) });
+    updateNode(parentNodeId, { choices: parent.choices?.filter((c) => c.id !== choiceId) });
   }
 
   function updateChoice(parentNodeId: string, choiceId: string, patch: Partial<CaseChoice>) {
     const parent = caseNodes[parentNodeId];
     if (!parent) return;
-    updateNode(parentNodeId, { choices: parent.choices?.map(c => c.id === choiceId ? { ...c, ...patch } : c) });
+    updateNode(parentNodeId, {
+      choices: parent.choices?.map((c) => (c.id === choiceId ? { ...c, ...patch } : c)),
+    });
   }
 
   async function save() {
@@ -175,7 +210,10 @@ export function useCaseStudyBuilder({ lessonId, createdBy, initial, onSaved }: U
       created_by: initial?.created_by ?? createdBy,
     };
     const errors = CaseStudyEntity.validate(payload);
-    if (errors.length > 0) { setError(errors.join(' ')); return; }
+    if (errors.length > 0) {
+      setError(errors.join(' '));
+      return;
+    }
     setSaving(true);
     try {
       const saved = await caseStudyService.save(payload as CaseStudy);
@@ -190,21 +228,33 @@ export function useCaseStudyBuilder({ lessonId, createdBy, initial, onSaved }: U
   }
 
   return {
-    title, setTitle,
-    description, setDescription,
+    title,
+    setTitle,
+    description,
+    setDescription,
     caseNodes,
     startNodeId,
     nodeIndexMap,
-    nodes, edges,
-    onNodesChange, onEdgesChange,
+    nodes,
+    edges,
+    onNodesChange,
+    onEdgesChange,
     onConnect,
-    editingId, setEditingId,
-    editingEdge, setEditingEdge,
-    saving, error, savedMsg,
-    addNode, updateNode, removeNode,
-    removeChoice, updateChoice,
+    editingId,
+    setEditingId,
+    editingEdge,
+    setEditingEdge,
+    saving,
+    error,
+    savedMsg,
+    addNode,
+    updateNode,
+    removeNode,
+    removeChoice,
+    updateChoice,
     changeStartNode,
-    persistPositions, setPositions,
+    persistPositions,
+    setPositions,
     save,
   };
 }

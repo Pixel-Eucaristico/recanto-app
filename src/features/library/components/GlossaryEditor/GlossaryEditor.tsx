@@ -8,7 +8,8 @@ import { RichContent } from '@/shared/components/RichContent';
 
 function termId(term: string): string {
   // Stable, slug-based ID for cross-linking from text
-  const slug = term.toLowerCase()
+  const slug = term
+    .toLowerCase()
     .normalize('NFD')
     .replace(/[̀-ͯ]/g, '')
     .replace(/[^a-z0-9]+/g, '-')
@@ -48,9 +49,9 @@ export function GlossaryEditor({ terms, onChange }: GlossaryEditorProps) {
     const id = draft.id || termId(draft.term);
     const finalTerm: BookGlossaryTerm = { ...draft, id };
 
-    const exists = terms.some(t => t.id === id);
+    const exists = terms.some((t) => t.id === id);
     const updated = exists
-      ? terms.map(t => t.id === id ? finalTerm : t)
+      ? terms.map((t) => (t.id === id ? finalTerm : t))
       : [...terms, finalTerm];
 
     // Sort alphabetically by term
@@ -62,14 +63,14 @@ export function GlossaryEditor({ terms, onChange }: GlossaryEditorProps) {
   }
 
   function deleteTerm(id: string) {
-    onChange(terms.filter(t => t.id !== id));
+    onChange(terms.filter((t) => t.id !== id));
   }
 
   const filtered = useMemo(() => {
     if (!search.trim()) return terms;
     const q = search.toLowerCase();
-    return terms.filter(t =>
-      t.term.toLowerCase().includes(q) || t.definition.toLowerCase().includes(q),
+    return terms.filter(
+      (t) => t.term.toLowerCase().includes(q) || t.definition.toLowerCase().includes(q),
     );
   }, [terms, search]);
 
@@ -82,7 +83,7 @@ export function GlossaryEditor({ terms, onChange }: GlossaryEditorProps) {
           className="input input-bordered input-sm w-full pl-9"
           placeholder="Buscar termo ou definição..."
           value={search}
-          onChange={e => setSearch(e.target.value)}
+          onChange={(e) => setSearch(e.target.value)}
         />
       </div>
 
@@ -93,7 +94,7 @@ export function GlossaryEditor({ terms, onChange }: GlossaryEditorProps) {
 
       {/* Term list */}
       <div className="space-y-2">
-        {filtered.map(term => (
+        {filtered.map((term) => (
           <div key={term.id} className="card bg-base-100 border border-base-300">
             <div className="card-body p-3 gap-2">
               <div className="flex items-start gap-2">
@@ -109,9 +110,13 @@ export function GlossaryEditor({ terms, onChange }: GlossaryEditorProps) {
                   <button
                     type="button"
                     className="btn btn-ghost btn-xs"
-                    onClick={() => editingId === term.id ? cancelEdit() : startEdit(term)}
+                    onClick={() => (editingId === term.id ? cancelEdit() : startEdit(term))}
                   >
-                    {editingId === term.id ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+                    {editingId === term.id ? (
+                      <ChevronUp className="w-3.5 h-3.5" />
+                    ) : (
+                      <ChevronDown className="w-3.5 h-3.5" />
+                    )}
                   </button>
                   <button
                     type="button"
@@ -175,7 +180,7 @@ interface TermFormProps {
 }
 
 function TermForm({ draft, allTerms, onChange, onSave, onCancel }: TermFormProps) {
-  const otherTerms = allTerms.filter(t => t.id !== draft.id);
+  const otherTerms = allTerms.filter((t) => t.id !== draft.id);
 
   return (
     <div className="space-y-2 border-t border-base-300 pt-3">
@@ -185,7 +190,7 @@ function TermForm({ draft, allTerms, onChange, onSave, onCancel }: TermFormProps
           className="input input-bordered input-sm"
           value={draft.term}
           placeholder="ex: comensurável"
-          onChange={e => onChange({ ...draft, term: e.target.value })}
+          onChange={(e) => onChange({ ...draft, term: e.target.value })}
         />
       </label>
 
@@ -193,7 +198,7 @@ function TermForm({ draft, allTerms, onChange, onSave, onCancel }: TermFormProps
         <span className="label-text text-xs mb-1 block">Definição *</span>
         <RichTextEditor
           value={draft.definition}
-          onChange={v => onChange({ ...draft, definition: v })}
+          onChange={(v) => onChange({ ...draft, definition: v })}
           placeholder="Definição clara do termo (use a barra de ferramentas para formatar)."
           height={160}
         />
@@ -203,7 +208,7 @@ function TermForm({ draft, allTerms, onChange, onSave, onCancel }: TermFormProps
         <label className="form-control">
           <span className="label-text text-xs mb-1">Termos relacionados (opcional)</span>
           <div className="flex flex-wrap gap-1">
-            {otherTerms.map(t => {
+            {otherTerms.map((t) => {
               const selected = draft.related_terms?.includes(t.id) ?? false;
               return (
                 <button
@@ -212,7 +217,7 @@ function TermForm({ draft, allTerms, onChange, onSave, onCancel }: TermFormProps
                   className={`badge badge-sm cursor-pointer ${selected ? 'badge-primary' : 'badge-outline'}`}
                   onClick={() => {
                     const cur = draft.related_terms ?? [];
-                    const next = selected ? cur.filter(id => id !== t.id) : [...cur, t.id];
+                    const next = selected ? cur.filter((id) => id !== t.id) : [...cur, t.id];
                     onChange({ ...draft, related_terms: next.length ? next : undefined });
                   }}
                 >
@@ -225,7 +230,9 @@ function TermForm({ draft, allTerms, onChange, onSave, onCancel }: TermFormProps
       )}
 
       <div className="flex gap-2 justify-end">
-        <button type="button" className="btn btn-ghost btn-sm" onClick={onCancel}>Cancelar</button>
+        <button type="button" className="btn btn-ghost btn-sm" onClick={onCancel}>
+          Cancelar
+        </button>
         <button
           type="button"
           className="btn btn-primary btn-sm"

@@ -80,9 +80,9 @@ components/
 
 Você pode alinhar essa estrutura com bibliotecas como:
 
-* **TailwindCSS + clsx** (classes utilitárias personalizadas)
-* **shadcn/ui** (baseada em Radix e Tailwind)
-* **Chakra UI**, **MUI**, ou qualquer outro framework de componentes
+- **TailwindCSS + clsx** (classes utilitárias personalizadas)
+- **shadcn/ui** (baseada em Radix e Tailwind)
+- **Chakra UI**, **MUI**, ou qualquer outro framework de componentes
 
 Ou até criar seu **design system interno** com temas e tokens visuais.
 
@@ -92,8 +92,8 @@ Ou até criar seu **design system interno** com temas e tokens visuais.
 
 O sistema de UI reutilizável:
 
-* Centraliza a interface base da aplicação
-* Evita duplicação de código
-* Impõe consistência no visual e comportamento
-* Acelera a entrega de novas features
-* Facilita testes e manutenção a longo prazo
+- Centraliza a interface base da aplicação
+- Evita duplicação de código
+- Impõe consistência no visual e comportamento
+- Acelera a entrega de novas features
+- Facilita testes e manutenção a longo prazo

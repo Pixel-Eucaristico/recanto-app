@@ -4,7 +4,13 @@ import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { BookOpen, ExternalLink, Quote, Check, X } from 'lucide-react';
 import type { LessonBookCitation } from '@/domain/formation/types';
-import type { Book, BookBlock, BookChapter, BookFootnote, BookReadingProgress } from '@/domain/library/types';
+import type {
+  Book,
+  BookBlock,
+  BookChapter,
+  BookFootnote,
+  BookReadingProgress,
+} from '@/domain/library/types';
 import { libraryService } from '@/application/library/LibraryService';
 import { BookEntity } from '@/domain/library/entities/Book';
 import { CanonicalRefEntity } from '@/domain/library/entities/CanonicalRef';
@@ -22,14 +28,22 @@ interface LessonBookExcerptProps {
 
 function chapterKindLabel(kind: string | undefined, order: number): string {
   switch (kind) {
-    case 'credits': return 'Folha de Rosto';
-    case 'preface': return 'Prefácio';
-    case 'introduction': return 'Introdução';
-    case 'bibliography': return 'Bibliografia';
-    case 'glossary': return 'Glossário';
-    case 'appendix': return 'Apêndice';
-    case 'notes': return 'Notas';
-    case 'about': return 'Sobre';
+    case 'credits':
+      return 'Folha de Rosto';
+    case 'preface':
+      return 'Prefácio';
+    case 'introduction':
+      return 'Introdução';
+    case 'bibliography':
+      return 'Bibliografia';
+    case 'glossary':
+      return 'Glossário';
+    case 'appendix':
+      return 'Apêndice';
+    case 'notes':
+      return 'Notas';
+    case 'about':
+      return 'Sobre';
     case 'chapter':
     default:
       return `Capítulo ${order}`;
@@ -78,7 +92,7 @@ export function LessonBookExcerpt({ citation }: LessonBookExcerptProps) {
         // Renumera client-side: SÓ kind='chapter' (body) recebe ref body-relative (1..N).
         const sortedChapters = BookEntity.sortChapters(chapters);
         let bodyCounter = 0;
-        const renumbered = sortedChapters.map(ch => {
+        const renumbered = sortedChapters.map((ch) => {
           if (BookEntity.kindOf(ch) === 'chapter') {
             bodyCounter++;
             return BookEntity.numberChapter(ch, bodyCounter);
@@ -86,15 +100,15 @@ export function LessonBookExcerpt({ citation }: LessonBookExcerptProps) {
           return BookEntity.numberChapter(ch);
         });
         const sliced = BookEntity.sliceByRange(renumbered, citation.start_ref, citation.end_ref);
-        const slicedIds = new Set(sliced.map(b => b.id));
+        const slicedIds = new Set(sliced.map((b) => b.id));
         const hasExplicitRange = !!(citation.start_ref || citation.end_ref);
 
         const chaptersInRange = renumbered
-          .map(ch => ({
+          .map((ch) => ({
             chapter: ch,
-            blocks: (ch.blocks ?? []).filter(b => slicedIds.has(b.id)),
+            blocks: (ch.blocks ?? []).filter((b) => slicedIds.has(b.id)),
           }))
-          .filter(c => {
+          .filter((c) => {
             if (c.blocks.length === 0) return false;
             if (hasExplicitRange) {
               return (c.chapter.kind ?? 'chapter') === 'chapter';
@@ -103,16 +117,18 @@ export function LessonBookExcerpt({ citation }: LessonBookExcerptProps) {
           });
         setData({ book, chaptersInRange, totalChapters: chapters.length });
       })
-      .catch(e => !cancelled && setError(e instanceof Error ? e.message : String(e)))
+      .catch((e) => !cancelled && setError(e instanceof Error ? e.message : String(e)))
       .finally(() => !cancelled && setLoading(false));
 
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, [citation.book_id, citation.start_ref, citation.end_ref]);
 
   // Load reading progress (pra mostrar bookmark + status "lido")
   useEffect(() => {
     if (!user?.id) return;
-    bookReadingProgressRepository.get(user.id, citation.book_id).then(p => {
+    bookReadingProgressRepository.get(user.id, citation.book_id).then((p) => {
       setProgress(p);
       setBookmarkedRef(p?.last_ref ?? null);
     });
@@ -128,8 +144,11 @@ export function LessonBookExcerpt({ citation }: LessonBookExcerptProps) {
       const num = Number(target.getAttribute('data-fn-id'));
       // Procura em todos os chapters carregados
       for (const { chapter } of data!.chaptersInRange) {
-        const fn = chapter.footnotes?.find(f => f.number === num);
-        if (fn) { setFootnoteModal({ footnote: fn }); return; }
+        const fn = chapter.footnotes?.find((f) => f.number === num);
+        if (fn) {
+          setFootnoteModal({ footnote: fn });
+          return;
+        }
       }
     }
     document.addEventListener('click', handler);
@@ -214,9 +233,8 @@ export function LessonBookExcerpt({ citation }: LessonBookExcerptProps) {
   const { book, chaptersInRange } = data;
   const startRef = citation.start_ref ?? '';
   const endRef = citation.end_ref ?? '';
-  const rangeLabel = (startRef || endRef)
-    ? `${startRef || 'início'} → ${endRef || 'fim'}`
-    : 'completo';
+  const rangeLabel =
+    startRef || endRef ? `${startRef || 'início'} → ${endRef || 'fim'}` : 'completo';
 
   const readerHref = startRef
     ? `/app/dashboard/library/${book.id}?ref=${encodeURIComponent(startRef)}`
@@ -274,24 +292,34 @@ export function LessonBookExcerpt({ citation }: LessonBookExcerptProps) {
                   )}
                 </header>
 
-                {blocks.map(b => (
+                {blocks.map((b) => (
                   <BlockReader
                     key={b.id}
                     block={b}
                     chapter={chapter.order}
                     fontPx={15}
                     isBookmarked={!!b.ref && b.ref === bookmarkedRef}
-                    onBookmark={() => handleBookmark(b.ref === bookmarkedRef ? null : (b.ref ?? null))}
-                    onVisible={() => { /* no-op no excerpt — não atualiza progress por scroll */ }}
+                    onBookmark={() =>
+                      handleBookmark(b.ref === bookmarkedRef ? null : (b.ref ?? null))
+                    }
+                    onVisible={() => {
+                      /* no-op no excerpt — não atualiza progress por scroll */
+                    }}
                     blockHighlights={b.ref ? annotations.highlightsForRef(b.ref) : []}
                     commentCount={b.ref ? annotations.commentsForRef(b.ref).length : 0}
                     blockTags={b.ref ? tagsHook.tagsForRef(b.ref) : []}
                     footnotes={chapter.footnotes ?? []}
-                    onAddHighlight={(color, text, occ) => { if (b.ref) annotations.addHighlight(b.ref, color, text, occ); }}
+                    onAddHighlight={(color, text, occ) => {
+                      if (b.ref) annotations.addHighlight(b.ref, color, text, occ);
+                    }}
                     onRemoveHighlight={annotations.removeHighlight}
-                    onAddTag={(text, color) => tagsHook.addTag(chapter.order, text, color, b.ref ?? undefined)}
+                    onAddTag={(text, color) =>
+                      tagsHook.addTag(chapter.order, text, color, b.ref ?? undefined)
+                    }
                     onRemoveTag={tagsHook.removeTag}
-                    onOpenComment={() => { if (b.ref) setCommentTarget(b.ref); }}
+                    onOpenComment={() => {
+                      if (b.ref) setCommentTarget(b.ref);
+                    }}
                   />
                 ))}
               </section>
@@ -325,7 +353,7 @@ export function LessonBookExcerpt({ citation }: LessonBookExcerptProps) {
         <CommentModal
           refLabel={commentTarget}
           comments={annotations.commentsForRef(commentTarget)}
-          onAdd={text => annotations.addComment(commentTarget, text)}
+          onAdd={(text) => annotations.addComment(commentTarget, text)}
           onUpdate={annotations.updateComment}
           onDelete={annotations.removeComment}
           onClose={() => setCommentTarget(null)}
@@ -335,10 +363,12 @@ export function LessonBookExcerpt({ citation }: LessonBookExcerptProps) {
       {/* Footnote popup */}
       {footnoteModal && (
         <div className="modal modal-open" onClick={() => setFootnoteModal(null)}>
-          <div className="modal-box max-w-md" onClick={e => e.stopPropagation()}>
+          <div className="modal-box max-w-md" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between mb-3">
               <h3 className="font-semibold text-base flex items-center gap-2">
-                <sup className="text-primary font-bold text-lg">{footnoteModal.footnote.number}</sup>
+                <sup className="text-primary font-bold text-lg">
+                  {footnoteModal.footnote.number}
+                </sup>
                 Nota de rodapé
               </h3>
               <button
@@ -353,7 +383,11 @@ export function LessonBookExcerpt({ citation }: LessonBookExcerptProps) {
               <RichContent markdown={footnoteModal.footnote.content} />
             </div>
             <div className="modal-action">
-              <button type="button" className="btn btn-primary btn-sm" onClick={() => setFootnoteModal(null)}>
+              <button
+                type="button"
+                className="btn btn-primary btn-sm"
+                onClick={() => setFootnoteModal(null)}
+              >
                 Fechar
               </button>
             </div>

@@ -15,7 +15,13 @@ interface FlashcardViewProps {
  * Face de flashcard de estudo — embala `FlipCard` com `RichContent` (markdown).
  * Toda a lógica de flip/3D/aspect vive em `@/shared/components/FlipCard`.
  */
-export function FlashcardView({ front, back, imageUrl, imageUrlBack, resetKey }: FlashcardViewProps) {
+export function FlashcardView({
+  front,
+  back,
+  imageUrl,
+  imageUrlBack,
+  resetKey,
+}: FlashcardViewProps) {
   return (
     <FlipCard
       frontTitle="Frente"

@@ -13,10 +13,10 @@ Migrar todas as páginas antigas do site público (`src/app/(main)/old/`) para o
 
 ## 📊 Status Geral
 
-| Categoria | Total | Concluídas | Pendentes | % Completo |
-|-----------|-------|------------|-----------|------------|
-| **Páginas** | 9 | 1 | 8 | 11% |
-| **Mods Criados** | 21 | 21 | - | 100% |
+| Categoria        | Total | Concluídas | Pendentes | % Completo |
+| ---------------- | ----- | ---------- | --------- | ---------- |
+| **Páginas**      | 9     | 1          | 8         | 11%        |
+| **Mods Criados** | 21    | 21         | -         | 100%       |
 
 ---
 
@@ -25,6 +25,7 @@ Migrar todas as páginas antigas do site público (`src/app/(main)/old/`) para o
 ### ✅ Concluídas
 
 #### 1. Home (`/`)
+
 - **Status**: ✅ Concluída
 - **Slug CMS**: `/`
 - **Arquivo Original**: `src/app/(main)/page.tsx`
@@ -42,6 +43,7 @@ Migrar todas as páginas antigas do site público (`src/app/(main)/old/`) para o
 ### ⏳ Pendentes
 
 #### 2. Sobre (`/sobre`)
+
 - **Status**: ⏳ Pendente
 - **Slug CMS**: `/sobre`
 - **Arquivo Original**: `src/app/(main)/old/sobre/page.tsx`
@@ -57,6 +59,7 @@ Migrar todas as páginas antigas do site público (`src/app/(main)/old/`) para o
 ---
 
 #### 3. Nossa Senhora (`/nossa-senhora`)
+
 - **Status**: ⏳ Pendente
 - **Slug CMS**: `/nossa-senhora`
 - **Arquivo Original**: `src/app/(main)/old/nossa-senhora/page.tsx`
@@ -71,6 +74,7 @@ Migrar todas as páginas antigas do site público (`src/app/(main)/old/`) para o
 ---
 
 #### 4. Espiritualidade/Carisma (`/espritualidade`)
+
 - **Status**: ⏳ Pendente
 - **Slug CMS**: `/espritualidade`
 - **Arquivo Original**: `src/app/(main)/old/espritualidade/page.tsx`
@@ -86,6 +90,7 @@ Migrar todas as páginas antigas do site público (`src/app/(main)/old/`) para o
 ---
 
 #### 5. Estrutura/Vida Comunitária (`/estutura-vida`)
+
 - **Status**: ⏳ Pendente
 - **Slug CMS**: `/estutura-vida`
 - **Arquivo Original**: `src/app/(main)/old/estutura-vida/page.tsx`
@@ -100,6 +105,7 @@ Migrar todas as páginas antigas do site público (`src/app/(main)/old/`) para o
 ---
 
 #### 6. Vocacional (`/vocacional`)
+
 - **Status**: ⏳ Pendente
 - **Slug CMS**: `/vocacional`
 - **Arquivo Original**: `src/app/(main)/old/vocacional/page.tsx`
@@ -115,6 +121,7 @@ Migrar todas as páginas antigas do site público (`src/app/(main)/old/`) para o
 ---
 
 #### 7. Ações/Projetos/Evangelização (`/acoes-projetos-evangelizacao`)
+
 - **Status**: ⏳ Pendente
 - **Slug CMS**: `/acoes-projetos-evangelizacao`
 - **Arquivo Original**: `src/app/(main)/old/acoes-projetos-evangelizacao/page.tsx`
@@ -130,6 +137,7 @@ Migrar todas as páginas antigas do site público (`src/app/(main)/old/`) para o
 ---
 
 #### 8. Doações (`/doacoes`)
+
 - **Status**: ⏳ Pendente
 - **Slug CMS**: `/doacoes`
 - **Arquivo Original**: `src/app/(main)/old/doacoes/page.tsx`
@@ -148,6 +156,7 @@ Migrar todas as páginas antigas do site público (`src/app/(main)/old/`) para o
 ---
 
 #### 9. Contatos (`/contatos`)
+
 - **Status**: ⏳ Pendente
 - **Slug CMS**: `/contatos`
 - **Arquivo Original**: `src/app/(main)/old/contatos/page.tsx`
@@ -167,12 +176,14 @@ Migrar todas as páginas antigas do site público (`src/app/(main)/old/`) para o
 ## 🧩 Mods Criados (21 Total)
 
 ### Heroes (4)
+
 1. ✅ Hero - Banner básico
 2. ✅ HeroMission - Banner de missão
 3. ✅ HeroWithAnimation - Banner com animação Lottie
 4. ✅ HeroStructure - Banner para estrutura
 
 ### Conteúdo (9)
+
 5. ✅ TextIntro - Introdução textual
 6. ✅ TextWithAnimation - Texto com animação
 7. ✅ TextImageAnimation - Texto + imagem + animação
@@ -184,12 +195,14 @@ Migrar todas as páginas antigas do site público (`src/app/(main)/old/`) para o
 13. ✅ CallToAction - Chamada para ação
 
 ### Específicos (5)
+
 14. ✅ EventsSection - Seção de eventos
 15. ✅ Testimonials - Depoimentos
 16. ✅ EvangelizationActions - Ações de evangelização
 17. ✅ ProjectsShowcase - Showcase de projetos
 
 ### Vocacional (4)
+
 18. ✅ VocationalBanner - Banner vocacional
 19. ✅ FormationStages - Etapas de formação
 20. ✅ QualitiesList - Lista de qualidades
@@ -200,18 +213,21 @@ Migrar todas as páginas antigas do site público (`src/app/(main)/old/`) para o
 ## 🚀 Mods Faltantes (Por Criar)
 
 ### Alta Prioridade
+
 - ❌ **ContactForm** - Formulário genérico de contato
 - ❌ **ContactInfo** - Card com informações (telefone, email, endereço)
 - ❌ **DonationForm** - Formulário de doação com PIX
 - ❌ **MapLocation** - Mapa de localização (Google Maps)
 
 ### Média Prioridade
+
 - ❌ **DonationTiers** - Níveis de contribuição
 - ❌ **ImpactMetrics** - Métricas de impacto das doações
 - ❌ **SocialMedia** - Links de redes sociais
 - ❌ **TeamGrid** - Grid de membros da equipe
 
 ### Baixa Prioridade
+
 - ❌ **Timeline** - Linha do tempo de história
 - ❌ **FAQSection** - Perguntas frequentes
 - ❌ **NewsletterSignup** - Inscrição em newsletter
@@ -222,18 +238,21 @@ Migrar todas as páginas antigas do site público (`src/app/(main)/old/`) para o
 ## 📝 Processo de Migração (Por Página)
 
 ### Passo 1: Análise
+
 1. ✅ Ler conteúdo da página antiga
 2. ✅ Identificar seções e componentes
 3. ✅ Mapear Mods existentes que podem ser usados
 4. ✅ Listar Mods faltantes que precisam ser criados
 
 ### Passo 2: Criar Mods Faltantes (se necessário)
+
 1. ❌ Criar componente React
 2. ❌ Criar config.ts com props editáveis
 3. ❌ Adicionar no index.ts
 4. ❌ Testar isoladamente
 
 ### Passo 3: Criar Página no CMS
+
 1. ❌ Acessar `/app/dashboard/cms`
 2. ❌ Criar nova página com slug correto
 3. ❌ Adicionar blocos (Mods)
@@ -241,6 +260,7 @@ Migrar todas as páginas antigas do site público (`src/app/(main)/old/`) para o
 5. ❌ Salvar como rascunho
 
 ### Passo 4: Testes
+
 1. ❌ Visualizar página em rascunho
 2. ❌ Testar responsividade (mobile/tablet/desktop)
 3. ❌ Verificar SEO (title, description)
@@ -248,6 +268,7 @@ Migrar todas as páginas antigas do site público (`src/app/(main)/old/`) para o
 5. ❌ Validar conteúdo
 
 ### Passo 5: Publicação
+
 1. ❌ Publicar página no CMS
 2. ❌ Verificar renderização no site público
 3. ❌ Atualizar este checklist
@@ -258,18 +279,22 @@ Migrar todas as páginas antigas do site público (`src/app/(main)/old/`) para o
 ## 🎯 Ordem Recomendada de Migração
 
 ### Sprint 1 - Institucional (Semana 1-2)
+
 1. 🔴 `/sobre` - Página institucional
 2. 🔴 `/nossa-senhora` - Devoção mariana
 3. 🟠 `/espritualidade` - Carisma
 
 ### Sprint 2 - Vocacional (Semana 3)
+
 4. 🔴 `/vocacional` - Já tem todos os Mods prontos!
 
 ### Sprint 3 - Estrutura e Missão (Semana 4)
+
 5. 🟠 `/estutura-vida` - Já tem todos os Mods prontos!
 6. 🟠 `/acoes-projetos-evangelizacao` - Já tem todos os Mods prontos!
 
 ### Sprint 4 - Funcionalidades (Semana 5-6)
+
 7. 🔴 `/doacoes` - Precisa criar Mods de doação
 8. 🟡 `/contatos` - Precisa criar Mods de contato
 
@@ -278,17 +303,20 @@ Migrar todas as páginas antigas do site público (`src/app/(main)/old/`) para o
 ## 📊 Métricas de Progresso
 
 ### Por Sprint
+
 - **Sprint 1**: 0/3 páginas (0%)
 - **Sprint 2**: 0/1 páginas (0%)
 - **Sprint 3**: 0/2 páginas (0%)
 - **Sprint 4**: 0/2 páginas (0%)
 
 ### Por Prioridade
+
 - **Alta (🔴)**: 0/4 páginas (0%)
 - **Média (🟠)**: 0/3 páginas (0%)
 - **Baixa (🟡)**: 0/1 páginas (0%)
 
 ### Mods
+
 - **Existentes**: 21/21 (100%)
 - **Faltantes**: 12 identificados
 
@@ -297,12 +325,14 @@ Migrar todas as páginas antigas do site público (`src/app/(main)/old/`) para o
 ## 🔗 Referências
 
 ### Documentação
+
 - [ROADMAP.md](../ROADMAP.md) - Roadmap geral do projeto
 - [CMS_HOME_PAGE_EDITABLE.md](./guides/CMS_HOME_PAGE_EDITABLE.md) - Como editar home
 - [NEXT_STEPS_CMS.md](./guides/NEXT_STEPS_CMS.md) - Próximos passos
 - [CMS_ADMIN_GUIDE.md](./guides/CMS_ADMIN_GUIDE.md) - Guia do admin
 
 ### Arquivos Importantes
+
 - `src/components/mods/index.ts` - Lista de Mods disponíveis
 - `src/_config/routes_main.ts` - Rotas do site público
 - `repositor/main-content.json` - Conteúdo atual da home

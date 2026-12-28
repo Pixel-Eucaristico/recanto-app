@@ -40,11 +40,19 @@ export function CaseFlowNode({ data }: NodeProps<Node<NodeData>>) {
               onClick={data.onToggleEnd}
               title={data.is_end ? 'Remover marca final' : 'Marcar como final'}
             >
-              {data.is_end ? <Trophy className="w-3.5 h-3.5" /> : <ArrowDownToDot className="w-3.5 h-3.5" />}
+              {data.is_end ? (
+                <Trophy className="w-3.5 h-3.5" />
+              ) : (
+                <ArrowDownToDot className="w-3.5 h-3.5" />
+              )}
             </button>
           )}
           {!data.is_start && (
-            <button className="btn btn-xs btn-ghost text-error" onClick={data.onDelete} title="Excluir">
+            <button
+              className="btn btn-xs btn-ghost text-error"
+              onClick={data.onDelete}
+              title="Excluir"
+            >
               <Trash2 className="w-3.5 h-3.5" />
             </button>
           )}

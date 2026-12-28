@@ -9,8 +9,26 @@ import { resolveChartTheme } from '@/shared/components/charts/EChart/useChartThe
  * funcionar com qualquer um dos temas carregados (`themes: all`).
  */
 
-const PALETA_CLARA = ['#2a78d6', '#eb6834', '#1baf7a', '#eda100', '#e87ba4', '#008300', '#4a3aa7', '#e34948'];
-const PALETA_ESCURA = ['#3987e5', '#d95926', '#199e70', '#c98500', '#d55181', '#008300', '#9085e9', '#e66767'];
+const PALETA_CLARA = [
+  '#2a78d6',
+  '#eb6834',
+  '#1baf7a',
+  '#eda100',
+  '#e87ba4',
+  '#008300',
+  '#4a3aa7',
+  '#e34948',
+];
+const PALETA_ESCURA = [
+  '#3987e5',
+  '#d95926',
+  '#199e70',
+  '#c98500',
+  '#d55181',
+  '#008300',
+  '#9085e9',
+  '#e66767',
+];
 
 /** Monta um elemento com os tokens aplicados inline, como o tema faria. */
 function elementoComTema(scheme: 'light' | 'dark', extras: Record<string, string> = {}) {
@@ -27,7 +45,9 @@ function elementoComTema(scheme: 'light' | 'dark', extras: Record<string, string
   return el;
 }
 
-afterEach(() => { document.body.innerHTML = ''; });
+afterEach(() => {
+  document.body.innerHTML = '';
+});
 
 describe('resolveChartTheme', () => {
   it('cai no fallback sem elemento — não quebra no SSR', () => {
@@ -57,11 +77,13 @@ describe('resolveChartTheme', () => {
   });
 
   it('usa os tokens do tema para tinta, grade e superfície', () => {
-    const theme = resolveChartTheme(elementoComTema('light', {
-      '--color-base-100': 'oklch(0.98 0.005 95)',
-      '--color-base-300': 'oklch(0.89 0.025 95)',
-      '--color-base-content': 'oklch(0.18 0.02 40)',
-    }));
+    const theme = resolveChartTheme(
+      elementoComTema('light', {
+        '--color-base-100': 'oklch(0.98 0.005 95)',
+        '--color-base-300': 'oklch(0.89 0.025 95)',
+        '--color-base-content': 'oklch(0.18 0.02 40)',
+      }),
+    );
 
     expect(theme.surface).toBe('oklch(0.98 0.005 95)');
     expect(theme.grid).toBe('oklch(0.89 0.025 95)');
@@ -69,9 +91,11 @@ describe('resolveChartTheme', () => {
   });
 
   it('deriva a tinta secundária da principal, nunca da cor da série', () => {
-    const theme = resolveChartTheme(elementoComTema('light', {
-      '--color-base-content': 'oklch(0.18 0.02 40)',
-    }));
+    const theme = resolveChartTheme(
+      elementoComTema('light', {
+        '--color-base-content': 'oklch(0.18 0.02 40)',
+      }),
+    );
     // color-mix preserva oklch — converter para rgb à mão perderia o espaço de cor.
     expect(theme.inkMuted).toContain('color-mix');
     expect(theme.inkMuted).toContain('oklch(0.18 0.02 40)');
@@ -79,11 +103,13 @@ describe('resolveChartTheme', () => {
   });
 
   it('mantém as cores de status separadas da paleta de séries', () => {
-    const theme = resolveChartTheme(elementoComTema('light', {
-      '--color-success': 'oklch(0.65 0.2 140)',
-      '--color-warning': 'oklch(0.85 0.25 85)',
-      '--color-error': 'oklch(0.6 0.25 25)',
-    }));
+    const theme = resolveChartTheme(
+      elementoComTema('light', {
+        '--color-success': 'oklch(0.65 0.2 140)',
+        '--color-warning': 'oklch(0.85 0.25 85)',
+        '--color-error': 'oklch(0.6 0.25 25)',
+      }),
+    );
 
     expect(theme.success).toBe('oklch(0.65 0.2 140)');
     expect(theme.warning).toBe('oklch(0.85 0.25 85)');

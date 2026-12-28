@@ -11,7 +11,11 @@ export function useLessonsAdmin(moduleId: string | null) {
   const [error, setError] = useState<string | null>(null);
 
   const reload = useCallback(async () => {
-    if (!moduleId) { setLessons([]); setLoading(false); return; }
+    if (!moduleId) {
+      setLessons([]);
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     setError(null);
     try {
@@ -23,9 +27,13 @@ export function useLessonsAdmin(moduleId: string | null) {
     }
   }, [moduleId]);
 
-  useEffect(() => { reload(); }, [reload]);
+  useEffect(() => {
+    reload();
+  }, [reload]);
 
-  async function save(input: Parameters<typeof formationAdminService.saveLesson>[0]): Promise<FormationLesson> {
+  async function save(
+    input: Parameters<typeof formationAdminService.saveLesson>[0],
+  ): Promise<FormationLesson> {
     setSaving(true);
     setError(null);
     try {

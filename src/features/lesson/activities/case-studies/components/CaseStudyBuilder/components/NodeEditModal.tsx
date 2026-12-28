@@ -14,7 +14,12 @@ interface NodeEditModalProps {
 }
 
 export function NodeEditModal({
-  node, nodeIndex, nodeIndexMap, onUpdateNode, onRemoveChoice, onClose,
+  node,
+  nodeIndex,
+  nodeIndexMap,
+  onUpdateNode,
+  onRemoveChoice,
+  onClose,
 }: NodeEditModalProps) {
   return (
     <div className="modal modal-open">
@@ -33,11 +38,7 @@ export function NodeEditModal({
             </button>
             <h3 className="font-bold text-sm sm:text-base truncate">Editar Nó {nodeIndex}</h3>
           </div>
-          <button
-            type="button"
-            className="btn btn-primary btn-sm gap-1 shrink-0"
-            onClick={onClose}
-          >
+          <button type="button" className="btn btn-primary btn-sm gap-1 shrink-0" onClick={onClose}>
             <Save className="w-4 h-4" />
             <span className="hidden sm:inline">Salvar</span>
           </button>
@@ -50,7 +51,7 @@ export function NodeEditModal({
               <span className="label-text text-xs mb-1 block">Texto do nó (Markdown)</span>
               <MarkdownField
                 value={node.text}
-                onChange={v => onUpdateNode(node.id, { text: v })}
+                onChange={(v) => onUpdateNode(node.id, { text: v })}
                 placeholder="Descreva a cena/cenário que o aluno irá ler..."
                 height={200}
                 preview="edit"
@@ -62,7 +63,7 @@ export function NodeEditModal({
                 <span className="label-text text-xs mb-1 block">Feedback final (Markdown)</span>
                 <MarkdownField
                   value={node.feedback ?? ''}
-                  onChange={v => onUpdateNode(node.id, { feedback: v })}
+                  onChange={(v) => onUpdateNode(node.id, { feedback: v })}
                   placeholder="Ex.: 'Boa escolha — escutar antes de aconselhar é essencial.'"
                   height={140}
                   preview="edit"
@@ -73,14 +74,18 @@ export function NodeEditModal({
             {!node.is_end && node.choices && node.choices.length > 0 && (
               <div className="space-y-2">
                 <p className="text-xs text-base-content/60">Escolhas deste nó:</p>
-                {node.choices.map(ch => (
+                {node.choices.map((ch) => (
                   <div key={ch.id} className="flex items-center gap-2 flex-wrap">
                     <input
                       className="input input-bordered input-sm flex-1 min-w-0"
                       value={ch.label}
-                      onChange={e => onUpdateNode(node.id, {
-                        choices: node.choices?.map(c => c.id === ch.id ? { ...c, label: e.target.value } : c),
-                      })}
+                      onChange={(e) =>
+                        onUpdateNode(node.id, {
+                          choices: node.choices?.map((c) =>
+                            c.id === ch.id ? { ...c, label: e.target.value } : c,
+                          ),
+                        })
+                      }
                       placeholder="Label da escolha"
                     />
                     <span className="text-xs text-base-content/60 shrink-0">

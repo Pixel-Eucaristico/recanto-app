@@ -6,7 +6,7 @@ import { useAuth } from '@/features/dashboard/contexts/AuthContext';
 
 /**
  * Hook para proteger rotas/páginas com base em permissões.
- * 
+ *
  * @param feature A permissão necessária para acessar a página.
  * @param redirectTo O caminho para onde redirecionar caso não tenha acesso (default: /app/dashboard).
  */

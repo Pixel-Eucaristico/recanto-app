@@ -20,14 +20,30 @@ interface BookReaderHeaderProps {
 }
 
 export function BookReaderHeader({
-  book, fontLevel, fontPx, readPercent, truncated, visibleUntil, changeFontLevel, onBack, onOpenDrawer, onScrollToTop,
+  book,
+  fontLevel,
+  fontPx,
+  readPercent,
+  truncated,
+  visibleUntil,
+  changeFontLevel,
+  onBack,
+  onOpenDrawer,
+  onScrollToTop,
 }: BookReaderHeaderProps) {
   return (
     <header className="book-header-fixed fixed top-0 left-0 right-0 z-30 bg-base-100/95 backdrop-blur border-b border-base-300 shadow-sm transition-[left] duration-300">
-      <div className="h-0.5 bg-primary transition-all duration-500" style={{ width: `${readPercent}%` }} />
+      <div
+        className="h-0.5 bg-primary transition-all duration-500"
+        style={{ width: `${readPercent}%` }}
+      />
       <div className="flex items-center gap-2 px-3 md:px-6 py-2 min-w-0">
         <Tooltip tip="Voltar à biblioteca" position="bottom">
-          <button type="button" className="btn btn-ghost btn-sm btn-circle shrink-0" onClick={onBack}>
+          <button
+            type="button"
+            className="btn btn-ghost btn-sm btn-circle shrink-0"
+            onClick={onBack}
+          >
             <ArrowLeft className="w-4 h-4" />
           </button>
         </Tooltip>
@@ -42,8 +58,12 @@ export function BookReaderHeader({
           </button>
         </Tooltip>
         <div className="flex-1 min-w-0 overflow-hidden">
-          <h1 className="text-sm md:text-base font-semibold text-base-content truncate">{book.title}</h1>
-          {book.author && <p className="text-[11px] text-base-content/60 truncate">{book.author}</p>}
+          <h1 className="text-sm md:text-base font-semibold text-base-content truncate">
+            {book.title}
+          </h1>
+          {book.author && (
+            <p className="text-[11px] text-base-content/60 truncate">{book.author}</p>
+          )}
         </div>
 
         <div className="flex items-center gap-0.5 shrink-0">
@@ -75,7 +95,7 @@ export function BookReaderHeader({
               max={35}
               step={1}
               value={fontLevel}
-              onChange={e => changeFontLevel(Number(e.target.value))}
+              onChange={(e) => changeFontLevel(Number(e.target.value))}
               className="range range-xs range-primary w-16 md:w-24"
               aria-label="Tamanho da fonte"
             />

@@ -1,7 +1,14 @@
 'use client';
 
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
-import type { BookBlock, BookHighlight, BookTag, BookFootnote, HighlightColor, TagColor } from '@/domain/library/types';
+import type {
+  BookBlock,
+  BookHighlight,
+  BookTag,
+  BookFootnote,
+  HighlightColor,
+  TagColor,
+} from '@/domain/library/types';
 import { RichContent } from '@/shared/components/RichContent';
 import { InlineMarkdown } from '@/shared/components/InlineMarkdown';
 import { TagInput } from '@/shared/components/TagInput';
@@ -18,12 +25,18 @@ import { getHeadingAnchorId } from '../utils/readerAnchors';
 function applyFootnoteMarkers(content: string, footnotes: BookFootnote[]): string {
   return content.replace(/\[\^(\d+)\]/g, (_, n) => {
     const num = Number(n);
-    const fn = footnotes?.find(f => f.number === num);
+    const fn = footnotes?.find((f) => f.number === num);
     // Marker órfão (sem footnote correspondente) — esconde do leitor
     if (!fn) return '';
-    const preview = fn.content.slice(0, 200).replace(/[<>"']/g, c =>
-      ({ '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' } as Record<string, string>)[c] || c
-    );
+    const preview = fn.content
+      .slice(0, 200)
+      .replace(
+        /[<>"']/g,
+        (c) =>
+          (({ '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }) as Record<string, string>)[
+            c
+          ] || c,
+      );
     // <sup> simples — rehype-raw aceita; clique tratado por event delegation no BookReader
     return `<sup id="fnref${num}" class="footnote-ref-marker" data-fn-id="${num}" title="${preview}" style="color:var(--color-primary,#1d4ed8);font-weight:600;cursor:pointer;padding:0 1px;">${num}</sup>`;
   });
@@ -48,24 +61,47 @@ interface BlockReaderProps {
 }
 
 function BlockReaderImpl({
-  block, chapter, fontPx, isBookmarked, onBookmark, onVisible,
-  blockHighlights, commentCount, blockTags, footnotes = [],
-  onAddHighlight, onAddTag, onRemoveTag, onOpenComment,
+  block,
+  chapter,
+  fontPx,
+  isBookmarked,
+  onBookmark,
+  onVisible,
+  blockHighlights,
+  commentCount,
+  blockTags,
+  footnotes = [],
+  onAddHighlight,
+  onAddTag,
+  onRemoveTag,
+  onOpenComment,
 }: BlockReaderProps) {
   const ref = block.ref;
   const anchorId = ref ? `ref-${ref.replace(':', '-')}` : undefined;
   const [copied, setCopied] = useState(false);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [tagInputOpen, setTagInputOpen] = useState(false);
-  const [selection, setSelection] = useState<{ text: string; x: number; y: number; occurrenceIndex: number } | null>(null);
+  const [selection, setSelection] = useState<{
+    text: string;
+    x: number;
+    y: number;
+    occurrenceIndex: number;
+  } | null>(null);
   const elRef = useRef<HTMLElement | null>(null);
   const bodyRef = useRef<HTMLDivElement | null>(null);
-  const fontStyle = { fontSize: `${fontPx}px`, lineHeight: 1.7, wordBreak: 'break-word' as const, overflowWrap: 'anywhere' as const };
+  const fontStyle = {
+    fontSize: `${fontPx}px`,
+    lineHeight: 1.7,
+    wordBreak: 'break-word' as const,
+    overflowWrap: 'anywhere' as const,
+  };
 
   useEffect(() => {
     if (!ref || !elRef.current) return;
     const observer = new IntersectionObserver(
-      ([entry]) => { if (entry.isIntersecting) onVisible(); },
+      ([entry]) => {
+        if (entry.isIntersecting) onVisible();
+      },
       { threshold: 0.5 },
     );
     observer.observe(elRef.current);
@@ -126,16 +162,19 @@ function BlockReaderImpl({
 
   function copyAnchor() {
     if (!ref) return;
-    navigator.clipboard.writeText(`${window.location.origin}${window.location.pathname}?ref=${ref}`).catch(() => {});
+    navigator.clipboard
+      .writeText(`${window.location.origin}${window.location.pathname}?ref=${ref}`)
+      .catch(() => {});
     setCopied(true);
     setTimeout(() => setCopied(false), 1600);
   }
 
   // Cache regex-pesado: roda só quando content/highlights/footnotes mudam.
   const markedContent = useMemo(() => {
-    const highlighted = blockHighlights.length > 0
-      ? applyTextHighlights(block.content, blockHighlights)
-      : block.content;
+    const highlighted =
+      blockHighlights.length > 0
+        ? applyTextHighlights(block.content, blockHighlights)
+        : block.content;
     return applyFootnoteMarkers(highlighted, footnotes);
   }, [block.content, blockHighlights, footnotes]);
 
@@ -145,7 +184,7 @@ function BlockReaderImpl({
     <SelectionToolbar
       x={selection.x}
       y={selection.y}
-      onSelectColor={color => {
+      onSelectColor={(color) => {
         onAddHighlight(color, selection.text, selection.occurrenceIndex);
         setSelection(null);
         window.getSelection()?.removeAllRanges();
@@ -166,9 +205,9 @@ function BlockReaderImpl({
         firstHighlight={firstHighlight}
         highlightCount={blockHighlights.length}
         pickerOpen={pickerOpen}
-        onTogglePicker={() => setPickerOpen(p => !p)}
+        onTogglePicker={() => setPickerOpen((p) => !p)}
         tagCount={blockTags.length}
-        onOpenTag={() => setTagInputOpen(p => !p)}
+        onOpenTag={() => setTagInputOpen((p) => !p)}
         commentCount={commentCount}
         onOpenComment={onOpenComment}
         containerRef={bodyRef}
@@ -176,7 +215,10 @@ function BlockReaderImpl({
       {tagInputOpen && (
         <div className="absolute left-8 top-0 z-40">
           <TagInput
-            onSave={(text, color) => { onAddTag(text, color); setTagInputOpen(false); }}
+            onSave={(text, color) => {
+              onAddTag(text, color);
+              setTagInputOpen(false);
+            }}
             onClose={() => setTagInputOpen(false)}
           />
         </div>
@@ -186,7 +228,10 @@ function BlockReaderImpl({
 
   const richBody = (
     <div ref={bodyRef} className="min-w-0 space-y-1">
-      <RichContent markdown={markedContent} className="[&>div]:p-0 [&_p]:my-0 [&_p]:leading-[inherit]" />
+      <RichContent
+        markdown={markedContent}
+        className="[&>div]:p-0 [&_p]:my-0 [&_p]:leading-[inherit]"
+      />
       {blockTags.length > 0 && <TagBadges tags={blockTags} onRemove={onRemoveTag} />}
     </div>
   );
@@ -215,7 +260,9 @@ function BlockReaderImpl({
     return (
       <div
         id={anchorId}
-        ref={el => { elRef.current = el; }}
+        ref={(el) => {
+          elRef.current = el;
+        }}
         style={fontStyle}
         onMouseUp={handleMouseUp}
         onTouchEnd={handleTouchEnd}
@@ -224,11 +271,7 @@ function BlockReaderImpl({
         }`}
       >
         {selectionToolbar}
-        {ref && (
-          <div className="absolute left-0 top-0">
-            {blockControlsPanel}
-          </div>
-        )}
+        {ref && <div className="absolute left-0 top-0">{blockControlsPanel}</div>}
         {richBody}
       </div>
     );
@@ -238,7 +281,9 @@ function BlockReaderImpl({
     return (
       <blockquote
         id={anchorId}
-        ref={el => { elRef.current = el as HTMLElement | null; }}
+        ref={(el) => {
+          elRef.current = el as HTMLElement | null;
+        }}
         style={fontStyle}
         onMouseUp={handleMouseUp}
         onTouchEnd={handleTouchEnd}
@@ -247,18 +292,18 @@ function BlockReaderImpl({
         }`}
       >
         {selectionToolbar}
-        {ref && (
-          <div className="absolute left-3 top-0">
-            {blockControlsPanel}
-          </div>
-        )}
+        {ref && <div className="absolute left-3 top-0">{blockControlsPanel}</div>}
         {richBody}
       </blockquote>
     );
   }
 
   if (block.kind === 'list') {
-    return <div style={fontStyle}><RichContent markdown={block.content} /></div>;
+    return (
+      <div style={fontStyle}>
+        <RichContent markdown={block.content} />
+      </div>
+    );
   }
 
   if (block.kind === 'code') {
@@ -274,8 +319,18 @@ function BlockReaderImpl({
     const caption = captionParts.join('|');
     return (
       <figure className="my-4 flex flex-col items-center w-full">
-        {url && <img src={url} alt={caption || 'imagem'} className="block rounded-lg max-w-full max-h-[60vh] object-contain" />}
-        {caption && <figcaption className="block w-full text-xs text-base-content/60 mt-2 text-center italic">{caption}</figcaption>}
+        {url && (
+          <img
+            src={url}
+            alt={caption || 'imagem'}
+            className="block rounded-lg max-w-full max-h-[60vh] object-contain"
+          />
+        )}
+        {caption && (
+          <figcaption className="block w-full text-xs text-base-content/60 mt-2 text-center italic">
+            {caption}
+          </figcaption>
+        )}
       </figure>
     );
   }

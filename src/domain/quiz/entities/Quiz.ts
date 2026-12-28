@@ -24,24 +24,32 @@ function validateQuestion(q: QuizQuestion, idx: number): string[] {
   if (kind === 'multiple_choice' || kind === 'true_false') {
     const mc = q as MultipleChoiceQuestion;
     if (!mc.options || mc.options.length < 2) errors.push(`${prefix}: mínimo 2 opções.`);
-    const correctCount = mc.options?.filter(o => o.is_correct).length ?? 0;
+    const correctCount = mc.options?.filter((o) => o.is_correct).length ?? 0;
     if (correctCount === 0) errors.push(`${prefix}: sem opção correta.`);
     if (correctCount > 1) errors.push(`${prefix}: apenas 1 opção correta.`);
-    const emptyOptions = (mc.options ?? []).filter(o => o.text.trim().length === 0).length;
+    const emptyOptions = (mc.options ?? []).filter((o) => o.text.trim().length === 0).length;
     if (emptyOptions > 0) errors.push(`${prefix}: ${emptyOptions} opção(ões) em branco.`);
     return errors;
   }
   if (kind === 'fill_blank') {
-    return errors.concat(FillBlankEntity.validate(q as FillBlankQuestion).map(e => `${prefix}: ${e}`));
+    return errors.concat(
+      FillBlankEntity.validate(q as FillBlankQuestion).map((e) => `${prefix}: ${e}`),
+    );
   }
   if (kind === 'matching') {
-    return errors.concat(MatchingEntity.validate(q as MatchingQuestion).map(e => `${prefix}: ${e}`));
+    return errors.concat(
+      MatchingEntity.validate(q as MatchingQuestion).map((e) => `${prefix}: ${e}`),
+    );
   }
   if (kind === 'sequence') {
-    return errors.concat(SequenceEntity.validate(q as SequenceQuestion).map(e => `${prefix}: ${e}`));
+    return errors.concat(
+      SequenceEntity.validate(q as SequenceQuestion).map((e) => `${prefix}: ${e}`),
+    );
   }
   if (kind === 'classify') {
-    return errors.concat(ClassifyEntity.validate(q as ClassifyQuestion).map(e => `${prefix}: ${e}`));
+    return errors.concat(
+      ClassifyEntity.validate(q as ClassifyQuestion).map((e) => `${prefix}: ${e}`),
+    );
   }
   return errors;
 }
@@ -49,9 +57,12 @@ function validateQuestion(q: QuizQuestion, idx: number): string[] {
 export class QuizEntity {
   static validate(quiz: Pick<Quiz, 'title' | 'questions' | 'passing_score'>): QuizValidation {
     const errors: string[] = [];
-    if (!quiz.title || quiz.title.trim().length < 3) errors.push('Título deve ter no mínimo 3 caracteres.');
-    if (!quiz.questions || quiz.questions.length === 0) errors.push('Quiz deve ter no mínimo 1 pergunta.');
-    if (quiz.passing_score < 0 || quiz.passing_score > 100) errors.push('Pontuação mínima deve estar entre 0 e 100.');
+    if (!quiz.title || quiz.title.trim().length < 3)
+      errors.push('Título deve ter no mínimo 3 caracteres.');
+    if (!quiz.questions || quiz.questions.length === 0)
+      errors.push('Quiz deve ter no mínimo 1 pergunta.');
+    if (quiz.passing_score < 0 || quiz.passing_score > 100)
+      errors.push('Pontuação mínima deve estar entre 0 e 100.');
     quiz.questions?.forEach((q, i) => {
       errors.push(...validateQuestion(q, i));
     });
@@ -77,7 +88,7 @@ export class QuizEntity {
    * - fill_blank: não altera (ordem das lacunas é semântica)
    */
   static shuffleForAttempt(quiz: Quiz): ShuffledQuiz {
-    const shuffledQuestions: QuizQuestion[] = QuizEntity.shuffle(quiz.questions).map(q => {
+    const shuffledQuestions: QuizQuestion[] = QuizEntity.shuffle(quiz.questions).map((q) => {
       const kind = q.kind ?? 'multiple_choice';
       if (kind === 'multiple_choice' || kind === 'true_false') {
         const mc = q as MultipleChoiceQuestion;
@@ -100,11 +111,11 @@ export class QuizEntity {
     return {
       quiz,
       questions: shuffledQuestions,
-      order: shuffledQuestions.map(q => q.id),
+      order: shuffledQuestions.map((q) => q.id),
     };
   }
 
   static correctOption(q: MultipleChoiceQuestion): QuizOption | undefined {
-    return q.options.find(o => o.is_correct);
+    return q.options.find((o) => o.is_correct);
   }
 }

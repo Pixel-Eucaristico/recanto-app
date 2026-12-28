@@ -27,7 +27,6 @@ export function LayoutWithTheme({ children }: LayoutWithThemeProps) {
         // Buscar página pelo slug (pathname)
         const page = await contentPageService.getBySlug(pathname);
 
-
         if (page) {
           setThemes({
             light: page.theme_light || 'recanto-light',
@@ -67,9 +66,7 @@ export function LayoutWithTheme({ children }: LayoutWithThemeProps) {
       <header className="w-full bg-base-100 shadow sticky px-4 top-0 right-0 left-0 z-20">
         <Navbar />
       </header>
-      <main className="bg-base-100 flex-1">
-        {children}
-      </main>
+      <main className="bg-base-100 flex-1">{children}</main>
       <footer className="w-full bg-base-200 text-base-content py-4 text-center">
         <p className="text-sm">
           © {new Date().getFullYear()} Recanto do Amor Misericordioso. Todos os direitos reservados.

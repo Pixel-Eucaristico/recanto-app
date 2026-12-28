@@ -3,6 +3,7 @@
 ## ✅ Já Implementado
 
 ### Sistema CMS Completo
+
 - ✅ 4 Mods disponíveis (Hero, HeroMission, EventsSection, Testimonials)
 - ✅ Editor visual com biblioteca de Mods
 - ✅ Formulários dinâmicos baseados em config
@@ -11,6 +12,7 @@
 - ✅ Botão "Personalizar" funcionando
 
 ### Bibliotecas Instaladas
+
 - ✅ @dnd-kit/core (drag-and-drop)
 - ✅ @dnd-kit/sortable
 - ✅ @dnd-kit/utilities
@@ -26,6 +28,7 @@
 **`src/app/(app)/app/dashboard/cms/[pageId]/edit/page.tsx`**
 
 Adicionar imports:
+
 ```typescript
 import {
   DndContext,
@@ -33,23 +36,20 @@ import {
   PointerSensor,
   useSensor,
   useSensors,
-  DragEndEvent
+  DragEndEvent,
 } from '@dnd-kit/core';
-import {
-  SortableContext,
-  verticalListSortingStrategy,
-  arrayMove
-} from '@dnd-kit/sortable';
+import { SortableContext, verticalListSortingStrategy, arrayMove } from '@dnd-kit/sortable';
 ```
 
 Adicionar handler:
+
 ```typescript
 const sensors = useSensors(
   useSensor(PointerSensor, {
     activationConstraint: {
       distance: 8,
     },
-  })
+  }),
 );
 
 const handleDragEnd = (event: DragEndEvent) => {
@@ -60,8 +60,8 @@ const handleDragEnd = (event: DragEndEvent) => {
   setPage((prevPage) => {
     if (!prevPage) return prevPage;
 
-    const oldIndex = prevPage.blocks.findIndex(b => b.id === active.id);
-    const newIndex = prevPage.blocks.findIndex(b => b.id === over.id);
+    const oldIndex = prevPage.blocks.findIndex((b) => b.id === active.id);
+    const newIndex = prevPage.blocks.findIndex((b) => b.id === over.id);
 
     const newBlocks = arrayMove(prevPage.blocks, oldIndex, newIndex);
 
@@ -76,16 +76,10 @@ const handleDragEnd = (event: DragEndEvent) => {
 ```
 
 Envolver lista de blocos:
+
 ```tsx
-<DndContext
-  sensors={sensors}
-  collisionDetection={closestCenter}
-  onDragEnd={handleDragEnd}
->
-  <SortableContext
-    items={page.blocks.map(b => b.id)}
-    strategy={verticalListSortingStrategy}
-  >
+<DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+  <SortableContext items={page.blocks.map((b) => b.id)} strategy={verticalListSortingStrategy}>
     {page.blocks.map((block, index) => (
       <SortableBlockEditor
         key={block.id}
@@ -101,6 +95,7 @@ Envolver lista de blocos:
 **`src/components/cms-editor/BlockEditor.tsx`**
 
 Converter para componente sortable:
+
 ```typescript
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
@@ -140,6 +135,7 @@ export function SortableBlockEditor({ block, ...props }) {
 #### Opção A: Criar Coleção Firebase
 
 **1. Criar tipo** em `src/types/firebase-entities.ts`:
+
 ```typescript
 export interface Testimonial {
   id: string;
@@ -155,6 +151,7 @@ export interface Testimonial {
 ```
 
 **2. Criar service** `src/services/firebase/TestimonialService.ts`:
+
 ```typescript
 import { BaseFirebaseService } from './BaseFirebaseService';
 import { Testimonial } from '@/types/firebase-entities';
@@ -173,12 +170,14 @@ export const testimonialService = new TestimonialService();
 ```
 
 **3. Criar rota de gerenciamento** `/app/dashboard/testimonials`:
+
 - Lista depoimentos
 - Criar/editar/excluir depoimentos
 - Reordenar com drag-and-drop
 - Publicar/despublicar
 
 **4. Atualizar regras Firestore**:
+
 ```
 match /testimonials/{testimonialId} {
   allow read: if resource.data.is_published == true || isAdmin();
@@ -187,6 +186,7 @@ match /testimonials/{testimonialId} {
 ```
 
 **5. Atualizar Mod Testimonials** para buscar do Firebase:
+
 ```typescript
 const [testimonials, setTestimonials] = useState<Testimonial[]>([]);
 
@@ -216,6 +216,7 @@ interface TestimonialsProps {
 ```
 
 Atualizar config:
+
 ```typescript
 {
   name: 'testimonials',
@@ -259,6 +260,7 @@ Para uma solução profissional e escalável:
 ```
 
 Compatível com:
+
 - ✅ React 19
 - ✅ Next.js 15.5.2
 - ✅ DaisyUI 5.0.50

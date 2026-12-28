@@ -1,4 +1,13 @@
-import { doc, getDoc, setDoc, getDocs, query, where, collection, deleteDoc } from 'firebase/firestore';
+import {
+  doc,
+  getDoc,
+  setDoc,
+  getDocs,
+  query,
+  where,
+  collection,
+  deleteDoc,
+} from 'firebase/firestore';
 import { db } from '@/shared/firebase/firebaseClient';
 import { HabitLog } from '@/domain/habits/types';
 
@@ -41,14 +50,12 @@ export class HabitLogRepository {
         where('habit_id', '==', habitId),
       ),
     );
-    return snap.docs.map(d => ({ id: d.id, ...(d.data() as Omit<HabitLog, 'id'>) }));
+    return snap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<HabitLog, 'id'>) }));
   }
 
   async findByUser(userId: string): Promise<HabitLog[]> {
-    const snap = await getDocs(
-      query(collection(db, COLLECTION), where('user_id', '==', userId)),
-    );
-    return snap.docs.map(d => ({ id: d.id, ...(d.data() as Omit<HabitLog, 'id'>) }));
+    const snap = await getDocs(query(collection(db, COLLECTION), where('user_id', '==', userId)));
+    return snap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<HabitLog, 'id'>) }));
   }
 
   async checkLogged(habitId: string, userId: string, dateKey: string): Promise<boolean> {

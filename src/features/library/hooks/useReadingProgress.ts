@@ -12,7 +12,10 @@ interface UseReadingProgressResult {
   completeReading: (lastChapterOrder: number) => Promise<void>;
 }
 
-export function useReadingProgress(userId: string | undefined, bookId: string): UseReadingProgressResult {
+export function useReadingProgress(
+  userId: string | undefined,
+  bookId: string,
+): UseReadingProgressResult {
   const [progress, setProgress] = useState<BookReadingProgress | null>(null);
   const [bookmarkError, setBookmarkError] = useState<string | null>(null);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -21,7 +24,7 @@ export function useReadingProgress(userId: string | undefined, bookId: string): 
 
   useEffect(() => {
     if (!userId) return;
-    bookReadingProgressRepository.get(userId, bookId).then(p => {
+    bookReadingProgressRepository.get(userId, bookId).then((p) => {
       setProgress(p);
       lastRefRef.current = p?.last_ref;
     });
@@ -60,7 +63,10 @@ export function useReadingProgress(userId: string | undefined, bookId: string): 
 
   const saveBookmark = useCallback(
     async (ref: string | null, chapterOrder: number, totalChapters: number) => {
-      if (!userId) { setBookmarkError('Faça login para salvar marcador'); return; }
+      if (!userId) {
+        setBookmarkError('Faça login para salvar marcador');
+        return;
+      }
       setBookmarkError(null);
       // Cancela debounce pendente — saveBookmark é prioritário
       if (debounceRef.current) clearTimeout(debounceRef.current);

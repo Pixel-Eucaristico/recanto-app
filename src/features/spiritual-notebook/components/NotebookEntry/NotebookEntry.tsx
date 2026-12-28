@@ -10,17 +10,19 @@ interface NotebookEntryProps {
 }
 
 export function NotebookEntry({ reflection }: NotebookEntryProps) {
-  const StatusIcon = reflection.status === 'reviewed'
-    ? CheckCircle2
-    : reflection.status === 'submitted'
-    ? Clock
-    : FileEdit;
+  const StatusIcon =
+    reflection.status === 'reviewed'
+      ? CheckCircle2
+      : reflection.status === 'submitted'
+        ? Clock
+        : FileEdit;
 
-  const statusColor = reflection.status === 'reviewed'
-    ? 'text-success'
-    : reflection.status === 'submitted'
-    ? 'text-info'
-    : 'text-base-content/60';
+  const statusColor =
+    reflection.status === 'reviewed'
+      ? 'text-success'
+      : reflection.status === 'submitted'
+        ? 'text-info'
+        : 'text-base-content/60';
 
   const date = reflection.submitted_at ?? reflection.created_at;
 
@@ -34,7 +36,9 @@ export function NotebookEntry({ reflection }: NotebookEntryProps) {
               <span>·</span>
               <span>{reflection.module_title}</span>
             </div>
-            <h3 className="text-lg font-semibold text-base-content mt-1">{reflection.lesson_title}</h3>
+            <h3 className="text-lg font-semibold text-base-content mt-1">
+              {reflection.lesson_title}
+            </h3>
           </div>
           <div className={`flex items-center gap-1 text-sm ${statusColor}`}>
             <StatusIcon className="w-4 h-4" />
@@ -48,13 +52,19 @@ export function NotebookEntry({ reflection }: NotebookEntryProps) {
 
         {reflection.status === 'reviewed' && reflection.review_notes && (
           <div className="bg-base-200 rounded-lg p-3 mt-1">
-            <div className="text-xs font-semibold text-base-content/60 mb-1">Comentário do formador</div>
+            <div className="text-xs font-semibold text-base-content/60 mb-1">
+              Comentário do formador
+            </div>
             <p className="text-sm text-base-content/80">{reflection.review_notes}</p>
           </div>
         )}
 
         <div className="text-xs text-base-content/50 mt-1">
-          {new Date(date).toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' })}
+          {new Date(date).toLocaleDateString('pt-BR', {
+            day: '2-digit',
+            month: 'long',
+            year: 'numeric',
+          })}
         </div>
       </div>
     </article>

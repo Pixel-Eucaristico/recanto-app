@@ -26,9 +26,11 @@ export function MindMapFlowNode({ data }: NodeProps<Node<NodeData>>) {
   const borderClass = data.color ? (colorClass[data.color] ?? 'border-primary') : 'border-primary';
 
   return (
-    <div className={`bg-base-100 border-2 rounded-full shadow-md px-4 py-2 min-w-32 text-center ${
-      data.is_root ? 'border-warning ring-2 ring-warning/30' : borderClass
-    }`}>
+    <div
+      className={`bg-base-100 border-2 rounded-full shadow-md px-4 py-2 min-w-32 text-center ${
+        data.is_root ? 'border-warning ring-2 ring-warning/30' : borderClass
+      }`}
+    >
       <Handle type="target" position={Position.Top} className="!bg-primary" />
       <div className="flex items-center justify-center gap-1 text-sm font-medium text-base-content">
         {data.is_root && <Star className="w-3.5 h-3.5 text-warning flex-shrink-0" />}
@@ -48,7 +50,11 @@ export function MindMapFlowNode({ data }: NodeProps<Node<NodeData>>) {
           </button>
         )}
         {!data.is_root && (
-          <button className="btn btn-xs btn-ghost text-error" onClick={data.onDelete} title="Excluir">
+          <button
+            className="btn btn-xs btn-ghost text-error"
+            onClick={data.onDelete}
+            title="Excluir"
+          >
             <Trash2 className="w-3 h-3" />
           </button>
         )}

@@ -1,11 +1,11 @@
-"use client";
+'use client';
 
-import { motion } from "framer-motion";
-import Lottie from "lottie-react";
-import Image from "next/image";
+import { motion } from 'framer-motion';
+import Lottie from 'lottie-react';
+import Image from 'next/image';
 
-import callingAnimation from "@/assets/animations/career-animation.json";
-import formationAnimation from "@/assets/animations/glurtr-anmation.json";
+import callingAnimation from '@/assets/animations/career-animation.json';
+import formationAnimation from '@/assets/animations/glurtr-anmation.json';
 
 export default function VocationalPage() {
   return (
@@ -63,12 +63,11 @@ export default function VocationalPage() {
           transition={{ delay: 0.3, duration: 0.6 }}
           className="mt-6 text-lg text-justify"
         >
-          Aqui no Recanto do Amor Misericordioso, acreditamos que a vida ganha
-          seu mais profundo sentido quando nos abrimos à compaixão e à
-          misericórdia. Lembra-se das palavras de Jesus: “Não devias tu,
-          igualmente, ter compaixão do teu conservo, como eu também tive
-          misericórdia de ti?” (Mateus 18:33). Se seu coração arde por algo
-          maior, Deus pode estar te chamando.
+          Aqui no Recanto do Amor Misericordioso, acreditamos que a vida ganha seu mais profundo
+          sentido quando nos abrimos à compaixão e à misericórdia. Lembra-se das palavras de Jesus:
+          “Não devias tu, igualmente, ter compaixão do teu conservo, como eu também tive
+          misericórdia de ti?” (Mateus 18:33). Se seu coração arde por algo maior, Deus pode estar
+          te chamando.
         </motion.p>
         {/* vídeo embed placeholder */}
       </section>
@@ -91,24 +90,20 @@ export default function VocationalPage() {
         >
           {[
             {
-              title: "Encarnação",
-              desc: "Chamado à humildade e serviço. Um tempo de autoconhecimento e primeiros atos de misericórdia.",
+              title: 'Encarnação',
+              desc: 'Chamado à humildade e serviço. Um tempo de autoconhecimento e primeiros atos de misericórdia.',
             },
             {
-              title: "Crucificação",
-              desc: "Aprofundamos a entrega. Compreendemos o valor do sacrifício por amor ao próximo.",
+              title: 'Crucificação',
+              desc: 'Aprofundamos a entrega. Compreendemos o valor do sacrifício por amor ao próximo.',
             },
             {
-              title: "Eucaristia",
-              desc: "Mergulho na fonte do Amor Misericordioso, que nos capacita a transbordar esse amor no mundo.",
+              title: 'Eucaristia',
+              desc: 'Mergulho na fonte do Amor Misericordioso, que nos capacita a transbordar esse amor no mundo.',
             },
           ].map((etapa) => (
             <div key={etapa.title} className="space-y-4 text-center">
-              <Lottie
-                animationData={formationAnimation}
-                className="h-32 mx-auto"
-                loop
-              />
+              <Lottie animationData={formationAnimation} className="h-32 mx-auto" loop />
               <h3 className="text-xl font-semibold">{etapa.title}</h3>
               <p className="text-base-content">{etapa.desc}</p>
             </div>
@@ -116,8 +111,8 @@ export default function VocationalPage() {
         </motion.div>
         <div className="mt-8 p-4 bg-base-100 rounded-box text-center">
           <p className="text-base-content">
-            Experiência Carismática de dois anos - porta de entrada à Comunidade
-            de Vida, com acompanhamento vocacional dedicado.
+            Experiência Carismática de dois anos - porta de entrada à Comunidade de Vida, com
+            acompanhamento vocacional dedicado.
           </p>
         </div>
       </section>
@@ -152,21 +147,9 @@ export default function VocationalPage() {
           Queremos Conhecer Sua História
         </motion.h2>
         <form className="space-y-4">
-          <input
-            type="text"
-            placeholder="Nome"
-            className="input input-bordered w-full"
-          />
-          <input
-            type="email"
-            placeholder="E‑mail"
-            className="input input-bordered w-full"
-          />
-          <input
-            type="tel"
-            placeholder="Telefone"
-            className="input input-bordered w-full"
-          />
+          <input type="text" placeholder="Nome" className="input input-bordered w-full" />
+          <input type="email" placeholder="E‑mail" className="input input-bordered w-full" />
+          <input type="tel" placeholder="Telefone" className="input input-bordered w-full" />
           <textarea
             placeholder="Conte um pouco do seu desejo vocacional"
             className="textarea textarea-bordered w-full h-32"

@@ -4,22 +4,29 @@
  */
 
 import type {
-  Book, BookChapter, BookBlock, BookSectionKind, BookReference, BookGlossaryTerm,
-  BookCredits, BookFootnote, CitationStyle,
+  Book,
+  BookChapter,
+  BookBlock,
+  BookSectionKind,
+  BookReference,
+  BookGlossaryTerm,
+  BookCredits,
+  BookFootnote,
+  CitationStyle,
 } from '@/domain/library/types';
 import { CitationFormatter } from '@/domain/library/entities/CitationFormatter';
 import { BookEntity } from '@/domain/library/entities/Book';
 
 const EPUB_TYPE: Record<BookSectionKind, string> = {
-  chapter:      'chapter',
-  preface:      'preface',
+  chapter: 'chapter',
+  preface: 'preface',
   introduction: 'introduction',
-  credits:      'copyright-page',
-  appendix:     'appendix',
-  notes:        'endnotes',
-  glossary:     'glossary',
-  bibliography:  'bibliography',
-  about:        'colophon',
+  credits: 'copyright-page',
+  appendix: 'appendix',
+  notes: 'endnotes',
+  glossary: 'glossary',
+  bibliography: 'bibliography',
+  about: 'colophon',
 };
 
 /** Sort chapters: ABNT order (front → body → back). Delega para BookEntity. */
@@ -37,7 +44,10 @@ function escapeXml(s: string): string {
 }
 
 function slugify(s: string): string {
-  return s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  return s
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
 }
 
 /**
@@ -94,7 +104,8 @@ function renderFootnoteMarkers(text: string, footnotes?: BookFootnote[]): string
 function renderBlock(block: BookBlock, chapterOrder: number, footnotes?: BookFootnote[]): string {
   const ref = block.ref ? `<span class="ref" epub:type="noteref">${block.ref}</span>` : '';
   const id = block.ref
-    ? ` id="c${chapterOrder}_p${block.ref.split(':')[1] ?? ''}"` : ` id="b_${block.id}"`;
+    ? ` id="c${chapterOrder}_p${block.ref.split(':')[1] ?? ''}"`
+    : ` id="b_${block.id}"`;
 
   switch (block.kind) {
     case 'paragraph':
@@ -113,8 +124,8 @@ function renderBlock(block: BookBlock, chapterOrder: number, footnotes?: BookFoo
       const isOrdered = /^\d+\./.test(lines[0] ?? '');
       const tag = isOrdered ? 'ol' : 'ul';
       const items = lines
-        .map(l => l.replace(/^(\s*)([-*+]|\d+\.)\s+/, ''))
-        .map(l => `<li>${renderFootnoteMarkers(renderInline(l), footnotes)}</li>`)
+        .map((l) => l.replace(/^(\s*)([-*+]|\d+\.)\s+/, ''))
+        .map((l) => `<li>${renderFootnoteMarkers(renderInline(l), footnotes)}</li>`)
         .join('\n');
       return `<${tag}${id}>\n${items}\n</${tag}>`;
     }
@@ -141,33 +152,63 @@ function renderBibliography(refs: BookReference[], style: CitationStyle): string
     (a.authors[0]?.surname ?? '').localeCompare(b.authors[0]?.surname ?? ''),
   );
   return `    <ol class="bibliography">
-${sorted.map(r => `      <li id="ref-${r.id}">${renderInline(CitationFormatter.format(r, style))}</li>`).join('\n')}
+${sorted.map((r) => `      <li id="ref-${r.id}">${renderInline(CitationFormatter.format(r, style))}</li>`).join('\n')}
     </ol>`;
 }
 
 function renderGlossary(terms: BookGlossaryTerm[]): string {
-  const sorted = [...terms].sort((a, b) => a.term.localeCompare(b.term, 'pt-BR', { sensitivity: 'base' }));
+  const sorted = [...terms].sort((a, b) =>
+    a.term.localeCompare(b.term, 'pt-BR', { sensitivity: 'base' }),
+  );
   return `    <dl class="glossary">
-${sorted.map(t => `      <dt id="${t.id}">${escapeXml(t.term)}</dt>
-      <dd>${renderInline(t.definition)}</dd>`).join('\n')}
+${sorted
+  .map(
+    (t) => `      <dt id="${t.id}">${escapeXml(t.term)}</dt>
+      <dd>${renderInline(t.definition)}</dd>`,
+  )
+  .join('\n')}
     </dl>`;
 }
 
 function renderCredits(credits: BookCredits): string {
   const parts: string[] = [];
   if (credits.title) parts.push(`<p class="credits-title">${escapeXml(credits.title)}</p>`);
-  if (credits.subtitle) parts.push(`<p class="credits-subtitle">${escapeXml(credits.subtitle)}</p>`);
-  if (credits.authors?.length) parts.push(`<p class="credits-people"><strong>Autor${credits.authors.length > 1 ? 'es' : ''}:</strong> ${credits.authors.map(escapeXml).join(', ')}</p>`);
-  if (credits.translators?.length) parts.push(`<p class="credits-people"><strong>Tradutor${credits.translators.length > 1 ? 'es' : ''}:</strong> ${credits.translators.map(escapeXml).join(', ')}</p>`);
-  if (credits.illustrators?.length) parts.push(`<p class="credits-people"><strong>Ilustrador${credits.illustrators.length > 1 ? 'es' : ''}:</strong> ${credits.illustrators.map(escapeXml).join(', ')}</p>`);
-  if (credits.editors?.length) parts.push(`<p class="credits-people"><strong>Editor${credits.editors.length > 1 ? 'es' : ''}:</strong> ${credits.editors.map(escapeXml).join(', ')}</p>`);
+  if (credits.subtitle)
+    parts.push(`<p class="credits-subtitle">${escapeXml(credits.subtitle)}</p>`);
+  if (credits.authors?.length)
+    parts.push(
+      `<p class="credits-people"><strong>Autor${credits.authors.length > 1 ? 'es' : ''}:</strong> ${credits.authors.map(escapeXml).join(', ')}</p>`,
+    );
+  if (credits.translators?.length)
+    parts.push(
+      `<p class="credits-people"><strong>Tradutor${credits.translators.length > 1 ? 'es' : ''}:</strong> ${credits.translators.map(escapeXml).join(', ')}</p>`,
+    );
+  if (credits.illustrators?.length)
+    parts.push(
+      `<p class="credits-people"><strong>Ilustrador${credits.illustrators.length > 1 ? 'es' : ''}:</strong> ${credits.illustrators.map(escapeXml).join(', ')}</p>`,
+    );
+  if (credits.editors?.length)
+    parts.push(
+      `<p class="credits-people"><strong>Editor${credits.editors.length > 1 ? 'es' : ''}:</strong> ${credits.editors.map(escapeXml).join(', ')}</p>`,
+    );
   if (credits.publisher || credits.city || credits.year || credits.edition) {
-    const pubParts = [credits.publisher, credits.city, credits.edition ? `${credits.edition} ed.` : '', credits.year].filter(Boolean);
-    parts.push(`<p class="credits-publisher">${pubParts.map(p => escapeXml(String(p))).join(' · ')}</p>`);
+    const pubParts = [
+      credits.publisher,
+      credits.city,
+      credits.edition ? `${credits.edition} ed.` : '',
+      credits.year,
+    ].filter(Boolean);
+    parts.push(
+      `<p class="credits-publisher">${pubParts.map((p) => escapeXml(String(p))).join(' · ')}</p>`,
+    );
   }
   if (credits.isbn) parts.push(`<p class="credits-isbn">ISBN: ${escapeXml(credits.isbn)}</p>`);
-  if (credits.copyright) parts.push(`<p class="credits-copyright">${escapeXml(credits.copyright)}</p>`);
-  if (credits.license) parts.push(`<p class="credits-license"><strong>Licença:</strong> ${escapeXml(credits.license)}</p>`);
+  if (credits.copyright)
+    parts.push(`<p class="credits-copyright">${escapeXml(credits.copyright)}</p>`);
+  if (credits.license)
+    parts.push(
+      `<p class="credits-license"><strong>Licença:</strong> ${escapeXml(credits.license)}</p>`,
+    );
   if (credits.notes) parts.push(`<div class="credits-notes">${renderInline(credits.notes)}</div>`);
   return `    <div class="credits-block">\n      ${parts.join('\n      ')}\n    </div>`;
 }
@@ -179,7 +220,8 @@ export class BookExportEntity {
     const titleLevel = Math.min(6, Math.max(1, chapter.title_level ?? 1));
     const titleTag = `h${titleLevel}`;
     const subtitle = chapter.subtitle
-      ? `\n    <p class="subtitle">${escapeXml(chapter.subtitle)}</p>` : '';
+      ? `\n    <p class="subtitle">${escapeXml(chapter.subtitle)}</p>`
+      : '';
 
     let body: string;
     let footnotesBlock = '';
@@ -191,18 +233,19 @@ export class BookExportEntity {
     } else if (kind === 'credits' && chapter.credits) {
       body = renderCredits(chapter.credits);
     } else {
-      body = chapter.blocks.map(b => renderBlock(b, chapter.order, chapter.footnotes)).join('\n');
+      body = chapter.blocks.map((b) => renderBlock(b, chapter.order, chapter.footnotes)).join('\n');
       // Footnotes section: cada footnote é um <aside> SEPARADO com epub:type="footnote".
       // Kindle e Apple Books detectam aside individual + epub:type=footnote como popup.
       // Wrapper <section> agrupa todos no fim do capítulo.
       if (chapter.footnotes && chapter.footnotes.length > 0) {
         const items = chapter.footnotes
           .sort((a, b) => a.number - b.number)
-          .map(f =>
-            `      <aside id="fn${f.number}" epub:type="footnote" role="doc-footnote" class="footnote-item">` +
-            `<p><span class="fn-num">${f.number}.</span> ${renderInline(f.content)} ` +
-            `<a href="#fnref${f.number}" epub:type="backlink" role="doc-backlink" class="fn-back" aria-label="Voltar ao texto">↩</a></p>` +
-            `</aside>`
+          .map(
+            (f) =>
+              `      <aside id="fn${f.number}" epub:type="footnote" role="doc-footnote" class="footnote-item">` +
+              `<p><span class="fn-num">${f.number}.</span> ${renderInline(f.content)} ` +
+              `<a href="#fnref${f.number}" epub:type="backlink" role="doc-backlink" class="fn-back" aria-label="Voltar ao texto">↩</a></p>` +
+              `</aside>`,
           )
           .join('\n');
         footnotesBlock = `\n    <section epub:type="footnotes" role="doc-endnotes" class="footnotes" aria-label="Notas de rodapé">
@@ -275,15 +318,16 @@ ${items}
   static buildTocXhtml(book: Book, chapters: BookChapter[]): string {
     const sorted = sortSections(chapters);
     const navItems = sorted
-      .map(ch => {
+      .map((ch) => {
         const file = `section-${String(ch.order).padStart(2, '0')}.xhtml`;
         return `      <li><a href="Text/${file}">${escapeXml(ch.title)}</a></li>`;
       })
       .join('\n');
 
-    const firstChapter = sorted.find(c => (c.kind ?? 'chapter') === 'chapter') ?? sorted[0];
+    const firstChapter = sorted.find((c) => (c.kind ?? 'chapter') === 'chapter') ?? sorted[0];
     const firstFile = firstChapter
-      ? `Text/section-${String(firstChapter.order).padStart(2, '0')}.xhtml` : '#';
+      ? `Text/section-${String(firstChapter.order).padStart(2, '0')}.xhtml`
+      : '#';
 
     return `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE html>
@@ -337,7 +381,12 @@ ${navPoints}
 </ncx>`;
   }
 
-  static buildContentOpf(book: Book, chapters: BookChapter[], bookId: string, hasCover: boolean): string {
+  static buildContentOpf(
+    book: Book,
+    chapters: BookChapter[],
+    bookId: string,
+    hasCover: boolean,
+  ): string {
     const lang = book.language ?? 'pt';
     const now = new Date().toISOString().replace(/\.\d{3}Z$/, 'Z');
     const sorted = sortSections(chapters);
@@ -348,7 +397,7 @@ ${navPoints}
       : '';
 
     const chapterManifest = sorted
-      .map(ch => {
+      .map((ch) => {
         const file = `section-${String(ch.order).padStart(2, '0')}.xhtml`;
         return `    <item id="section-${ch.order}" href="Text/${file}" media-type="application/xhtml+xml"/>`;
       })
@@ -356,7 +405,7 @@ ${navPoints}
 
     const coverSpine = hasCover ? '\n    <itemref idref="cover" linear="no"/>' : '';
     const chapterSpine = sorted
-      .map(ch => `    <itemref idref="section-${ch.order}"/>`)
+      .map((ch) => `    <itemref idref="section-${ch.order}"/>`)
       .join('\n');
 
     return `<?xml version="1.0" encoding="UTF-8"?>

@@ -32,11 +32,13 @@ async getAll(): Promise<CMSPage[]> {
 A home page agora tem **dois modos de renderização**:
 
 #### Modo 1: CMS (se existir página com slug `/`)
+
 - Se você criar uma página no CMS com slug `/` e publicá-la
 - A home page será renderizada usando os blocos (Mods) do CMS
 - Totalmente customizável pelo editor visual
 
 #### Modo 2: Página Estática (fallback)
+
 - Se não existir página CMS com slug `/` ou não estiver publicada
 - Renderiza a página estática tradicional (`MainPage`)
 - Mantém compatibilidade com o sistema antigo
@@ -160,21 +162,25 @@ Renderiza <MainPage /> tradicional
 ## 🎨 Vantagens da Solução
 
 ### ✅ Backward Compatible
+
 - Não quebra o sistema existente
 - Se não criar página CMS, funciona como antes
 - Migração gradual e segura
 
 ### ✅ Flexível
+
 - Pode alternar entre CMS e estático facilmente
 - Apenas despublicar página CMS volta ao modo estático
 - Pode testar no rascunho antes de publicar
 
 ### ✅ Editável
+
 - Administradores editam a home sem código
 - Adicionar, remover, reordenar blocos
 - Preview instantâneo salvando e recarregando
 
 ### ✅ Performático
+
 - Next.js Server Components
 - Busca otimizada no Firestore
 - Cache automático do Next.js
@@ -312,6 +318,7 @@ Agora que a home page é editável, você pode:
 ### 1. Criar Mods Específicos para Home
 
 Mods que fazem sentido na home page:
+
 - ✅ Hero (já existe)
 - ⬜ **FeaturedEvents** - Eventos em destaque
 - ⬜ **CommunityStats** - Estatísticas da comunidade
@@ -340,6 +347,7 @@ export default async function AboutPage() {
 ### 3. Todas as Páginas Editáveis
 
 Fazer o mesmo para:
+
 - `/espiritualidade`
 - `/doacoes`
 - `/contatos`
@@ -355,6 +363,7 @@ Fazer o mesmo para:
 **Causa**: Cache do Next.js
 
 **Solução**:
+
 1. Recarregue a página com `Ctrl + Shift + R` (hard refresh)
 2. Ou limpe o cache: `rm -rf .next` e reinicie o servidor
 
@@ -365,8 +374,9 @@ Fazer o mesmo para:
 **Causa**: Service não foi importado corretamente
 
 **Solução**: Verifique o import:
+
 ```tsx
-import { contentPageService } from "@/services/firebase";
+import { contentPageService } from '@/services/firebase';
 ```
 
 ---

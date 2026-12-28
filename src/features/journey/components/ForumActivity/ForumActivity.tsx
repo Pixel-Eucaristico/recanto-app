@@ -30,34 +30,38 @@ export function ForumActivity({ userId }: ForumActivityProps) {
     Promise.all([
       communityPostRepository.findByUser(userId, 10).catch(() => [] as CommunityPost[]),
       communityReplyRepository.findByUser(userId, 10).catch(() => [] as CommunityReply[]),
-    ]).then(([posts, replies]) => {
-      if (cancelled) return;
+    ])
+      .then(([posts, replies]) => {
+        if (cancelled) return;
 
-      const myPosts: Activity[] = posts.map((p: CommunityPost) => ({
-        kind: 'post' as const,
-        id: p.id,
-        text: p.title || p.body?.slice(0, 80) || '',
-        postId: p.id,
-        createdAt: p.created_at,
-        scopeLabel: p.visibility?.scope ?? 'global',
-      }));
+        const myPosts: Activity[] = posts.map((p: CommunityPost) => ({
+          kind: 'post' as const,
+          id: p.id,
+          text: p.title || p.body?.slice(0, 80) || '',
+          postId: p.id,
+          createdAt: p.created_at,
+          scopeLabel: p.visibility?.scope ?? 'global',
+        }));
 
-      const myReplies: Activity[] = replies.map((r: CommunityReply) => ({
-        kind: 'reply' as const,
-        id: r.id,
-        text: r.body?.slice(0, 80) ?? '',
-        postId: r.post_id,
-        createdAt: r.created_at,
-      }));
+        const myReplies: Activity[] = replies.map((r: CommunityReply) => ({
+          kind: 'reply' as const,
+          id: r.id,
+          text: r.body?.slice(0, 80) ?? '',
+          postId: r.post_id,
+          createdAt: r.created_at,
+        }));
 
-      const merged = [...myPosts, ...myReplies]
-        .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
-        .slice(0, 5);
+        const merged = [...myPosts, ...myReplies]
+          .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+          .slice(0, 5);
 
-      setItems(merged);
-    }).finally(() => !cancelled && setLoading(false));
+        setItems(merged);
+      })
+      .finally(() => !cancelled && setLoading(false));
 
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, [userId]);
 
   if (loading || items.length === 0) return null;
@@ -74,7 +78,7 @@ export function ForumActivity({ userId }: ForumActivityProps) {
       </div>
 
       <ul className="space-y-1">
-        {items.map(item => (
+        {items.map((item) => (
           <li key={`${item.kind}_${item.id}`}>
             <Link
               href={`/app/dashboard/forum?post=${encodeURIComponent(item.postId)}`}
@@ -87,7 +91,9 @@ export function ForumActivity({ userId }: ForumActivityProps) {
                   <MessageSquare className="w-3.5 h-3.5 text-info shrink-0 mt-0.5" />
                 )}
                 <div className="flex-1 min-w-0">
-                  <p className="text-xs text-base-content/80 line-clamp-2">{item.text || '(sem texto)'}</p>
+                  <p className="text-xs text-base-content/80 line-clamp-2">
+                    {item.text || '(sem texto)'}
+                  </p>
                   <p className="text-[10px] text-base-content/50 mt-0.5">
                     {item.kind === 'post' ? 'Post' : 'Resposta'} · {formatRelative(item.createdAt)}
                   </p>
@@ -100,4 +106,3 @@ export function ForumActivity({ userId }: ForumActivityProps) {
     </section>
   );
 }
-

@@ -1,7 +1,14 @@
 'use client';
 
 import { useCallback, useMemo, useState } from 'react';
-import { addEdge, useEdgesState, useNodesState, type Connection, type Edge, type Node } from '@xyflow/react';
+import {
+  addEdge,
+  useEdgesState,
+  useNodesState,
+  type Connection,
+  type Edge,
+  type Node,
+} from '@xyflow/react';
 import { MarkerType } from '@xyflow/react';
 import type { MindMapState, MindMapNode, MindMapEdge } from '@/domain/mind-maps/types';
 import { type NodeData } from '../components/MindMapFlowNode';
@@ -10,7 +17,11 @@ function gid(prefix = 'n') {
   return `${prefix}_${Date.now()}_${Math.floor(Math.random() * 10000)}`;
 }
 
-export function useMindMapCanvas(state: MindMapState, onChange: (next: MindMapState) => void, allowRootToggle?: boolean) {
+export function useMindMapCanvas(
+  state: MindMapState,
+  onChange: (next: MindMapState) => void,
+  allowRootToggle?: boolean,
+) {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editingEdgeId, setEditingEdgeId] = useState<string | null>(null);
   const [modalLabel, setModalLabel] = useState('');
@@ -21,7 +32,11 @@ export function useMindMapCanvas(state: MindMapState, onChange: (next: MindMapSt
 
   function addNode() {
     const id = gid();
-    onChange({ ...state, nodes: { ...state.nodes, [id]: { id, label: '' } }, positions: { ...state.positions, [id]: { x: 200, y: 200 } } });
+    onChange({
+      ...state,
+      nodes: { ...state.nodes, [id]: { id, label: '' } },
+      positions: { ...state.positions, [id]: { x: 200, y: 200 } },
+    });
   }
 
   function removeNode(id: string) {
@@ -57,7 +72,7 @@ export function useMindMapCanvas(state: MindMapState, onChange: (next: MindMapSt
   }
 
   const flowNodes: Node<NodeData>[] = useMemo(() => {
-    return Object.values(state.nodes).map(n => ({
+    return Object.values(state.nodes).map((n) => ({
       id: n.id,
       type: 'mindMapNode',
       position: state.positions[n.id] ?? { x: 100, y: 100 },
@@ -65,7 +80,10 @@ export function useMindMapCanvas(state: MindMapState, onChange: (next: MindMapSt
         label: n.label,
         is_root: n.is_root,
         color: n.color,
-        onEdit: () => { setEditingId(n.id); setModalLabel(n.label); },
+        onEdit: () => {
+          setEditingId(n.id);
+          setModalLabel(n.label);
+        },
         onDelete: () => removeNode(n.id),
         onToggleRoot: allowRootToggle ? () => toggleRoot(n.id) : undefined,
       },
@@ -74,8 +92,10 @@ export function useMindMapCanvas(state: MindMapState, onChange: (next: MindMapSt
   }, [state, allowRootToggle]);
 
   const flowEdges: Edge[] = useMemo(() => {
-    return Object.values(state.edges).map(e => ({
-      id: e.id, source: e.source, target: e.target,
+    return Object.values(state.edges).map((e) => ({
+      id: e.id,
+      source: e.source,
+      target: e.target,
       label: e.label || '',
       markerEnd: { type: MarkerType.ArrowClosed },
       style: { strokeWidth: 2 },
@@ -89,26 +109,37 @@ export function useMindMapCanvas(state: MindMapState, onChange: (next: MindMapSt
   useMemo(() => setNodes(flowNodes), [flowNodes, setNodes]);
   useMemo(() => setEdges(flowEdges), [flowEdges, setEdges]);
 
-  const onConnect = useCallback((conn: Connection) => {
-    if (!conn.source || !conn.target || conn.source === conn.target) return;
-    const duplicated = Object.values(state.edges).some(e => e.source === conn.source && e.target === conn.target);
-    if (duplicated) return;
-    const id = gid('e');
-    const newEdge: MindMapEdge = { id, source: conn.source, target: conn.target };
-    onChange({ ...state, edges: { ...state.edges, [id]: newEdge } });
-    setEdges(eds => addEdge({ ...conn, id }, eds));
-  }, [state, onChange, setEdges]);
+  const onConnect = useCallback(
+    (conn: Connection) => {
+      if (!conn.source || !conn.target || conn.source === conn.target) return;
+      const duplicated = Object.values(state.edges).some(
+        (e) => e.source === conn.source && e.target === conn.target,
+      );
+      if (duplicated) return;
+      const id = gid('e');
+      const newEdge: MindMapEdge = { id, source: conn.source, target: conn.target };
+      onChange({ ...state, edges: { ...state.edges, [id]: newEdge } });
+      setEdges((eds) => addEdge({ ...conn, id }, eds));
+    },
+    [state, onChange, setEdges],
+  );
 
   const editingNode = editingId ? state.nodes[editingId] : null;
   const editingEdge = editingEdgeId ? state.edges[editingEdgeId] : null;
 
   return {
-    editingId, setEditingId,
-    editingEdgeId, setEditingEdgeId,
-    modalLabel, setModalLabel,
-    editingNode, editingEdge,
-    nodes, edges,
-    onNodesChange, onEdgesChange,
+    editingId,
+    setEditingId,
+    editingEdgeId,
+    setEditingEdgeId,
+    modalLabel,
+    setModalLabel,
+    editingNode,
+    editingEdge,
+    nodes,
+    edges,
+    onNodesChange,
+    onEdgesChange,
     onConnect,
     addNode,
     updateNode,

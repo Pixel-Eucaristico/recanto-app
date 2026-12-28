@@ -16,7 +16,15 @@ interface WordSearchGridProps {
   result?: { persisted: boolean; score: number } | null;
 }
 
-export function WordSearchGrid({ puzzle, found, onFound, onSubmit, onRestart, submitting, result }: WordSearchGridProps) {
+export function WordSearchGrid({
+  puzzle,
+  found,
+  onFound,
+  onSubmit,
+  onRestart,
+  submitting,
+  result,
+}: WordSearchGridProps) {
   const [startCell, setStartCell] = useState<Cell | null>(null);
   const [currentCell, setCurrentCell] = useState<Cell | null>(null);
   const [dragging, setDragging] = useState(false);
@@ -28,15 +36,24 @@ export function WordSearchGrid({ puzzle, found, onFound, onSubmit, onRestart, su
   }, [startCell, currentCell]);
 
   function isCellInPreview(row: number, col: number): boolean {
-    return preview?.some(c => c.row === row && c.col === col) ?? false;
+    return preview?.some((c) => c.row === row && c.col === col) ?? false;
   }
 
   function isCellFound(row: number, col: number): boolean {
-    return Object.values(foundCells).some(cells => cells.some(c => c.row === row && c.col === col));
+    return Object.values(foundCells).some((cells) =>
+      cells.some((c) => c.row === row && c.col === col),
+    );
   }
 
-  function beginSelect(row: number, col: number) { setDragging(true); setStartCell({ row, col }); setCurrentCell({ row, col }); }
-  function updateSelect(row: number, col: number) { if (!dragging) return; setCurrentCell({ row, col }); }
+  function beginSelect(row: number, col: number) {
+    setDragging(true);
+    setStartCell({ row, col });
+    setCurrentCell({ row, col });
+  }
+  function updateSelect(row: number, col: number) {
+    if (!dragging) return;
+    setCurrentCell({ row, col });
+  }
 
   function endSelect() {
     if (!dragging) return;
@@ -47,11 +64,12 @@ export function WordSearchGrid({ puzzle, found, onFound, onSubmit, onRestart, su
         const match = WordSearchEntity.matchSelection(puzzle.placements, cells);
         if (match && !found.includes(match)) {
           onFound(match);
-          setFoundCells(prev => ({ ...prev, [match]: cells }));
+          setFoundCells((prev) => ({ ...prev, [match]: cells }));
         }
       }
     }
-    setStartCell(null); setCurrentCell(null);
+    setStartCell(null);
+    setCurrentCell(null);
   }
 
   function cellAtPoint(clientX: number, clientY: number): Cell | null {
@@ -64,20 +82,43 @@ export function WordSearchGrid({ puzzle, found, onFound, onSubmit, onRestart, su
     return { row, col };
   }
 
-  function reset() { setStartCell(null); setCurrentCell(null); setDragging(false); setFoundCells({}); onRestart?.(); }
+  function reset() {
+    setStartCell(null);
+    setCurrentCell(null);
+    setDragging(false);
+    setFoundCells({});
+    onRestart?.();
+  }
 
   const allFound = found.length === puzzle.words.length;
 
   if (result) {
     return (
       <div className="space-y-4">
-        <div className={`card ${allFound ? 'bg-success/10 border-success' : 'bg-base-100 border-base-300'} border`}>
+        <div
+          className={`card ${allFound ? 'bg-success/10 border-success' : 'bg-base-100 border-base-300'} border`}
+        >
           <div className="card-body items-center text-center gap-2">
-            <CheckCircle2 className={`w-12 h-12 ${allFound ? 'text-success' : 'text-base-content/50'}`} />
-            <h2 className="text-2xl font-bold text-base-content">{allFound ? 'Parabéns!' : 'Resultado'}</h2>
-            <p className="text-base-content/70">{found.length} de {puzzle.words.length} palavras ({result.score.toFixed(1)}%)</p>
-            <p className="text-xs text-base-content/50">{result.persisted ? 'Primeira tentativa — registrada para o formador.' : 'Retake — score mostrado, não registrado.'}</p>
-            {onRestart && <button className="btn btn-ghost btn-sm gap-1 mt-2" onClick={reset}><RefreshCw className="w-4 h-4" />Jogar de novo</button>}
+            <CheckCircle2
+              className={`w-12 h-12 ${allFound ? 'text-success' : 'text-base-content/50'}`}
+            />
+            <h2 className="text-2xl font-bold text-base-content">
+              {allFound ? 'Parabéns!' : 'Resultado'}
+            </h2>
+            <p className="text-base-content/70">
+              {found.length} de {puzzle.words.length} palavras ({result.score.toFixed(1)}%)
+            </p>
+            <p className="text-xs text-base-content/50">
+              {result.persisted
+                ? 'Primeira tentativa — registrada para o formador.'
+                : 'Retake — score mostrado, não registrado.'}
+            </p>
+            {onRestart && (
+              <button className="btn btn-ghost btn-sm gap-1 mt-2" onClick={reset}>
+                <RefreshCw className="w-4 h-4" />
+                Jogar de novo
+              </button>
+            )}
           </div>
         </div>
       </div>
@@ -88,9 +129,13 @@ export function WordSearchGrid({ puzzle, found, onFound, onSubmit, onRestart, su
     <div className="space-y-4">
       <div className="flex items-center justify-between flex-wrap gap-2">
         <h3 className="text-lg font-bold text-base-content">{puzzle.title}</h3>
-        <span className="badge badge-ghost">{found.length} / {puzzle.words.length}</span>
+        <span className="badge badge-ghost">
+          {found.length} / {puzzle.words.length}
+        </span>
       </div>
-      <p className="text-xs text-base-content/60">Arraste o mouse (ou o dedo) de uma letra até a outra para marcar a palavra.</p>
+      <p className="text-xs text-base-content/60">
+        Arraste o mouse (ou o dedo) de uma letra até a outra para marcar a palavra.
+      </p>
 
       <div className="flex flex-col lg:flex-row lg:items-start gap-4 lg:gap-6">
         <div className="flex-1 min-w-0 flex justify-center">
@@ -99,7 +144,12 @@ export function WordSearchGrid({ puzzle, found, onFound, onSubmit, onRestart, su
             style={{ gridTemplateColumns: `repeat(${puzzle.size}, minmax(0, 1fr))` }}
             onMouseUp={endSelect}
             onMouseLeave={endSelect}
-            onTouchMove={e => { const t = e.touches[0]; if (!t) return; const c = cellAtPoint(t.clientX, t.clientY); if (c) updateSelect(c.row, c.col); }}
+            onTouchMove={(e) => {
+              const t = e.touches[0];
+              if (!t) return;
+              const c = cellAtPoint(t.clientX, t.clientY);
+              if (c) updateSelect(c.row, c.col);
+            }}
             onTouchEnd={endSelect}
           >
             {Array.from({ length: puzzle.size }).map((_, row) =>
@@ -115,11 +165,23 @@ export function WordSearchGrid({ puzzle, found, onFound, onSubmit, onRestart, su
                     data-cell
                     data-row={row}
                     data-col={col}
-                    onMouseDown={e => { e.preventDefault(); beginSelect(row, col); }}
+                    onMouseDown={(e) => {
+                      e.preventDefault();
+                      beginSelect(row, col);
+                    }}
                     onMouseEnter={() => updateSelect(row, col)}
-                    onTouchStart={e => { e.preventDefault(); beginSelect(row, col); }}
+                    onTouchStart={(e) => {
+                      e.preventDefault();
+                      beginSelect(row, col);
+                    }}
                     className={`aspect-square rounded-sm flex items-center justify-center font-bold uppercase transition-colors text-[clamp(0.65rem,2.4vw,1.125rem)] ${
-                      inFound ? 'bg-success text-success-content' : isStart ? 'bg-primary text-primary-content' : inPreview ? 'bg-primary/30 text-base-content' : 'bg-base-100 hover:bg-primary/10 text-base-content'
+                      inFound
+                        ? 'bg-success text-success-content'
+                        : isStart
+                          ? 'bg-primary text-primary-content'
+                          : inPreview
+                            ? 'bg-primary/30 text-base-content'
+                            : 'bg-base-100 hover:bg-primary/10 text-base-content'
                     }`}
                   >
                     {letter}
@@ -140,7 +202,10 @@ export function WordSearchGrid({ puzzle, found, onFound, onSubmit, onRestart, su
                 const clue = puzzle.clues?.[i]?.trim();
                 const label = clue && clue.length > 0 ? clue : w;
                 return (
-                  <li key={w} className={`text-sm flex items-start gap-1 ${done ? 'line-through text-success' : 'text-base-content'}`}>
+                  <li
+                    key={w}
+                    className={`text-sm flex items-start gap-1 ${done ? 'line-through text-success' : 'text-base-content'}`}
+                  >
                     {done && <CheckCircle2 className="w-3.5 h-3.5 flex-shrink-0 mt-0.5" />}
                     <span>{label}</span>
                   </li>
@@ -152,10 +217,23 @@ export function WordSearchGrid({ puzzle, found, onFound, onSubmit, onRestart, su
       </div>
 
       <div className="flex justify-end gap-2">
-        {onRestart && <button className="btn btn-ghost btn-sm gap-1" onClick={reset}><RefreshCw className="w-4 h-4" />Reiniciar</button>}
-        <button className="btn btn-primary gap-1" onClick={onSubmit} disabled={submitting || !allFound}>
+        {onRestart && (
+          <button className="btn btn-ghost btn-sm gap-1" onClick={reset}>
+            <RefreshCw className="w-4 h-4" />
+            Reiniciar
+          </button>
+        )}
+        <button
+          className="btn btn-primary gap-1"
+          onClick={onSubmit}
+          disabled={submitting || !allFound}
+        >
           <Send className="w-4 h-4" />
-          {submitting ? 'Finalizando...' : allFound ? 'Finalizar' : `Faltam ${puzzle.words.length - found.length}`}
+          {submitting
+            ? 'Finalizando...'
+            : allFound
+              ? 'Finalizar'
+              : `Faltam ${puzzle.words.length - found.length}`}
         </button>
       </div>
     </div>

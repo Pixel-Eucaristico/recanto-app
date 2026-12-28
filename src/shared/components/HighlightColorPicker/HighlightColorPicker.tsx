@@ -10,10 +10,10 @@ interface HighlightColorPickerProps {
 
 // Classes hardcoded — Tailwind purge safety (não usar dinâmico)
 const colorConfig: Record<HighlightColor, { btn: string; label: string }> = {
-  yellow: { btn: 'btn-warning',  label: 'Amarelo' },
-  green:  { btn: 'btn-success',  label: 'Verde'   },
-  blue:   { btn: 'btn-info',     label: 'Azul'    },
-  pink:   { btn: 'btn-error',    label: 'Rosa'    },
+  yellow: { btn: 'btn-warning', label: 'Amarelo' },
+  green: { btn: 'btn-success', label: 'Verde' },
+  blue: { btn: 'btn-info', label: 'Azul' },
+  pink: { btn: 'btn-error', label: 'Rosa' },
 };
 
 const COLORS: HighlightColor[] = ['yellow', 'green', 'blue', 'pink'];
@@ -21,7 +21,7 @@ const COLORS: HighlightColor[] = ['yellow', 'green', 'blue', 'pink'];
 export function HighlightColorPicker({ value, onChange }: HighlightColorPickerProps) {
   return (
     <div className="flex items-center gap-1.5" role="group" aria-label="Escolher cor do destaque">
-      {COLORS.map(color => {
+      {COLORS.map((color) => {
         const { btn, label } = colorConfig[color];
         const active = value === color;
         return (

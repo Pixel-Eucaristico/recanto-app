@@ -32,16 +32,13 @@ export async function POST(req: NextRequest) {
         message: 'Sincronização automática parada',
       });
     } else {
-      return NextResponse.json(
-        { error: 'Ação inválida. Use "start" ou "stop"' },
-        { status: 400 }
-      );
+      return NextResponse.json({ error: 'Ação inválida. Use "start" ou "stop"' }, { status: 400 });
     }
   } catch (error) {
-    console.error('❌ Erro ao controlar sync automático:', error instanceof Error ? error.message : 'Unknown');
-    return NextResponse.json(
-      { error: 'Failed to control auto sync' },
-      { status: 500 }
+    console.error(
+      '❌ Erro ao controlar sync automático:',
+      error instanceof Error ? error.message : 'Unknown',
     );
+    return NextResponse.json({ error: 'Failed to control auto sync' }, { status: 500 });
   }
 }

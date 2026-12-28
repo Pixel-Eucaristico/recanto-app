@@ -19,8 +19,15 @@ interface ComposerBarProps {
 }
 
 export function ComposerBar({
-  composer, setComposer, scope, userId, userName,
-  lockedCategoryId, allowForum, allowPoll, onCreated,
+  composer,
+  setComposer,
+  scope,
+  userId,
+  userName,
+  lockedCategoryId,
+  allowForum,
+  allowPoll,
+  onCreated,
 }: ComposerBarProps) {
   return (
     <div className="space-y-2">

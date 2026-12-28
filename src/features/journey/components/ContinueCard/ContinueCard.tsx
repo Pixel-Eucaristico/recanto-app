@@ -21,7 +21,13 @@ export function ContinueCard({ lastActivity }: ContinueCardProps) {
           <div className="card-body p-3 sm:p-4 flex-row gap-3 items-center">
             {lesson.thumbnail_url ? (
               <div className="relative w-16 h-16 sm:w-20 sm:h-20 shrink-0 rounded-lg overflow-hidden bg-base-200">
-                <Image src={lesson.thumbnail_url} alt={lesson.title} fill className="object-cover" sizes="80px" />
+                <Image
+                  src={lesson.thumbnail_url}
+                  alt={lesson.title}
+                  fill
+                  className="object-cover"
+                  sizes="80px"
+                />
               </div>
             ) : (
               <div className="w-16 h-16 sm:w-20 sm:h-20 shrink-0 rounded-lg bg-primary/10 flex items-center justify-center">
@@ -30,7 +36,9 @@ export function ContinueCard({ lastActivity }: ContinueCardProps) {
             )}
             <div className="flex-1 min-w-0">
               <p className="text-xs text-primary font-medium uppercase">Continue aula</p>
-              <h3 className="font-semibold text-sm sm:text-base line-clamp-2 mt-0.5">{lesson.title}</h3>
+              <h3 className="font-semibold text-sm sm:text-base line-clamp-2 mt-0.5">
+                {lesson.title}
+              </h3>
               {track && (
                 <p className="text-xs text-base-content/60 mt-0.5 truncate">{track.title}</p>
               )}
@@ -50,7 +58,13 @@ export function ContinueCard({ lastActivity }: ContinueCardProps) {
         <div className="card-body p-3 sm:p-4 flex-row gap-3 items-center">
           {book.book_cover_url ? (
             <div className="relative w-16 h-20 sm:w-20 sm:h-24 shrink-0 rounded-lg overflow-hidden bg-base-200">
-              <Image src={book.book_cover_url} alt={book.book_title ?? ''} fill className="object-cover" sizes="80px" />
+              <Image
+                src={book.book_cover_url}
+                alt={book.book_title ?? ''}
+                fill
+                className="object-cover"
+                sizes="80px"
+              />
             </div>
           ) : (
             <div className="w-16 h-20 sm:w-20 sm:h-24 shrink-0 rounded-lg bg-secondary/10 flex items-center justify-center">
@@ -59,11 +73,17 @@ export function ContinueCard({ lastActivity }: ContinueCardProps) {
           )}
           <div className="flex-1 min-w-0">
             <p className="text-xs text-secondary font-medium uppercase">Continue leitura</p>
-            <h3 className="font-semibold text-sm sm:text-base line-clamp-2 mt-0.5">{book.book_title ?? 'Livro'}</h3>
+            <h3 className="font-semibold text-sm sm:text-base line-clamp-2 mt-0.5">
+              {book.book_title ?? 'Livro'}
+            </h3>
             {book.last_ref && (
               <p className="text-xs text-base-content/60 mt-0.5">Capítulo {book.last_ref}</p>
             )}
-            <progress className="progress progress-secondary w-full h-1 mt-1" value={book.percent} max={100} />
+            <progress
+              className="progress progress-secondary w-full h-1 mt-1"
+              value={book.percent}
+              max={100}
+            />
           </div>
           <BookOpen className="w-5 h-5 text-secondary shrink-0" />
         </div>

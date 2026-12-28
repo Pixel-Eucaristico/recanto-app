@@ -3,7 +3,9 @@
 import { useEffect, useRef } from 'react';
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import {
-  $isTableCellNode, $isTableNode, $isTableRowNode,
+  $isTableCellNode,
+  $isTableNode,
+  $isTableRowNode,
   $getTableNodeFromLexicalNodeOrThrow,
   $getTableColumnIndexFromTableCellNode,
 } from '@lexical/table';
@@ -82,7 +84,11 @@ export function TableCellResizerPlugin() {
       if (!tableKey || colIdx < 0) return;
       dragRef.current = { tableKey, colIdx, startX: e.clientX, startWidth, pointerId: e.pointerId };
       // Captura pointer pra receber move/up mesmo fora do elemento
-      try { (e.target as Element).setPointerCapture?.(e.pointerId); } catch { /* noop */ }
+      try {
+        (e.target as Element).setPointerCapture?.(e.pointerId);
+      } catch {
+        /* noop */
+      }
       document.body.style.cursor = 'col-resize';
       document.body.style.userSelect = 'none';
       document.body.style.touchAction = 'none';
@@ -98,9 +104,7 @@ export function TableCellResizerPlugin() {
         const tableNode = $getNodeByKey(drag.tableKey);
         if (!tableNode || !$isTableNode(tableNode)) return;
         const firstRow = tableNode.getFirstChild();
-        const colCount = firstRow && $isTableRowNode(firstRow)
-          ? firstRow.getChildren().length
-          : 0;
+        const colCount = firstRow && $isTableRowNode(firstRow) ? firstRow.getChildren().length : 0;
         const widths = (tableNode.getColWidths() ?? []).slice();
         while (widths.length < colCount) widths.push(DEFAULT_COL_WIDTH);
         if (drag.colIdx < widths.length) {

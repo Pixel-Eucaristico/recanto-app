@@ -1,9 +1,9 @@
-"use client";
+'use client';
 
-import { motion } from "framer-motion";
-import Image from "next/image";
-import HeroProjects from "@/features/main/components/HeroProjects";
-import HeroEvangelization from "@/features/main/components/HeroEvangelization";
+import { motion } from 'framer-motion';
+import Image from 'next/image';
+import HeroProjects from '@/features/main/components/HeroProjects';
+import HeroEvangelization from '@/features/main/components/HeroEvangelization';
 
 export default function ActionsProjectsPage() {
   return (
@@ -39,13 +39,11 @@ export default function ActionsProjectsPage() {
 
       {/* Introdutória com versículo */}
       <section className="py-16 px-6 text-center max-w-3xl">
-        <motion.h2 className="text-2xl font-semibold text-primary">
-          Vivendo Mateus 18:33
-        </motion.h2>
+        <motion.h2 className="text-2xl font-semibold text-primary">Vivendo Mateus 18:33</motion.h2>
         <motion.p className="mt-4 text-lg text-justify">
-          &quot;Não devias tu, igualmente, ter compaixão do teu conservo, como
-          eu também tive misericórdia de ti?&quot;. Cada ação do Recanto é
-          expressão concreta desse chamado divino à compaixão.
+          &quot;Não devias tu, igualmente, ter compaixão do teu conservo, como eu também tive
+          misericórdia de ti?&quot;. Cada ação do Recanto é expressão concreta desse chamado divino
+          à compaixão.
         </motion.p>
       </section>
 
@@ -57,30 +55,27 @@ export default function ActionsProjectsPage() {
         <div className="grid md:grid-cols-2 gap-8">
           {[
             {
-              title: "Acolhimento Fraterno",
-              desc: "Oferecemos descanso e escuta sincera.",
-              imgQ: "https://images.unsplash.com/photo-1580191947416-62d35a55e71d?q=80&w=871&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+              title: 'Acolhimento Fraterno',
+              desc: 'Oferecemos descanso e escuta sincera.',
+              imgQ: 'https://images.unsplash.com/photo-1580191947416-62d35a55e71d?q=80&w=871&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
             },
             {
-              title: "Escuta Compassiva",
-              desc: "Tempo dedicado para ouvir e acolher.",
-              imgQ: "https://images.unsplash.com/photo-1603518784464-22d0fe80c546?q=80&w=870&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+              title: 'Escuta Compassiva',
+              desc: 'Tempo dedicado para ouvir e acolher.',
+              imgQ: 'https://images.unsplash.com/photo-1603518784464-22d0fe80c546?q=80&w=870&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
             },
             {
-              title: "Suporte Espiritual",
-              desc: "Guia para cura interior e esperança.",
-              imgQ: "https://images.unsplash.com/photo-1584515933487-779824d29309?q=80&w=870&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+              title: 'Suporte Espiritual',
+              desc: 'Guia para cura interior e esperança.',
+              imgQ: 'https://images.unsplash.com/photo-1584515933487-779824d29309?q=80&w=870&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
             },
             {
-              title: "Cuidado Essencial",
-              desc: "Atendimento às necessidades básicas.",
-              imgQ: "https://images.unsplash.com/photo-1617080090911-91409e3496ad?q=80&w=864&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+              title: 'Cuidado Essencial',
+              desc: 'Atendimento às necessidades básicas.',
+              imgQ: 'https://images.unsplash.com/photo-1617080090911-91409e3496ad?q=80&w=864&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
             },
           ].map(({ title, desc, imgQ }) => (
-            <motion.div
-              key={title}
-              className="flex flex-col items-center text-center space-y-4"
-            >
+            <motion.div key={title} className="flex flex-col items-center text-center space-y-4">
               <Image
                 src={imgQ}
                 alt={title}
@@ -103,10 +98,7 @@ export default function ActionsProjectsPage() {
 
       {/* Footer com galeria simples */}
       <footer className="py-12 w-full bg-base-100 text-center">
-        <motion.div
-          className="grid grid-cols-3 md:grid-cols-6 gap-2 max-w-md mx-auto"
-          layout
-        >
+        <motion.div className="grid grid-cols-3 md:grid-cols-6 gap-2 max-w-md mx-auto" layout>
           {[...Array(6)].map((_, i) => (
             <Image
               key={i}

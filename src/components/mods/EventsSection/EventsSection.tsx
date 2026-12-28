@@ -34,11 +34,11 @@ interface EventsSectionProps {
 }
 
 export default function EventsSection({
-  title = "",
-  subtitle = "",
+  title = '',
+  subtitle = '',
   maxEvents = 6,
-  ctaText = "",
-  ctaLink = ""
+  ctaText = '',
+  ctaLink = '',
 }: EventsSectionProps) {
   const [events, setEvents] = useState<Event[]>([]);
   const [isLoading, setIsLoading] = useState(true);

@@ -24,13 +24,16 @@ export interface ScoreResult {
   detail: QuestionScoreDetail[];
 }
 
-function scoreQuestion(q: QuizQuestion, answer: QuestionAnswer | undefined): Omit<QuestionScoreDetail, 'questionId'> {
+function scoreQuestion(
+  q: QuizQuestion,
+  answer: QuestionAnswer | undefined,
+): Omit<QuestionScoreDetail, 'questionId'> {
   const kind = q.kind ?? 'multiple_choice';
 
   if (kind === 'multiple_choice' || kind === 'true_false') {
     const mc = q as Extract<QuizQuestion, { options?: unknown }>;
-    const options = 'options' in mc ? mc.options ?? [] : [];
-    const correct = options.find(o => o.is_correct);
+    const options = 'options' in mc ? (mc.options ?? []) : [];
+    const correct = options.find((o) => o.is_correct);
     const selectedId = typeof answer === 'string' ? answer : null;
     const isCorrect = !!correct && selectedId === correct.id;
     return {
@@ -44,23 +47,64 @@ function scoreQuestion(q: QuizQuestion, answer: QuestionAnswer | undefined): Omi
   }
 
   if (kind === 'fill_blank') {
-    const fraction = FillBlankEntity.score(q as Extract<QuizQuestion, { kind: 'fill_blank' }>, Array.isArray(answer) ? (answer as string[]) : undefined);
-    return { kind, fraction, isCorrect: fraction === 1, selectedAnswer: (answer as QuestionAnswer) ?? null };
+    const fraction = FillBlankEntity.score(
+      q as Extract<QuizQuestion, { kind: 'fill_blank' }>,
+      Array.isArray(answer) ? (answer as string[]) : undefined,
+    );
+    return {
+      kind,
+      fraction,
+      isCorrect: fraction === 1,
+      selectedAnswer: (answer as QuestionAnswer) ?? null,
+    };
   }
   if (kind === 'matching') {
-    const fraction = MatchingEntity.score(q as Extract<QuizQuestion, { kind: 'matching' }>, typeof answer === 'object' && !Array.isArray(answer) ? (answer as Record<string, string>) : undefined);
-    return { kind, fraction, isCorrect: fraction === 1, selectedAnswer: (answer as QuestionAnswer) ?? null };
+    const fraction = MatchingEntity.score(
+      q as Extract<QuizQuestion, { kind: 'matching' }>,
+      typeof answer === 'object' && !Array.isArray(answer)
+        ? (answer as Record<string, string>)
+        : undefined,
+    );
+    return {
+      kind,
+      fraction,
+      isCorrect: fraction === 1,
+      selectedAnswer: (answer as QuestionAnswer) ?? null,
+    };
   }
   if (kind === 'sequence') {
-    const fraction = SequenceEntity.score(q as Extract<QuizQuestion, { kind: 'sequence' }>, Array.isArray(answer) ? (answer as string[]) : undefined);
-    return { kind, fraction, isCorrect: fraction === 1, selectedAnswer: (answer as QuestionAnswer) ?? null };
+    const fraction = SequenceEntity.score(
+      q as Extract<QuizQuestion, { kind: 'sequence' }>,
+      Array.isArray(answer) ? (answer as string[]) : undefined,
+    );
+    return {
+      kind,
+      fraction,
+      isCorrect: fraction === 1,
+      selectedAnswer: (answer as QuestionAnswer) ?? null,
+    };
   }
   if (kind === 'classify') {
-    const fraction = ClassifyEntity.score(q as Extract<QuizQuestion, { kind: 'classify' }>, typeof answer === 'object' && !Array.isArray(answer) ? (answer as Record<string, string>) : undefined);
-    return { kind, fraction, isCorrect: fraction === 1, selectedAnswer: (answer as QuestionAnswer) ?? null };
+    const fraction = ClassifyEntity.score(
+      q as Extract<QuizQuestion, { kind: 'classify' }>,
+      typeof answer === 'object' && !Array.isArray(answer)
+        ? (answer as Record<string, string>)
+        : undefined,
+    );
+    return {
+      kind,
+      fraction,
+      isCorrect: fraction === 1,
+      selectedAnswer: (answer as QuestionAnswer) ?? null,
+    };
   }
 
-  return { kind, fraction: 0, isCorrect: false, selectedAnswer: (answer as QuestionAnswer) ?? null };
+  return {
+    kind,
+    fraction: 0,
+    isCorrect: false,
+    selectedAnswer: (answer as QuestionAnswer) ?? null,
+  };
 }
 
 export class QuizAttemptEntity {

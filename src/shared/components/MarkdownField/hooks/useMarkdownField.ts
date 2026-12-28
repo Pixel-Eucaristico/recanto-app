@@ -5,7 +5,11 @@ import type { MediaAsset } from '@/domain/media/types';
 import { mediaService } from '@/application/media/MediaService';
 import { type MediaKind, detectColorMode } from '../utils/markdownFieldUtils';
 
-export function useMarkdownField(value: string, onChange: (v: string) => void, uploadFolder: string) {
+export function useMarkdownField(
+  value: string,
+  onChange: (v: string) => void,
+  uploadFolder: string,
+) {
   const [colorMode, setColorMode] = useState<'light' | 'dark'>('light');
   const [uploadOpen, setUploadOpen] = useState(false);
   const [pendingUrl, setPendingUrl] = useState('');
@@ -25,21 +29,30 @@ export function useMarkdownField(value: string, onChange: (v: string) => void, u
     };
     update();
     const observer = new MutationObserver(update);
-    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme'],
+    });
     return () => observer.disconnect();
   }, []);
 
   useEffect(() => {
     if (!uploadOpen) return;
     setGalleryLoading(true);
-    mediaService.listRecent(24).then(setGallery).catch(() => {}).finally(() => setGalleryLoading(false));
+    mediaService
+      .listRecent(24)
+      .then(setGallery)
+      .catch(() => {})
+      .finally(() => setGalleryLoading(false));
   }, [uploadOpen]);
 
   async function runSearch(query: string) {
     setGallerySearch(query);
     setGalleryLoading(true);
     try {
-      const list = query.trim() ? await mediaService.search(query) : await mediaService.listRecent(24);
+      const list = query.trim()
+        ? await mediaService.search(query)
+        : await mediaService.listRecent(24);
       setGallery(list);
     } finally {
       setGalleryLoading(false);
@@ -67,10 +80,14 @@ export function useMarkdownField(value: string, onChange: (v: string) => void, u
 
   return {
     colorMode,
-    uploadOpen, setUploadOpen,
-    pendingUrl, setPendingUrl,
-    altText, setAltText,
-    mediaKind, setMediaKind,
+    uploadOpen,
+    setUploadOpen,
+    pendingUrl,
+    setPendingUrl,
+    altText,
+    setAltText,
+    mediaKind,
+    setMediaKind,
     gallery,
     gallerySearch,
     galleryLoading,

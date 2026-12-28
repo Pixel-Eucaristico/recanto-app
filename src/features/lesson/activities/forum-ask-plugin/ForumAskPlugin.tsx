@@ -28,37 +28,53 @@ const ForumAskPlugin: LessonComponent<ForumAskConfig> = {
           className="textarea textarea-bordered textarea-sm"
           rows={3}
           value={config.prompt ?? ''}
-          onChange={e => onChange({ config: { prompt: e.target.value } as Partial<ForumAskConfig> })}
+          onChange={(e) =>
+            onChange({ config: { prompt: e.target.value } as Partial<ForumAskConfig> })
+          }
           placeholder="Ex: Compartilhe uma graça que recebeu nessa semana..."
         />
       </label>
       <label className="form-control">
         <span className="label-text text-xs mb-1">Mínimo de posts</span>
         <input
-          type="number" min={1}
+          type="number"
+          min={1}
           className="input input-bordered input-sm w-32"
           value={config.min_posts ?? 1}
-          onChange={e => onChange({ config: { min_posts: Number(e.target.value) || 1 } as Partial<ForumAskConfig> })}
+          onChange={(e) =>
+            onChange({
+              config: { min_posts: Number(e.target.value) || 1 } as Partial<ForumAskConfig>,
+            })
+          }
         />
       </label>
       <label className="cursor-pointer flex items-center gap-2">
-        <input type="checkbox" className="checkbox checkbox-sm" checked={required} onChange={e => onChange({ required: e.target.checked })} />
+        <input
+          type="checkbox"
+          className="checkbox checkbox-sm"
+          checked={required}
+          onChange={(e) => onChange({ required: e.target.checked })}
+        />
         <span className="text-sm">Obrigatório</span>
       </label>
     </div>
   ),
 
   PlayerComponent: ({ config }) => (
-    <div className="alert alert-info text-sm"><span>{config.prompt ?? 'Publique no fórum da aula.'}</span></div>
+    <div className="alert alert-info text-sm">
+      <span>{config.prompt ?? 'Publique no fórum da aula.'}</span>
+    </div>
   ),
 
   ChecklistRowComponent: ({ config }) => (
-    <div className="text-sm">Fórum · publicar {config.min_posts ?? 1} {(config.min_posts ?? 1) === 1 ? 'post' : 'posts'}</div>
+    <div className="text-sm">
+      Fórum · publicar {config.min_posts ?? 1} {(config.min_posts ?? 1) === 1 ? 'post' : 'posts'}
+    </div>
   ),
 
   async isCompleted(config, ctx) {
     const posts = await communityPostRepository.findByLesson(ctx.trackId, ctx.lessonId);
-    const own = posts.filter(p => p.created_by === ctx.userId && p.kind === 'forum');
+    const own = posts.filter((p) => p.created_by === ctx.userId && p.kind === 'forum');
     return own.length >= (config.min_posts ?? 1);
   },
 
@@ -68,8 +84,14 @@ const ForumAskPlugin: LessonComponent<ForumAskConfig> = {
 
   async getHistory(_config, ctx) {
     const posts = await communityPostRepository.findByLesson(ctx.trackId, ctx.lessonId);
-    const own = posts.filter(p => p.created_by === ctx.userId);
-    const versions: Array<{ id: string; created_at: string; created_by: string; label: string; payload: unknown }> = [];
+    const own = posts.filter((p) => p.created_by === ctx.userId);
+    const versions: Array<{
+      id: string;
+      created_at: string;
+      created_by: string;
+      label: string;
+      payload: unknown;
+    }> = [];
     for (const p of own) {
       const vs = await contentVersionService.listByTarget('community_posts', p.id);
       for (const v of vs) {

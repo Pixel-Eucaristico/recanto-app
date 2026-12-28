@@ -6,8 +6,10 @@ import { markBg } from './constants';
  * Sort do maior pro menor pra evitar marks aninhados.
  */
 export function applyTextHighlights(content: string, highlights: BookHighlight[]): string {
-  const withText = highlights.filter(h => h.selected_text);
-  const sorted = [...withText].sort((a, b) => (b.selected_text?.length ?? 0) - (a.selected_text?.length ?? 0));
+  const withText = highlights.filter((h) => h.selected_text);
+  const sorted = [...withText].sort(
+    (a, b) => (b.selected_text?.length ?? 0) - (a.selected_text?.length ?? 0),
+  );
 
   let result = content;
   for (const h of sorted) {
@@ -18,7 +20,7 @@ export function applyTextHighlights(content: string, highlights: BookHighlight[]
     // Conta ocorrências fora de marks já existentes
     const re = new RegExp(`(?<!<mark[^>]*>[^<]*)${escaped}`, 'g');
     let occCount = 0;
-    result = result.replace(re, match => {
+    result = result.replace(re, (match) => {
       occCount++;
       if (occCount === target) return `<mark class="${cls}">${sel}</mark>`;
       return match;

@@ -8,11 +8,7 @@ import '@uiw/react-markdown-preview/markdown.css';
 import { type MediaKind, buildMediaMarkdown, EDITOR_LABELS } from './utils/markdownFieldUtils';
 import { MediaInsertModal } from './components/MediaInsertModal';
 import { useMarkdownField } from './hooks/useMarkdownField';
-import {
-  alignLeftCommand,
-  alignCenterCommand,
-  alignRightCommand,
-} from './utils/customCommands';
+import { alignLeftCommand, alignCenterCommand, alignRightCommand } from './utils/customCommands';
 import { commands as mdCommands } from '@uiw/react-md-editor';
 import { detectActiveCommands, detectMaxHeadingLevel } from './utils/detectActiveCommands';
 
@@ -44,8 +40,13 @@ interface MarkdownFieldProps {
 }
 
 export function MarkdownField({
-  value, onChange, placeholder, height = 200,
-  disabled = false, preview = 'edit', uploadFolder = 'markdown-media',
+  value,
+  onChange,
+  placeholder,
+  height = 200,
+  disabled = false,
+  preview = 'edit',
+  uploadFolder = 'markdown-media',
   autoGrow = true,
 }: MarkdownFieldProps) {
   const isMobile = useIsMobile();
@@ -89,7 +90,7 @@ export function MarkdownField({
       const active = detectActiveCommands(ta.value, cursor);
       // Botões do MDEditor têm data-name="<command>"
       const buttons = root.querySelectorAll<HTMLElement>('[data-name]');
-      buttons.forEach(btn => {
+      buttons.forEach((btn) => {
         const name = btn.getAttribute('data-name') ?? '';
         if (active.has(name)) btn.setAttribute('data-active', 'true');
         else btn.removeAttribute('data-active');
@@ -110,11 +111,18 @@ export function MarkdownField({
   }, [value]);
 
   const {
-    colorMode, uploadOpen, setUploadOpen,
-    pendingUrl, setPendingUrl,
-    altText, setAltText,
-    mediaKind, setMediaKind,
-    gallery, gallerySearch, galleryLoading,
+    colorMode,
+    uploadOpen,
+    setUploadOpen,
+    pendingUrl,
+    setPendingUrl,
+    altText,
+    setAltText,
+    mediaKind,
+    setMediaKind,
+    gallery,
+    gallerySearch,
+    galleryLoading,
     valueRef,
     runSearch,
     handleGallerySelect,
@@ -126,7 +134,11 @@ export function MarkdownField({
     if (!cmd) return cmd;
     const label = cmd.name ? EDITOR_LABELS[cmd.name] : undefined;
     let next: ICommand = cmd;
-    if (label) next = { ...next, buttonProps: { ...(next.buttonProps ?? {}), 'aria-label': label, title: label } };
+    if (label)
+      next = {
+        ...next,
+        buttonProps: { ...(next.buttonProps ?? {}), 'aria-label': label, title: label },
+      };
     if (cmd.name === 'image') next = { ...next, execute: () => setUploadOpen(true) };
     return next;
   };
@@ -178,7 +190,7 @@ export function MarkdownField({
     >
       <MDEditor
         value={value}
-        onChange={v => onChange(v ?? '')}
+        onChange={(v) => onChange(v ?? '')}
         height={effectiveHeight}
         preview={effectivePreview}
         commands={commands}

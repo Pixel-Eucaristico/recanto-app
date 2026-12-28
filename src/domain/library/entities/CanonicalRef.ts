@@ -16,7 +16,8 @@ export class CanonicalRefEntity {
   static parse(input: string): CanonicalRef {
     const trimmed = input.trim();
     const m = trimmed.match(/^(\d+)(?::(\d+))?$/);
-    if (!m) throw new Error(`Referência canônica inválida: "${input}". Use formato 'cap' ou 'cap:par'.`);
+    if (!m)
+      throw new Error(`Referência canônica inválida: "${input}". Use formato 'cap' ou 'cap:par'.`);
     const chapter = Number(m[1]);
     const paragraph = m[2] !== undefined ? Number(m[2]) : undefined;
     if (chapter < 1) throw new Error('Capítulo deve ser >= 1.');
@@ -27,7 +28,11 @@ export class CanonicalRefEntity {
   /** Tenta parsear; retorna null em vez de lançar. */
   static tryParse(input: string | undefined | null): CanonicalRef | null {
     if (!input) return null;
-    try { return CanonicalRefEntity.parse(input); } catch { return null; }
+    try {
+      return CanonicalRefEntity.parse(input);
+    } catch {
+      return null;
+    }
   }
 
   /** Formata em string: '1' ou '1:7'. */
@@ -49,7 +54,11 @@ export class CanonicalRefEntity {
   }
 
   /** True se `ref` está dentro do intervalo [start, end] (inclusivo). Limites vazios = sem corte. */
-  static isWithinRange(ref: CanonicalRef, start: CanonicalRef | null, end: CanonicalRef | null): boolean {
+  static isWithinRange(
+    ref: CanonicalRef,
+    start: CanonicalRef | null,
+    end: CanonicalRef | null,
+  ): boolean {
     if (start && CanonicalRefEntity.compare(ref, start) < 0) return false;
     if (end && CanonicalRefEntity.compare(ref, end) > 0) return false;
     return true;
@@ -62,12 +71,9 @@ export class CanonicalRefEntity {
   }
 
   /** Calcula refs canônicas pra todos os blocos de um capítulo. Conta apenas paragraph/quote. */
-  static numberBlocks<T extends { kind: string; ref?: string }>(
-    chapter: number,
-    blocks: T[],
-  ): T[] {
+  static numberBlocks<T extends { kind: string; ref?: string }>(chapter: number, blocks: T[]): T[] {
     let counter = 0;
-    return blocks.map(b => {
+    return blocks.map((b) => {
       if (b.kind === 'paragraph' || b.kind === 'quote') {
         counter += 1;
         return { ...b, ref: `${chapter}:${counter}` };

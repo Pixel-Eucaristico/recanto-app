@@ -1,12 +1,12 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
-import { 
-  CalendarEvent, 
-  fetchICSContent, 
-  parseICS, 
+import {
+  CalendarEvent,
+  fetchICSContent,
+  parseICS,
   filterUpcomingEvents,
-  formatEventDate 
+  formatEventDate,
 } from '@/lib/ics-parser';
 
 interface UseCalendarEventsOptions {
@@ -70,9 +70,11 @@ export function useCalendarEvents({
       let friendlyMessage = 'Erro ao carregar eventos do calendário';
 
       if (errorMessage.includes('proxies falharam')) {
-        friendlyMessage = 'Não foi possível conectar ao calendário. Verifique sua conexão com a internet.';
+        friendlyMessage =
+          'Não foi possível conectar ao calendário. Verifique sua conexão com a internet.';
       } else if (errorMessage.includes('CORS')) {
-        friendlyMessage = 'Problema de segurança ao acessar o calendário. Tente novamente mais tarde.';
+        friendlyMessage =
+          'Problema de segurança ao acessar o calendário. Tente novamente mais tarde.';
       } else if (errorMessage.includes('404')) {
         friendlyMessage = 'Calendário não encontrado. Verifique a URL do calendário.';
       } else if (errorMessage.includes('403') || errorMessage.includes('401')) {
@@ -84,7 +86,7 @@ export function useCalendarEvents({
     } finally {
       setLoading(false);
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [calendarUrl, limit]);
 
   const refreshEvents = useCallback(async () => {
@@ -164,7 +166,7 @@ export function useCalendarEvents({
   }, [calendarUrl, limit, refreshInterval]);
 
   // Formatar eventos para exibição
-  const formattedEvents: FormattedEvent[] = events.map(event => ({
+  const formattedEvents: FormattedEvent[] = events.map((event) => ({
     title: event.title,
     date: formatEventDate(event.startDate, event.allDay),
     location: event.location,

@@ -10,14 +10,23 @@ interface CluesListProps {
   onPick: (e: CrosswordEntry) => void;
 }
 
-export function CluesList({ direction, entries, activeEntry, correctEntries, onPick }: CluesListProps) {
+export function CluesList({
+  direction,
+  entries,
+  activeEntry,
+  correctEntries,
+  onPick,
+}: CluesListProps) {
   return (
     <div className="card bg-base-100 border border-base-300">
       <div className="card-body p-4 gap-2">
-        <h4 className="text-sm font-semibold">{direction === 'across' ? 'Horizontais' : 'Verticais'}</h4>
+        <h4 className="text-sm font-semibold">
+          {direction === 'across' ? 'Horizontais' : 'Verticais'}
+        </h4>
         <ul className="space-y-1 text-sm">
-          {entries.map(e => {
-            const isActive = activeEntry?.number === e.number && activeEntry?.direction === e.direction;
+          {entries.map((e) => {
+            const isActive =
+              activeEntry?.number === e.number && activeEntry?.direction === e.direction;
             const isCorrect = correctEntries.includes(e.number);
             return (
               <li key={`${e.number}-${e.direction}`}>

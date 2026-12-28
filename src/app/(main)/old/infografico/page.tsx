@@ -1,9 +1,9 @@
-"use client";
+'use client';
 
-import { motion } from "framer-motion";
-import { Button } from "@/components/ui/button";
-import Link from "next/link";
-import { FaCross, FaHeart, FaPrayingHands } from "react-icons/fa";
+import { motion } from 'framer-motion';
+import { Button } from '@/components/ui/button';
+import Link from 'next/link';
+import { FaCross, FaHeart, FaPrayingHands } from 'react-icons/fa';
 
 export default function InfograficoPage() {
   return (
@@ -19,8 +19,8 @@ export default function InfograficoPage() {
           Nossa Senhora Mãe do Amor Misericordioso
         </motion.h1>
         <p className="mt-4 max-w-2xl mx-auto text-lg text-[#5a4a47]">
-          Um infográfico interativo sobre fé, devoção e espiritualidade
-          inspirado pela Comunidade Recanto do Amor Misericordioso.
+          Um infográfico interativo sobre fé, devoção e espiritualidade inspirado pela Comunidade
+          Recanto do Amor Misericordioso.
         </p>
       </header>
 
@@ -42,10 +42,9 @@ export default function InfograficoPage() {
             Quem é Nossa Senhora do Amor Misericordioso?
           </h2>
           <p className="text-[#5a4a47]">
-            Nossa Senhora do Amor Misericordioso é invocada como a Mãe que
-            intercede com compaixão infinita por seus filhos. Sua mensagem
-            convida à conversão, paz, perdão e misericórdia. É venerada por
-            inspirar obras de caridade e comunidades de fé.
+            Nossa Senhora do Amor Misericordioso é invocada como a Mãe que intercede com compaixão
+            infinita por seus filhos. Sua mensagem convida à conversão, paz, perdão e misericórdia.
+            É venerada por inspirar obras de caridade e comunidades de fé.
           </p>
         </motion.div>
 
@@ -64,18 +63,18 @@ export default function InfograficoPage() {
           {[
             {
               icon: <FaCross size={48} />,
-              title: "Cruz",
-              desc: "Representa o sacrifício redentor e o chamado à fé.",
+              title: 'Cruz',
+              desc: 'Representa o sacrifício redentor e o chamado à fé.',
             },
             {
               icon: <FaPrayingHands size={48} />,
-              title: "Oração",
-              desc: "A devoção pessoal e a entrega à vontade divina.",
+              title: 'Oração',
+              desc: 'A devoção pessoal e a entrega à vontade divina.',
             },
             {
               icon: <FaHeart size={48} />,
-              title: "Amor Misericordioso",
-              desc: "Símbolo da ternura e compaixão de Maria.",
+              title: 'Amor Misericordioso',
+              desc: 'Símbolo da ternura e compaixão de Maria.',
             },
           ].map(({ icon, title, desc }, i) => (
             <motion.div
@@ -99,8 +98,7 @@ export default function InfograficoPage() {
           transition={{ duration: 0.5 }}
           className="max-w-2xl mx-auto text-center italic text-lg text-[#6b2e2e]"
         >
-          &quot;Maria nos conduz ao Coração Misericordioso de Jesus, fonte de
-          paz e esperança.&quot;
+          &quot;Maria nos conduz ao Coração Misericordioso de Jesus, fonte de paz e esperança.&quot;
         </motion.blockquote>
 
         {/* 4. Chamado à ação */}
@@ -110,12 +108,9 @@ export default function InfograficoPage() {
           whileInView={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
         >
-          <h2 className="text-2xl font-semibold text-[#6b2e2e] mb-4">
-            Venha conhecer o Recanto
-          </h2>
+          <h2 className="text-2xl font-semibold text-[#6b2e2e] mb-4">Venha conhecer o Recanto</h2>
           <p className="text-[#5a4a47] mb-6">
-            Participe das atividades da comunidade e aprofunde sua
-            espiritualidade.
+            Participe das atividades da comunidade e aprofunde sua espiritualidade.
           </p>
           <Link href="https://sejarecanto.com.br">
             <Button className="bg-[#d2b48c] hover:bg-[#bfa173] text-[#402f2c]">
@@ -127,8 +122,8 @@ export default function InfograficoPage() {
 
       {/* Rodapé */}
       <footer className="text-center py-6 text-sm text-[#806d68]">
-        &copy; {new Date().getFullYear()} Comunidade Recanto do Amor
-        Misericordioso. Todos os direitos reservados.
+        &copy; {new Date().getFullYear()} Comunidade Recanto do Amor Misericordioso. Todos os
+        direitos reservados.
       </footer>
     </main>
   );

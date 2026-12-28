@@ -5,10 +5,7 @@ import { formSubmissionService } from '@/services/firebase/FormSubmissionService
  * PUT /api/forms/submissions/[id]/status
  * Update submission status
  */
-export async function PUT(
-  request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
+export async function PUT(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     // TODO: Add admin authentication check
 
@@ -26,9 +23,6 @@ export async function PUT(
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error('Error updating submission status:', error);
-    return NextResponse.json(
-      { error: 'Failed to update submission status' },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'Failed to update submission status' }, { status: 500 });
   }
 }

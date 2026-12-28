@@ -1,7 +1,5 @@
-import AboutPage from "@/features/about/AboutPage";
+import AboutPage from '@/features/about/AboutPage';
 
 export default function SobrePage() {
-  return (
-    <AboutPage />
-  );
+  return <AboutPage />;
 }

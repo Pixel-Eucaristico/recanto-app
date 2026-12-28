@@ -2,7 +2,12 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import type { AccordionMenuItem, AccordionMenuLeaf, AccordionMenuParent, AccordionMenuSize } from './types';
+import type {
+  AccordionMenuItem,
+  AccordionMenuLeaf,
+  AccordionMenuParent,
+  AccordionMenuSize,
+} from './types';
 
 interface AccordionMenuProps {
   /** Lista de itens (suporta aninhamento recursivo). */
@@ -53,7 +58,12 @@ export function AccordionMenu({
   return (
     <ul className={`menu ${sizeClass} ${background} ${width} rounded-box ${className}`.trim()}>
       {items.map((item, idx) => (
-        <MenuItem key={getItemKey(item, idx)} item={item} itemKey={getItemKey(item, idx)} accordion={accordion} />
+        <MenuItem
+          key={getItemKey(item, idx)}
+          item={item}
+          itemKey={getItemKey(item, idx)}
+          accordion={accordion}
+        />
       ))}
     </ul>
   );
@@ -89,10 +99,7 @@ function ParentItem({
 
   return (
     <li>
-      <details
-        open={isOpen}
-        onToggle={event => setIsOpen(event.currentTarget.open)}
-      >
+      <details open={isOpen} onToggle={(event) => setIsOpen(event.currentTarget.open)}>
         <summary className={item.className}>
           {item.icon}
           <span className="min-w-0 flex-1">{item.label}</span>
@@ -108,14 +115,16 @@ function ParentItem({
                   itemKey={childKey}
                   accordion={accordion}
                   open={accordion ? openChildKey === childKey : undefined}
-                  onOpenChange={open => {
+                  onOpenChange={(open) => {
                     if (!accordion) return;
                     setOpenChildKey(open ? childKey : null);
                   }}
                 />
               );
             }
-            return <MenuItem key={childKey} item={child} itemKey={childKey} accordion={accordion} />;
+            return (
+              <MenuItem key={childKey} item={child} itemKey={childKey} accordion={accordion} />
+            );
           })}
         </ul>
       </details>
@@ -146,7 +155,7 @@ function ControlledParentItem({
     <li>
       <details
         open={isOpen}
-        onToggle={event => {
+        onToggle={(event) => {
           const nextOpen = event.currentTarget.open;
           if (isControlled) {
             onOpenChange?.(nextOpen);
@@ -170,14 +179,16 @@ function ControlledParentItem({
                   itemKey={childKey}
                   accordion={accordion}
                   open={accordion ? openChildKey === childKey : undefined}
-                  onOpenChange={open => {
+                  onOpenChange={(open) => {
                     if (!accordion) return;
                     setOpenChildKey(open ? childKey : null);
                   }}
                 />
               );
             }
-            return <MenuItem key={childKey} item={child} itemKey={childKey} accordion={accordion} />;
+            return (
+              <MenuItem key={childKey} item={child} itemKey={childKey} accordion={accordion} />
+            );
           })}
         </ul>
       </details>

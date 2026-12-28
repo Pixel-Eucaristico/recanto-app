@@ -46,9 +46,15 @@ function initAdmin() {
 // ─── Pure logic (espelha BookEntity) ────────────────────────────────────────
 // Ordem ABNT: créditos → prefácio → introdução → capítulos → notas → apêndice → glossário → bibliografia → sobre
 const SECTION_GROUP_ORDER = {
-  credits: 0, preface: 1, introduction: 2,
+  credits: 0,
+  preface: 1,
+  introduction: 2,
   chapter: 3,
-  notes: 4, appendix: 5, glossary: 6, bibliography: 7, about: 8,
+  notes: 4,
+  appendix: 5,
+  glossary: 6,
+  bibliography: 7,
+  about: 8,
 };
 
 /** Migra autor formato antigo (string) → novo (BookAuthor). */
@@ -71,7 +77,7 @@ function migrateAuthorString(s) {
 function deepStripUndefined(value) {
   if (value === undefined) return undefined;
   if (value === null) return null;
-  if (Array.isArray(value)) return value.map(deepStripUndefined).filter(v => v !== undefined);
+  if (Array.isArray(value)) return value.map(deepStripUndefined).filter((v) => v !== undefined);
   if (typeof value === 'object') {
     const out = {};
     for (const [k, v] of Object.entries(value)) {
@@ -85,16 +91,17 @@ function deepStripUndefined(value) {
 
 /** Detecta references com autores em formato antigo (string em vez de objeto). */
 function migrateReferences(references) {
-  if (!references || references.length === 0) return { changed: false, references: references ?? [] };
+  if (!references || references.length === 0)
+    return { changed: false, references: references ?? [] };
   let changed = false;
-  const out = references.map(ref => {
+  const out = references.map((ref) => {
     if (!ref.authors || !Array.isArray(ref.authors)) return ref;
-    const needsMigration = ref.authors.some(a => typeof a === 'string');
+    const needsMigration = ref.authors.some((a) => typeof a === 'string');
     if (!needsMigration) return ref;
     changed = true;
     return {
       ...ref,
-      authors: ref.authors.map(a => typeof a === 'string' ? migrateAuthorString(a) : a),
+      authors: ref.authors.map((a) => (typeof a === 'string' ? migrateAuthorString(a) : a)),
       // edition string → number
       edition: typeof ref.edition === 'string' ? Number(ref.edition) || undefined : ref.edition,
     };
@@ -102,7 +109,9 @@ function migrateReferences(references) {
   return { changed, references: out };
 }
 
-function kindOf(ch) { return ch.kind ?? 'chapter'; }
+function kindOf(ch) {
+  return ch.kind ?? 'chapter';
+}
 
 function sortChapters(chapters) {
   return chapters.slice().sort((a, b) => {
@@ -137,10 +146,13 @@ function renumberFootnotes(blocks, footnotes) {
     const matches = (b.content ?? '').matchAll(re);
     for (const m of matches) {
       const old = Number(m[1]);
-      if (!remap.has(old)) { remap.set(old, next); next++; }
+      if (!remap.has(old)) {
+        remap.set(old, next);
+        next++;
+      }
     }
   }
-  const newBlocks = blocks.map(b => {
+  const newBlocks = blocks.map((b) => {
     let content = (b.content ?? '').replace(/\[\^(\d+)\]/g, (_, n) => {
       const r = remap.get(Number(n));
       return r ? `[^__TMP${r}__]` : `[^${n}]`;
@@ -149,7 +161,7 @@ function renumberFootnotes(blocks, footnotes) {
     return { ...b, content };
   });
   const newFootnotes = footnotes
-    .map(f => {
+    .map((f) => {
       const r = remap.get(f.number);
       return r ? { ...f, number: r } : f;
     })
@@ -176,12 +188,13 @@ async function main() {
 
   for (const bookDoc of booksSnap.docs) {
     const bookId = bookDoc.id;
-    const chaptersSnap = await db.collection('library_book_chapters')
+    const chaptersSnap = await db
+      .collection('library_book_chapters')
       .where('book_id', '==', bookId)
       .get();
 
     if (chaptersSnap.empty) continue;
-    const chapters = chaptersSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+    const chapters = chaptersSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
     const issues = [];
 
     // 1) Audit footnotes
@@ -189,8 +202,8 @@ async function main() {
     for (const ch of chapters) {
       if (!ch.footnotes || ch.footnotes.length === 0) continue;
       const result = renumberFootnotes(ch.blocks ?? [], ch.footnotes);
-      const before = ch.footnotes.map(f => f.number).join(',');
-      const after = result.footnotes.map(f => f.number).join(',');
+      const before = ch.footnotes.map((f) => f.number).join(',');
+      const after = result.footnotes.map((f) => f.number).join(',');
       if (before !== after) {
         issues.push(`  cap ${ch.order} (${ch.title}): footnotes ${before} → ${after}`);
         fixedFootnotes.set(ch.id, result);
@@ -201,7 +214,7 @@ async function main() {
     const normalized = normalizeOrders(chapters);
     const orderChanges = [];
     for (const ch of chapters) {
-      const norm = normalized.find(n => n.id === ch.id);
+      const norm = normalized.find((n) => n.id === ch.id);
       if (norm && norm.order !== ch.order) {
         orderChanges.push({ id: ch.id, oldOrder: ch.order, newOrder: norm.order, title: ch.title });
       }
@@ -217,7 +230,9 @@ async function main() {
       if (!ch.references || ch.references.length === 0) continue;
       const result = migrateReferences(ch.references);
       if (result.changed) {
-        issues.push(`  cap "${ch.title}": ${ch.references.length} ref(s) com autores em formato antigo`);
+        issues.push(
+          `  cap "${ch.title}": ${ch.references.length} ref(s) com autores em formato antigo`,
+        );
         fixedRefs.set(ch.id, result.references);
       }
     }
@@ -225,7 +240,7 @@ async function main() {
     if (issues.length === 0) continue;
 
     console.log(`📖 Livro: ${bookDoc.data().title} (${bookId})`);
-    issues.forEach(i => console.log(i));
+    issues.forEach((i) => console.log(i));
     totalIssues += issues.length;
 
     if (!dryRun) {
@@ -263,7 +278,7 @@ async function main() {
   }
 }
 
-main().catch(err => {
+main().catch((err) => {
   console.error('❌ Erro:', err);
   process.exit(1);
 });

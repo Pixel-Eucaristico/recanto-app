@@ -19,8 +19,9 @@ export function FillBlankEditor({ question, onChange }: FillBlankEditorProps) {
     <label className="form-control">
       <span className="label-text text-xs mb-1">
         Texto com lacunas — selecione uma palavra e clique em{' '}
-        <span className="badge badge-ghost badge-xs">Inserir lacuna</span> na barra. Para aceitar sinônimos
-        separe por vírgula: <code className="bg-base-200 px-1 rounded">{'{{caridade,amor}}'}</code>.
+        <span className="badge badge-ghost badge-xs">Inserir lacuna</span> na barra. Para aceitar
+        sinônimos separe por vírgula:{' '}
+        <code className="bg-base-200 px-1 rounded">{'{{caridade,amor}}'}</code>.
       </span>
       <FillBlankField
         value={question.template}

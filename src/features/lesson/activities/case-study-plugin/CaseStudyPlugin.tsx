@@ -24,17 +24,30 @@ const CaseStudyPlugin: LessonComponent<CaseStudyConfig> = {
         <input
           className="input input-bordered input-sm"
           value={config.case_id ?? ''}
-          onChange={e => onChange({ config: { case_id: e.target.value || undefined } as Partial<CaseStudyConfig> })}
+          onChange={(e) =>
+            onChange({
+              config: { case_id: e.target.value || undefined } as Partial<CaseStudyConfig>,
+            })
+          }
         />
       </label>
       <label className="cursor-pointer flex items-center gap-2">
-        <input type="checkbox" className="checkbox checkbox-sm" checked={required} onChange={e => onChange({ required: e.target.checked })} />
+        <input
+          type="checkbox"
+          className="checkbox checkbox-sm"
+          checked={required}
+          onChange={(e) => onChange({ required: e.target.checked })}
+        />
         <span className="text-sm">Obrigatório</span>
       </label>
     </div>
   ),
 
-  PlayerComponent: () => <div className="alert alert-info text-sm"><span>Resolva o caso na aba Caso.</span></div>,
+  PlayerComponent: () => (
+    <div className="alert alert-info text-sm">
+      <span>Resolva o caso na aba Caso.</span>
+    </div>
+  ),
 
   ChecklistRowComponent: () => <div className="text-sm">Estudo de caso · concluir travessia</div>,
 
@@ -49,7 +62,9 @@ const CaseStudyPlugin: LessonComponent<CaseStudyConfig> = {
     return runs.length > 0;
   },
 
-  summary() { return { label: 'Estudo de caso', description: 'Concluir travessia' }; },
+  summary() {
+    return { label: 'Estudo de caso', description: 'Concluir travessia' };
+  },
 };
 
 export default CaseStudyPlugin;

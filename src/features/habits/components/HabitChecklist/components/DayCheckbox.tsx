@@ -12,7 +12,15 @@ interface DayCheckboxProps {
   title: string;
 }
 
-export function DayCheckbox({ done, clickable, future, today, busy, onClick, title }: DayCheckboxProps) {
+export function DayCheckbox({
+  done,
+  clickable,
+  future,
+  today,
+  busy,
+  onClick,
+  title,
+}: DayCheckboxProps) {
   const base = 'w-5 h-5 rounded flex items-center justify-center transition-colors';
   let style: string;
   if (future) {

@@ -6,7 +6,8 @@ import type { FormationTrackType } from '@/domain/formation/types';
 import { useTrackTypesAdmin } from '../../hooks/useTrackTypesAdmin';
 
 function slugify(s: string): string {
-  return s.toLowerCase()
+  return s
+    .toLowerCase()
     .normalize('NFD')
     .replace(/[̀-ͯ]/g, '')
     .replace(/[^a-z0-9]+/g, '-')
@@ -28,27 +29,37 @@ export function TrackTypeManager() {
         <button
           type="button"
           className="btn btn-primary btn-sm gap-1"
-          onClick={() => { setEditing(null); setFormOpen(true); }}
+          onClick={() => {
+            setEditing(null);
+            setFormOpen(true);
+          }}
         >
           <Plus className="w-4 h-4" /> Novo tipo
         </button>
       </div>
 
       <p className="text-xs text-base-content/60">
-        Categorias que classificam trilhas (ex: Pré-vocacional, Vocacional). Usadas no select do form da trilha.
+        Categorias que classificam trilhas (ex: Pré-vocacional, Vocacional). Usadas no select do
+        form da trilha.
       </p>
 
-      {error && <div className="alert alert-error text-sm"><span>{error}</span></div>}
+      {error && (
+        <div className="alert alert-error text-sm">
+          <span>{error}</span>
+        </div>
+      )}
 
       {loading ? (
-        <div className="alert alert-info text-sm"><span>Carregando tipos...</span></div>
+        <div className="alert alert-info text-sm">
+          <span>Carregando tipos...</span>
+        </div>
       ) : types.length === 0 ? (
         <div className="text-center py-6 text-sm text-base-content/60 border border-dashed border-base-300 rounded-xl">
           Nenhum tipo cadastrado. Clique em &quot;Novo tipo&quot; pra criar o primeiro.
         </div>
       ) : (
         <ul className="space-y-2">
-          {types.map(t => (
+          {types.map((t) => (
             <li key={t.id} className="card bg-base-100 border border-base-300">
               <div className="card-body p-3 gap-1 flex-row items-center flex-wrap">
                 <div className="flex-1 min-w-0">
@@ -65,7 +76,10 @@ export function TrackTypeManager() {
                   <button
                     type="button"
                     className="btn btn-ghost btn-xs"
-                    onClick={() => { setEditing(t); setFormOpen(true); }}
+                    onClick={() => {
+                      setEditing(t);
+                      setFormOpen(true);
+                    }}
                   >
                     <Pencil className="w-3.5 h-3.5" />
                   </button>
@@ -88,12 +102,15 @@ export function TrackTypeManager() {
           trackType={editing}
           defaultOrder={types.length + 1}
           saving={saving}
-          onSave={async input => {
+          onSave={async (input) => {
             await save(input);
             setFormOpen(false);
             setEditing(null);
           }}
-          onClose={() => { setFormOpen(false); setEditing(null); }}
+          onClose={() => {
+            setFormOpen(false);
+            setEditing(null);
+          }}
         />
       )}
 
@@ -102,14 +119,24 @@ export function TrackTypeManager() {
           <div className="modal-box max-w-sm">
             <h3 className="font-bold text-base mb-2">Remover tipo</h3>
             <p className="text-sm text-base-content/70">
-              Remover <strong>{deleteTarget.label}</strong>? Trilhas que usam esse tipo ficarão sem categoria.
+              Remover <strong>{deleteTarget.label}</strong>? Trilhas que usam esse tipo ficarão sem
+              categoria.
             </p>
             <div className="modal-action">
-              <button type="button" className="btn btn-ghost btn-sm" onClick={() => setDeleteTarget(null)}>Cancelar</button>
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm"
+                onClick={() => setDeleteTarget(null)}
+              >
+                Cancelar
+              </button>
               <button
                 type="button"
                 className="btn btn-error btn-sm"
-                onClick={async () => { await remove(deleteTarget.id); setDeleteTarget(null); }}
+                onClick={async () => {
+                  await remove(deleteTarget.id);
+                  setDeleteTarget(null);
+                }}
               >
                 Remover
               </button>
@@ -128,11 +155,23 @@ interface TrackTypeFormModalProps {
   trackType: FormationTrackType | null;
   defaultOrder: number;
   saving: boolean;
-  onSave: (input: { id?: string; slug: string; label: string; description?: string; order: number }) => Promise<void>;
+  onSave: (input: {
+    id?: string;
+    slug: string;
+    label: string;
+    description?: string;
+    order: number;
+  }) => Promise<void>;
   onClose: () => void;
 }
 
-function TrackTypeFormModal({ trackType, defaultOrder, saving, onSave, onClose }: TrackTypeFormModalProps) {
+function TrackTypeFormModal({
+  trackType,
+  defaultOrder,
+  saving,
+  onSave,
+  onClose,
+}: TrackTypeFormModalProps) {
   const [label, setLabel] = useState(trackType?.label ?? '');
   const [slug, setSlug] = useState(trackType?.slug ?? '');
   const [slugTouched, setSlugTouched] = useState(!!trackType);
@@ -148,8 +187,14 @@ function TrackTypeFormModal({ trackType, defaultOrder, saving, onSave, onClose }
 
   async function handleSubmit() {
     setErr(null);
-    if (!label.trim()) { setErr('Nome obrigatório.'); return; }
-    if (!slug.trim()) { setErr('Slug obrigatório.'); return; }
+    if (!label.trim()) {
+      setErr('Nome obrigatório.');
+      return;
+    }
+    if (!slug.trim()) {
+      setErr('Slug obrigatório.');
+      return;
+    }
     try {
       await onSave({
         id: trackType?.id,
@@ -167,13 +212,19 @@ function TrackTypeFormModal({ trackType, defaultOrder, saving, onSave, onClose }
     <div className="modal modal-open">
       <div className="modal-box max-w-md">
         <div className="flex items-center justify-between mb-3">
-          <h3 className="font-bold text-base">{trackType ? 'Editar tipo' : 'Novo tipo de trilha'}</h3>
+          <h3 className="font-bold text-base">
+            {trackType ? 'Editar tipo' : 'Novo tipo de trilha'}
+          </h3>
           <button type="button" className="btn btn-ghost btn-sm btn-circle" onClick={onClose}>
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        {err && <div className="alert alert-error text-sm mb-2"><span>{err}</span></div>}
+        {err && (
+          <div className="alert alert-error text-sm mb-2">
+            <span>{err}</span>
+          </div>
+        )}
 
         <div className="space-y-3">
           <label className="form-control">
@@ -181,7 +232,7 @@ function TrackTypeFormModal({ trackType, defaultOrder, saving, onSave, onClose }
             <input
               className="input input-bordered input-sm"
               value={label}
-              onChange={e => onLabelChange(e.target.value)}
+              onChange={(e) => onLabelChange(e.target.value)}
               placeholder="Ex: Pré-vocacional"
               autoFocus
             />
@@ -192,7 +243,10 @@ function TrackTypeFormModal({ trackType, defaultOrder, saving, onSave, onClose }
             <input
               className="input input-bordered input-sm font-mono text-sm"
               value={slug}
-              onChange={e => { setSlug(slugify(e.target.value)); setSlugTouched(true); }}
+              onChange={(e) => {
+                setSlug(slugify(e.target.value));
+                setSlugTouched(true);
+              }}
               placeholder="ex: pre-vocacional"
             />
             <span className="text-[11px] text-base-content/50 mt-1">
@@ -205,7 +259,7 @@ function TrackTypeFormModal({ trackType, defaultOrder, saving, onSave, onClose }
             <input
               className="input input-bordered input-sm"
               value={description}
-              onChange={e => setDescription(e.target.value)}
+              onChange={(e) => setDescription(e.target.value)}
               placeholder="Ex: Conhecendo a vocação"
             />
           </label>
@@ -217,13 +271,20 @@ function TrackTypeFormModal({ trackType, defaultOrder, saving, onSave, onClose }
               className="input input-bordered input-sm w-24"
               value={order}
               min={1}
-              onChange={e => setOrder(Number(e.target.value) || 1)}
+              onChange={(e) => setOrder(Number(e.target.value) || 1)}
             />
           </label>
         </div>
 
         <div className="modal-action">
-          <button type="button" className="btn btn-ghost btn-sm" onClick={onClose} disabled={saving}>Cancelar</button>
+          <button
+            type="button"
+            className="btn btn-ghost btn-sm"
+            onClick={onClose}
+            disabled={saving}
+          >
+            Cancelar
+          </button>
           <button
             type="button"
             className="btn btn-primary btn-sm gap-1"

@@ -17,7 +17,7 @@ import { MarkdownRenderer } from '@/components/ui/MarkdownRenderer';
  * Perfeito para mensagens de boas-vindas e introduções
  */
 export function TextIntro({
-  content = "",
+  content = '',
   maxWidth = '5xl',
   textSize = 'xl',
   bgColor = 'base-100',

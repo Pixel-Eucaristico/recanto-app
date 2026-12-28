@@ -20,11 +20,14 @@ export default function HabitsPage() {
   // Carrega trilhas em que user tem progresso (pra dropdown de curso)
   useEffect(() => {
     if (!user) return;
-    progressRepository.findByUser(user.id).then(async progresses => {
-      const ids = Array.from(new Set(progresses.map(p => p.track_id)));
-      const tracks = await Promise.all(ids.map(id => trackRepository.findById(id)));
-      setUserTracks(tracks.filter((t): t is FormationTrack => t !== null));
-    }).catch(() => {});
+    progressRepository
+      .findByUser(user.id)
+      .then(async (progresses) => {
+        const ids = Array.from(new Set(progresses.map((p) => p.track_id)));
+        const tracks = await Promise.all(ids.map((id) => trackRepository.findById(id)));
+        setUserTracks(tracks.filter((t): t is FormationTrack => t !== null));
+      })
+      .catch(() => {});
   }, [user?.id]);
 
   if (!user) return <div className="p-6">Faça login.</div>;
@@ -41,7 +44,8 @@ export default function HabitsPage() {
           <div className="flex-1 min-w-0">
             <h1 className="text-lg sm:text-2xl font-bold text-base-content">Hábitos diários</h1>
             <p className="text-base-content/60 text-xs sm:text-sm">
-              Regra dos 3 dias — registre seus hábitos espirituais. Hábitos que bloqueiam formação destravam ao serem registrados.
+              Regra dos 3 dias — registre seus hábitos espirituais. Hábitos que bloqueiam formação
+              destravam ao serem registrados.
             </p>
           </div>
         </div>
@@ -49,8 +53,16 @@ export default function HabitsPage() {
 
       {isAdmin && (
         <div className="tabs tabs-boxed bg-base-100 w-fit">
-          <button className={`tab tab-sm ${tab === 'my' ? 'tab-active' : ''}`} onClick={() => setTab('my')}>Meus hábitos</button>
-          <button className={`tab tab-sm ${tab === 'admin' ? 'tab-active' : ''}`} onClick={() => setTab('admin')}>
+          <button
+            className={`tab tab-sm ${tab === 'my' ? 'tab-active' : ''}`}
+            onClick={() => setTab('my')}
+          >
+            Meus hábitos
+          </button>
+          <button
+            className={`tab tab-sm ${tab === 'admin' ? 'tab-active' : ''}`}
+            onClick={() => setTab('admin')}
+          >
             <Settings className="w-3.5 h-3.5 mr-1" /> Gerenciar
           </button>
         </div>
@@ -64,42 +76,59 @@ export default function HabitsPage() {
                 role="tab"
                 className={`tab tab-sm ${scope === 'all' ? 'tab-active' : ''}`}
                 onClick={() => setScope('all')}
-              >Tudo</button>
+              >
+                Tudo
+              </button>
               <button
                 role="tab"
                 className={`tab tab-sm ${scope === 'community' ? 'tab-active' : ''}`}
                 onClick={() => setScope('community')}
-              >Comunidade</button>
+              >
+                Comunidade
+              </button>
               <button
                 role="tab"
                 className={`tab tab-sm ${scope === 'course' ? 'tab-active' : ''}`}
                 onClick={() => setScope('course')}
-              >Curso</button>
+              >
+                Curso
+              </button>
               <button
                 role="tab"
                 className={`tab tab-sm ${scope === 'mine' ? 'tab-active' : ''}`}
                 onClick={() => setScope('mine')}
-              >Meus</button>
+              >
+                Meus
+              </button>
             </div>
 
             {scope === 'course' && (
               <select
                 className="select select-bordered select-sm"
                 value={courseId}
-                onChange={e => setCourseId(e.target.value)}
+                onChange={(e) => setCourseId(e.target.value)}
               >
                 <option value="">— escolha um curso —</option>
-                {userTracks.map(t => (
-                  <option key={t.id} value={t.id}>{t.title}</option>
+                {userTracks.map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.title}
+                  </option>
                 ))}
               </select>
             )}
           </div>
 
           {scope === 'course' && !courseId ? (
-            <div className="alert alert-info text-sm"><span>Escolha um curso pra ver os hábitos vinculados.</span></div>
+            <div className="alert alert-info text-sm">
+              <span>Escolha um curso pra ver os hábitos vinculados.</span>
+            </div>
           ) : (
-            <HabitChecklist userId={user.id} role={user.role} scope={scope} courseId={courseId || undefined} />
+            <HabitChecklist
+              userId={user.id}
+              role={user.role}
+              scope={scope}
+              courseId={courseId || undefined}
+            />
           )}
         </div>
       )}

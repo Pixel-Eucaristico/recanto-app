@@ -23,11 +23,15 @@ jest.mock('@/application/mind-maps/MindMapService', () => ({
   mindMapService: { getTemplateByLesson: (...a: unknown[]) => getTemplateByLesson(...a) },
 }));
 jest.mock('@/infrastructure/mind-maps/StudentMindMapRepository', () => ({
-  studentMindMapRepository: { findByUserAndTemplate: (...a: unknown[]) => findByUserAndTemplate(...a) },
+  studentMindMapRepository: {
+    findByUserAndTemplate: (...a: unknown[]) => findByUserAndTemplate(...a),
+  },
 }));
 jest.mock('@/application/spiritual-notebook/ReflectionService', () => ({ reflectionService: {} }));
 jest.mock('@/application/quiz/QuizService', () => ({ quizService: {} }));
-jest.mock('@/infrastructure/community/CommunityPostRepository', () => ({ communityPostRepository: {} }));
+jest.mock('@/infrastructure/community/CommunityPostRepository', () => ({
+  communityPostRepository: {},
+}));
 jest.mock('@/application/crossword/CrosswordService', () => ({ crosswordService: {} }));
 jest.mock('@/application/word-search/WordSearchService', () => ({ wordSearchService: {} }));
 jest.mock('@/application/flashcards/FlashcardService', () => ({ flashcardService: {} }));
@@ -71,7 +75,9 @@ function progress(overrides: Partial<LessonProgress> = {}): LessonProgress {
 
 beforeEach(() => {
   jest.clearAllMocks();
-  upsert.mockImplementation(async (_u: string, _l: string, patch: Partial<LessonProgress>) => progress(patch));
+  upsert.mockImplementation(async (_u: string, _l: string, patch: Partial<LessonProgress>) =>
+    progress(patch),
+  );
   getTemplateByLesson.mockResolvedValue({ id: 'tpl1' });
 });
 
@@ -84,7 +90,11 @@ describe('LessonProgressReconciler — mapa mental', () => {
 
     expect(res.changed).toContain('status=completed');
     expect(res.changed).not.toContain('mind_map_passed');
-    expect(upsert).toHaveBeenCalledWith('u1', 'l1', expect.objectContaining({ status: 'completed' }));
+    expect(upsert).toHaveBeenCalledWith(
+      'u1',
+      'l1',
+      expect.objectContaining({ status: 'completed' }),
+    );
   });
 
   it('continua registrando mind_map_passed quando o aluno salvou o mapa', async () => {
@@ -97,7 +107,9 @@ describe('LessonProgressReconciler — mapa mental', () => {
   });
 
   it('ainda exige o vídeo — mapa opcional não libera a aula sozinho', async () => {
-    getOrCreate.mockResolvedValue(progress({ video_watch_percent: 10, video_completed_at: undefined }));
+    getOrCreate.mockResolvedValue(
+      progress({ video_watch_percent: 10, video_completed_at: undefined }),
+    );
     findByUserAndTemplate.mockResolvedValue({ id: 'u1_tpl1' });
 
     const res = await new LessonProgressReconciler().reconcile('u1', lesson(), 'm1', 't1');
@@ -108,14 +120,16 @@ describe('LessonProgressReconciler — mapa mental', () => {
 
 describe('flagsToComponents — mapa mental', () => {
   it('deriva o mapa mental como componente opcional', () => {
-    const mindMap = flagsToComponents(lesson()).find(c => c.kind === 'mind_map');
+    const mindMap = flagsToComponents(lesson()).find((c) => c.kind === 'mind_map');
     expect(mindMap).toBeDefined();
     expect(mindMap?.required).toBe(false);
   });
 
   it('mantém as demais atividades obrigatórias', () => {
-    const comps = flagsToComponents(lesson({ requires_quiz: true, quiz_id: 'q1', requires_crossword: true }));
-    expect(comps.find(c => c.kind === 'quiz')?.required).toBe(true);
-    expect(comps.find(c => c.kind === 'crossword')?.required).toBe(true);
+    const comps = flagsToComponents(
+      lesson({ requires_quiz: true, quiz_id: 'q1', requires_crossword: true }),
+    );
+    expect(comps.find((c) => c.kind === 'quiz')?.required).toBe(true);
+    expect(comps.find((c) => c.kind === 'crossword')?.required).toBe(true);
   });
 });

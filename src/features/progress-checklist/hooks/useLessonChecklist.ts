@@ -58,7 +58,13 @@ interface UseLessonChecklistArgs {
   userHabitsBlocked?: boolean;
 }
 
-export function useLessonChecklist({ userId, lessonId, moduleId, trackId, userHabitsBlocked = false }: UseLessonChecklistArgs) {
+export function useLessonChecklist({
+  userId,
+  lessonId,
+  moduleId,
+  trackId,
+  userHabitsBlocked = false,
+}: UseLessonChecklistArgs) {
   const [lesson, setLesson] = useState<FormationLesson | null>(null);
   const [progress, setProgress] = useState<LessonProgress | null>(null);
   const [loading, setLoading] = useState(true);
@@ -73,7 +79,13 @@ export function useLessonChecklist({ userId, lessonId, moduleId, trackId, userHa
     setLoading(true);
     setError(null);
     try {
-      const result = await formationService.getLessonWithProgress(userId, lessonId, moduleId, trackId, userHabitsBlocked);
+      const result = await formationService.getLessonWithProgress(
+        userId,
+        lessonId,
+        moduleId,
+        trackId,
+        userHabitsBlocked,
+      );
       setLesson(result.lesson);
       setProgress(result.progress);
     } catch (err) {
@@ -90,17 +102,28 @@ export function useLessonChecklist({ userId, lessonId, moduleId, trackId, userHa
   // Subscribe real-time no progress — substitui polling/refresh tokens
   useEffect(() => {
     if (!userId || !lessonId) return;
-    const unsub = progressRepository.subscribe(userId, lessonId, p => {
+    const unsub = progressRepository.subscribe(userId, lessonId, (p) => {
       setProgress(p);
     });
     return () => unsub();
   }, [userId, lessonId]);
 
   const items = useMemo(() => (lesson ? buildItems(lesson, progress) : []), [lesson, progress]);
-  const activeItems = items.filter(i => i.required);
-  const completed = activeItems.filter(i => i.done).length;
+  const activeItems = items.filter((i) => i.required);
+  const completed = activeItems.filter((i) => i.done).length;
   const total = activeItems.length;
   const percent = total > 0 ? Math.round((completed / total) * 100) : 0;
 
-  return { items, activeItems, completed, total, percent, lesson, progress, loading, error, reload };
+  return {
+    items,
+    activeItems,
+    completed,
+    total,
+    percent,
+    lesson,
+    progress,
+    loading,
+    error,
+    reload,
+  };
 }
