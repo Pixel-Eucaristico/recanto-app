@@ -4,7 +4,7 @@ Web platform for the Catholic community Recanto do Amor Misericordioso (public C
 
 ## Policy
 
-- Ship changes via feature/fix branches and pull requests targeting `dev` or `main` rather than pushing directly to `main`.
+- Follow GitHub Flow: always create branches from an up-to-date `main`, open a pull request targeting `main` (never push directly to `main`), and pull `main` while deleting both the local and remote branches after merging.
 - Write all code, identifiers, types, and comments in English; write all user-facing UI text, validation messages, and ARIA labels in Brazilian Portuguese (`pt-BR`).
 - Never commit `.env*` secrets or service account credentials; update `.env.example` when adding environment variables.
 
