@@ -1,21 +1,14 @@
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest } from 'next/server';
 import { googleYouTubeService } from '@/integrations/google-youtube/GoogleYouTubeService';
 import { verifySession } from '@/domains/auth/services/sessionService';
+import { handleYouTubeVideosGet } from '../youtubeRoutes.core';
 
 export async function GET(req: NextRequest) {
-  const session = await verifySession();
-  if (!session) return NextResponse.json({ error: 'Não autorizado' }, { status: 401 });
-
-  const max = Number(req.nextUrl.searchParams.get('max') ?? 50);
-
-  try {
-    const videos = await googleYouTubeService.listMyVideos(session.uid, { maxResults: max });
-    return NextResponse.json({ videos });
-  } catch (err) {
-    const msg = err instanceof Error ? err.message : 'Erro desconhecido';
-    return NextResponse.json({ error: msg }, { status: 500 });
-  }
+  return handleYouTubeVideosGet(req.url, {
+    verifySession,
+    listMyVideos: (uid, opts) => googleYouTubeService.listMyVideos(uid, opts),
+  });
 }

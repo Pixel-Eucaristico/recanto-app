@@ -1,3 +1,4 @@
+import { directusHttpClient, type DirectusHttpClient } from '../DirectusHttpClient';
 import { DirectusRepository } from '../DirectusRepository';
 import type { Role } from '@/features/auth/types/user';
 import type { UserRepository } from '@/domain/users/UserRepository';
@@ -7,8 +8,8 @@ export class DirectusUserRepository
   extends DirectusRepository<FirebaseUser>
   implements UserRepository
 {
-  constructor() {
-    super('app_users');
+  constructor(client: DirectusHttpClient = directusHttpClient) {
+    super('app_users', client);
   }
 
   getUserByEmail(email: string): Promise<FirebaseUser | null> {
