@@ -1,158 +1,96 @@
 import { FormSubmission, AdminEmailConfig } from '@/types/form-submissions';
 import { firestore } from '@/domains/auth/services/firebaseAdmin';
+import {
+  AdminEmailConfigServiceCore,
+  FormSubmissionServiceCore,
+} from './FormSubmissionService.core';
 
-/**
- * Service to handle form submissions using Firebase Admin SDK (Server-Side)
- */
+const COLLECTION_NAME = 'form_submissions';
+const CONFIG_PATH = 'config/admin_email';
+
 class FormSubmissionService {
-  private collectionName = 'form_submissions';
+  private readonly core = new FormSubmissionServiceCore({
+    create: async (data) => {
+      const docRef = firestore.collection(COLLECTION_NAME).doc();
+      const dataWithId = { ...data, id: docRef.id } as FormSubmission;
+      await docRef.set(dataWithId);
+      return dataWithId;
+    },
+    queryByField: async (field, value) => {
+      const snapshot = await firestore.collection(COLLECTION_NAME).where(field, '==', value).get();
+      return snapshot.docs.map((doc) => doc.data() as FormSubmission);
+    },
+    update: async (id, data) => {
+      await firestore.collection(COLLECTION_NAME).doc(id).update(data);
+    },
+    queryRecent: async (sinceIso, limit) => {
+      const snapshot = await firestore
+        .collection(COLLECTION_NAME)
+        .where('submitted_at', '>=', sinceIso)
+        .orderBy('submitted_at', 'desc')
+        .limit(limit)
+        .get();
+      return snapshot.docs.map((doc) => doc.data() as FormSubmission);
+    },
+  });
 
-  /**
-   * Create a new submission
-   */
   async create(data: Omit<FormSubmission, 'id'>): Promise<FormSubmission> {
-    const collectionRef = firestore.collection(this.collectionName);
-    const docRef = collectionRef.doc();
-
-    // Remove undefined values
-    const cleanData = JSON.parse(JSON.stringify(data));
-
-    const dataWithId = {
-      ...cleanData,
-      id: docRef.id,
-      created_at: new Date().toISOString(),
-    };
-
-    await docRef.set(dataWithId);
-    return dataWithId;
+    return this.core.create(data);
   }
 
-  /**
-   * Get submissions by type
-   */
   async getByType(type: 'contact' | 'story'): Promise<FormSubmission[]> {
-    const snapshot = await firestore
-      .collection(this.collectionName)
-      .where('type', '==', type)
-      .get();
-
-    return snapshot.docs.map((doc) => doc.data() as FormSubmission);
+    return this.core.getByType(type);
   }
 
-  /**
-   * Get submissions by status
-   */
   async getByStatus(status: FormSubmission['status']): Promise<FormSubmission[]> {
-    const snapshot = await firestore
-      .collection(this.collectionName)
-      .where('status', '==', status)
-      .get();
-
-    return snapshot.docs.map((doc) => doc.data() as FormSubmission);
+    return this.core.getByStatus(status);
   }
 
-  /**
-   * Get new (unread) submissions
-   */
   async getNewSubmissions(): Promise<FormSubmission[]> {
-    return this.getByStatus('new');
+    return this.core.getNewSubmissions();
   }
 
-  /**
-   * Mark submission as read
-   */
   async markAsRead(submissionId: string): Promise<void> {
-    await this.update(submissionId, { status: 'read' });
+    await this.core.markAsRead(submissionId);
   }
 
-  /**
-   * Mark submission as replied
-   */
   async markAsReplied(submissionId: string, repliedBy: string): Promise<void> {
-    await this.update(submissionId, {
-      status: 'replied',
-      replied_at: new Date().toISOString(),
-      replied_by: repliedBy,
-    });
+    await this.core.markAsReplied(submissionId, repliedBy);
   }
 
-  /**
-   * Add admin notes to submission
-   */
   async addNotes(submissionId: string, notes: string): Promise<void> {
-    await this.update(submissionId, { admin_notes: notes });
+    await this.core.addNotes(submissionId, notes);
   }
 
-  /**
-   * Archive submission
-   */
   async archive(submissionId: string): Promise<void> {
-    await this.update(submissionId, { status: 'archived' });
+    await this.core.archive(submissionId);
   }
 
-  /**
-   * Helper to update document
-   */
-  private async update(id: string, data: Partial<FormSubmission>): Promise<void> {
-    await firestore
-      .collection(this.collectionName)
-      .doc(id)
-      .update({
-        ...data,
-        updated_at: new Date().toISOString(),
-      });
-  }
-
-  /**
-   * Get recent submissions (last 30 days)
-   */
   async getRecentSubmissions(limit: number = 50): Promise<FormSubmission[]> {
-    const thirtyDaysAgo = new Date();
-    thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
-
-    const snapshot = await firestore
-      .collection(this.collectionName)
-      .where('submitted_at', '>=', thirtyDaysAgo.toISOString())
-      .orderBy('submitted_at', 'desc')
-      .limit(limit)
-      .get();
-
-    return snapshot.docs.map((doc) => doc.data() as FormSubmission);
+    return this.core.getRecentSubmissions(limit);
   }
 }
 
 class AdminEmailConfigService {
-  private configPath = 'config/admin_email';
+  private readonly core = new AdminEmailConfigServiceCore({
+    get: async () => {
+      const snapshot = await firestore.doc(CONFIG_PATH).get();
+      if (!snapshot.exists) {
+        return null;
+      }
+      return snapshot.data() as AdminEmailConfig;
+    },
+    set: async (data) => {
+      await firestore.doc(CONFIG_PATH).set(data, { merge: true });
+    },
+  });
 
-  /**
-   * Get admin email configuration
-   */
   async getConfig(): Promise<AdminEmailConfig | null> {
-    // Split path into collection/doc
-    const docRef = firestore.doc(this.configPath);
-    const snapshot = await docRef.get();
-
-    if (!snapshot.exists) {
-      return null;
-    }
-
-    return snapshot.data() as AdminEmailConfig;
+    return this.core.getConfig();
   }
 
-  /**
-   * Update admin email configuration
-   */
   async updateConfig(config: Partial<AdminEmailConfig>, updatedBy: string): Promise<void> {
-    const docRef = firestore.doc(this.configPath);
-
-    await docRef.set(
-      {
-        ...config,
-        updated_at: new Date().toISOString(),
-        updated_by: updatedBy,
-      },
-      { merge: true },
-    );
+    await this.core.updateConfig(config, updatedBy);
   }
 }
 

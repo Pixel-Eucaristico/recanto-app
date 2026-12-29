@@ -1,55 +1,36 @@
 import { BaseFirebaseService } from './BaseFirebaseService';
-import { Donation } from '@/types/firebase-entities';
+import { DonationServiceCore } from './DonationService.core';
+import type { Donation } from '@/types/firebase-entities';
 
 class DonationService extends BaseFirebaseService<Donation> {
+  private readonly core = new DonationServiceCore(this);
+
   constructor() {
     super('donations');
   }
 
-  /**
-   * Busca doações por status
-   */
   async getDonationsByStatus(status: Donation['status']): Promise<Donation[]> {
-    return this.queryByField('status', status);
+    return this.core.getDonationsByStatus(status);
   }
 
-  /**
-   * Busca doações de um doador específico
-   */
   async getDonationsByDonor(donorId: string): Promise<Donation[]> {
-    return this.queryByField('donor_id', donorId);
+    return this.core.getDonationsByDonor(donorId);
   }
 
-  /**
-   * Busca doações por método
-   */
   async getDonationsByMethod(method: Donation['method']): Promise<Donation[]> {
-    return this.queryByField('method', method);
+    return this.core.getDonationsByMethod(method);
   }
 
-  /**
-   * Calcula total de doações por período
-   */
   async getTotalByPeriod(startDate: string, endDate: string): Promise<number> {
-    const allDonations = await this.list();
-    const filtered = allDonations.filter(
-      (donation) => donation.date >= startDate && donation.date <= endDate,
-    );
-    return filtered.reduce((total, donation) => total + donation.value, 0);
+    return this.core.getTotalByPeriod(startDate, endDate);
   }
 
-  /**
-   * Confirma uma doação
-   */
   async confirmDonation(donationId: string): Promise<Donation | null> {
-    return this.update(donationId, { status: 'confirmado' } as Partial<Donation>);
+    return this.core.confirmDonation(donationId);
   }
 
-  /**
-   * Cancela uma doação
-   */
   async cancelDonation(donationId: string): Promise<Donation | null> {
-    return this.update(donationId, { status: 'cancelado' } as Partial<Donation>);
+    return this.core.cancelDonation(donationId);
   }
 }
 

@@ -12,8 +12,10 @@ interface EmailOptions {
   html?: string;
 }
 
-class GmailService {
+export class GmailService {
   private accessToken: string | null = null;
+
+  constructor(private readonly fetchFn: typeof fetch = (...args) => fetch(...args)) {}
 
   /**
    * Set access token (obtained from OAuth2 flow)
@@ -50,16 +52,19 @@ class GmailService {
       .replace(/=+$/, '');
 
     // Send via Gmail API
-    const response = await fetch('https://gmail.googleapis.com/gmail/v1/users/me/messages/send', {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${this.accessToken}`,
-        'Content-Type': 'application/json',
+    const response = await this.fetchFn(
+      'https://gmail.googleapis.com/gmail/v1/users/me/messages/send',
+      {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${this.accessToken}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          raw: encodedMessage,
+        }),
       },
-      body: JSON.stringify({
-        raw: encodedMessage,
-      }),
-    });
+    );
 
     if (!response.ok) {
       const error = await response.json();

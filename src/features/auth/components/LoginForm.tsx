@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { useAuth } from '@/features/dashboard/contexts/AuthContext';
+import { useAuth } from '@/features/dashboard/contexts/authContextInstance';
 import { useRouter } from 'next/navigation';
 import { registerSchema, loginSchema } from '@/features/auth/schemas/registerSchema';
 
@@ -9,9 +9,17 @@ interface LoginFormProps {
   isRegister?: boolean;
 }
 
+interface LoginFormViewProps extends LoginFormProps {
+  onNavigate: (path: string) => void;
+}
+
 export function LoginForm({ isRegister = false }: LoginFormProps) {
-  const { login, register, loginWithProvider } = useAuth();
   const router = useRouter();
+  return <LoginFormView isRegister={isRegister} onNavigate={(path) => router.push(path)} />;
+}
+
+export function LoginFormView({ isRegister = false, onNavigate }: LoginFormViewProps) {
+  const { login, register, loginWithProvider } = useAuth();
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [email, setEmail] = useState('');
@@ -48,7 +56,7 @@ export function LoginForm({ isRegister = false }: LoginFormProps) {
         }
         await login(parsed.data.email, parsed.data.password);
       }
-      router.push('/app/dashboard');
+      onNavigate('/app/dashboard');
     } catch (error: unknown) {
       console.error('Erro:', error);
       const message = error instanceof Error ? error.message : 'Erro ao processar sua solicitação';
@@ -64,7 +72,7 @@ export function LoginForm({ isRegister = false }: LoginFormProps) {
 
     try {
       await loginWithProvider(provider);
-      router.push('/app/dashboard');
+      onNavigate('/app/dashboard');
     } catch (error: unknown) {
       console.error('Erro ao fazer login com provedor:', error);
       const message = error instanceof Error ? error.message : 'Erro ao fazer login';

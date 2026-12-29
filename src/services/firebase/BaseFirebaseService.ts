@@ -18,27 +18,20 @@ import {
   UpdateData,
 } from 'firebase/firestore';
 
-/**
- * Remove undefined values from an object (Firestore doesn't accept undefined)
- */
-function removeUndefinedValues<T extends Record<string, unknown>>(obj: T): T {
-  const result: Record<string, unknown> = { ...obj };
-  for (const key in result) {
-    const value = result[key];
-    if (value === undefined) {
-      delete result[key];
-    } else if (value !== null && typeof value === 'object' && !Array.isArray(value)) {
-      result[key] = removeUndefinedValues(value as Record<string, unknown>);
-    }
-  }
-  return result as T;
-}
+import {
+  removeUndefinedValues,
+  type FirebaseServiceStore,
+  type FirestoreQueryFilter,
+} from './BaseFirebaseService.core';
+
+export { removeUndefinedValues };
+export type { FirebaseServiceStore, FirestoreQueryFilter };
 
 /**
  * Classe base genérica para serviços Firestore
  * Migrado do Realtime Database para Firestore com queries poderosas
  */
-export class BaseFirebaseService<T extends { id: string }> {
+export class BaseFirebaseService<T extends { id: string }> implements FirebaseServiceStore<T> {
   protected collectionName: string;
 
   constructor(collectionName: string) {

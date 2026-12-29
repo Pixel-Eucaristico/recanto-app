@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { useAuth } from '@/features/dashboard/contexts/AuthContext';
+import { useAuth } from '@/features/dashboard/contexts/authContextInstance';
 
 interface FeatureGuardProps {
   /** A feature necessária para ver o conteúdo (ex: 'manage:calendar') */
