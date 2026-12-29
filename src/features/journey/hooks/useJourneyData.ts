@@ -48,7 +48,23 @@ const EMPTY: JourneyData = {
   totalBooksRead: 0,
 };
 
-export function useJourneyData(userId: string | undefined): JourneyData {
+export interface UseJourneyDataDeps {
+  progressRepo?: Pick<typeof progressRepository, 'findByUser'>;
+  bookProgressRepo?: Pick<typeof bookReadingProgressRepository, 'findByUser'>;
+  lessonRepo?: Pick<typeof lessonRepository, 'findById'>;
+  trackRepo?: Pick<typeof trackRepository, 'findById'>;
+  formation?: Pick<typeof formationService, 'getTrackLessonCounts'>;
+}
+
+export function useJourneyData(
+  userId: string | undefined,
+  deps: UseJourneyDataDeps = {},
+): JourneyData {
+  const progressRepo = deps.progressRepo ?? progressRepository;
+  const bookProgressRepo = deps.bookProgressRepo ?? bookReadingProgressRepository;
+  const lessonRepo = deps.lessonRepo ?? lessonRepository;
+  const trackRepo = deps.trackRepo ?? trackRepository;
+  const formation = deps.formation ?? formationService;
   const [data, setData] = useState<JourneyData>(EMPTY);
 
   useEffect(() => {
@@ -61,8 +77,8 @@ export function useJourneyData(userId: string | undefined): JourneyData {
     async function load() {
       try {
         const [lessonProgress, bookProgress] = await Promise.all([
-          progressRepository.findByUser(userId!),
-          bookReadingProgressRepository.findByUser(userId!),
+          progressRepo.findByUser(userId!),
+          bookProgressRepo.findByUser(userId!),
         ]);
         if (cancelled) return;
 
@@ -75,8 +91,8 @@ export function useJourneyData(userId: string | undefined): JourneyData {
         const bookTs = lastBook?.updated_at ? new Date(lastBook.updated_at).getTime() : 0;
 
         if (lessonTs > bookTs && lastLesson) {
-          const lesson = await lessonRepository.findById(lastLesson.lesson_id);
-          const track = await trackRepository.findById(lastLesson.track_id);
+          const lesson = await lessonRepo.findById(lastLesson.lesson_id);
+          const track = await trackRepo.findById(lastLesson.track_id);
           if (!cancelled && lesson) {
             lastActivity = {
               kind: 'lesson',
@@ -99,8 +115,8 @@ export function useJourneyData(userId: string | undefined): JourneyData {
         const trackIds = Array.from(trackProgressMap.keys());
         // Em paralelo — antes era um `await findById` dentro do for, um round-trip por trilha.
         const [trackList, lessonCounts] = await Promise.all([
-          Promise.all(trackIds.map((id) => trackRepository.findById(id).catch(() => null))),
-          formationService.getTrackLessonCounts(trackIds).catch(() => new Map<string, number>()),
+          Promise.all(trackIds.map((id) => trackRepo.findById(id).catch(() => null))),
+          formation.getTrackLessonCounts(trackIds).catch(() => new Map<string, number>()),
         ]);
         if (cancelled) return;
 
@@ -156,7 +172,7 @@ export function useJourneyData(userId: string | undefined): JourneyData {
     return () => {
       cancelled = true;
     };
-  }, [userId]);
+  }, [userId, progressRepo, bookProgressRepo, lessonRepo, trackRepo, formation]);
 
   return data;
 }

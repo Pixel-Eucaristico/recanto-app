@@ -4,7 +4,13 @@ import { useCallback, useEffect, useState } from 'react';
 import { libraryService } from '@/application/library/LibraryService';
 import { BookChapter } from '@/domain/library/types';
 
-export function useBookChapters(bookId: string | null) {
+export function useBookChapters(
+  bookId: string | null,
+  service: Pick<
+    typeof libraryService,
+    'listChapters' | 'saveChapter' | 'deleteChapter'
+  > = libraryService,
+) {
   const [chapters, setChapters] = useState<BookChapter[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -19,14 +25,14 @@ export function useBookChapters(bookId: string | null) {
     setLoading(true);
     setError(null);
     try {
-      const list = await libraryService.listChapters(bookId);
+      const list = await service.listChapters(bookId);
       setChapters(list);
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     } finally {
       setLoading(false);
     }
-  }, [bookId]);
+  }, [bookId, service]);
 
   useEffect(() => {
     reload();
@@ -36,7 +42,7 @@ export function useBookChapters(bookId: string | null) {
     setSaving(true);
     setError(null);
     try {
-      const saved = await libraryService.saveChapter(chapter);
+      const saved = await service.saveChapter(chapter);
       await reload();
       return saved;
     } catch (err) {
@@ -51,7 +57,7 @@ export function useBookChapters(bookId: string | null) {
     if (!bookId) return;
     setError(null);
     try {
-      await libraryService.deleteChapter(bookId, order);
+      await service.deleteChapter(bookId, order);
       await reload();
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));

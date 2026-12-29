@@ -15,6 +15,10 @@ interface UseReadingProgressResult {
 export function useReadingProgress(
   userId: string | undefined,
   bookId: string,
+  repo: Pick<
+    typeof bookReadingProgressRepository,
+    'get' | 'upsert'
+  > = bookReadingProgressRepository,
 ): UseReadingProgressResult {
   const [progress, setProgress] = useState<BookReadingProgress | null>(null);
   const [bookmarkError, setBookmarkError] = useState<string | null>(null);
@@ -24,11 +28,11 @@ export function useReadingProgress(
 
   useEffect(() => {
     if (!userId) return;
-    bookReadingProgressRepository.get(userId, bookId).then((p) => {
+    repo.get(userId, bookId).then((p) => {
       setProgress(p);
       lastRefRef.current = p?.last_ref;
     });
-  }, [userId, bookId]);
+  }, [userId, bookId, repo]);
 
   // Sincroniza ref com state
   useEffect(() => {
@@ -51,14 +55,14 @@ export function useReadingProgress(
           updated_at: new Date().toISOString(),
         };
         try {
-          const saved = await bookReadingProgressRepository.upsert(data);
+          const saved = await repo.upsert(data);
           setProgress(saved);
         } catch {
           // posição auto-save falha silenciosamente — não crítico
         }
       }, 2000);
     },
-    [userId, bookId],
+    [userId, bookId, repo],
   );
 
   const saveBookmark = useCallback(
@@ -83,7 +87,7 @@ export function useReadingProgress(
         last_bookmark_at: now,
       };
       try {
-        const saved = await bookReadingProgressRepository.upsert(data);
+        const saved = await repo.upsert(data);
         // Atualiza ref imediatamente pra próximo debounce não sobrescrever
         lastRefRef.current = ref ?? undefined;
         setProgress(saved);
@@ -91,7 +95,7 @@ export function useReadingProgress(
         setBookmarkError(err instanceof Error ? err.message : 'Erro ao salvar marcador');
       }
     },
-    [userId, bookId],
+    [userId, bookId, repo],
   );
 
   const completeReading = useCallback(
@@ -109,13 +113,13 @@ export function useReadingProgress(
         completed_at: now,
       };
       try {
-        const saved = await bookReadingProgressRepository.upsert(data);
+        const saved = await repo.upsert(data);
         setProgress(saved);
       } catch (err) {
         setBookmarkError(err instanceof Error ? err.message : 'Erro ao finalizar leitura');
       }
     },
-    [userId, bookId],
+    [userId, bookId, repo],
   );
 
   return { progress, bookmarkError, updatePosition, saveBookmark, completeReading };

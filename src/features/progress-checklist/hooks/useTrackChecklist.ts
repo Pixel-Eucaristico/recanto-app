@@ -8,12 +8,14 @@ interface UseTrackChecklistArgs {
   userId: string | null;
   trackId: string | null;
   userHabitsBlocked?: boolean;
+  service?: Pick<typeof formationService, 'getTrackWithProgress'>;
 }
 
 export function useTrackChecklist({
   userId,
   trackId,
   userHabitsBlocked = false,
+  service = formationService,
 }: UseTrackChecklistArgs) {
   const [data, setData] = useState<TrackWithProgress | null>(null);
   const [loading, setLoading] = useState(true);
@@ -27,18 +29,14 @@ export function useTrackChecklist({
     setLoading(true);
     setError(null);
     try {
-      const result = await formationService.getTrackWithProgress(
-        trackId,
-        userId,
-        userHabitsBlocked,
-      );
+      const result = await service.getTrackWithProgress(trackId, userId, userHabitsBlocked);
       setData(result);
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     } finally {
       setLoading(false);
     }
-  }, [userId, trackId, userHabitsBlocked]);
+  }, [userId, trackId, userHabitsBlocked, service]);
 
   useEffect(() => {
     reload();

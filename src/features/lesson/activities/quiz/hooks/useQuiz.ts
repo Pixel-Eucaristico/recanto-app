@@ -9,9 +9,10 @@ import { useCurrentUser } from '@/shared/hooks/useCurrentUser';
 interface UseQuizOptions {
   lessonId?: string | null;
   quizId?: string | null;
+  service?: typeof quizService;
 }
 
-export function useQuiz({ lessonId, quizId }: UseQuizOptions) {
+export function useQuiz({ lessonId, quizId, service = quizService }: UseQuizOptions) {
   const user = useCurrentUser();
   const [shuffled, setShuffled] = useState<ShuffledQuiz | null>(null);
   const [loading, setLoading] = useState<boolean>(!!(lessonId || quizId));
@@ -31,18 +32,18 @@ export function useQuiz({ lessonId, quizId }: UseQuizOptions) {
       setLoading(true);
       setError(null);
       const q = lessonId
-        ? await quizService.getShuffledForLesson(lessonId)
+        ? await service.getShuffledForLesson(lessonId)
         : quizId
-          ? await quizService.getShuffled(quizId)
+          ? await service.getShuffled(quizId)
           : null;
       setShuffled(q);
       if (q && user) {
-        setPassed(await quizService.hasPassed(user.id, q.quiz.id));
-        const attempted = await quizService.hasAttempted(user.id, q.quiz.id);
+        setPassed(await service.hasPassed(user.id, q.quiz.id));
+        const attempted = await service.hasAttempted(user.id, q.quiz.id);
         setHasAttempted(attempted);
         // Se já tentou, carrega último resultado pra mostrar direto (sem reabrir player).
         if (attempted) {
-          const prev = await quizService.getLatestResult(user.id, q.quiz.id);
+          const prev = await service.getLatestResult(user.id, q.quiz.id);
           if (prev) setResult({ ...prev, persisted: true });
         }
       }
@@ -63,7 +64,7 @@ export function useQuiz({ lessonId, quizId }: UseQuizOptions) {
       setSubmitting(true);
       setError(null);
       try {
-        const res = await quizService.submit({
+        const res = await service.submit({
           userId: user.id,
           quizId: shuffled.quiz.id,
           answers,

@@ -8,9 +8,14 @@ import { useCurrentUser } from '@/shared/hooks/useCurrentUser';
 interface UseCrosswordInput {
   lessonId?: string | null;
   puzzleId?: string | null;
+  service?: typeof crosswordService;
 }
 
-export function useCrossword({ lessonId, puzzleId }: UseCrosswordInput) {
+export function useCrossword({
+  lessonId,
+  puzzleId,
+  service = crosswordService,
+}: UseCrosswordInput) {
   const user = useCurrentUser();
   const [puzzle, setPuzzle] = useState<CrosswordPuzzle | null>(null);
   const [loading, setLoading] = useState<boolean>(!!(lessonId || puzzleId));
@@ -33,14 +38,14 @@ export function useCrossword({ lessonId, puzzleId }: UseCrosswordInput) {
       setLoading(true);
       setError(null);
       const p = lessonId
-        ? await crosswordService.getByLesson(lessonId)
+        ? await service.getByLesson(lessonId)
         : puzzleId
-          ? await crosswordService.getById(puzzleId)
+          ? await service.getById(puzzleId)
           : null;
       setPuzzle(p);
       // Carrega resultado prévio se existir.
       if (p && user) {
-        const prev = await crosswordService.getLatestResult(user.id, p.id);
+        const prev = await service.getLatestResult(user.id, p.id);
         if (prev) {
           setResult({
             persisted: true,
@@ -71,7 +76,7 @@ export function useCrossword({ lessonId, puzzleId }: UseCrosswordInput) {
       setSubmitting(true);
       setError(null);
       try {
-        const res = await crosswordService.submitResult({
+        const res = await service.submitResult({
           userId: user.id,
           puzzleId: puzzle.id,
           correctEntries,

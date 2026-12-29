@@ -14,11 +14,15 @@ interface UseVideoSessionInput {
   minWatchPercent: number;
   minWatchSeconds?: number;
   durationSeconds: number;
+  service?: Pick<typeof videoSessionService, 'load' | 'save'>;
+  watchRepo?: Pick<typeof videoWatchSessionRepository, 'countByUserAndLesson' | 'start'>;
 }
 
 const SAVE_DEBOUNCE_MS = 3000;
 
 export function useVideoSession(input: UseVideoSessionInput) {
+  const service = input.service ?? videoSessionService;
+  const watchRepo = input.watchRepo ?? videoWatchSessionRepository;
   const [session, setSession] = useState<VideoSession | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -36,7 +40,7 @@ export function useVideoSession(input: UseVideoSessionInput) {
     (async () => {
       try {
         setLoading(true);
-        const s = await videoSessionService.load({
+        const s = await service.load({
           userId: input.userId!,
           lessonId: input.lessonId,
           moduleId: input.moduleId,
@@ -57,10 +61,7 @@ export function useVideoSession(input: UseVideoSessionInput) {
 
         // Conta apenas visualizações COMPLETAS já armazenadas
         try {
-          const count = await videoWatchSessionRepository.countByUserAndLesson(
-            input.userId!,
-            input.lessonId,
-          );
+          const count = await watchRepo.countByUserAndLesson(input.userId!, input.lessonId);
           if (!cancelled) setWatchCount(count);
         } catch {
           // count é nice-to-have
@@ -82,16 +83,18 @@ export function useVideoSession(input: UseVideoSessionInput) {
     input.minWatchPercent,
     input.minWatchSeconds,
     input.durationSeconds,
+    service,
+    watchRepo,
   ]);
 
   const flushSave = useCallback(async () => {
     if (!latestSession.current) return;
     try {
-      await videoSessionService.save(latestSession.current);
+      await service.save(latestSession.current);
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     }
-  }, []);
+  }, [service]);
 
   const scheduleSave = useCallback(() => {
     if (saveTimer.current) clearTimeout(saveTimer.current);
@@ -110,7 +113,7 @@ export function useVideoSession(input: UseVideoSessionInput) {
     const wasAlreadyComplete = !!s.completedAt;
     const deltaWatched = Math.max(0, s.watchSeconds - start.sec);
     try {
-      await videoWatchSessionRepository.start({
+      await watchRepo.start({
         user_id: input.userId,
         lesson_id: input.lessonId,
         module_id: input.moduleId,
@@ -123,15 +126,12 @@ export function useVideoSession(input: UseVideoSessionInput) {
       // Já que é "completa", também grava ended_at imediatamente
       // (o repo.start não inclui ended_at, então fazemos um update aqui se necessário —
       //  pra simplicidade, considera que a sessão termina ao atingir o mínimo)
-      const newCount = await videoWatchSessionRepository.countByUserAndLesson(
-        input.userId,
-        input.lessonId,
-      );
+      const newCount = await watchRepo.countByUserAndLesson(input.userId, input.lessonId);
       setWatchCount(newCount);
     } catch {
       // log não-crítico
     }
-  }, [input.userId, input.lessonId, input.moduleId, input.trackId]);
+  }, [input.userId, input.lessonId, input.moduleId, input.trackId, watchRepo]);
 
   const tick = useCallback(
     (t: VideoTickInput) => {

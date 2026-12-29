@@ -33,7 +33,21 @@ interface UseBookAnnotationsResult {
 export function useBookAnnotations(
   userId: string | undefined,
   bookId: string,
+  deps: {
+    highlightRepo?: Pick<typeof bookHighlightRepository, 'findByUserAndBook' | 'add' | 'remove'>;
+    commentRepo?: Pick<
+      typeof bookCommentRepository,
+      'findByUserAndBook' | 'add' | 'update' | 'remove'
+    >;
+    progressRepo?: Pick<
+      typeof bookReadingProgressRepository,
+      'updateHighlightCount' | 'updateNotesCount'
+    >;
+  } = {},
 ): UseBookAnnotationsResult {
+  const highlightRepo = deps.highlightRepo ?? bookHighlightRepository;
+  const commentRepo = deps.commentRepo ?? bookCommentRepository;
+  const progressRepo = deps.progressRepo ?? bookReadingProgressRepository;
   const [highlights, setHighlights] = useState<BookHighlight[]>([]);
   const [comments, setComments] = useState<BookComment[]>([]);
   const [loading, setLoading] = useState(false);
@@ -43,8 +57,8 @@ export function useBookAnnotations(
     if (!userId) return;
     setLoading(true);
     Promise.all([
-      bookHighlightRepository.findByUserAndBook(userId, bookId),
-      bookCommentRepository.findByUserAndBook(userId, bookId),
+      highlightRepo.findByUserAndBook(userId, bookId),
+      commentRepo.findByUserAndBook(userId, bookId),
     ])
       .then(([h, c]) => {
         setHighlights(h);
@@ -52,7 +66,7 @@ export function useBookAnnotations(
       })
       .catch((err) => setError(err instanceof Error ? err.message : String(err)))
       .finally(() => setLoading(false));
-  }, [userId, bookId]);
+  }, [userId, bookId, highlightRepo, commentRepo]);
 
   const highlightsForRef = useCallback(
     (ref: string) => highlights.filter((h) => h.ref === ref),
@@ -81,9 +95,9 @@ export function useBookAnnotations(
           (h) => h.selected_text === selectedText && (h.occurrence_index ?? 1) === occ,
         );
         if (exactMatch) {
-          await bookHighlightRepository.remove(exactMatch.id);
+          await highlightRepo.remove(exactMatch.id);
           setHighlights((prev) => prev.filter((h) => h.id !== exactMatch.id));
-          await bookReadingProgressRepository.updateHighlightCount(userId, bookId, -1);
+          await progressRepo.updateHighlightCount(userId, bookId, -1);
           return;
         }
 
@@ -98,20 +112,13 @@ export function useBookAnnotations(
         let countDelta = 0;
         const removedIds = new Set<string>();
         for (const h of overlapping) {
-          await bookHighlightRepository.remove(h.id);
+          await highlightRepo.remove(h.id);
           removedIds.add(h.id);
           countDelta--;
         }
 
         // Adiciona novo highlight
-        const created = await bookHighlightRepository.add(
-          userId,
-          bookId,
-          ref,
-          color,
-          selectedText,
-          occ,
-        );
+        const created = await highlightRepo.add(userId, bookId, ref, color, selectedText, occ);
         countDelta++;
 
         setHighlights((prev) => [...prev.filter((h) => !removedIds.has(h.id)), created]);
@@ -119,16 +126,16 @@ export function useBookAnnotations(
         // Atualiza counter com delta real (pode ter removido vários e adicionado 1)
         if (countDelta > 0) {
           for (let i = 0; i < countDelta; i++)
-            await bookReadingProgressRepository.updateHighlightCount(userId, bookId, 1);
+            await progressRepo.updateHighlightCount(userId, bookId, 1);
         } else if (countDelta < 0) {
           for (let i = 0; i < -countDelta; i++)
-            await bookReadingProgressRepository.updateHighlightCount(userId, bookId, -1);
+            await progressRepo.updateHighlightCount(userId, bookId, -1);
         }
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Erro ao salvar destaque');
       }
     },
-    [userId, bookId, highlights],
+    [userId, bookId, highlights, highlightRepo, progressRepo],
   );
 
   const removeHighlight = useCallback(
@@ -136,14 +143,14 @@ export function useBookAnnotations(
       if (!userId) return;
       setError(null);
       try {
-        await bookHighlightRepository.remove(id);
+        await highlightRepo.remove(id);
         setHighlights((prev) => prev.filter((h) => h.id !== id));
-        await bookReadingProgressRepository.updateHighlightCount(userId, bookId, -1);
+        await progressRepo.updateHighlightCount(userId, bookId, -1);
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Erro ao remover destaque');
       }
     },
-    [userId, bookId],
+    [userId, bookId, highlightRepo, progressRepo],
   );
 
   const addComment = useCallback(
@@ -155,44 +162,47 @@ export function useBookAnnotations(
       if (!text.trim() || text.length > 1000) return;
       setError(null);
       try {
-        const created = await bookCommentRepository.add(userId, bookId, ref, text.trim());
+        const created = await commentRepo.add(userId, bookId, ref, text.trim());
         setComments((prev) => [...prev, created]);
-        await bookReadingProgressRepository.updateNotesCount(userId, bookId, 1);
+        await progressRepo.updateNotesCount(userId, bookId, 1);
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Erro ao salvar comentário');
       }
     },
-    [userId, bookId],
+    [userId, bookId, commentRepo, progressRepo],
   );
 
-  const updateComment = useCallback(async (id: string, text: string) => {
-    if (!text.trim() || text.length > 1000) return;
-    setError(null);
-    try {
-      await bookCommentRepository.update(id, text.trim());
-      setComments((prev) =>
-        prev.map((c) =>
-          c.id === id ? { ...c, text: text.trim(), updated_at: new Date().toISOString() } : c,
-        ),
-      );
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Erro ao atualizar comentário');
-    }
-  }, []);
+  const updateComment = useCallback(
+    async (id: string, text: string) => {
+      if (!text.trim() || text.length > 1000) return;
+      setError(null);
+      try {
+        await commentRepo.update(id, text.trim());
+        setComments((prev) =>
+          prev.map((c) =>
+            c.id === id ? { ...c, text: text.trim(), updated_at: new Date().toISOString() } : c,
+          ),
+        );
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'Erro ao atualizar comentário');
+      }
+    },
+    [commentRepo],
+  );
 
   const removeComment = useCallback(
     async (id: string) => {
       if (!userId) return;
       setError(null);
       try {
-        await bookCommentRepository.remove(id);
+        await commentRepo.remove(id);
         setComments((prev) => prev.filter((c) => c.id !== id));
-        await bookReadingProgressRepository.updateNotesCount(userId, bookId, -1);
+        await progressRepo.updateNotesCount(userId, bookId, -1);
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Erro ao remover comentário');
       }
     },
-    [userId, bookId],
+    [userId, bookId, commentRepo, progressRepo],
   );
 
   return {

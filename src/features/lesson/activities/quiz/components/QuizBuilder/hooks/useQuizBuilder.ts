@@ -11,9 +11,16 @@ interface UseQuizBuilderOptions {
   createdBy: string;
   initial?: Quiz | null;
   onSaved?: (quiz: Quiz) => void;
+  service?: Pick<typeof quizService, 'save'>;
 }
 
-export function useQuizBuilder({ lessonId, createdBy, initial, onSaved }: UseQuizBuilderOptions) {
+export function useQuizBuilder({
+  lessonId,
+  createdBy,
+  initial,
+  onSaved,
+  service = quizService,
+}: UseQuizBuilderOptions) {
   const [title, setTitle] = useState(initial?.title ?? '');
   const [description, setDescription] = useState(initial?.description ?? '');
   const [passingScore, setPassingScore] = useState<number>(initial?.passing_score ?? 70);
@@ -67,7 +74,7 @@ export function useQuizBuilder({ lessonId, createdBy, initial, onSaved }: UseQui
     }
     setSaving(true);
     try {
-      const saved = await quizService.save(payload as Quiz);
+      const saved = await service.save(payload as Quiz);
       setSavedMsg('Quiz salvo com sucesso.');
       onSaved?.(saved);
     } catch (err) {
