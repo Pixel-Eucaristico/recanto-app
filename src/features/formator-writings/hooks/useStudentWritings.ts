@@ -1,7 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
-import { studentWritingsService } from '@/application/formation/StudentWritingsService';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { StudentWriting, WritingsCounts } from '@/domain/formation/writings';
 
 export interface StudentWritingsData {
@@ -16,11 +15,25 @@ export interface StudentWritingsData {
   patch: (key: string, changes: Partial<StudentWriting>) => void;
 }
 
+export interface StudentWritingsResult {
+  writings: StudentWriting[];
+  counts: WritingsCounts;
+  warnings: string[];
+  truncated: boolean;
+}
+
+export type ListStudentWritingsFn = (params: {
+  viewerId: string;
+  isAdmin: boolean;
+  studentId: string;
+}) => Promise<StudentWritingsResult>;
+
 /** Escritos de UM aluno, cortados pelas trilhas do viewer. */
 export function useStudentWritings(
   viewerId: string | undefined,
   isAdmin: boolean,
   studentId: string,
+  listForStudent?: ListStudentWritingsFn,
 ): StudentWritingsData {
   const [writings, setWritings] = useState<StudentWriting[]>([]);
   const [counts, setCounts] = useState<WritingsCounts | null>(null);
@@ -28,6 +41,8 @@ export function useStudentWritings(
   const [truncated, setTruncated] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const loaderRef = useRef(listForStudent);
+  loaderRef.current = listForStudent;
 
   const patch = useCallback((key: string, changes: Partial<StudentWriting>) => {
     setWritings((prev) => prev.map((w) => (w.key === key ? { ...w, ...changes } : w)));
@@ -42,8 +57,16 @@ export function useStudentWritings(
     setLoading(true);
     setError(null);
 
-    studentWritingsService
-      .listForStudent({ viewerId, isAdmin, studentId })
+    const load = async () => {
+      if (loaderRef.current) {
+        return loaderRef.current({ viewerId, isAdmin, studentId });
+      }
+      const { studentWritingsService } =
+        await import('@/application/formation/StudentWritingsService');
+      return studentWritingsService.listForStudent({ viewerId, isAdmin, studentId });
+    };
+
+    load()
       .then((result) => {
         if (cancelled) return;
         setWritings(result.writings);

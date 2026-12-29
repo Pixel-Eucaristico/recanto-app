@@ -2,35 +2,39 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { useAuth } from '@/features/dashboard/contexts/AuthContext';
+import { useAuth } from '@/features/dashboard/contexts/authContextInstance';
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
   fallbackPath?: string;
 }
 
-export default function ProtectedRoute({ children, fallbackPath = '/' }: ProtectedRouteProps) {
+interface ProtectedRouteViewProps extends ProtectedRouteProps {
+  onNavigate: (path: string) => void;
+}
+
+export function ProtectedRouteView({
+  children,
+  fallbackPath = '/',
+  onNavigate,
+}: ProtectedRouteViewProps) {
   const { user } = useAuth();
-  const router = useRouter();
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    // Verificar autenticação
     const checkAuth = () => {
       const hasSession = localStorage.getItem('session');
 
       if (!user && !hasSession) {
-        // Redirecionar para a página inicial se não estiver autenticado
-        router.push(fallbackPath);
+        onNavigate(fallbackPath);
       } else {
         setIsLoading(false);
       }
     };
 
     checkAuth();
-  }, [user, router, fallbackPath]);
+  }, [user, onNavigate, fallbackPath]);
 
-  // Mostrar estado de carregamento enquanto verifica autenticação
   if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
@@ -39,6 +43,14 @@ export default function ProtectedRoute({ children, fallbackPath = '/' }: Protect
     );
   }
 
-  // Renderizar o conteúdo protegido
   return <>{children}</>;
+}
+
+export default function ProtectedRoute({ children, fallbackPath = '/' }: ProtectedRouteProps) {
+  const router = useRouter();
+  return (
+    <ProtectedRouteView fallbackPath={fallbackPath} onNavigate={(path) => router.push(path)}>
+      {children}
+    </ProtectedRouteView>
+  );
 }

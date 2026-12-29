@@ -3,15 +3,19 @@
 import { useState } from 'react';
 import { Send } from 'lucide-react';
 import { Reflection } from '@/domain/spiritual-notebook/types';
-import { reflectionService } from '@/application/spiritual-notebook/ReflectionService';
 import { useCurrentUser } from '@/shared/hooks/useCurrentUser';
 
 interface FormatorReviewProps {
   reflection: Reflection;
   onReviewed?: (updated: Reflection) => void;
+  submitReview?: (params: {
+    reflectionId: string;
+    reviewerId: string;
+    notes: string;
+  }) => Promise<Reflection>;
 }
 
-export function FormatorReview({ reflection, onReviewed }: FormatorReviewProps) {
+export function FormatorReview({ reflection, onReviewed, submitReview }: FormatorReviewProps) {
   const user = useCurrentUser();
   const [notes, setNotes] = useState('');
   const [saving, setSaving] = useState(false);
@@ -22,11 +26,19 @@ export function FormatorReview({ reflection, onReviewed }: FormatorReviewProps) 
     setSaving(true);
     setError(null);
     try {
-      const updated = await reflectionService.review({
-        reflectionId: reflection.id,
-        reviewerId: user.id,
-        notes: notes.trim(),
-      });
+      const updated = submitReview
+        ? await submitReview({
+            reflectionId: reflection.id,
+            reviewerId: user.id,
+            notes: notes.trim(),
+          })
+        : await (
+            await import('@/application/spiritual-notebook/ReflectionService')
+          ).reflectionService.review({
+            reflectionId: reflection.id,
+            reviewerId: user.id,
+            notes: notes.trim(),
+          });
       onReviewed?.(updated);
       setNotes('');
     } catch (err) {

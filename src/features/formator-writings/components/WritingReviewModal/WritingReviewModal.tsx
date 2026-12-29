@@ -2,8 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { Loader2, X } from 'lucide-react';
-import { FormatorReview } from '@/features/spiritual-notebook';
-import { reflectionRepository } from '@/infrastructure/spiritual-notebook/ReflectionRepository';
+import { FormatorReview } from '@/features/spiritual-notebook/components/FormatorReview/FormatorReview';
 import type { Reflection } from '@/domain/spiritual-notebook/types';
 import type { StudentWriting } from '@/domain/formation/writings';
 
@@ -11,6 +10,12 @@ interface WritingReviewModalProps {
   writing: StudentWriting;
   onClose: () => void;
   onReviewed: (updated: Reflection) => void;
+  loadReflection?: (docId: string) => Promise<Reflection | null>;
+  submitReview?: (params: {
+    reflectionId: string;
+    reviewerId: string;
+    notes: string;
+  }) => Promise<Reflection>;
 }
 
 /**
@@ -19,7 +24,13 @@ interface WritingReviewModalProps {
  * Carrega a entidade `Reflection` aqui em vez de carregá-la na lista, pra manter
  * `StudentWriting` como view-model puro.
  */
-export function WritingReviewModal({ writing, onClose, onReviewed }: WritingReviewModalProps) {
+export function WritingReviewModal({
+  writing,
+  onClose,
+  onReviewed,
+  loadReflection,
+  submitReview,
+}: WritingReviewModalProps) {
   const [reflection, setReflection] = useState<Reflection | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -28,8 +39,16 @@ export function WritingReviewModal({ writing, onClose, onReviewed }: WritingRevi
     let cancelled = false;
     setLoading(true);
     setError(null);
-    reflectionRepository
-      .findById(writing.doc_id)
+    const fetchReflection = async () => {
+      if (loadReflection) {
+        return loadReflection(writing.doc_id);
+      }
+      const { reflectionRepository } =
+        await import('@/infrastructure/spiritual-notebook/ReflectionRepository');
+      return reflectionRepository.findById(writing.doc_id);
+    };
+
+    fetchReflection()
       .then((r) => {
         if (cancelled) return;
         if (!r) setError('Reflexão não encontrada.');
@@ -44,7 +63,7 @@ export function WritingReviewModal({ writing, onClose, onReviewed }: WritingRevi
     return () => {
       cancelled = true;
     };
-  }, [writing.doc_id]);
+  }, [writing.doc_id, loadReflection]);
 
   return (
     <div className="modal modal-open">
@@ -78,6 +97,7 @@ export function WritingReviewModal({ writing, onClose, onReviewed }: WritingRevi
         {!loading && reflection && (
           <FormatorReview
             reflection={reflection}
+            submitReview={submitReview}
             onReviewed={(updated) => {
               onReviewed(updated);
               onClose();

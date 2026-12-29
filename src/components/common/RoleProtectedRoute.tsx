@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { useAuth } from '@/features/dashboard/contexts/AuthContext';
+import { useAuth } from '@/features/dashboard/contexts/authContextInstance';
 import { Role } from '@/features/auth/types/user';
 
 interface RoleProtectedRouteProps {
@@ -17,44 +17,44 @@ interface RoleProtectedRouteProps {
   fallbackPath?: string;
 }
 
-export default function RoleProtectedRoute({
+interface RoleProtectedRouteViewProps extends RoleProtectedRouteProps {
+  onNavigate: (path: string) => void;
+}
+
+export function RoleProtectedRouteView({
   children,
   allowedRoles,
   requiredFeature,
   fallbackPath = '/app/dashboard',
-}: RoleProtectedRouteProps) {
+  onNavigate,
+}: RoleProtectedRouteViewProps) {
   const { user, can, loading, permissionsLoaded } = useAuth();
-  const router = useRouter();
   const [isLoading, setIsLoading] = useState(true);
   const [hasAccess, setHasAccess] = useState(false);
 
-  // Estabiliza a dependência: o array literal vindo do JSX muda de identidade a
-  // cada render e reexecutaria o efeito em loop.
   const rolesKey = allowedRoles.map((r) => r ?? 'null').join(',');
   const isAdmin = user?.role === 'admin' || (user?.features ?? []).includes('*');
   const featureOk = requiredFeature ? can(requiredFeature) : false;
 
   useEffect(() => {
-    // Não decide nada enquanto auth/permissões carregam — negar aqui causaria
-    // redirect indevido de quem tem acesso.
     if (loading || !permissionsLoaded) return;
 
     if (!user) {
-      router.push('/app/login');
+      onNavigate('/app/login');
       return;
     }
 
     const roleOk = allowedRoles.includes(null) || allowedRoles.includes(user.role ?? null);
 
     if (!isAdmin && !roleOk && !featureOk) {
-      router.push(fallbackPath);
+      onNavigate(fallbackPath);
       return;
     }
 
     setHasAccess(true);
     setIsLoading(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user, router, rolesKey, fallbackPath, loading, permissionsLoaded, isAdmin, featureOk]);
+  }, [user, onNavigate, rolesKey, fallbackPath, loading, permissionsLoaded, isAdmin, featureOk]);
 
   if (isLoading) {
     return (
@@ -65,4 +65,23 @@ export default function RoleProtectedRoute({
   }
 
   return hasAccess ? <>{children}</> : null;
+}
+
+export default function RoleProtectedRoute({
+  children,
+  allowedRoles,
+  requiredFeature,
+  fallbackPath = '/app/dashboard',
+}: RoleProtectedRouteProps) {
+  const router = useRouter();
+  return (
+    <RoleProtectedRouteView
+      allowedRoles={allowedRoles}
+      requiredFeature={requiredFeature}
+      fallbackPath={fallbackPath}
+      onNavigate={(path) => router.push(path)}
+    >
+      {children}
+    </RoleProtectedRouteView>
+  );
 }

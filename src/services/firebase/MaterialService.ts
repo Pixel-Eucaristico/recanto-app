@@ -1,41 +1,29 @@
 import { BaseFirebaseService } from './BaseFirebaseService';
-import { Material } from '@/types/firebase-entities';
-import { Role } from '@/features/auth/types/user';
+import { MaterialServiceCore } from './MaterialService.core';
+import type { Material } from '@/types/firebase-entities';
+import type { Role } from '@/features/auth/types/user';
 
 class MaterialService extends BaseFirebaseService<Material> {
+  private readonly core = new MaterialServiceCore(this);
+
   constructor() {
     super('materials');
   }
 
-  /**
-   * Busca materiais por categoria
-   */
   async getMaterialsByCategory(category: Material['category']): Promise<Material[]> {
-    return this.queryByField('category', category);
+    return this.core.getMaterialsByCategory(category);
   }
 
-  /**
-   * Busca materiais por tipo
-   */
   async getMaterialsByType(type: Material['type']): Promise<Material[]> {
-    return this.queryByField('type', type);
+    return this.core.getMaterialsByType(type);
   }
 
-  /**
-   * Busca materiais acessíveis para um role específico
-   * OTIMIZADO: Query direto no Firestore (impossível no Realtime Database!)
-   */
   async getMaterialsByRole(role: Role): Promise<Material[]> {
-    return this.queryWithFilters([
-      { field: 'target_audience', operator: 'array-contains', value: role },
-    ]);
+    return this.core.getMaterialsByRole(role);
   }
 
-  /**
-   * Busca materiais criados por um admin específico
-   */
   async getMaterialsByCreator(creatorId: string): Promise<Material[]> {
-    return this.queryByField('created_by', creatorId);
+    return this.core.getMaterialsByCreator(creatorId);
   }
 }
 

@@ -1,83 +1,20 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest } from 'next/server';
 import { storageService } from '@/services/storage/R2StorageService';
+import { handleUploadR2Delete, handleUploadR2Get, handleUploadR2Post } from './uploadR2Route.core';
 
 export async function GET() {
-  try {
-    // Test if environment variables are set
-    const isConfigured =
-      process.env.R2_ACCOUNT_ID &&
-      process.env.R2_ACCESS_KEY_ID &&
-      process.env.R2_SECRET_ACCESS_KEY &&
-      process.env.R2_BUCKET_NAME;
-
-    if (!isConfigured) {
-      return NextResponse.json(
-        {
-          status: 'error',
-          message: 'Cloudflare R2 não está configurado no servidor (.env ausente)',
-        },
-        { status: 503 },
-      );
-    }
-
-    return NextResponse.json({ status: 'ok' });
-  } catch (error: unknown) {
-    return NextResponse.json(
-      { status: 'error', message: error instanceof Error ? error.message : 'Erro desconhecido' },
-      { status: 500 },
-    );
-  }
+  return handleUploadR2Get();
 }
 
 export async function POST(request: NextRequest) {
-  try {
-    const formData = await request.formData();
-    const file = formData.get('file') as File;
-    const origin = (formData.get('origin') as string) || 'cms';
-    const type = (formData.get('folder') as string) || 'uploads';
-    const customFileName = formData.get('fileName') as string;
-
-    if (!file) {
-      return NextResponse.json({ error: 'Nenhum arquivo enviado' }, { status: 400 });
-    }
-
-    // Permitir imagens, PDFs e JSONs nesta rota genérica
-    const allowedTypes = ['image/', 'application/pdf', 'application/json'];
-    const isAllowed = allowedTypes.some((t) => file.type.startsWith(t));
-
-    if (!isAllowed && !file.name.endsWith('.json')) {
-      return NextResponse.json({ error: 'Tipo de arquivo não permitido' }, { status: 400 });
-    }
-
-    // Chama o serviço com a nova assinatura: (file, type, origin, customFileName)
-    const publicUrl = await storageService.uploadFile(file, type, origin, customFileName);
-
-    return NextResponse.json({ url: publicUrl });
-  } catch (error: unknown) {
-    console.error('Erro no upload para R2:', error);
-    return NextResponse.json(
-      { error: (error instanceof Error ? error.message : null) || 'Erro interno no upload' },
-      { status: 500 },
-    );
-  }
+  return handleUploadR2Post(request, {
+    uploadFile: (file, type, origin, customFileName) =>
+      storageService.uploadFile(file, type, origin, customFileName),
+  });
 }
 
 export async function DELETE(request: NextRequest) {
-  try {
-    const { searchParams } = new URL(request.url);
-    const url = searchParams.get('url');
-
-    if (!url) {
-      return NextResponse.json({ error: 'URL não fornecida' }, { status: 400 });
-    }
-
-    await storageService.deleteFile(url);
-    return NextResponse.json({ success: true });
-  } catch (error: unknown) {
-    console.error('Erro ao excluir do R2:', error);
-    return NextResponse.json(
-      { error: (error instanceof Error ? error.message : null) || 'Erro ao excluir arquivo' },
-      { status: 500 },
-    );
-  }
+  return handleUploadR2Delete(request, {
+    deleteFile: (url) => storageService.deleteFile(url),
+  });
 }

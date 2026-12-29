@@ -1,85 +1,60 @@
 import { BaseFirebaseService } from './BaseFirebaseService';
-import { ForumTopic, ForumPost } from '@/types/firebase-entities';
+import { ForumPostServiceCore, ForumTopicServiceCore } from './ForumService.core';
+import type { ForumPost, ForumTopic } from '@/types/firebase-entities';
 
 class ForumTopicService extends BaseFirebaseService<ForumTopic> {
+  private readonly core = new ForumTopicServiceCore(this);
+
   constructor() {
     super('forum_topics');
   }
 
-  /**
-   * Busca tópicos fixados
-   */
   async getPinnedTopics(): Promise<ForumTopic[]> {
-    return this.queryByField('is_pinned', true);
+    return this.core.getPinnedTopics();
   }
 
-  /**
-   * Busca tópicos por categoria
-   */
   async getTopicsByCategory(category: string): Promise<ForumTopic[]> {
-    return this.queryByField('category', category);
+    return this.core.getTopicsByCategory(category);
   }
 
-  /**
-   * Busca tópicos criados por usuário
-   */
   async getTopicsByUser(userId: string): Promise<ForumTopic[]> {
-    return this.queryByField('created_by', userId);
+    return this.core.getTopicsByUser(userId);
   }
 
-  /**
-   * Fixa/desfixa um tópico
-   */
   async togglePin(topicId: string, isPinned: boolean): Promise<ForumTopic | null> {
-    return this.update(topicId, { is_pinned: isPinned } as Partial<ForumTopic>);
+    return this.core.togglePin(topicId, isPinned);
   }
 
-  /**
-   * Bloqueia/desbloqueia um tópico
-   */
   async toggleLock(topicId: string, isLocked: boolean): Promise<ForumTopic | null> {
-    return this.update(topicId, { is_locked: isLocked } as Partial<ForumTopic>);
+    return this.core.toggleLock(topicId, isLocked);
   }
 }
 
 class ForumPostService extends BaseFirebaseService<ForumPost> {
+  private readonly core = new ForumPostServiceCore(this);
+
   constructor() {
     super('forum_posts');
   }
 
-  /**
-   * Busca posts de um tópico
-   */
   async getPostsByTopic(topicId: string): Promise<ForumPost[]> {
-    return this.queryByField('topic_id', topicId);
+    return this.core.getPostsByTopic(topicId);
   }
 
-  /**
-   * Busca posts criados por usuário
-   */
   async getPostsByUser(userId: string): Promise<ForumPost[]> {
-    return this.queryByField('created_by', userId);
+    return this.core.getPostsByUser(userId);
   }
 
-  /**
-   * Busca posts pendentes de aprovação
-   */
   async getPendingPosts(): Promise<ForumPost[]> {
-    return this.queryByField('is_approved', false);
+    return this.core.getPendingPosts();
   }
 
-  /**
-   * Aprova um post
-   */
   async approvePost(postId: string): Promise<ForumPost | null> {
-    return this.update(postId, { is_approved: true } as Partial<ForumPost>);
+    return this.core.approvePost(postId);
   }
 
-  /**
-   * Reprova um post
-   */
   async rejectPost(postId: string): Promise<void> {
-    await this.delete(postId);
+    await this.core.rejectPost(postId);
   }
 }
 

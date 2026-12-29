@@ -2,8 +2,7 @@
 
 import { useState } from 'react';
 import { CalendarHeart } from 'lucide-react';
-import { useAuth } from '@/features/dashboard/contexts/AuthContext';
-import { userService } from '@/services/firebase/UserService';
+import { useAuth } from '@/features/dashboard/contexts/authContextInstance';
 
 const REMIND_LATER_KEY = 'birthdate_prompt_dismissed_until';
 const REMIND_LATER_MS = 1000 * 60 * 60 * 24; // 24h
@@ -16,7 +15,12 @@ function isDismissed(): boolean {
   return Number.isFinite(until) && Date.now() < until;
 }
 
-export function BirthdatePrompt() {
+interface BirthdatePromptProps {
+  updateUser?: (id: string, data: { birthdate: string }) => Promise<unknown>;
+  onReload?: () => void;
+}
+
+export function BirthdatePrompt({ updateUser, onReload }: BirthdatePromptProps = {}) {
   const { user } = useAuth();
   const [birthdate, setBirthdate] = useState('');
   const [saving, setSaving] = useState(false);
@@ -38,8 +42,17 @@ export function BirthdatePrompt() {
     }
     setSaving(true);
     try {
-      await userService.update(user.id, { birthdate });
-      window.location.reload();
+      if (updateUser) {
+        await updateUser(user.id, { birthdate });
+      } else {
+        const { userService } = await import('@/services/firebase/UserService');
+        await userService.update(user.id, { birthdate });
+      }
+      if (onReload) {
+        onReload();
+      } else {
+        window.location.reload();
+      }
     } catch (err) {
       console.error(err);
       setError('Não foi possível salvar. Tente novamente.');

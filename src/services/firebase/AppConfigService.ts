@@ -5,10 +5,12 @@ export interface AppGlobalConfigType {
   updated_at: string;
 }
 
-class AppConfigService {
+export class AppConfigService {
+  constructor(private readonly fetchFn: typeof fetch = (...args) => fetch(...args)) {}
+
   async getGlobalConfig(): Promise<AppGlobalConfigType> {
     try {
-      const response = await fetch('/api/admin/settings');
+      const response = await this.fetchFn('/api/admin/settings');
       if (response.ok) {
         return await response.json();
       }
@@ -30,7 +32,7 @@ class AppConfigService {
 
   async updateGlobalConfig(config: Partial<AppGlobalConfigType>): Promise<void> {
     try {
-      const response = await fetch('/api/admin/settings', {
+      const response = await this.fetchFn('/api/admin/settings', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

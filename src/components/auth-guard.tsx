@@ -10,20 +10,28 @@ interface AuthGuardProps {
   requireAuth?: boolean;
 }
 
-export function AuthGuard({ children, requireAuth = true }: AuthGuardProps) {
-  const user = useAtomValue(userAtom);
-  const loading = useAtomValue(loadingAtom);
-  const router = useRouter();
+interface AuthGuardViewProps extends AuthGuardProps {
+  user: unknown;
+  loading: boolean;
+  onNavigate: (path: string) => void;
+}
 
+export function AuthGuardView({
+  children,
+  requireAuth = true,
+  user,
+  loading,
+  onNavigate,
+}: AuthGuardViewProps) {
   useEffect(() => {
     if (!loading) {
       if (requireAuth && !user) {
-        router.push('/login');
+        onNavigate('/login');
       } else if (!requireAuth && user) {
-        router.push('/dashboard');
+        onNavigate('/dashboard');
       }
     }
-  }, [user, loading, requireAuth, router]);
+  }, [user, loading, requireAuth, onNavigate]);
 
   if (loading) {
     return (
@@ -42,4 +50,21 @@ export function AuthGuard({ children, requireAuth = true }: AuthGuardProps) {
   }
 
   return <>{children}</>;
+}
+
+export function AuthGuard({ children, requireAuth = true }: AuthGuardProps) {
+  const user = useAtomValue(userAtom);
+  const loading = useAtomValue(loadingAtom);
+  const router = useRouter();
+
+  return (
+    <AuthGuardView
+      requireAuth={requireAuth}
+      user={user}
+      loading={loading}
+      onNavigate={(path) => router.push(path)}
+    >
+      {children}
+    </AuthGuardView>
+  );
 }

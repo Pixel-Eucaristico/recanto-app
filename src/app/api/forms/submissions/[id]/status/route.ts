@@ -1,28 +1,8 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest } from 'next/server';
 import { formSubmissionService } from '@/services/firebase/FormSubmissionService';
+import { handleSubmissionStatusPut } from '../../../formsRoutes.core';
 
-/**
- * PUT /api/forms/submissions/[id]/status
- * Update submission status
- */
 export async function PUT(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  try {
-    // TODO: Add admin authentication check
-
-    const { status } = await request.json();
-    const { id: submissionId } = await params;
-
-    if (status === 'read') {
-      await formSubmissionService.markAsRead(submissionId);
-    } else if (status === 'replied') {
-      await formSubmissionService.markAsReplied(submissionId, 'admin');
-    } else if (status === 'archived') {
-      await formSubmissionService.archive(submissionId);
-    }
-
-    return NextResponse.json({ success: true });
-  } catch (error) {
-    console.error('Error updating submission status:', error);
-    return NextResponse.json({ error: 'Failed to update submission status' }, { status: 500 });
-  }
+  const { id: submissionId } = await params;
+  return handleSubmissionStatusPut(request, submissionId, formSubmissionService);
 }

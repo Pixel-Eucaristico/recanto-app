@@ -2,13 +2,13 @@
 
 import { useEffect, useState } from 'react';
 import { History, Loader2, X } from 'lucide-react';
-import { studentWritingsService } from '@/application/formation/StudentWritingsService';
 import type { StudentWriting, WritingVersion } from '@/domain/formation/writings';
 import { TextDiff } from '../TextDiff/TextDiff';
 
 interface WritingHistoryModalProps {
   writing: StudentWriting;
   onClose: () => void;
+  loadVersions?: (kind: StudentWriting['kind'], docId: string) => Promise<WritingVersion[]>;
 }
 
 type ViewMode = 'diff' | 'full';
@@ -21,7 +21,7 @@ type ViewMode = 'diff' | 'full';
  * formador. O topo da linha do tempo é o conteúdo atual, porque um escrito nunca
  * editado tem zero versões e ainda assim precisa ser lido.
  */
-export function WritingHistoryModal({ writing, onClose }: WritingHistoryModalProps) {
+export function WritingHistoryModal({ writing, onClose, loadVersions }: WritingHistoryModalProps) {
   const [versions, setVersions] = useState<WritingVersion[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -31,8 +31,16 @@ export function WritingHistoryModal({ writing, onClose }: WritingHistoryModalPro
     let cancelled = false;
     setLoading(true);
     setError(null);
-    studentWritingsService
-      .loadVersions(writing.kind, writing.doc_id)
+    const fetchVersions = async () => {
+      if (loadVersions) {
+        return loadVersions(writing.kind, writing.doc_id);
+      }
+      const { studentWritingsService } =
+        await import('@/application/formation/StudentWritingsService');
+      return studentWritingsService.loadVersions(writing.kind, writing.doc_id);
+    };
+
+    fetchVersions()
       .then((list) => {
         if (!cancelled) setVersions(list);
       })
@@ -45,7 +53,7 @@ export function WritingHistoryModal({ writing, onClose }: WritingHistoryModalPro
     return () => {
       cancelled = true;
     };
-  }, [writing.kind, writing.doc_id]);
+  }, [writing.kind, writing.doc_id, loadVersions]);
 
   // Linha do tempo: atual primeiro, depois as versões da mais recente pra mais antiga.
   const timeline: Array<{ id: string; label: string; date: string; text: string }> = [
