@@ -10,10 +10,22 @@ import { contentGrantService } from '@/application/content-access/ContentGrantSe
 
 type View = 'list' | 'form' | 'categories' | 'chapters' | 'chapter-edit';
 
-export function useAdminLibraryPage() {
+export interface UseAdminLibraryPageDeps {
+  useBooksAdminHook?: typeof useBooksAdmin;
+  useLibraryCatalogHook?: typeof useLibraryCatalog;
+  useBookChaptersHook?: typeof useBookChapters;
+  syncGrants?: typeof contentGrantService.syncGrants;
+}
+
+export function useAdminLibraryPage(deps: UseAdminLibraryPageDeps = {}) {
+  const booksAdminHook = deps.useBooksAdminHook ?? useBooksAdmin;
+  const catalogHook = deps.useLibraryCatalogHook ?? useLibraryCatalog;
+  const chaptersHook = deps.useBookChaptersHook ?? useBookChapters;
+  const syncGrants = deps.syncGrants ?? contentGrantService.syncGrants.bind(contentGrantService);
+
   const searchParams = useSearchParams();
-  const { books, loading, error, saving, save, remove, reload } = useBooksAdmin();
-  const { categories } = useLibraryCatalog({ onlyPublished: false });
+  const { books, loading, error, saving, save, remove, reload } = booksAdminHook();
+  const { categories } = catalogHook({ onlyPublished: false });
   const [view, setView] = useState<View>('list');
   const [activeBook, setActiveBook] = useState<Book | null>(null);
   const [activeChapter, setActiveChapter] = useState<BookChapter | null>(null);
@@ -21,8 +33,8 @@ export function useAdminLibraryPage() {
   const [deleteChapterTarget, setDeleteChapterTarget] = useState<BookChapter | null>(null);
 
   useEffect(() => {
-    const queryView = searchParams.get('view');
-    const queryBook = searchParams.get('book');
+    const queryView = searchParams?.get('view');
+    const queryBook = searchParams?.get('book');
     if (queryBook && books.length > 0) {
       const book = books.find((b) => b.id === queryBook);
       if (book) setActiveBook(book);
@@ -38,7 +50,7 @@ export function useAdminLibraryPage() {
     saving: savingChapter,
     saveChapter,
     deleteChapter,
-  } = useBookChapters(activeBook?.id ?? null);
+  } = chaptersHook(activeBook?.id ?? null);
 
   async function handleSaveBook(form: BookFormState) {
     const tags = form.tags
@@ -67,12 +79,7 @@ export function useAdminLibraryPage() {
       created_by: form.created_by,
     });
     if (saved?.id) {
-      await contentGrantService.syncGrants(
-        saved.id,
-        'book',
-        form.allowed_user_ids,
-        form.created_by,
-      );
+      await syncGrants(saved.id, 'book', form.allowed_user_ids, form.created_by);
     }
     setView('list');
     setActiveBook(null);

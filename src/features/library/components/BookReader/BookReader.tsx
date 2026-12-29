@@ -17,6 +17,7 @@ import { MobileBottomBar } from './components/MobileBottomBar';
 import { ContinueModal } from './components/ContinueModal';
 import { ExitGuardModal } from './components/ExitGuardModal';
 import { ScrollToTopButton } from './components/ScrollToTopButton';
+import { type NotificationBellServiceAdapter } from '@/features/notifications';
 import { useBookReader } from './hooks/useBookReader';
 
 interface BookReaderProps {
@@ -26,6 +27,9 @@ interface BookReaderProps {
   truncated: boolean;
   initialRef?: string | null;
   userId?: string;
+  deps?: Parameters<typeof useBookReader>[0]['deps'] & {
+    notificationService?: NotificationBellServiceAdapter;
+  };
 }
 
 export function BookReader({
@@ -35,6 +39,7 @@ export function BookReader({
   truncated,
   initialRef,
   userId,
+  deps,
 }: BookReaderProps) {
   const {
     drawerOpen,
@@ -85,7 +90,7 @@ export function BookReader({
     handleSaveAndExit,
     registerChapterRef,
     setActiveRef,
-  } = useBookReader({ userId, bookId: book.id, chapters, initialRef });
+  } = useBookReader({ userId, bookId: book.id, chapters, initialRef, deps });
 
   // Modal de footnote — clica no marcador <sup> abre popup
   const [footnoteModal, setFootnoteModal] = useState<{
@@ -138,6 +143,7 @@ export function BookReader({
         onBack={handleBack}
         onOpenDrawer={() => setDrawerOpen(true)}
         onScrollToTop={scrollReaderToTop}
+        notificationService={deps?.notificationService}
       />
 
       {showContinueBanner && progress && (

@@ -4,7 +4,7 @@ import { ArrowLeft, ArrowUp, ListTree, Menu, Type } from 'lucide-react';
 import type { Book } from '@/domain/library/types';
 import { Tooltip } from '@/shared/components/Tooltip';
 import { BookExportButtons } from '@/features/library/components/BookExportButtons';
-import { NotificationBell } from '@/features/notifications';
+import { NotificationBell, type NotificationBellServiceAdapter } from '@/features/notifications';
 
 interface BookReaderHeaderProps {
   book: Book;
@@ -17,6 +17,7 @@ interface BookReaderHeaderProps {
   onBack: () => void;
   onOpenDrawer: () => void;
   onScrollToTop: () => void;
+  notificationService?: NotificationBellServiceAdapter;
 }
 
 export function BookReaderHeader({
@@ -30,6 +31,7 @@ export function BookReaderHeader({
   onBack,
   onOpenDrawer,
   onScrollToTop,
+  notificationService,
 }: BookReaderHeaderProps) {
   return (
     <header className="book-header-fixed fixed top-0 left-0 right-0 z-30 bg-base-100/95 backdrop-blur border-b border-base-300 shadow-sm transition-[left] duration-300">
@@ -130,7 +132,7 @@ export function BookReaderHeader({
 
         {/* Bar do dashboard absorvida aqui — notificação */}
         <div className="flex items-center shrink-0 border-l border-base-300/60 pl-1 ml-1">
-          <NotificationBell />
+          <NotificationBell service={notificationService} />
         </div>
 
         {/* Mobile: drawer toggle do dashboard sidebar */}

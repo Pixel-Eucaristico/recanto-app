@@ -15,7 +15,8 @@ interface PostComposerProps {
   /** Categoria fixa — quando definida, bloqueia o picker (ex: post dentro de aula). */
   lockedCategoryId?: string;
   onCreated?: (post: CommunityPost) => void;
-  service?: Pick<typeof communityService, 'createPost'>;
+  service?: Pick<typeof communityService, 'createPost'> &
+    Partial<Pick<typeof communityService, 'listCategories'>>;
 }
 
 export function PostComposer({
@@ -81,6 +82,7 @@ export function PostComposer({
             onChange={setCategoryId}
             visibility={visibility}
             lockedTo={lockedCategoryId}
+            listCategoriesFn={service.listCategories ? () => service.listCategories!() : undefined}
           />
         </label>
         <label className="form-control">

@@ -15,6 +15,12 @@ interface UseBookReaderOptions {
   bookId: string;
   chapters: BookChapter[];
   initialRef?: string | null;
+  deps?: {
+    router?: { push: (href: string) => void };
+    progressRepo?: Parameters<typeof useReadingProgress>[2];
+    annotationsDeps?: Parameters<typeof useBookAnnotations>[2];
+    tagRepo?: Parameters<typeof useBookTags>[2];
+  };
 }
 
 type PendingScrollTarget =
@@ -22,8 +28,15 @@ type PendingScrollTarget =
   | { kind: 'ref'; chapterOrder: number; ref: string }
   | { kind: 'heading'; chapterOrder: number; blockId: string };
 
-export function useBookReader({ userId, bookId, chapters, initialRef }: UseBookReaderOptions) {
-  const router = useRouter();
+export function useBookReader({
+  userId,
+  bookId,
+  chapters,
+  initialRef,
+  deps,
+}: UseBookReaderOptions) {
+  const nextRouter = useRouter();
+  const router = deps?.router ?? nextRouter;
 
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [activeChapter, setActiveChapter] = useState<number | null>(chapters[0]?.order ?? null);
@@ -46,12 +59,21 @@ export function useBookReader({ userId, bookId, chapters, initialRef }: UseBookR
   const chapterRefs = useRef<Map<number, HTMLElement>>(new Map());
   const activeRefForChapter = useRef<Map<number, string>>(new Map());
   const pendingScrollTarget = useRef<PendingScrollTarget | null>(null);
+  const timersRef = useRef<Set<ReturnType<typeof setTimeout>>>(new Set());
   // Track maior ponto alcançado (não o que está visível agora) — pra modal/bookmark refletir progresso real
   const maxChapterReached = useRef<number>(0);
   const maxRefReached = useRef<string | null>(null);
 
+  useEffect(() => {
+    const timers = timersRef.current;
+    return () => {
+      timers.forEach((id) => clearTimeout(id));
+      timers.clear();
+    };
+  }, []);
+
   const { progress, bookmarkError, updatePosition, saveBookmark, completeReading } =
-    useReadingProgress(userId, bookId);
+    useReadingProgress(userId, bookId, deps?.progressRepo);
 
   const {
     highlights,
@@ -64,9 +86,13 @@ export function useBookReader({ userId, bookId, chapters, initialRef }: UseBookR
     updateComment,
     removeComment,
     error: annotationError,
-  } = useBookAnnotations(userId, bookId);
+  } = useBookAnnotations(userId, bookId, deps?.annotationsDeps);
 
-  const { tags, tagsForRef, tagsForChapter, addTag, removeTag } = useBookTags(userId, bookId);
+  const { tags, tagsForRef, tagsForChapter, addTag, removeTag } = useBookTags(
+    userId,
+    bookId,
+    deps?.tagRepo,
+  );
 
   const readPercent = progress?.percent ?? 0;
   const fontPx = sliderToPx(fontLevel);
@@ -127,7 +153,11 @@ export function useBookReader({ userId, bookId, chapters, initialRef }: UseBookR
       return;
     }
 
-    setTimeout(() => runPendingScroll(attempts - 1), 150);
+    const id = setTimeout(() => {
+      timersRef.current.delete(id);
+      runPendingScroll(attempts - 1);
+    }, 150);
+    timersRef.current.add(id);
   }, []);
 
   useEffect(() => {
@@ -266,7 +296,11 @@ export function useBookReader({ userId, bookId, chapters, initialRef }: UseBookR
     if (el) chapterRefs.current.set(order, el);
     else chapterRefs.current.delete(order);
     if (el && pendingScrollTarget.current?.chapterOrder === order) {
-      setTimeout(() => runPendingScroll(), 0);
+      const id = setTimeout(() => {
+        timersRef.current.delete(id);
+        runPendingScroll();
+      }, 0);
+      timersRef.current.add(id);
     }
   }
 

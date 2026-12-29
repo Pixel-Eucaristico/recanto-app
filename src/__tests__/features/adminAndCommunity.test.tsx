@@ -305,6 +305,7 @@ describe('Admin & Community Features', () => {
               createdCalls.push('post');
               return post;
             },
+            listCategories: async () => cats,
           }}
         />
         <PollComposer
@@ -317,6 +318,7 @@ describe('Admin & Community Features', () => {
               createdCalls.push('poll');
               return pollPost;
             },
+            listCategories: async () => cats,
           }}
         />
         <ReplyComposer

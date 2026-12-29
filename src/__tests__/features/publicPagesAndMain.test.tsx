@@ -31,7 +31,7 @@ describe('Public Pages & Main Features', () => {
         <VocationalPage />
         <StructureLifePage />
         <ContactPage />
-        <MainPage />
+        <MainPage loadEvents={async () => []} />
       </div>,
     );
 

@@ -33,18 +33,19 @@ export async function detectVideoDuration(url: string): Promise<number | null> {
     const finish = (dur: number | null) => {
       if (settled) return;
       settled = true;
+      clearTimeout(timer);
       video.remove();
       resolve(dur);
     };
+
+    // Timeout 10s
+    const timer = setTimeout(() => finish(null), 10_000);
 
     video.addEventListener('loadedmetadata', () => {
       const d = video.duration;
       finish(Number.isFinite(d) && d > 0 ? Math.round(d) : null);
     });
     video.addEventListener('error', () => finish(null));
-
-    // Timeout 10s
-    setTimeout(() => finish(null), 10_000);
 
     video.src = src.value;
     // Dispara load

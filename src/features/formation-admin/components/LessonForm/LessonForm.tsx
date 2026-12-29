@@ -51,6 +51,13 @@ interface LessonFormProps {
     >[0],
   ) => Promise<void>;
   onCancel: () => void;
+  deps?: {
+    moduleRepo?: Pick<typeof moduleRepository, 'findById'>;
+    habitRepo?: Pick<typeof habitRepository, 'findCommunity' | 'findByCourse'>;
+    detectDuration?: typeof detectVideoDuration;
+    canonicalLibraryService?: React.ComponentProps<typeof CanonicalRefPicker>['service'];
+    activityLoaders?: React.ComponentProps<typeof ActivityManager>['loaders'];
+  };
 }
 
 export function LessonForm({
@@ -60,7 +67,11 @@ export function LessonForm({
   saving,
   onSave,
   onCancel,
+  deps,
 }: LessonFormProps) {
+  const modRepo = deps?.moduleRepo ?? moduleRepository;
+  const hRepo = deps?.habitRepo ?? habitRepository;
+  const detectDurationFn = deps?.detectDuration ?? detectVideoDuration;
   const user = useCurrentUser();
   // Meta
   const [title, setTitle] = useState(lesson?.title ?? '');
@@ -169,11 +180,11 @@ export function LessonForm({
   useEffect(() => {
     (async () => {
       try {
-        const mod = await moduleRepository.findById(moduleId);
+        const mod = await modRepo.findById(moduleId);
         const trackId = mod?.track_id ?? null;
         setResolvedTrackId(trackId);
-        const community = await habitRepository.findCommunity();
-        const courseHabits = trackId ? await habitRepository.findByCourse(trackId) : [];
+        const community = await hRepo.findCommunity();
+        const courseHabits = trackId ? await hRepo.findByCourse(trackId) : [];
         const merged = [...community, ...courseHabits];
         const map = new Map<string, Habit>();
         for (const h of merged) map.set(h.id, h);
@@ -182,7 +193,7 @@ export function LessonForm({
         setAvailableHabits([]);
       }
     })();
-  }, [moduleId]);
+  }, [moduleId, modRepo, hRepo]);
 
   function toggleHabit(id: string) {
     setHabitIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
@@ -193,7 +204,7 @@ export function LessonForm({
     if (!videoUrl.trim()) return;
     setDetectingDuration(true);
     try {
-      const detected = await detectVideoDuration(videoUrl);
+      const detected = await detectDurationFn(videoUrl);
       if (detected) {
         setVideoDuration(detected);
         setDurationInput(formatDuration(detected));
@@ -211,7 +222,7 @@ export function LessonForm({
     const t = setTimeout(async () => {
       setDetectingDuration(true);
       try {
-        const detected = await detectVideoDuration(url);
+        const detected = await detectDurationFn(url);
         if (detected) {
           setVideoDuration(detected);
           setDurationInput(formatDuration(detected));
@@ -462,6 +473,7 @@ export function LessonForm({
                 <CanonicalRefPicker
                   key={i}
                   citation={c}
+                  service={deps?.canonicalLibraryService}
                   onChange={(updated) => updateCitation(i, updated)}
                   onRemove={() => removeCitation(i)}
                 />
@@ -558,6 +570,7 @@ export function LessonForm({
         <ActivityManager
           lessonId={lesson?.id ?? null}
           createdBy={user?.id ?? ''}
+          loaders={deps?.activityLoaders}
           flags={{
             requires_quiz: requiresQuiz,
             requires_flashcards: requiresFlashcards,

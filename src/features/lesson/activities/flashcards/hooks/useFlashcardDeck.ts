@@ -8,7 +8,10 @@ import { useCurrentUser } from '@/shared/hooks/useCurrentUser';
 interface UseFlashcardDeckInput {
   lessonId?: string | null;
   deckId?: string | null;
-  service?: typeof flashcardService;
+  service?: Pick<
+    typeof flashcardService,
+    'getDeckByLesson' | 'getDeck' | 'hasReviewed' | 'getLatestResult' | 'submitReview'
+  >;
 }
 
 export function useFlashcardDeck({

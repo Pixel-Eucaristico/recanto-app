@@ -29,6 +29,8 @@ interface LessonChecklistProps {
   showOptional?: boolean;
   /** Bump pra recarregar status dos plugins. */
   refreshKey?: number;
+  service?: Parameters<typeof useLessonChecklist>[0]['service'];
+  repo?: Parameters<typeof useLessonChecklist>[0]['repo'];
 }
 
 const ICONS: Record<ChecklistItemId, React.ComponentType<{ className?: string }>> = {
@@ -46,6 +48,8 @@ export function LessonChecklist({
   userHabitsBlocked,
   showOptional = true,
   refreshKey,
+  service,
+  repo,
 }: LessonChecklistProps) {
   const legacy = useLessonChecklist({
     userId,
@@ -53,6 +57,8 @@ export function LessonChecklist({
     moduleId,
     trackId,
     userHabitsBlocked,
+    service,
+    repo,
   });
   const lesson = legacy.lesson;
   const ctx =

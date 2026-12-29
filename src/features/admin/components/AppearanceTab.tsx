@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Palette, Sun, Moon, Info } from 'lucide-react';
 import { appConfigService, AppGlobalConfigType } from '@/services/firebase/AppConfigService';
 import { useToast } from '@/components/ui/use-toast';
@@ -72,6 +72,13 @@ export default function AppearanceTab({
   });
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
+  const reloadTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (reloadTimerRef.current) clearTimeout(reloadTimerRef.current);
+    };
+  }, []);
 
   useEffect(() => {
     const loadConfig = async () => {
@@ -101,7 +108,8 @@ export default function AppearanceTab({
       // Em modo escuro real isso seria config.dashboard_theme_dark. Deixando para o Provider oficial resolver a longo termo no reload.
 
       // Refresh the page after a short delay so the user can see the success toast
-      setTimeout(() => {
+      if (reloadTimerRef.current) clearTimeout(reloadTimerRef.current);
+      reloadTimerRef.current = setTimeout(() => {
         window.location.reload();
       }, 1500);
     } catch (error) {

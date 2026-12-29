@@ -33,9 +33,16 @@ type Tab = 'pick' | 'upload';
 interface VideoPickerModalProps {
   onClose: () => void;
   onPick: (video: { url: string; durationSeconds: number; title: string }) => void;
+  fetchFn?: typeof fetch;
+  uploadFn?: typeof uploadFileWithProgress;
 }
 
-export function VideoPickerModal({ onClose, onPick }: VideoPickerModalProps) {
+export function VideoPickerModal({
+  onClose,
+  onPick,
+  fetchFn = (...args) => fetch(...args),
+  uploadFn = uploadFileWithProgress,
+}: VideoPickerModalProps) {
   const [tab, setTab] = useState<Tab>('pick');
   const [connected, setConnected] = useState<boolean | null>(null);
   const [videos, setVideos] = useState<YouTubeVideoSummary[]>([]);
@@ -44,7 +51,7 @@ export function VideoPickerModal({ onClose, onPick }: VideoPickerModalProps) {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    fetch('/api/youtube/status')
+    fetchFn('/api/youtube/status')
       .then((r) => (r.ok ? r.json() : { connected: false }))
       .then((d) => {
         setConnected(!!d.connected);
@@ -57,7 +64,7 @@ export function VideoPickerModal({ onClose, onPick }: VideoPickerModalProps) {
     setLoadingList(true);
     setError(null);
     try {
-      const res = await fetch('/api/youtube/videos?max=50');
+      const res = await fetchFn('/api/youtube/videos?max=50');
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? 'Falha ao listar vídeos');
       setVideos(data.videos ?? []);
@@ -74,7 +81,7 @@ export function VideoPickerModal({ onClose, onPick }: VideoPickerModalProps) {
   }
 
   async function disconnect() {
-    await fetch('/api/youtube/disconnect', { method: 'POST' });
+    await fetchFn('/api/youtube/disconnect', { method: 'POST' });
     setConnected(false);
     setVideos([]);
   }
@@ -160,6 +167,8 @@ export function VideoPickerModal({ onClose, onPick }: VideoPickerModalProps) {
           )}
           {connected && tab === 'upload' && (
             <UploadTab
+              fetchFn={fetchFn}
+              uploadFn={uploadFn}
               onUploaded={(v) => {
                 onPick({ url: v.url, durationSeconds: v.durationSeconds, title: v.title });
                 onClose();
@@ -409,8 +418,12 @@ function parseDurationFromYouTubeMeta(data: { contentDetails?: { duration?: stri
 
 function UploadTab({
   onUploaded,
+  fetchFn = (...args) => fetch(...args),
+  uploadFn = uploadFileWithProgress,
 }: {
   onUploaded: (v: { url: string; durationSeconds: number; title: string }) => void;
+  fetchFn?: typeof fetch;
+  uploadFn?: typeof uploadFileWithProgress;
 }) {
   const [file, setFile] = useState<File | null>(null);
   const [title, setTitle] = useState('');
@@ -442,7 +455,7 @@ function UploadTab({
       console.log('[Upload] iniciando, file:', file.name, file.size, file.type);
 
       // 1. Pega URL de sessão resumível no nosso server
-      const sessionRes = await fetch('/api/youtube/upload-session', {
+      const sessionRes = await fetchFn('/api/youtube/upload-session', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -460,7 +473,7 @@ function UploadTab({
       console.log('[Upload] PUT to:', uploadUrl);
 
       // 2. Upload direto pro YouTube via XHR (com progress)
-      const videoData = await uploadFileWithProgress(uploadUrl, file, setProgress);
+      const videoData = await uploadFn(uploadUrl, file, setProgress);
       console.log('[Upload] videoData received:', videoData);
 
       // 3. Se YouTube respondeu com id, usa direto
@@ -485,7 +498,7 @@ function UploadTab({
       for (let attempt = 0; attempt < 8; attempt++) {
         await new Promise((r) => setTimeout(r, 2000)); // 2s entre tentativas
         try {
-          const listRes = await fetch('/api/youtube/videos?max=10');
+          const listRes = await fetchFn('/api/youtube/videos?max=10');
           const listData = await listRes.json();
           const match =
             (listData.videos ?? []).find(

@@ -1,4 +1,5 @@
 import { DirectusRepository } from '../DirectusRepository';
+import { directusHttpClient, type DirectusHttpClient } from '../DirectusHttpClient';
 import type { ContentGrantRepository } from '@/domain/permissions/PermissionsRepository';
 import type { ContentGrant, ContentType } from '@/shared/types/content-access';
 
@@ -6,8 +7,8 @@ export class DirectusContentGrantRepository
   extends DirectusRepository<ContentGrant>
   implements ContentGrantRepository
 {
-  constructor() {
-    super('content_grants');
+  constructor(client: DirectusHttpClient = directusHttpClient) {
+    super('content_grants', client);
   }
 
   findByUser(userId: string): Promise<ContentGrant[]> {

@@ -60,6 +60,18 @@ interface LessonTabsProps {
   onProgress?: () => void;
   /** Se mudar, pula pro fórum e pede abrir composer. */
   openForumComposerKey?: number;
+  deps?: {
+    bookProgressRepo?: Pick<typeof bookReadingProgressRepository, 'get' | 'upsert'>;
+    excerptDeps?: React.ComponentProps<typeof LessonBookExcerpt>['deps'];
+    reflectionService?: Parameters<typeof useReflection>[1];
+    quizService?: Parameters<typeof useQuiz>[0]['service'];
+    flashcardService?: Parameters<typeof useFlashcardDeck>[0]['service'];
+    caseStudyService?: Parameters<typeof useCaseStudy>[0]['service'];
+    wordSearchService?: Parameters<typeof useWordSearch>[0]['service'];
+    crosswordService?: Parameters<typeof useCrossword>[0]['service'];
+    mindMapService?: Parameters<typeof useMindMap>[0]['service'];
+    forumFeedService?: React.ComponentProps<typeof ForumThread>['feedService'];
+  };
 }
 
 export function LessonTabs({
@@ -70,6 +82,7 @@ export function LessonTabs({
   userName,
   onProgress,
   openForumComposerKey,
+  deps,
 }: LessonTabsProps) {
   const [tab, setTab] = useState<TabId>('apostila');
   const [forumAutoOpen, setForumAutoOpen] = useState(0);
@@ -200,9 +213,22 @@ export function LessonTabs({
 
   const tabContent = (
     <>
-      {tab === 'apostila' && <ApostilaTab lesson={lesson} userId={userId} />}
+      {tab === 'apostila' && (
+        <ApostilaTab
+          lesson={lesson}
+          userId={userId}
+          bookProgressRepo={deps?.bookProgressRepo}
+          excerptDeps={deps?.excerptDeps}
+        />
+      )}
       {tab === 'reflection' && (
-        <ReflectionTab lesson={lesson} track={track} module={module} onSaved={onProgress} />
+        <ReflectionTab
+          lesson={lesson}
+          track={track}
+          module={module}
+          onSaved={onProgress}
+          reflectionService={deps?.reflectionService}
+        />
       )}
       {tab === 'quiz' && (
         <QuizTab
@@ -210,13 +236,40 @@ export function LessonTabs({
           quizId={lesson.quiz_id ?? ''}
           userId={userId}
           onPassed={onProgress}
+          quizService={deps?.quizService}
         />
       )}
-      {tab === 'flashcards' && <FlashcardsTab lessonId={lesson.id} onCompleted={onProgress} />}
-      {tab === 'case_study' && <CaseStudyTab lessonId={lesson.id} onCompleted={onProgress} />}
-      {tab === 'word_search' && <WordSearchTab lessonId={lesson.id} onCompleted={onProgress} />}
-      {tab === 'crossword' && <CrosswordTab lessonId={lesson.id} onCompleted={onProgress} />}
-      {tab === 'mind_map' && <MindMapTab lessonId={lesson.id} onCompleted={onProgress} />}
+      {tab === 'flashcards' && (
+        <FlashcardsTab
+          lessonId={lesson.id}
+          onCompleted={onProgress}
+          service={deps?.flashcardService}
+        />
+      )}
+      {tab === 'case_study' && (
+        <CaseStudyTab
+          lessonId={lesson.id}
+          onCompleted={onProgress}
+          service={deps?.caseStudyService}
+        />
+      )}
+      {tab === 'word_search' && (
+        <WordSearchTab
+          lessonId={lesson.id}
+          onCompleted={onProgress}
+          service={deps?.wordSearchService}
+        />
+      )}
+      {tab === 'crossword' && (
+        <CrosswordTab
+          lessonId={lesson.id}
+          onCompleted={onProgress}
+          service={deps?.crosswordService}
+        />
+      )}
+      {tab === 'mind_map' && (
+        <MindMapTab lessonId={lesson.id} onCompleted={onProgress} service={deps?.mindMapService} />
+      )}
       {tab === 'practical' && lesson.practical_activity && <PracticalTab lesson={lesson} />}
     </>
   );
@@ -299,6 +352,7 @@ export function LessonTabs({
               userName={userName}
               autoOpenComposer={forumAutoOpen > 0 ? 'forum' : undefined}
               autoOpenKey={forumAutoOpen}
+              feedService={deps?.forumFeedService}
             />
           </div>
         )}
@@ -307,7 +361,17 @@ export function LessonTabs({
   );
 }
 
-function ApostilaTab({ lesson, userId }: { lesson: FormationLesson; userId: string }) {
+function ApostilaTab({
+  lesson,
+  userId,
+  bookProgressRepo = bookReadingProgressRepository,
+  excerptDeps,
+}: {
+  lesson: FormationLesson;
+  userId: string;
+  bookProgressRepo?: Pick<typeof bookReadingProgressRepository, 'get' | 'upsert'>;
+  excerptDeps?: React.ComponentProps<typeof LessonBookExcerpt>['deps'];
+}) {
   const citations = lesson.book_citations ?? [];
 
   // Auto-unlock: when student views a lesson with book citations,
@@ -316,10 +380,10 @@ function ApostilaTab({ lesson, userId }: { lesson: FormationLesson; userId: stri
     if (citations.length === 0 || !userId) return;
     citations.forEach((c) => {
       if (!c.book_id) return;
-      bookReadingProgressRepository.get(userId, c.book_id).then((existing) => {
+      bookProgressRepo.get(userId, c.book_id).then((existing) => {
         if (existing) return; // Already unlocked, don't overwrite progress
         // Bootstrap empty progress entry — counts as "unlocked via course"
-        bookReadingProgressRepository
+        bookProgressRepo
           .upsert({
             user_id: userId,
             book_id: c.book_id,
@@ -330,7 +394,7 @@ function ApostilaTab({ lesson, userId }: { lesson: FormationLesson; userId: stri
           .catch((err) => console.warn('[lesson] failed to unlock book', c.book_id, err));
       });
     });
-  }, [citations, userId]);
+  }, [citations, userId, bookProgressRepo]);
 
   if (!lesson.apostila_content && lesson.highlight_quotes.length === 0 && citations.length === 0) {
     return <p className="text-sm text-base-content/60">Sem apostila pra essa aula.</p>;
@@ -349,7 +413,7 @@ function ApostilaTab({ lesson, userId }: { lesson: FormationLesson; userId: stri
               citations.map((c) => [`${c.book_id}|${c.start_ref ?? ''}|${c.end_ref ?? ''}`, c]),
             ).values(),
           ).map((c, i) => (
-            <LessonBookExcerpt key={`${c.book_id}_${i}`} citation={c} />
+            <LessonBookExcerpt key={`${c.book_id}_${i}`} citation={c} deps={excerptDeps} />
           ))}
         </div>
       )}
@@ -378,19 +442,24 @@ function ReflectionTab({
   track,
   module,
   onSaved,
+  reflectionService,
 }: {
   lesson: FormationLesson;
   track: { id: string; title: string };
   module: { id: string; title: string };
   onSaved?: () => void;
+  reflectionService?: Parameters<typeof useReflection>[1];
 }) {
-  const { reflection, saving, error, saveDraft, submit, addNote } = useReflection({
-    lessonId: lesson.id,
-    lessonTitle: lesson.title,
-    moduleTitle: module.title,
-    trackId: track.id,
-    trackTitle: track.title,
-  });
+  const { reflection, saving, error, saveDraft, submit, addNote } = useReflection(
+    {
+      lessonId: lesson.id,
+      lessonTitle: lesson.title,
+      moduleTitle: module.title,
+      trackId: track.id,
+      trackTitle: track.title,
+    },
+    reflectionService,
+  );
 
   return (
     <ReflectionEditor
@@ -418,13 +487,18 @@ function QuizTab({
   quizId: _quizId,
   userId: _userId,
   onPassed,
+  quizService,
 }: {
   lessonId: string;
   quizId: string;
   userId: string;
   onPassed?: () => void;
+  quizService?: Parameters<typeof useQuiz>[0]['service'];
 }) {
-  const { shuffled, result, loading, error, submitting, submit, restart } = useQuiz({ lessonId });
+  const { shuffled, result, loading, error, submitting, submit, restart } = useQuiz({
+    lessonId,
+    service: quizService,
+  });
 
   if (loading) return <div className="text-sm text-base-content/60">Carregando quiz...</div>;
   if (error)
@@ -503,8 +577,16 @@ function NotConfigured({ label }: { label: string }) {
   );
 }
 
-function FlashcardsTab({ lessonId, onCompleted }: { lessonId: string; onCompleted?: () => void }) {
-  const fc = useFlashcardDeck({ lessonId });
+function FlashcardsTab({
+  lessonId,
+  onCompleted,
+  service,
+}: {
+  lessonId: string;
+  onCompleted?: () => void;
+  service?: Parameters<typeof useFlashcardDeck>[0]['service'];
+}) {
+  const fc = useFlashcardDeck({ lessonId, service });
   useEffect(() => {
     if (fc.result?.persisted) onCompleted?.();
   }, [fc.result?.persisted]);
@@ -528,8 +610,16 @@ function FlashcardsTab({ lessonId, onCompleted }: { lessonId: string; onComplete
   );
 }
 
-function CaseStudyTab({ lessonId, onCompleted }: { lessonId: string; onCompleted?: () => void }) {
-  const cs = useCaseStudy({ lessonId });
+function CaseStudyTab({
+  lessonId,
+  onCompleted,
+  service,
+}: {
+  lessonId: string;
+  onCompleted?: () => void;
+  service?: Parameters<typeof useCaseStudy>[0]['service'];
+}) {
+  const cs = useCaseStudy({ lessonId, service });
   useEffect(() => {
     if (cs.result?.persisted) onCompleted?.();
   }, [cs.result?.persisted]);
@@ -566,8 +656,16 @@ function CaseStudyTab({ lessonId, onCompleted }: { lessonId: string; onCompleted
   );
 }
 
-function WordSearchTab({ lessonId, onCompleted }: { lessonId: string; onCompleted?: () => void }) {
-  const ws = useWordSearch({ lessonId });
+function WordSearchTab({
+  lessonId,
+  onCompleted,
+  service,
+}: {
+  lessonId: string;
+  onCompleted?: () => void;
+  service?: Parameters<typeof useWordSearch>[0]['service'];
+}) {
+  const ws = useWordSearch({ lessonId, service });
   useEffect(() => {
     if (ws.result?.persisted && ws.result.score >= 100) onCompleted?.();
   }, [ws.result?.persisted, ws.result?.score]);
@@ -593,8 +691,16 @@ function WordSearchTab({ lessonId, onCompleted }: { lessonId: string; onComplete
   );
 }
 
-function CrosswordTab({ lessonId, onCompleted }: { lessonId: string; onCompleted?: () => void }) {
-  const cw = useCrossword({ lessonId });
+function CrosswordTab({
+  lessonId,
+  onCompleted,
+  service,
+}: {
+  lessonId: string;
+  onCompleted?: () => void;
+  service?: Parameters<typeof useCrossword>[0]['service'];
+}) {
+  const cw = useCrossword({ lessonId, service });
   useEffect(() => {
     if (cw.result?.persisted && cw.result.correct === cw.result.total) onCompleted?.();
   }, [cw.result?.persisted, cw.result?.correct, cw.result?.total]);
@@ -618,8 +724,16 @@ function CrosswordTab({ lessonId, onCompleted }: { lessonId: string; onCompleted
   );
 }
 
-function MindMapTab({ lessonId, onCompleted }: { lessonId: string; onCompleted?: () => void }) {
-  const mm = useMindMap({ lessonId });
+function MindMapTab({
+  lessonId,
+  onCompleted,
+  service,
+}: {
+  lessonId: string;
+  onCompleted?: () => void;
+  service?: Parameters<typeof useMindMap>[0]['service'];
+}) {
+  const mm = useMindMap({ lessonId, service });
   if (mm.loading)
     return <div className="text-sm text-base-content/60">Carregando mapa mental...</div>;
   if (mm.error)

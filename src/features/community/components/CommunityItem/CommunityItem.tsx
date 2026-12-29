@@ -10,6 +10,7 @@ interface CommunityItemProps {
   userName: string;
   canComment?: boolean;
   canVote?: boolean;
+  postDeps?: React.ComponentProps<typeof WallPostCard>['postDeps'];
 }
 
 /**
@@ -22,9 +23,18 @@ export function CommunityItem({
   userName,
   canComment = true,
   canVote = true,
+  postDeps,
 }: CommunityItemProps) {
   if (post.kind === 'poll') {
     return <QuickPoll post={post} userId={userId} canVote={canVote} />;
   }
-  return <WallPostCard post={post} userId={userId} userName={userName} canComment={canComment} />;
+  return (
+    <WallPostCard
+      post={post}
+      userId={userId}
+      userName={userName}
+      canComment={canComment}
+      postDeps={postDeps}
+    />
+  );
 }

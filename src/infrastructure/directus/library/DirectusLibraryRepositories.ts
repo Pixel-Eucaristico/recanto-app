@@ -1,4 +1,5 @@
 import { DirectusRepository } from '../DirectusRepository';
+import { directusHttpClient, type DirectusHttpClient } from '../DirectusHttpClient';
 import type {
   Book,
   BookCategory,
@@ -28,8 +29,8 @@ export class DirectusBookRepository
   extends DirectusRepository<Book>
   implements BookRepositoryContract
 {
-  constructor() {
-    super('books');
+  constructor(client: DirectusHttpClient = directusHttpClient) {
+    super('books', client);
   }
 
   async listPublished(): Promise<Book[]> {
@@ -84,8 +85,8 @@ export class DirectusBookCategoryRepository
   extends DirectusRepository<BookCategory>
   implements BookCategoryRepositoryContract
 {
-  constructor() {
-    super('book_categories');
+  constructor(client: DirectusHttpClient = directusHttpClient) {
+    super('book_categories', client);
   }
 
   listAll(): Promise<BookCategory[]> {
@@ -97,8 +98,8 @@ export class DirectusBookChapterRepository
   extends DirectusRepository<BookChapter>
   implements BookChapterRepositoryContract
 {
-  constructor() {
-    super('book_chapters');
+  constructor(client: DirectusHttpClient = directusHttpClient) {
+    super('book_chapters', client);
   }
 
   async upsert(chapter: BookChapter): Promise<BookChapter> {
@@ -148,8 +149,8 @@ export class DirectusBookReadingProgressRepository
   extends DirectusRepository<BookReadingProgress>
   implements BookReadingProgressRepositoryContract
 {
-  constructor() {
-    super('book_reading_progress');
+  constructor(client: DirectusHttpClient = directusHttpClient) {
+    super('book_reading_progress', client);
   }
 
   get(id: string): Promise<BookReadingProgress | null>;
@@ -174,8 +175,8 @@ export class DirectusBookReadingProgressRepository
       ...progress,
       updated_at: now,
       started_at: existing?.started_at ?? progress.started_at ?? now,
-      highlights_count: existing?.highlights_count ?? progress.highlights_count ?? 0,
-      notes_count: existing?.notes_count ?? progress.notes_count ?? 0,
+      highlights_count: progress.highlights_count ?? existing?.highlights_count ?? 0,
+      notes_count: progress.notes_count ?? existing?.notes_count ?? 0,
     };
 
     if (existing) return (await this.update(id, next)) ?? next;
@@ -219,8 +220,8 @@ export class DirectusBookHighlightRepository
   extends DirectusRepository<BookHighlight>
   implements BookHighlightRepositoryContract
 {
-  constructor() {
-    super('book_highlights');
+  constructor(client: DirectusHttpClient = directusHttpClient) {
+    super('book_highlights', client);
   }
 
   add(
@@ -259,8 +260,8 @@ export class DirectusBookCommentRepository
   extends DirectusRepository<BookComment>
   implements BookCommentRepositoryContract
 {
-  constructor() {
-    super('book_comments');
+  constructor(client: DirectusHttpClient = directusHttpClient) {
+    super('book_comments', client);
   }
 
   add(userId: string, bookId: string, ref: string, text: string): Promise<BookComment> {
@@ -303,8 +304,8 @@ export class DirectusBookTagRepository
   extends DirectusRepository<BookTag>
   implements BookTagRepositoryContract
 {
-  constructor() {
-    super('book_tags');
+  constructor(client: DirectusHttpClient = directusHttpClient) {
+    super('book_tags', client);
   }
 
   add(

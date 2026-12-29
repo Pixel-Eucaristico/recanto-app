@@ -160,6 +160,7 @@ describe('Lesson QuizBuilder, useVideoSession, Sidebar & HistoryDrawer', () => {
     });
 
     let closed = false;
+    const prevLesson = mkLesson('l1', true);
     render(
       <AuthContext.Provider value={mockAuth}>
         <LessonSidebar
@@ -167,8 +168,28 @@ describe('Lesson QuizBuilder, useVideoSession, Sidebar & HistoryDrawer', () => {
           trackId="t1"
           lessonId="l2"
           moduleId="m1"
-          prev={mkLesson('l1', true)}
+          prev={prevLesson}
           next={mkLesson('l3', false)}
+          checklistService={{
+            getLessonWithProgress: async () => prevLesson,
+          }}
+          checklistRepo={{
+            subscribe: () => () => {},
+          }}
+          habitServiceOverride={{
+            listForUserScoped: async () => [],
+            unlogDate: async () => {},
+            logDate: async () => ({
+              id: 'hl-1',
+              user_id: 'u1',
+              habit_id: 'h1',
+              log_date: '2026-01-01',
+              logged_at: '2026-01-01T00:00:00.000Z',
+            }),
+          }}
+          habitLogRepoOverride={{
+            findByUserAndHabit: async () => [],
+          }}
         />
         <LessonHistoryDrawer
           instance={{ id: 'inst-1', kind: 'video', order: 0, required: false, config: {} }}

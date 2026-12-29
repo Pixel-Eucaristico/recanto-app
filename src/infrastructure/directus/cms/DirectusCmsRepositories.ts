@@ -1,4 +1,5 @@
 import { DirectusRepository } from '../DirectusRepository';
+import { directusHttpClient, type DirectusHttpClient } from '../DirectusHttpClient';
 import type {
   AppConfigRepository,
   CmsMenuRepository,
@@ -15,8 +16,8 @@ export class DirectusCmsPageRepository
   extends DirectusRepository<CMSPage>
   implements CmsPageRepository
 {
-  constructor() {
-    super('content_pages');
+  constructor(client: DirectusHttpClient = directusHttpClient) {
+    super('content_pages', client);
   }
 
   getAll(): Promise<CMSPage[]> {
@@ -57,8 +58,8 @@ export class DirectusCmsModRepository
   extends DirectusRepository<ModConfig>
   implements CmsModRepository
 {
-  constructor() {
-    super('mods_configs');
+  constructor(client: DirectusHttpClient = directusHttpClient) {
+    super('mods_configs', client);
   }
 
   getActive(): Promise<ModConfig[]> {
@@ -94,8 +95,8 @@ export class DirectusCmsMenuRepository
   extends DirectusRepository<MenuConfig>
   implements CmsMenuRepository
 {
-  constructor() {
-    super('menu_config');
+  constructor(client: DirectusHttpClient = directusHttpClient) {
+    super('menu_config', client);
   }
 
   getMainMenu(): Promise<MenuConfig | null> {
@@ -169,8 +170,8 @@ export class DirectusAppConfigRepository
   extends DirectusRepository<AppGlobalConfigType>
   implements AppConfigRepository
 {
-  constructor() {
-    super('app_config');
+  constructor(client: DirectusHttpClient = directusHttpClient) {
+    super('app_config', client);
   }
 
   async getGlobalConfig(): Promise<AppGlobalConfigType | null> {

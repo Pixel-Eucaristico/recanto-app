@@ -17,9 +17,18 @@ interface CanonicalRefPickerProps {
   citation: LessonBookCitation;
   onChange: (citation: LessonBookCitation) => void;
   onRemove?: () => void;
+  service?: Pick<
+    typeof libraryService,
+    'listCatalog' | 'listChapters' | 'saveBook' | 'saveChapter' | 'deleteChapter'
+  >;
 }
 
-export function CanonicalRefPicker({ citation, onChange, onRemove }: CanonicalRefPickerProps) {
+export function CanonicalRefPicker({
+  citation,
+  onChange,
+  onRemove,
+  service = libraryService,
+}: CanonicalRefPickerProps) {
   const user = useCurrentUser();
   const [books, setBooks] = useState<Book[]>([]);
   const [chapters, setChapters] = useState<BookChapter[]>([]);
@@ -33,7 +42,7 @@ export function CanonicalRefPicker({ citation, onChange, onRemove }: CanonicalRe
 
   function reloadBooks() {
     setLoadingBooks(true);
-    return libraryService
+    return service
       .listCatalog({ onlyPublished: false })
       .then((list) => {
         setBooks(list);
@@ -54,12 +63,12 @@ export function CanonicalRefPicker({ citation, onChange, onRemove }: CanonicalRe
       return;
     }
     setLoadingChapters(true);
-    libraryService
+    service
       .listChapters(citation.book_id)
       .then(setChapters)
       .catch((e) => setError(e instanceof Error ? e.message : String(e)))
       .finally(() => setLoadingChapters(false));
-  }, [citation.book_id]);
+  }, [citation.book_id, service]);
 
   const activeBook = books.find((b) => b.id === citation.book_id);
 
@@ -311,6 +320,7 @@ export function CanonicalRefPicker({ citation, onChange, onRemove }: CanonicalRe
         <QuickBookCreateModal
           userId={user.id}
           book={null}
+          service={service}
           onClose={() => setCreateOpen(false)}
           onSaved={async (newBook) => {
             await reloadBooks();
@@ -330,6 +340,7 @@ export function CanonicalRefPicker({ citation, onChange, onRemove }: CanonicalRe
         <QuickBookCreateModal
           userId={user.id}
           book={activeBook}
+          service={service}
           onClose={() => setBookEditorOpen(false)}
           onSaved={async () => {
             await reloadBooks();
@@ -343,12 +354,13 @@ export function CanonicalRefPicker({ citation, onChange, onRemove }: CanonicalRe
           bookId={citation.book_id}
           bookTitle={activeBook.title}
           chapter={editingChapter}
+          service={service}
           onClose={() => {
             setChapterEditorOpen(false);
             setEditingChapter(null);
           }}
           onSaved={(savedChapter) => {
-            libraryService.listChapters(citation.book_id).then(setChapters);
+            service.listChapters(citation.book_id).then(setChapters);
             // Se foi novo (sem editingChapter), aponta start_ref pro cap recém-criado
             if (!editingChapter) {
               onChange({ ...citation, start_ref: `${savedChapter.order}:1` });
@@ -369,12 +381,20 @@ interface AddChapterModalProps {
   bookTitle: string;
   /** Quando definido, edita o capítulo. Null = criar novo. */
   chapter: BookChapter | null;
+  service: Pick<typeof libraryService, 'listChapters' | 'saveChapter' | 'deleteChapter'>;
   onClose: () => void;
   onSaved: (chapter: BookChapter) => void;
 }
 
-function AddChapterModal({ bookId, bookTitle, chapter, onClose, onSaved }: AddChapterModalProps) {
-  const chaptersAdmin = useBookChapters(bookId);
+function AddChapterModal({
+  bookId,
+  bookTitle,
+  chapter,
+  service,
+  onClose,
+  onSaved,
+}: AddChapterModalProps) {
+  const chaptersAdmin = useBookChapters(bookId, service);
   const defaultOrder = chaptersAdmin.chapters.length + 1;
 
   async function handleSave(input: Parameters<typeof chaptersAdmin.saveChapter>[0]) {
@@ -425,13 +445,23 @@ interface QuickBookCreateModalProps {
   userId: string;
   /** Quando definido, modal abre em modo edição (preload + update). Null = criar novo. */
   book: Book | null;
+  service: Pick<
+    typeof libraryService,
+    'saveBook' | 'listChapters' | 'saveChapter' | 'deleteChapter'
+  >;
   onClose: () => void;
   onSaved: (book: Book) => Promise<void>;
 }
 
 type Step = 'book' | 'chapters' | 'chapter-edit';
 
-function QuickBookCreateModal({ userId, book, onClose, onSaved }: QuickBookCreateModalProps) {
+function QuickBookCreateModal({
+  userId,
+  book,
+  service,
+  onClose,
+  onSaved,
+}: QuickBookCreateModalProps) {
   const isEdit = !!book;
   const [step, setStep] = useState<Step>('book');
   const [createdBook, setCreatedBook] = useState<Book | null>(book);
@@ -447,7 +477,7 @@ function QuickBookCreateModal({ userId, book, onClose, onSaved }: QuickBookCreat
   const [saving, setSaving] = useState(false);
   const [err, setErr] = useState<string | null>(null);
 
-  const chaptersAdmin = useBookChapters(createdBook?.id ?? null);
+  const chaptersAdmin = useBookChapters(createdBook?.id ?? null, service);
 
   async function handleSaveBook() {
     setErr(null);
@@ -457,7 +487,7 @@ function QuickBookCreateModal({ userId, book, onClose, onSaved }: QuickBookCreat
     }
     setSaving(true);
     try {
-      const saved = await libraryService.saveBook({
+      const saved = await service.saveBook({
         id: book?.id,
         title: title.trim(),
         author: author.trim() || undefined,

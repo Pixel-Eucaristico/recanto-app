@@ -1,4 +1,5 @@
 import { DirectusRepository } from '../DirectusRepository';
+import { directusHttpClient, type DirectusHttpClient } from '../DirectusHttpClient';
 import { Progress } from '@/domain/formation/entities/Progress';
 import type {
   FormationLesson,
@@ -34,8 +35,8 @@ export class DirectusTrackTypeRepository
   extends DirectusRepository<FormationTrackType>
   implements TrackTypeRepositoryContract
 {
-  constructor() {
-    super('formation_track_types');
+  constructor(client: DirectusHttpClient = directusHttpClient) {
+    super('formation_track_types', client);
   }
 
   findAll(): Promise<FormationTrackType[]> {
@@ -55,8 +56,8 @@ export class DirectusTrackRepository
   extends DirectusRepository<FormationTrack>
   implements TrackRepositoryContract
 {
-  constructor() {
-    super('formation_tracks');
+  constructor(client: DirectusHttpClient = directusHttpClient) {
+    super('formation_tracks', client);
   }
 
   async findAll(): Promise<FormationTrack[]> {
@@ -100,8 +101,8 @@ export class DirectusModuleRepository
   extends DirectusRepository<FormationModule>
   implements ModuleRepositoryContract
 {
-  constructor() {
-    super('formation_modules');
+  constructor(client: DirectusHttpClient = directusHttpClient) {
+    super('formation_modules', client);
   }
 
   findById(id: string): Promise<FormationModule | null> {
@@ -131,8 +132,8 @@ export class DirectusLessonRepository
   extends DirectusRepository<FormationLesson>
   implements LessonRepositoryContract
 {
-  constructor() {
-    super('formation_lessons');
+  constructor(client: DirectusHttpClient = directusHttpClient) {
+    super('formation_lessons', client);
   }
 
   findById(id: string): Promise<FormationLesson | null> {
@@ -158,8 +159,8 @@ export class DirectusProgressRepository
   extends DirectusRepository<LessonProgress>
   implements ProgressRepositoryContract
 {
-  constructor() {
-    super('lesson_progress');
+  constructor(client: DirectusHttpClient = directusHttpClient) {
+    super('lesson_progress', client);
   }
 
   findByUserAndLesson(userId: string, lessonId: string): Promise<LessonProgress | null> {

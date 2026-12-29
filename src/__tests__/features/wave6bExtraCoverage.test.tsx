@@ -191,7 +191,15 @@ describe('Wave 6B Admin, Community, Formation-Admin & ChapterEditor Coverage', (
     render(
       <div>
         <CategoryManager userId="u1" service={commSvc} />
-        <CommunityItem post={wallPost} userId="u1" userName="Maria" />
+        <CommunityItem
+          post={wallPost}
+          userId="u1"
+          userName="Maria"
+          postDeps={{
+            postRepo: { get: async () => wallPost },
+            service: { listReplies: async () => [] },
+          }}
+        />
       </div>,
     );
 

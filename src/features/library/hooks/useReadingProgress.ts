@@ -39,6 +39,12 @@ export function useReadingProgress(
     lastRefRef.current = progress?.last_ref;
   }, [progress?.last_ref]);
 
+  useEffect(() => {
+    return () => {
+      if (debounceRef.current) clearTimeout(debounceRef.current);
+    };
+  }, []);
+
   const updatePosition = useCallback(
     (chapterOrder: number, _lastRef: string | null, totalChapters: number) => {
       if (!userId) return;

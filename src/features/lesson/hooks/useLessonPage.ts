@@ -26,12 +26,22 @@ function mergeStable(prev: LessonPageData | null, next: LessonPageData): LessonP
   };
 }
 
+export interface UseLessonPageDeps {
+  pageService?: Pick<typeof lessonPageService, 'getLessonPage'>;
+  reconciler?: Pick<typeof lessonProgressReconciler, 'reconcile'>;
+  progressRepo?: Pick<typeof progressRepository, 'subscribe'>;
+}
+
 export function useLessonPage(
   trackId: string,
   lessonId: string,
   userId: string | null,
   habitsBlocked = false,
+  deps: UseLessonPageDeps = {},
 ) {
+  const pageService = deps.pageService ?? lessonPageService;
+  const reconciler = deps.reconciler ?? lessonProgressReconciler;
+  const progressRepo = deps.progressRepo ?? progressRepository;
   const [data, setData] = useState<LessonPageData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -48,28 +58,18 @@ export function useLessonPage(
     setLoading(true);
     setError(null);
     try {
-      const result = await lessonPageService.getLessonPage(
-        trackId,
-        lessonId,
-        userId,
-        habitsBlocked,
-      );
+      const result = await pageService.getLessonPage(trackId, lessonId, userId, habitsBlocked);
       const key = `${userId}_${lessonId}`;
       if (reconciledKey.current !== key) {
         reconciledKey.current = key;
-        const rc = await lessonProgressReconciler.reconcile(
+        const rc = await reconciler.reconcile(
           userId,
           result.lesson,
           result.module.id,
           result.track.id,
         );
         if (rc.updated) {
-          const fresh = await lessonPageService.getLessonPage(
-            trackId,
-            lessonId,
-            userId,
-            habitsBlocked,
-          );
+          const fresh = await pageService.getLessonPage(trackId, lessonId, userId, habitsBlocked);
           setData((prev) => mergeStable(prev, fresh));
           lastStatusRef.current = fresh.progress?.status ?? null;
           return;
@@ -82,7 +82,7 @@ export function useLessonPage(
     } finally {
       setLoading(false);
     }
-  }, [trackId, lessonId, userId, habitsBlocked]);
+  }, [trackId, lessonId, userId, habitsBlocked, pageService, reconciler]);
 
   useEffect(() => {
     load();
@@ -98,7 +98,7 @@ export function useLessonPage(
     if (!userId || !lessonId) return;
     let initial = true;
     let reconciling = false;
-    const unsub = progressRepository.subscribe(userId, lessonId, async (snap) => {
+    const unsub = progressRepo.subscribe(userId, lessonId, async (snap) => {
       if (initial) {
         initial = false;
         lastStatusRef.current = snap?.status ?? null;
@@ -127,7 +127,7 @@ export function useLessonPage(
       if (snap.status !== 'completed' && dataRef.current) {
         reconciling = true;
         try {
-          await lessonProgressReconciler.reconcile(
+          await reconciler.reconcile(
             userId,
             dataRef.current.lesson,
             dataRef.current.module.id,
@@ -139,7 +139,7 @@ export function useLessonPage(
       }
     });
     return () => unsub();
-  }, [userId, lessonId, load]);
+  }, [userId, lessonId, load, progressRepo, reconciler]);
 
   const reload = useCallback(async () => {
     reconciledKey.current = null;
@@ -155,7 +155,7 @@ export function useLessonPage(
   const triggerReconcile = useCallback(async () => {
     if (!userId || !dataRef.current) return;
     try {
-      await lessonProgressReconciler.reconcile(
+      await reconciler.reconcile(
         userId,
         dataRef.current.lesson,
         dataRef.current.module.id,
@@ -165,7 +165,7 @@ export function useLessonPage(
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     }
-  }, [userId]);
+  }, [userId, reconciler]);
 
   return { data, loading, error, reload, refreshProgress: triggerReconcile };
 }
