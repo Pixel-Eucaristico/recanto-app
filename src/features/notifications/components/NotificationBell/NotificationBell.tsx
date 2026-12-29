@@ -13,8 +13,17 @@ import {
   MessageSquare,
 } from 'lucide-react';
 import { useCurrentUser } from '@/shared/hooks/useCurrentUser';
-import { notificationService } from '@/application/notifications/NotificationService';
 import type { Notification, NotificationKind } from '@/domain/notifications/types';
+
+export interface NotificationBellServiceAdapter {
+  list(userId: string, limit: number): Promise<Notification[]>;
+  markRead(notificationId: string): Promise<void>;
+  markAllRead(userId: string): Promise<void>;
+}
+
+interface NotificationBellProps {
+  service?: NotificationBellServiceAdapter;
+}
 
 const KIND_ICON: Record<NotificationKind, React.ComponentType<{ className?: string }>> = {
   enrollment_request: ShieldCheck,
@@ -24,7 +33,7 @@ const KIND_ICON: Record<NotificationKind, React.ComponentType<{ className?: stri
   generic: MessageCircle,
 };
 
-export function NotificationBell() {
+export function NotificationBell({ service }: NotificationBellProps = {}) {
   const user = useCurrentUser();
   const [open, setOpen] = useState(false);
   const [items, setItems] = useState<Notification[]>([]);
@@ -33,11 +42,18 @@ export function NotificationBell() {
 
   const unreadCount = items.filter((n) => !n.read).length;
 
+  const getService = async (): Promise<NotificationBellServiceAdapter> => {
+    if (service) return service;
+    const { notificationService } = await import('@/application/notifications/NotificationService');
+    return notificationService;
+  };
+
   async function load() {
     if (!user) return;
     setLoading(true);
     try {
-      const list = await notificationService.list(user.id, 20);
+      const svc = await getService();
+      const list = await svc.list(user.id, 20);
       setItems(list);
     } catch {
       /* ignora */
@@ -52,6 +68,7 @@ export function NotificationBell() {
     load();
     const id = setInterval(load, 60000);
     return () => clearInterval(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user?.id]);
 
   // Click fora fecha
@@ -65,7 +82,8 @@ export function NotificationBell() {
 
   async function handleClickItem(n: Notification) {
     if (!n.read) {
-      await notificationService.markRead(n.id);
+      const svc = await getService();
+      await svc.markRead(n.id);
       setItems((prev) => prev.map((x) => (x.id === n.id ? { ...x, read: true } : x)));
     }
     setOpen(false);
@@ -73,7 +91,8 @@ export function NotificationBell() {
 
   async function handleMarkAllRead() {
     if (!user) return;
-    await notificationService.markAllRead(user.id);
+    const svc = await getService();
+    await svc.markAllRead(user.id);
     setItems((prev) => prev.map((x) => ({ ...x, read: true })));
   }
 

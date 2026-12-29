@@ -3,12 +3,24 @@
 import { useEffect, useState } from 'react';
 import { Heart, X, Loader2, Plus, Sparkles, Check, Hand } from 'lucide-react';
 import { useCurrentUser } from '@/shared/hooks/useCurrentUser';
-import { prayerService } from '@/application/prayer/PrayerService';
 import type { PrayerIntention, PrayerIntentionKind } from '@/domain/prayer/types';
+
+export interface PrayerCenterServiceAdapter {
+  list(limit: number): Promise<PrayerIntention[]>;
+  hasUserPrayed(userId: string, intentionId: string): Promise<boolean>;
+  create(input: {
+    user_id: string;
+    body: string;
+    kind: PrayerIntentionKind;
+    anonymous: boolean;
+  }): Promise<PrayerIntention>;
+  pray(userId: string, intentionId: string): Promise<{ intention?: PrayerIntention | null }>;
+}
 
 interface Props {
   open: boolean;
   onClose: () => void;
+  service?: PrayerCenterServiceAdapter;
 }
 
 const KIND_LABELS: Record<PrayerIntentionKind, string> = {
@@ -18,7 +30,7 @@ const KIND_LABELS: Record<PrayerIntentionKind, string> = {
   agradecimento: 'Agradecimento',
 };
 
-export function PrayerCenterModal({ open, onClose }: Props) {
+export function PrayerCenterModal({ open, onClose, service }: Props) {
   const user = useCurrentUser();
   const [intentions, setIntentions] = useState<PrayerIntention[]>([]);
   const [loading, setLoading] = useState(false);
@@ -31,16 +43,21 @@ export function PrayerCenterModal({ open, onClose }: Props) {
   const [prayingId, setPrayingId] = useState<string | null>(null);
   const [prayedSet, setPrayedSet] = useState<Set<string>>(new Set());
 
+  const getService = async (): Promise<PrayerCenterServiceAdapter> => {
+    if (service) return service;
+    const { prayerService } = await import('@/application/prayer/PrayerService');
+    return prayerService;
+  };
+
   async function reload() {
     setLoading(true);
     try {
-      const list = await prayerService.list(30);
+      const svc = await getService();
+      const list = await svc.list(30);
       setIntentions(list);
       // Pré-carrega quais já foram orados pelo user
       if (user) {
-        const flags = await Promise.all(
-          list.map((i) => prayerService.hasUserPrayed(user.id, i.id)),
-        );
+        const flags = await Promise.all(list.map((i) => svc.hasUserPrayed(user.id, i.id)));
         const set = new Set<string>();
         list.forEach((i, idx) => {
           if (flags[idx]) set.add(i.id);
@@ -56,6 +73,7 @@ export function PrayerCenterModal({ open, onClose }: Props) {
 
   useEffect(() => {
     if (open) reload();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, user?.id]);
 
   async function handleCreate() {
@@ -63,7 +81,8 @@ export function PrayerCenterModal({ open, onClose }: Props) {
     setSaving(true);
     setError(null);
     try {
-      await prayerService.create({ user_id: user.id, body, kind, anonymous });
+      const svc = await getService();
+      await svc.create({ user_id: user.id, body, kind, anonymous });
       setBody('');
       setKind('pessoal');
       setAnonymous(false);
@@ -80,7 +99,8 @@ export function PrayerCenterModal({ open, onClose }: Props) {
     if (!user) return;
     setPrayingId(id);
     try {
-      const res = await prayerService.pray(user.id, id);
+      const svc = await getService();
+      const res = await svc.pray(user.id, id);
       setPrayedSet((prev) => new Set(prev).add(id));
       if (res.intention) {
         setIntentions((prev) => prev.map((i) => (i.id === id ? res.intention! : i)));

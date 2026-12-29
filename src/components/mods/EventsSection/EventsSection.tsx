@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { eventService } from '@/services/firebase';
 import type { Event } from '@/types/firebase-entities';
 import { Calendar, Clock, MapPin, Loader2 } from 'lucide-react';
 import { MarkdownRenderer } from '@/components/ui/MarkdownRenderer';
@@ -31,6 +30,7 @@ interface EventsSectionProps {
   maxEvents?: number;
   ctaText?: string;
   ctaLink?: string;
+  loadEvents?: (limit: number) => Promise<Event[]>;
 }
 
 export default function EventsSection({
@@ -39,6 +39,7 @@ export default function EventsSection({
   maxEvents = 6,
   ctaText = '',
   ctaLink = '',
+  loadEvents,
 }: EventsSectionProps) {
   const [events, setEvents] = useState<Event[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -46,7 +47,9 @@ export default function EventsSection({
   useEffect(() => {
     const loadPublicEvents = async () => {
       try {
-        const publicEvents = await eventService.getPublicEvents(maxEvents);
+        const publicEvents = loadEvents
+          ? await loadEvents(maxEvents)
+          : await (await import('@/services/firebase')).eventService.getPublicEvents(maxEvents);
         setEvents(publicEvents);
       } catch (error) {
         console.error('Failed to load public events:', error);
@@ -56,7 +59,7 @@ export default function EventsSection({
     };
 
     loadPublicEvents();
-  }, [maxEvents]);
+  }, [maxEvents, loadEvents]);
 
   if (isLoading) {
     return (

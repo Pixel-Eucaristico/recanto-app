@@ -189,6 +189,54 @@ describe('Next.js production server smoke test', () => {
     expect(html.toLowerCase()).toContain('<html');
   });
 
+  it('serves static public and auth entry routes without HTTP 500', async () => {
+    const routes = ['/old/sobre', '/old/doacoes', '/old/contatos', '/app/login', '/app/register'];
+
+    for (const route of routes) {
+      const response = await fetch(`${baseUrl}${route}`);
+      await response.body?.cancel();
+
+      expect(response.status).toBe(200);
+      expect(response.headers.get('content-type') ?? '').toContain('text/html');
+    }
+  });
+
+  it('handles CMS public slugs gracefully without Firestore credentials', async () => {
+    const cmsRoutes = ['/sobre', '/doacoes', '/contatos'];
+
+    for (const route of cmsRoutes) {
+      const response = await fetch(`${baseUrl}${route}`);
+      await response.body?.cancel();
+
+      expect([200, 404]).toContain(response.status);
+    }
+  });
+
+  it('serves authenticated dashboard shell routes without HTTP 500 when unauthenticated', async () => {
+    for (const route of ['/app', '/app/dashboard']) {
+      const response = await fetch(`${baseUrl}${route}`, { redirect: 'manual' });
+      await response.body?.cancel();
+
+      expect([200, 302, 307]).toContain(response.status);
+    }
+  });
+
+  it('responds on /api/env/health and blocks unauthenticated /api/auth/session and /api/library requests', async () => {
+    const healthRes = await fetch(`${baseUrl}/api/env/health`);
+    const healthJson = (await healthRes.json()) as { valid?: boolean };
+    expect(healthRes.status).toBe(200);
+    expect(healthJson.valid).toBe(true);
+
+    const sessionRes = await fetch(`${baseUrl}/api/auth/session`);
+    const sessionJson = (await sessionRes.json()) as { authenticated?: boolean };
+    expect(sessionRes.status).toBe(401);
+    expect(sessionJson.authenticated).toBe(false);
+
+    const libraryRes = await fetch(`${baseUrl}/api/library/smoke-test-book/epub`);
+    await libraryRes.body?.cancel();
+    expect([401, 403]).toContain(libraryRes.status);
+  });
+
   it('returns HTTP 404 for a nonexistent route', async () => {
     const response = await fetch(`${baseUrl}/__rota-inexistente-smoke-check-404`);
     await response.body?.cancel();
