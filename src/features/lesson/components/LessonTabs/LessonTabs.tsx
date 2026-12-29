@@ -113,7 +113,7 @@ export function LessonTabs({
     const scheduleScroll = () => {
       if (debounce) window.clearTimeout(debounce);
       debounce = window.setTimeout(() => {
-        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        el.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
       }, 80);
     };
 

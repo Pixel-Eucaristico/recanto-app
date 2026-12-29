@@ -8,14 +8,20 @@ import { contentPageService } from '@/services/firebase';
 
 interface LayoutWithThemeProps {
   children: ReactNode;
+  getPageBySlugFn?: typeof contentPageService.getBySlug;
+  renderNavbar?: () => ReactNode;
 }
 
 /**
  * Layout client que aplica temas dinâmicos baseados na página CMS atual
  * Envolve Navbar + conteúdo + Footer com o ThemeProvider
  */
-export function LayoutWithTheme({ children }: LayoutWithThemeProps) {
+const defaultGetPageBySlug: typeof contentPageService.getBySlug = (slug) =>
+  contentPageService.getBySlug(slug);
+
+export function LayoutWithTheme({ children, getPageBySlugFn, renderNavbar }: LayoutWithThemeProps) {
   const pathname = usePathname();
+  const getPageBySlug = getPageBySlugFn ?? defaultGetPageBySlug;
   const [themes, setThemes] = useState({
     light: 'recanto-light',
     dark: 'recanto-dark',
@@ -24,8 +30,7 @@ export function LayoutWithTheme({ children }: LayoutWithThemeProps) {
   useEffect(() => {
     const loadPageTheme = async () => {
       try {
-        // Buscar página pelo slug (pathname)
-        const page = await contentPageService.getBySlug(pathname);
+        const page = await getPageBySlug(pathname);
 
         if (page) {
           setThemes({
@@ -33,7 +38,6 @@ export function LayoutWithTheme({ children }: LayoutWithThemeProps) {
             dark: page.theme_dark || 'recanto-dark',
           });
         } else {
-          // Página não encontrada, usar temas padrão
           setThemes({
             light: 'recanto-light',
             dark: 'recanto-dark',
@@ -41,7 +45,6 @@ export function LayoutWithTheme({ children }: LayoutWithThemeProps) {
         }
       } catch (error) {
         console.error('❌ Error loading page theme:', error);
-        // Manter temas padrão em caso de erro
         setThemes({
           light: 'recanto-light',
           dark: 'recanto-dark',
@@ -49,8 +52,8 @@ export function LayoutWithTheme({ children }: LayoutWithThemeProps) {
       }
     };
 
-    loadPageTheme();
-  }, [pathname]);
+    void loadPageTheme();
+  }, [pathname, getPageBySlug]);
 
   return (
     <ThemeProvider
@@ -64,7 +67,7 @@ export function LayoutWithTheme({ children }: LayoutWithThemeProps) {
       }}
     >
       <header className="w-full bg-base-100 shadow sticky px-4 top-0 right-0 left-0 z-20">
-        <Navbar />
+        {renderNavbar ? renderNavbar() : <Navbar />}
       </header>
       <main className="bg-base-100 flex-1">{children}</main>
       <footer className="w-full bg-base-200 text-base-content py-4 text-center">
