@@ -8,9 +8,14 @@ import { useCurrentUser } from '@/shared/hooks/useCurrentUser';
 interface UseWordSearchInput {
   lessonId?: string | null;
   puzzleId?: string | null;
+  service?: typeof wordSearchService;
 }
 
-export function useWordSearch({ lessonId, puzzleId }: UseWordSearchInput) {
+export function useWordSearch({
+  lessonId,
+  puzzleId,
+  service = wordSearchService,
+}: UseWordSearchInput) {
   const user = useCurrentUser();
   const [puzzle, setPuzzle] = useState<WordSearchPuzzle | null>(null);
   const [loading, setLoading] = useState<boolean>(!!(lessonId || puzzleId));
@@ -29,14 +34,14 @@ export function useWordSearch({ lessonId, puzzleId }: UseWordSearchInput) {
       setLoading(true);
       setError(null);
       const p = lessonId
-        ? await wordSearchService.getByLesson(lessonId)
+        ? await service.getByLesson(lessonId)
         : puzzleId
-          ? await wordSearchService.getById(puzzleId)
+          ? await service.getById(puzzleId)
           : null;
       setPuzzle(p);
       // Carrega resultado prévio se existir — mostra direto, retake não persiste.
       if (p && user) {
-        const prev = await wordSearchService.getLatestResult(user.id, p.id);
+        const prev = await service.getLatestResult(user.id, p.id);
         if (prev) {
           setFound(prev.found);
           setResult({ persisted: true, score: prev.score });
@@ -68,7 +73,7 @@ export function useWordSearch({ lessonId, puzzleId }: UseWordSearchInput) {
     setSubmitting(true);
     setError(null);
     try {
-      const res = await wordSearchService.submitResult({
+      const res = await service.submitResult({
         userId: user.id,
         puzzleId: puzzle.id,
         found,

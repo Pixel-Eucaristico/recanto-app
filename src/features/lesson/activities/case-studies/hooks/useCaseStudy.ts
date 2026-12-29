@@ -10,9 +10,10 @@ import { useCurrentUser } from '@/shared/hooks/useCurrentUser';
 interface UseCaseStudyInput {
   lessonId?: string | null;
   caseId?: string | null;
+  service?: typeof caseStudyService;
 }
 
-export function useCaseStudy({ lessonId, caseId }: UseCaseStudyInput) {
+export function useCaseStudy({ lessonId, caseId, service = caseStudyService }: UseCaseStudyInput) {
   const user = useCurrentUser();
   const [caseStudy, setCaseStudy] = useState<CaseStudy | null>(null);
   const [currentNodeId, setCurrentNodeId] = useState<string | null>(null);
@@ -33,16 +34,16 @@ export function useCaseStudy({ lessonId, caseId }: UseCaseStudyInput) {
       setLoading(true);
       setError(null);
       const cs = lessonId
-        ? await caseStudyService.getByLesson(lessonId)
+        ? await service.getByLesson(lessonId)
         : caseId
-          ? await caseStudyService.getById(caseId)
+          ? await service.getById(caseId)
           : null;
       setCaseStudy(cs);
       if (cs) {
         setCurrentNodeId(cs.start_node_id);
         setPath([{ node_id: cs.start_node_id }]);
         if (user) {
-          const ran = await caseStudyService.hasRun(user.id, cs.id);
+          const ran = await service.hasRun(user.id, cs.id);
           setAlreadyRun(ran);
           // Já rodou → marca result final pra mostrar resumo direto (sem replay).
           if (ran) setResult({ persisted: true });
@@ -77,7 +78,7 @@ export function useCaseStudy({ lessonId, caseId }: UseCaseStudyInput) {
     setSubmitting(true);
     setError(null);
     try {
-      const res = await caseStudyService.submitRun({
+      const res = await service.submitRun({
         userId: user.id,
         caseId: caseStudy.id,
         path,

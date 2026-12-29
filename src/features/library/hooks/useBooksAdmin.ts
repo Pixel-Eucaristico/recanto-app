@@ -4,7 +4,9 @@ import { useCallback, useEffect, useState } from 'react';
 import { libraryService, SaveBookInput } from '@/application/library/LibraryService';
 import { Book } from '@/domain/library/types';
 
-export function useBooksAdmin() {
+export function useBooksAdmin(
+  service: Pick<typeof libraryService, 'listCatalog' | 'saveBook' | 'deleteBook'> = libraryService,
+) {
   const [books, setBooks] = useState<Book[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -14,14 +16,14 @@ export function useBooksAdmin() {
     setLoading(true);
     setError(null);
     try {
-      const list = await libraryService.listCatalog({ onlyPublished: false });
+      const list = await service.listCatalog({ onlyPublished: false });
       setBooks(list);
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [service]);
 
   useEffect(() => {
     reload();
@@ -31,7 +33,7 @@ export function useBooksAdmin() {
     setSaving(true);
     setError(null);
     try {
-      const saved = await libraryService.saveBook(input);
+      const saved = await service.saveBook(input);
       await reload();
       return saved;
     } catch (err) {
@@ -46,7 +48,7 @@ export function useBooksAdmin() {
   async function remove(bookId: string) {
     setError(null);
     try {
-      await libraryService.deleteBook(bookId);
+      await service.deleteBook(bookId);
       await reload();
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));

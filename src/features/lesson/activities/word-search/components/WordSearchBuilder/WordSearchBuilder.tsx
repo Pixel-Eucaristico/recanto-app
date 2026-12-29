@@ -14,6 +14,7 @@ interface WordSearchBuilderProps {
   createdBy: string;
   initial?: WordSearchPuzzle | null;
   onSaved?: (p: WordSearchPuzzle) => void;
+  service?: typeof wordSearchService;
 }
 
 export function WordSearchBuilder({
@@ -21,6 +22,7 @@ export function WordSearchBuilder({
   createdBy,
   initial,
   onSaved,
+  service = wordSearchService,
 }: WordSearchBuilderProps) {
   const [title, setTitle] = useState(initial?.title ?? '');
   const [description, setDescription] = useState(initial?.description ?? '');
@@ -61,7 +63,7 @@ export function WordSearchBuilder({
       if (pairs.length < 2) throw new Error('Ao menos 2 palavras válidas (mín. 2 letras cada).');
       const cleanWords = pairs.map((p) => p.w);
       const cleanClues = pairs.map((p) => p.c);
-      const saved = await wordSearchService.save({
+      const saved = await service.save({
         id: initial?.id,
         lesson_id: lessonId,
         title: title.trim(),

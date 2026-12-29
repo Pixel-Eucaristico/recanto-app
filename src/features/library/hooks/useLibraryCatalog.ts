@@ -23,6 +23,9 @@ interface Options {
   userBirthdate?: string;
   /** Se true (ex: tem `read:library`), ignora o gate de progresso e mostra tudo. */
   bypassProgressGate?: boolean;
+  service?: Pick<typeof libraryService, 'listCatalog' | 'listCategories'>;
+  progressRepo?: Pick<typeof bookReadingProgressRepository, 'findByUser'>;
+  grantedIds?: Set<string>;
 }
 
 export function useLibraryCatalog({
@@ -31,6 +34,9 @@ export function useLibraryCatalog({
   userRole = null,
   userBirthdate,
   bypassProgressGate = true,
+  service = libraryService,
+  progressRepo = bookReadingProgressRepository,
+  grantedIds: grantedIdsOverride,
 }: Options = {}) {
   const [books, setBooks] = useState<Book[]>([]);
   const [categories, setCategories] = useState<BookCategory[]>([]);
@@ -39,22 +45,26 @@ export function useLibraryCatalog({
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState('');
   const [activeCategoryId, setActiveCategoryId] = useState<string | null>(null);
-  const { grantedIds } = useUserGrants(userId, 'book');
+  const { grantedIds: fetchedGrantedIds } = useUserGrants(
+    grantedIdsOverride ? undefined : userId,
+    'book',
+  );
+  const grantedIds = grantedIdsOverride ?? fetchedGrantedIds;
 
   const reload = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
       const [bookList, catList] = await Promise.all([
-        libraryService.listCatalog({ onlyPublished }),
-        libraryService.listCategories(),
+        service.listCatalog({ onlyPublished }),
+        service.listCategories(),
       ]);
       setBooks(bookList);
       setCategories(catList);
 
       // Load progress only when gate is active (not bypassed)
       if (!bypassProgressGate && userId) {
-        const progress = await bookReadingProgressRepository.findByUser(userId);
+        const progress = await progressRepo.findByUser(userId);
         setUnlockedBookIds(new Set(progress.map((p) => p.book_id)));
       } else {
         setUnlockedBookIds(null);
@@ -64,7 +74,7 @@ export function useLibraryCatalog({
     } finally {
       setLoading(false);
     }
-  }, [onlyPublished, userId, bypassProgressGate]);
+  }, [onlyPublished, userId, bypassProgressGate, service, progressRepo]);
 
   useEffect(() => {
     reload();

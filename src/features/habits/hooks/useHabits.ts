@@ -23,9 +23,18 @@ interface UseHabitsArgs {
   scope?: HabitScope;
   /** Quando scope='course', filtra por trilha. */
   courseId?: string;
+  service?: Pick<typeof habitService, 'listForUserScoped' | 'unlogDate' | 'logDate'>;
+  logRepo?: Pick<typeof habitLogRepository, 'findByUserAndHabit'>;
 }
 
-export function useHabits({ userId, role, scope = 'all', courseId }: UseHabitsArgs) {
+export function useHabits({
+  userId,
+  role,
+  scope = 'all',
+  courseId,
+  service = habitService,
+  logRepo = habitLogRepository,
+}: UseHabitsArgs) {
   const [entries, setEntries] = useState<HabitEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -40,10 +49,10 @@ export function useHabits({ userId, role, scope = 'all', courseId }: UseHabitsAr
     setError(null);
     try {
       // Lista habits no escopo + monta entries com logs/streak
-      const habits = await habitService.listForUserScoped(userId, role, scope, courseId);
+      const habits = await service.listForUserScoped(userId, role, scope, courseId);
       const result = await Promise.all(
         habits.map(async (h) => {
-          const logs = await habitLogRepository.findByUserAndHabit(userId, h.id);
+          const logs = await logRepo.findByUserAndHabit(userId, h.id);
           const streak = HabitStreakEntity.compute(h.id, logs);
           const loggedDays = new Set(logs.map((l) => l.log_date));
           return { habit: h, streak, loggedDays };
@@ -55,7 +64,7 @@ export function useHabits({ userId, role, scope = 'all', courseId }: UseHabitsAr
     } finally {
       setLoading(false);
     }
-  }, [userId, role, scope, courseId]);
+  }, [userId, role, scope, courseId, service, logRepo]);
 
   useEffect(() => {
     reload();
@@ -69,9 +78,9 @@ export function useHabits({ userId, role, scope = 'all', courseId }: UseHabitsAr
       const entry = entries.find((e) => e.habit.id === habitId);
       const logged = entry?.loggedDays.has(dateKey);
       if (logged) {
-        await habitService.unlogDate(habitId, userId, dateKey);
+        await service.unlogDate(habitId, userId, dateKey);
       } else {
-        await habitService.logDate(habitId, userId, dateKey);
+        await service.logDate(habitId, userId, dateKey);
       }
       await reload();
     } catch (err) {

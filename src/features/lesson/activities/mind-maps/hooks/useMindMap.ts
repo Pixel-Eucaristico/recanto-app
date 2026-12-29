@@ -8,9 +8,10 @@ import { useCurrentUser } from '@/shared/hooks/useCurrentUser';
 interface UseMindMapInput {
   lessonId?: string | null;
   templateId?: string | null;
+  service?: typeof mindMapService;
 }
 
-export function useMindMap({ lessonId, templateId }: UseMindMapInput) {
+export function useMindMap({ lessonId, templateId, service = mindMapService }: UseMindMapInput) {
   const user = useCurrentUser();
   const [template, setTemplate] = useState<MindMapTemplate | null>(null);
   const [state, setState] = useState<MindMapState | null>(null);
@@ -24,13 +25,13 @@ export function useMindMap({ lessonId, templateId }: UseMindMapInput) {
       setLoading(true);
       setError(null);
       const t = lessonId
-        ? await mindMapService.getTemplateByLesson(lessonId)
+        ? await service.getTemplateByLesson(lessonId)
         : templateId
-          ? await mindMapService.getTemplate(templateId)
+          ? await service.getTemplate(templateId)
           : null;
       setTemplate(t);
       if (t && user) {
-        const s = await mindMapService.loadForStudent(user.id, t);
+        const s = await service.loadForStudent(user.id, t);
         setState(s);
       } else if (t) {
         setState({ nodes: t.nodes, edges: t.edges, positions: t.positions });
@@ -52,7 +53,7 @@ export function useMindMap({ lessonId, templateId }: UseMindMapInput) {
       setSaving(true);
       setError(null);
       try {
-        const res = await mindMapService.saveStudent(user.id, template, next);
+        const res = await service.saveStudent(user.id, template, next);
         setState(next);
         return res;
       } catch (err) {

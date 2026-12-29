@@ -84,10 +84,10 @@ const customJestConfig = {
   ],
   coverageThreshold: {
     global: {
-      statements: 37,
-      branches: 32,
-      functions: 28,
-      lines: 37,
+      statements: 46,
+      branches: 39,
+      functions: 36,
+      lines: 47,
     },
   },
 };

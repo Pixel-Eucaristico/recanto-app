@@ -8,14 +8,17 @@ import { QuestionCard } from './components/QuestionCard';
 import { useQuizBuilder } from './hooks/useQuizBuilder';
 import { EditableGroup } from '@/shared/components/EditableCard';
 
+import { quizService } from '@/application/quiz/QuizService';
+
 interface QuizBuilderProps {
   lessonId: string;
   createdBy: string;
   initial?: Quiz | null;
   onSaved?: (quiz: Quiz) => void;
+  service?: Pick<typeof quizService, 'save'>;
 }
 
-export function QuizBuilder({ lessonId, createdBy, initial, onSaved }: QuizBuilderProps) {
+export function QuizBuilder({ lessonId, createdBy, initial, onSaved, service }: QuizBuilderProps) {
   const {
     title,
     setTitle,
@@ -32,7 +35,7 @@ export function QuizBuilder({ lessonId, createdBy, initial, onSaved }: QuizBuild
     removeQuestion,
     changeKind,
     save,
-  } = useQuizBuilder({ lessonId, createdBy, initial, onSaved });
+  } = useQuizBuilder({ lessonId, createdBy, initial, onSaved, service });
 
   return (
     <EditableGroup>

@@ -8,9 +8,14 @@ import { useCurrentUser } from '@/shared/hooks/useCurrentUser';
 interface UseFlashcardDeckInput {
   lessonId?: string | null;
   deckId?: string | null;
+  service?: typeof flashcardService;
 }
 
-export function useFlashcardDeck({ lessonId, deckId }: UseFlashcardDeckInput) {
+export function useFlashcardDeck({
+  lessonId,
+  deckId,
+  service = flashcardService,
+}: UseFlashcardDeckInput) {
   const user = useCurrentUser();
   const [deck, setDeck] = useState<FlashcardDeck | null>(null);
   const [loading, setLoading] = useState<boolean>(!!(lessonId || deckId));
@@ -35,16 +40,16 @@ export function useFlashcardDeck({ lessonId, deckId }: UseFlashcardDeckInput) {
       setLoading(true);
       setError(null);
       const d = lessonId
-        ? await flashcardService.getDeckByLesson(lessonId)
+        ? await service.getDeckByLesson(lessonId)
         : deckId
-          ? await flashcardService.getDeck(deckId)
+          ? await service.getDeck(deckId)
           : null;
       setDeck(d);
       if (d && user) {
-        const r = await flashcardService.hasReviewed(user.id, d.id);
+        const r = await service.hasReviewed(user.id, d.id);
         setReviewed(r);
         if (r) {
-          const prev = await flashcardService.getLatestResult(user.id, d.id);
+          const prev = await service.getLatestResult(user.id, d.id);
           if (prev) setResult({ ...prev, persisted: true });
         }
       }
@@ -65,7 +70,7 @@ export function useFlashcardDeck({ lessonId, deckId }: UseFlashcardDeckInput) {
       setSubmitting(true);
       setError(null);
       try {
-        const res = await flashcardService.submitReview({
+        const res = await service.submitReview({
           userId: user.id,
           deckId: deck.id,
           answers,

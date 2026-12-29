@@ -13,17 +13,24 @@ interface State {
   error: string | null;
 }
 
-export function useFormationTracks() {
+export function useFormationTracks(
+  service: Pick<typeof formationService, 'getTracksForUser'> = formationService,
+  grantedIdsOverride?: Set<string>,
+) {
   const user = useCurrentUser();
   const [state, setState] = useState<State>({ tracks: [], loading: true, error: null });
-  const { grantedIds } = useUserGrants(user?.id, 'track');
+  const { grantedIds: fetchedGrantedIds } = useUserGrants(
+    grantedIdsOverride ? undefined : user?.id,
+    'track',
+  );
+  const grantedIds = grantedIdsOverride ?? fetchedGrantedIds;
 
   useEffect(() => {
     if (!user) return;
     let cancelled = false;
 
     // Carrega todas as published; access gate aplicado em memória pra incluir age+grant
-    formationService
+    service
       .getTracksForUser(user.role === 'admin' ? 'admin' : (user.role ?? null))
       .then((tracks) => {
         if (!cancelled) setState({ tracks, loading: false, error: null });
@@ -35,7 +42,7 @@ export function useFormationTracks() {
     return () => {
       cancelled = true;
     };
-  }, [user?.id, user?.role]);
+  }, [user?.id, user?.role, service]);
 
   const accessibleTracks = useMemo(() => {
     if (!user) return state.tracks;

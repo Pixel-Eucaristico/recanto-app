@@ -13,7 +13,13 @@ interface LessonContext {
   trackTitle: string;
 }
 
-export function useReflection(ctx: LessonContext | null) {
+export function useReflection(
+  ctx: LessonContext | null,
+  service: Pick<
+    typeof reflectionService,
+    'findByLesson' | 'saveDraft' | 'submit' | 'addPostReviewNote'
+  > = reflectionService,
+) {
   const user = useCurrentUser();
   const [reflection, setReflection] = useState<Reflection | null>(null);
   const [loading, setLoading] = useState<boolean>(!!ctx);
@@ -29,7 +35,7 @@ export function useReflection(ctx: LessonContext | null) {
     (async () => {
       try {
         setLoading(true);
-        const existing = await reflectionService.findByLesson(userId, lessonId);
+        const existing = await service.findByLesson(userId, lessonId);
         if (!cancelled) setReflection(existing);
       } catch (err) {
         if (!cancelled) setError(err instanceof Error ? err.message : String(err));
@@ -40,7 +46,7 @@ export function useReflection(ctx: LessonContext | null) {
     return () => {
       cancelled = true;
     };
-  }, [userId, lessonId]);
+  }, [userId, lessonId, service]);
 
   const saveDraft = useCallback(
     async (content: string) => {
@@ -48,7 +54,7 @@ export function useReflection(ctx: LessonContext | null) {
       setSaving(true);
       setError(null);
       try {
-        const saved = await reflectionService.saveDraft({
+        const saved = await service.saveDraft({
           userId: user.id,
           ...ctx,
           content,
@@ -62,7 +68,7 @@ export function useReflection(ctx: LessonContext | null) {
         setSaving(false);
       }
     },
-    [ctx, user],
+    [ctx, user, service],
   );
 
   const submit = useCallback(
@@ -73,7 +79,7 @@ export function useReflection(ctx: LessonContext | null) {
       try {
         let target = reflection;
         if (content !== undefined) {
-          target = await reflectionService.saveDraft({
+          target = await service.saveDraft({
             userId: user.id,
             ...ctx,
             content,
@@ -81,7 +87,7 @@ export function useReflection(ctx: LessonContext | null) {
           setReflection(target);
         }
         if (!target) return;
-        const submitted = await reflectionService.submit(target.id);
+        const submitted = await service.submit(target.id);
         setReflection(submitted);
         return submitted;
       } catch (err) {
@@ -91,7 +97,7 @@ export function useReflection(ctx: LessonContext | null) {
         setSaving(false);
       }
     },
-    [reflection, ctx, user],
+    [reflection, ctx, user, service],
   );
 
   const addNote = useCallback(
@@ -100,7 +106,7 @@ export function useReflection(ctx: LessonContext | null) {
       setSaving(true);
       setError(null);
       try {
-        const updated = await reflectionService.addPostReviewNote(reflection.id, user.id, content);
+        const updated = await service.addPostReviewNote(reflection.id, user.id, content);
         setReflection(updated);
         return updated;
       } catch (err) {
@@ -110,7 +116,7 @@ export function useReflection(ctx: LessonContext | null) {
         setSaving(false);
       }
     },
-    [reflection, user],
+    [reflection, user, service],
   );
 
   return { reflection, loading, error, saving, saveDraft, submit, addNote };

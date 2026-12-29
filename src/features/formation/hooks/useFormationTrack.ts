@@ -11,7 +11,11 @@ interface State {
   error: string | null;
 }
 
-export function useFormationTrack(trackId: string, userHabitsBlocked = false) {
+export function useFormationTrack(
+  trackId: string,
+  userHabitsBlocked = false,
+  service: Pick<typeof formationService, 'getTrackWithProgress'> = formationService,
+) {
   const user = useCurrentUser();
   const [state, setState] = useState<State>({ data: null, loading: true, error: null });
 
@@ -19,7 +23,7 @@ export function useFormationTrack(trackId: string, userHabitsBlocked = false) {
     if (!user || !trackId) return;
     let cancelled = false;
 
-    formationService
+    service
       .getTrackWithProgress(trackId, user.id, userHabitsBlocked)
       .then((data) => {
         if (!cancelled) setState({ data, loading: false, error: null });
@@ -31,7 +35,7 @@ export function useFormationTrack(trackId: string, userHabitsBlocked = false) {
     return () => {
       cancelled = true;
     };
-  }, [user?.id, trackId, userHabitsBlocked]);
+  }, [user?.id, trackId, userHabitsBlocked, service]);
 
   return state;
 }

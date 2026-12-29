@@ -56,6 +56,8 @@ interface UseLessonChecklistArgs {
   moduleId: string | null;
   trackId: string | null;
   userHabitsBlocked?: boolean;
+  service?: Pick<typeof formationService, 'getLessonWithProgress'>;
+  repo?: Pick<typeof progressRepository, 'subscribe'>;
 }
 
 export function useLessonChecklist({
@@ -64,6 +66,8 @@ export function useLessonChecklist({
   moduleId,
   trackId,
   userHabitsBlocked = false,
+  service = formationService,
+  repo = progressRepository,
 }: UseLessonChecklistArgs) {
   const [lesson, setLesson] = useState<FormationLesson | null>(null);
   const [progress, setProgress] = useState<LessonProgress | null>(null);
@@ -79,7 +83,7 @@ export function useLessonChecklist({
     setLoading(true);
     setError(null);
     try {
-      const result = await formationService.getLessonWithProgress(
+      const result = await service.getLessonWithProgress(
         userId,
         lessonId,
         moduleId,
@@ -93,7 +97,7 @@ export function useLessonChecklist({
     } finally {
       setLoading(false);
     }
-  }, [userId, lessonId, moduleId, trackId, userHabitsBlocked]);
+  }, [userId, lessonId, moduleId, trackId, userHabitsBlocked, service]);
 
   useEffect(() => {
     reload();
@@ -102,11 +106,11 @@ export function useLessonChecklist({
   // Subscribe real-time no progress — substitui polling/refresh tokens
   useEffect(() => {
     if (!userId || !lessonId) return;
-    const unsub = progressRepository.subscribe(userId, lessonId, (p) => {
+    const unsub = repo.subscribe(userId, lessonId, (p) => {
       setProgress(p);
     });
     return () => unsub();
-  }, [userId, lessonId]);
+  }, [userId, lessonId, repo]);
 
   const items = useMemo(() => (lesson ? buildItems(lesson, progress) : []), [lesson, progress]);
   const activeItems = items.filter((i) => i.required);

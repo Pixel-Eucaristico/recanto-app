@@ -38,18 +38,34 @@ function filenameFromContentDisposition(header: string, fallback: string): strin
   return quoted?.[1] ?? fallback;
 }
 
+export interface ExportBookDeps {
+  getIdToken?: () => Promise<string | undefined>;
+  fetchFn?: typeof fetch;
+  library?: Pick<typeof libraryService, 'getBook' | 'listChapters'>;
+  epubGenerator?: Pick<typeof bookEpubGenerator, 'generate'>;
+}
+
 /**
  * Export híbrido:
  * - PDF → API server-side com Typst chunked (rodapé/footnote correto + sem OOM)
  * - EPUB → 100% browser (lib browser-safe, sem custo Vercel)
  */
-export async function exportBookClientSide(bookId: string, format: ExportFormat): Promise<void> {
+export async function exportBookClientSide(
+  bookId: string,
+  format: ExportFormat,
+  deps: ExportBookDeps = {},
+): Promise<void> {
+  const fetchFn = deps.fetchFn ?? fetch;
+  const library = deps.library ?? libraryService;
+  const epubGenerator = deps.epubGenerator ?? bookEpubGenerator;
   if (format === 'pdf') {
     // PDF roda no servidor com Typst (footnote-at-page-bottom nativo).
     // Server faz chunked merge — fits no limite Vercel até pra livros grandes.
-    const token = await auth.currentUser?.getIdToken(true);
+    const token = deps.getIdToken
+      ? await deps.getIdToken()
+      : await auth.currentUser?.getIdToken(true);
     const headers: HeadersInit = token ? { Authorization: `Bearer ${token}` } : {};
-    const res = await fetch(`/api/library/${bookId}/pdf?engine=typst`, { headers });
+    const res = await fetchFn(`/api/library/${bookId}/pdf?engine=typst`, { headers });
     if (!res.ok) {
       const text = await res.text().catch(() => '');
       throw new Error(`Falha ao gerar PDF (HTTP ${res.status}). ${text}`);
@@ -62,13 +78,13 @@ export async function exportBookClientSide(bookId: string, format: ExportFormat)
   }
 
   // EPUB: continua client-side (lib é browser-safe + zero custo Vercel)
-  const book = await libraryService.getBook(bookId);
+  const book = await library.getBook(bookId);
   if (!book) throw new Error('Livro não encontrado.');
-  const allChapters = await libraryService.listChapters(bookId);
+  const allChapters = await library.listChapters(bookId);
   const { visible_until } = BookSpoilerEngine.compute(book, []);
   const { chapters } = BookSpoilerEngine.applyCut(allChapters, visible_until);
   const coverBuffer = await fetchCover(book.cover_url);
-  const buffer = await bookEpubGenerator.generate(book, chapters, coverBuffer);
+  const buffer = await epubGenerator.generate(book, chapters, coverBuffer);
   const blob = new Blob([new Uint8Array(buffer)], { type: 'application/epub+zip' });
   triggerDownload(blob, `${buildBookDownloadFilename(book)}.epub`);
 }

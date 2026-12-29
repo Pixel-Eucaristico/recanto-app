@@ -12,7 +12,12 @@ interface FormState {
   order: number;
 }
 
-export function useLibraryCategoryManager() {
+export function useLibraryCategoryManager(
+  service: Pick<
+    typeof libraryService,
+    'listCategories' | 'saveCategory' | 'deleteCategory'
+  > = libraryService,
+) {
   const [categories, setCategories] = useState<BookCategory[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -25,7 +30,7 @@ export function useLibraryCategoryManager() {
   async function reload() {
     setLoading(true);
     try {
-      setCategories(await libraryService.listCategories());
+      setCategories(await service.listCategories());
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     } finally {
@@ -65,7 +70,7 @@ export function useLibraryCategoryManager() {
     setSaving(true);
     setError(null);
     try {
-      await libraryService.saveCategory({
+      await service.saveCategory({
         id: editing?.id,
         name: form.name,
         slug: form.slug || slugify(form.name),
@@ -84,7 +89,7 @@ export function useLibraryCategoryManager() {
   async function confirmRemove() {
     if (!deleteTarget) return;
     try {
-      await libraryService.deleteCategory(deleteTarget.id);
+      await service.deleteCategory(deleteTarget.id);
       setDeleteTarget(null);
       await reload();
     } catch (err) {
