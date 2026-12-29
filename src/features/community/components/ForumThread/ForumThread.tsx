@@ -28,6 +28,7 @@ interface ForumThreadProps {
   autoOpenComposer?: 'forum' | 'poll';
   /** Incrementar pra reabrir composer mesmo se autoOpenComposer já tava setado. */
   autoOpenKey?: number;
+  feedService?: Parameters<typeof useCommunityFeed>[0]['service'];
 }
 
 type ComposerMode = 'closed' | 'forum' | 'poll';
@@ -41,12 +42,14 @@ export function ForumThread({
   canVote = true,
   autoOpenComposer,
   autoOpenKey,
+  feedService,
 }: ForumThreadProps) {
   const [selected, setSelected] = useState<CommunityPost | null>(null);
   const [composer, setComposer] = useState<ComposerMode>('closed');
   const { posts, loading, error, reload } = useCommunityFeed({
     scope,
     kind: ['forum', 'wall', 'poll'],
+    service: feedService,
   });
 
   useEffect(() => {

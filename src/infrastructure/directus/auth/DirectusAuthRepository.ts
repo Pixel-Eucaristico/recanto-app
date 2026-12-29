@@ -1,5 +1,5 @@
-import { directusHttpClient } from '../DirectusHttpClient';
-import { directusUserRepository } from '../users/DirectusUserRepository';
+import { directusHttpClient, type DirectusHttpClient } from '../DirectusHttpClient';
+import { directusUserRepository, DirectusUserRepository } from '../users/DirectusUserRepository';
 import type { AuthRepository, SocialAuthProvider } from '@/domain/auth/AuthRepository';
 import type { Role } from '@/features/auth/types/user';
 import type { FirebaseUser } from '@/types/firebase-entities';
@@ -24,6 +24,10 @@ function displayName(user: DirectusUserMe): string {
 }
 
 export class DirectusAuthRepository implements AuthRepository {
+  constructor(
+    private readonly client: DirectusHttpClient = directusHttpClient,
+    private readonly userRepo: DirectusUserRepository = directusUserRepository,
+  ) {}
   async register(
     email: string,
     password: string,
@@ -33,7 +37,7 @@ export class DirectusAuthRepository implements AuthRepository {
   ): Promise<FirebaseUser> {
     const [firstName, ...lastNameParts] = name.trim().split(/\s+/);
 
-    await directusHttpClient.request('/users/register', {
+    await this.client.request('/users/register', {
       method: 'POST',
       body: JSON.stringify({
         email,
@@ -46,7 +50,7 @@ export class DirectusAuthRepository implements AuthRepository {
     const logged = await this.login(email, password);
     if (!logged) throw new Error('Registro Directus criado, mas login inicial falhou.');
 
-    return directusUserRepository
+    return this.userRepo
       .update(logged.id, {
         name,
         role,
@@ -56,12 +60,12 @@ export class DirectusAuthRepository implements AuthRepository {
   }
 
   async login(email: string, password: string): Promise<FirebaseUser | null> {
-    const tokens = await directusHttpClient.request<DirectusLoginResponse>('/auth/login', {
+    const tokens = await this.client.request<DirectusLoginResponse>('/auth/login', {
       method: 'POST',
       body: JSON.stringify({ email, password, mode: 'json' }),
     });
 
-    directusHttpClient.setTokens(tokens);
+    this.client.setTokens(tokens);
     return this.getCurrentUser();
   }
 
@@ -79,16 +83,16 @@ export class DirectusAuthRepository implements AuthRepository {
   }
 
   async logout(): Promise<void> {
-    const refreshToken = directusHttpClient.getRefreshToken();
+    const refreshToken = this.client.getRefreshToken();
 
     if (refreshToken) {
-      await directusHttpClient.request('/auth/logout', {
+      await this.client.request('/auth/logout', {
         method: 'POST',
         body: JSON.stringify({ refresh_token: refreshToken, mode: 'json' }),
       });
     }
 
-    directusHttpClient.clearTokens();
+    this.client.clearTokens();
   }
 
   onAuthStateChange(callback: (user: FirebaseUser | null) => void): () => void {
@@ -123,14 +127,14 @@ export class DirectusAuthRepository implements AuthRepository {
   }
 
   async getCurrentUser(): Promise<FirebaseUser | null> {
-    if (!directusHttpClient.hasSession()) return null;
+    if (!this.client.hasSession()) return null;
 
-    const me = await directusHttpClient.request<DirectusUserMe>('/users/me');
-    const existing = await directusUserRepository.get(me.id);
+    const me = await this.client.request<DirectusUserMe>('/users/me');
+    const existing = await this.userRepo.get(me.id);
 
     if (existing) return existing;
 
-    return directusUserRepository.create({
+    return this.userRepo.create({
       name: displayName(me),
       email: me.email,
       role: 'visitante',
@@ -150,7 +154,7 @@ export class DirectusAuthRepository implements AuthRepository {
   }
 
   async updateProfilePicture(uid: string, photoUrl: string): Promise<void> {
-    await directusUserRepository.update(uid, { photo_url: photoUrl });
+    await this.userRepo.update(uid, { photo_url: photoUrl });
   }
 }
 

@@ -72,6 +72,14 @@ interface ActivityManagerProps {
   order?: ActivityType[];
   onChange: (flags: Partial<ActivityFlags>) => void;
   onOrderChange?: (order: ActivityType[]) => void;
+  loaders?: {
+    quiz?: (lessonId: string) => Promise<{ questions?: unknown[] } | null>;
+    flashcards?: (lessonId: string) => Promise<{ cards?: unknown[] } | null>;
+    case_study?: (lessonId: string) => Promise<{ nodes?: unknown[] } | null>;
+    word_search?: (lessonId: string) => Promise<{ words?: unknown[] } | null>;
+    crossword?: (lessonId: string) => Promise<unknown | null>;
+    mind_map?: (lessonId: string) => Promise<unknown | null>;
+  };
 }
 
 const ACTIVITY_META: Record<
@@ -143,6 +151,7 @@ export function ActivityManager({
   order,
   onChange,
   onOrderChange,
+  loaders,
 }: ActivityManagerProps) {
   const [openType, setOpenType] = useState<ActivityType | null>(null);
   /** Quando true, este tipo está sendo configurado pela primeira vez — flag só seta após save */
@@ -174,12 +183,26 @@ export function ActivityManager({
       };
       try {
         const [quiz, fc, cs, ws, cw, mm] = await Promise.all([
-          quizService.getShuffledForLesson(id).catch(() => null),
-          flashcardService.getDeckByLesson(id).catch(() => null),
-          caseStudyService.getByLesson(id).catch(() => null),
-          wordSearchService.getByLesson(id).catch(() => null),
-          crosswordService.getByLesson(id).catch(() => null),
-          mindMapService.getTemplateByLesson(id).catch(() => null),
+          (loaders?.quiz ? loaders.quiz(id) : quizService.getShuffledForLesson(id)).catch(
+            () => null,
+          ),
+          (loaders?.flashcards
+            ? loaders.flashcards(id)
+            : flashcardService.getDeckByLesson(id)
+          ).catch(() => null),
+          (loaders?.case_study ? loaders.case_study(id) : caseStudyService.getByLesson(id)).catch(
+            () => null,
+          ),
+          (loaders?.word_search
+            ? loaders.word_search(id)
+            : wordSearchService.getByLesson(id)
+          ).catch(() => null),
+          (loaders?.crossword ? loaders.crossword(id) : crosswordService.getByLesson(id)).catch(
+            () => null,
+          ),
+          (loaders?.mind_map ? loaders.mind_map(id) : mindMapService.getTemplateByLesson(id)).catch(
+            () => null,
+          ),
         ]);
         if (cancelled) return;
         if (quiz)

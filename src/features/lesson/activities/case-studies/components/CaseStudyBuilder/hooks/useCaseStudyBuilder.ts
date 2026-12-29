@@ -20,6 +20,7 @@ interface UseCaseStudyBuilderOptions {
   createdBy: string;
   initial?: CaseStudy | null;
   onSaved?: (cs: CaseStudy) => void;
+  service?: Pick<typeof caseStudyService, 'save'>;
 }
 
 export function useCaseStudyBuilder({
@@ -27,6 +28,7 @@ export function useCaseStudyBuilder({
   createdBy,
   initial,
   onSaved,
+  service = caseStudyService,
 }: UseCaseStudyBuilderOptions) {
   const [title, setTitle] = useState(initial?.title ?? '');
   const [description, setDescription] = useState(initial?.description ?? '');
@@ -111,7 +113,7 @@ export function useCaseStudyBuilder({
   const persistPositions = useCallback(
     (nextPositions: Record<string, { x: number; y: number }>) => {
       if (!caseIdRef.current) return;
-      caseStudyService
+      service
         .save({
           id: caseIdRef.current,
           lesson_id: lessonId,
@@ -125,7 +127,7 @@ export function useCaseStudyBuilder({
         } as CaseStudy)
         .catch(() => {});
     },
-    [lessonId, title, description, startNodeId, caseNodes, initial, createdBy],
+    [lessonId, title, description, startNodeId, caseNodes, initial, createdBy, service],
   );
 
   function updateNode(id: string, patch: Partial<CaseNode>) {
@@ -216,7 +218,7 @@ export function useCaseStudyBuilder({
     }
     setSaving(true);
     try {
-      const saved = await caseStudyService.save(payload as CaseStudy);
+      const saved = await service.save(payload as CaseStudy);
       caseIdRef.current = saved.id;
       setSavedMsg('Caso salvo com sucesso.');
       onSaved?.(saved);

@@ -11,16 +11,22 @@ interface CategoryPickerProps {
   visibility: CommunityVisibility;
   /** Trava seleção — útil quando o contexto (ex: aula) define categoria natural. */
   lockedTo?: string;
+  listCategoriesFn?: () => Promise<CommunityCategory[]>;
 }
 
-export function CategoryPicker({ value, onChange, visibility, lockedTo }: CategoryPickerProps) {
+export function CategoryPicker({
+  value,
+  onChange,
+  visibility,
+  lockedTo,
+  listCategoriesFn = () => communityService.listCategories(),
+}: CategoryPickerProps) {
   const [categories, setCategories] = useState<CommunityCategory[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     let active = true;
-    communityService
-      .listCategories()
+    listCategoriesFn()
       .then((list) => {
         if (!active) return;
         setCategories(list);

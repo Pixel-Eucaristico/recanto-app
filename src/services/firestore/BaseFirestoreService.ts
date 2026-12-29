@@ -19,6 +19,40 @@ import {
 } from 'firebase/firestore';
 import { firestore } from '@/domains/auth/services/firebaseClient';
 
+export interface BaseFirestoreOps {
+  getCollectionRef: (collectionName: string) => ReturnType<typeof collection>;
+  getDocRef: (collectionName: string, id: string) => ReturnType<typeof doc>;
+  addDoc: typeof addDoc;
+  setDoc: typeof setDoc;
+  getDoc: typeof getDoc;
+  getDocs: typeof getDocs;
+  updateDoc: typeof updateDoc;
+  deleteDoc: typeof deleteDoc;
+  query: typeof query;
+  where: typeof where;
+  orderBy: typeof orderBy;
+  limit: typeof limit;
+  onSnapshot: typeof onSnapshot;
+  nowTimestamp: () => Timestamp;
+}
+
+const defaultFirestoreOps: BaseFirestoreOps = {
+  getCollectionRef: (collectionName) => collection(firestore, collectionName),
+  getDocRef: (collectionName, id) => doc(firestore, collectionName, id),
+  addDoc,
+  setDoc,
+  getDoc,
+  getDocs,
+  updateDoc,
+  deleteDoc,
+  query,
+  where,
+  orderBy,
+  limit,
+  onSnapshot,
+  nowTimestamp: () => Timestamp.now(),
+};
+
 /**
  * Classe base genérica para serviços Firestore
  *
@@ -30,9 +64,11 @@ import { firestore } from '@/domains/auth/services/firebaseClient';
  */
 export class BaseFirestoreService<T extends DocumentData> {
   protected collectionName: string;
+  private readonly ops: BaseFirestoreOps;
 
-  constructor(collectionName: string) {
+  constructor(collectionName: string, ops: BaseFirestoreOps = defaultFirestoreOps) {
     this.collectionName = collectionName;
+    this.ops = ops;
   }
 
   /**
@@ -40,17 +76,17 @@ export class BaseFirestoreService<T extends DocumentData> {
    */
   async create(data: Omit<T, 'id'>): Promise<T & { id: string }> {
     try {
-      const collectionRef = collection(firestore, this.collectionName);
+      const collectionRef = this.ops.getCollectionRef(this.collectionName);
 
       const dataWithTimestamp = {
         ...data,
-        created_at: Timestamp.now(),
+        created_at: this.ops.nowTimestamp(),
       } as DocumentData;
 
-      const docRef = await addDoc(collectionRef, dataWithTimestamp);
+      const docRef = await this.ops.addDoc(collectionRef, dataWithTimestamp);
 
       // Atualizar com o ID
-      await updateDoc(docRef, { id: docRef.id });
+      await this.ops.updateDoc(docRef, { id: docRef.id });
 
       return {
         ...data,
@@ -68,15 +104,15 @@ export class BaseFirestoreService<T extends DocumentData> {
    */
   async createWithId(id: string, data: Omit<T, 'id'>): Promise<T & { id: string }> {
     try {
-      const docRef = doc(firestore, this.collectionName, id);
+      const docRef = this.ops.getDocRef(this.collectionName, id);
 
       const dataWithTimestamp = {
         ...data,
         id,
-        created_at: Timestamp.now(),
+        created_at: this.ops.nowTimestamp(),
       } as DocumentData;
 
-      await setDoc(docRef, dataWithTimestamp);
+      await this.ops.setDoc(docRef, dataWithTimestamp);
 
       return {
         ...data,
@@ -94,8 +130,8 @@ export class BaseFirestoreService<T extends DocumentData> {
    */
   async get(id: string): Promise<T | null> {
     try {
-      const docRef = doc(firestore, this.collectionName, id);
-      const docSnap = await getDoc(docRef);
+      const docRef = this.ops.getDocRef(this.collectionName, id);
+      const docSnap = await this.ops.getDoc(docRef);
 
       if (docSnap.exists()) {
         return this.convertTimestamp(docSnap.data()) as T;
@@ -112,15 +148,15 @@ export class BaseFirestoreService<T extends DocumentData> {
    */
   async list(orderByField?: string, orderDirection: 'asc' | 'desc' = 'asc'): Promise<T[]> {
     try {
-      const collectionRef = collection(firestore, this.collectionName);
+      const collectionRef = this.ops.getCollectionRef(this.collectionName);
 
-      let q = query(collectionRef);
+      let q = this.ops.query(collectionRef);
 
       if (orderByField) {
-        q = query(collectionRef, orderBy(orderByField, orderDirection));
+        q = this.ops.query(collectionRef, this.ops.orderBy(orderByField, orderDirection));
       }
 
-      const querySnapshot = await getDocs(q);
+      const querySnapshot = await this.ops.getDocs(q);
 
       return querySnapshot.docs.map((doc) => this.convertTimestamp(doc.data()) as T);
     } catch (error) {
@@ -134,14 +170,14 @@ export class BaseFirestoreService<T extends DocumentData> {
    */
   async update(id: string, data: Partial<T>): Promise<T | null> {
     try {
-      const docRef = doc(firestore, this.collectionName, id);
+      const docRef = this.ops.getDocRef(this.collectionName, id);
 
       const updateData = {
         ...data,
-        updated_at: Timestamp.now(),
+        updated_at: this.ops.nowTimestamp(),
       } as DocumentData;
 
-      await updateDoc(docRef, updateData);
+      await this.ops.updateDoc(docRef, updateData);
 
       return this.get(id);
     } catch (error) {
@@ -155,8 +191,8 @@ export class BaseFirestoreService<T extends DocumentData> {
    */
   async delete(id: string): Promise<void> {
     try {
-      const docRef = doc(firestore, this.collectionName, id);
-      await deleteDoc(docRef);
+      const docRef = this.ops.getDocRef(this.collectionName, id);
+      await this.ops.deleteDoc(docRef);
     } catch (error) {
       console.error(`Error deleting ${this.collectionName}/${id}:`, error);
       throw error;
@@ -172,10 +208,10 @@ export class BaseFirestoreService<T extends DocumentData> {
     value: unknown,
   ): Promise<T[]> {
     try {
-      const collectionRef = collection(firestore, this.collectionName);
-      const q = query(collectionRef, where(field, operator, value));
+      const collectionRef = this.ops.getCollectionRef(this.collectionName);
+      const q = this.ops.query(collectionRef, this.ops.where(field, operator, value));
 
-      const querySnapshot = await getDocs(q);
+      const querySnapshot = await this.ops.getDocs(q);
 
       return querySnapshot.docs.map((doc) => this.convertTimestamp(doc.data()) as T);
     } catch (error) {
@@ -199,26 +235,26 @@ export class BaseFirestoreService<T extends DocumentData> {
     limitCount?: number,
   ): Promise<T[]> {
     try {
-      const collectionRef = collection(firestore, this.collectionName);
+      const collectionRef = this.ops.getCollectionRef(this.collectionName);
       const constraints: QueryConstraint[] = [];
 
       // Adicionar filtros
       filters.forEach((filter) => {
-        constraints.push(where(filter.field, filter.operator, filter.value));
+        constraints.push(this.ops.where(filter.field, filter.operator, filter.value));
       });
 
       // Adicionar ordenação
       if (orderByField) {
-        constraints.push(orderBy(orderByField, orderDirection));
+        constraints.push(this.ops.orderBy(orderByField, orderDirection));
       }
 
       // Adicionar limit
       if (limitCount) {
-        constraints.push(limit(limitCount));
+        constraints.push(this.ops.limit(limitCount));
       }
 
-      const q = query(collectionRef, ...constraints);
-      const querySnapshot = await getDocs(q);
+      const q = this.ops.query(collectionRef, ...constraints);
+      const querySnapshot = await this.ops.getDocs(q);
 
       return querySnapshot.docs.map((doc) => this.convertTimestamp(doc.data()) as T);
     } catch (error) {
@@ -231,9 +267,9 @@ export class BaseFirestoreService<T extends DocumentData> {
    * Listener em tempo real (real-time updates)
    */
   onSnapshot(callback: (data: T[]) => void): Unsubscribe {
-    const collectionRef = collection(firestore, this.collectionName);
+    const collectionRef = this.ops.getCollectionRef(this.collectionName);
 
-    return onSnapshot(collectionRef, (snapshot) => {
+    return this.ops.onSnapshot(collectionRef, (snapshot) => {
       const data = snapshot.docs.map((doc) => this.convertTimestamp(doc.data()) as T);
       callback(data);
     });
@@ -243,9 +279,9 @@ export class BaseFirestoreService<T extends DocumentData> {
    * Listener para documento específico
    */
   onDocSnapshot(id: string, callback: (data: T | null) => void): Unsubscribe {
-    const docRef = doc(firestore, this.collectionName, id);
+    const docRef = this.ops.getDocRef(this.collectionName, id);
 
-    return onSnapshot(docRef, (snapshot) => {
+    return this.ops.onSnapshot(docRef, (snapshot) => {
       if (snapshot.exists()) {
         callback(this.convertTimestamp(snapshot.data()) as T);
       } else {

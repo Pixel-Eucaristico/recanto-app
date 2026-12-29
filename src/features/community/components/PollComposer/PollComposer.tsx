@@ -13,7 +13,8 @@ interface PollComposerProps {
   userName: string;
   lockedCategoryId?: string;
   onCreated?: (post: CommunityPost) => void;
-  service?: Pick<typeof communityService, 'createPost'>;
+  service?: Pick<typeof communityService, 'createPost'> &
+    Partial<Pick<typeof communityService, 'listCategories'>>;
 }
 
 function optionId() {
@@ -106,6 +107,7 @@ export function PollComposer({
             onChange={setCategoryId}
             visibility={visibility}
             lockedTo={lockedCategoryId}
+            listCategoriesFn={service.listCategories ? () => service.listCategories!() : undefined}
           />
         </label>
 

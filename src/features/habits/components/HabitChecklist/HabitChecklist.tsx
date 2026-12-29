@@ -13,14 +13,25 @@ interface HabitChecklistProps {
   role: Role;
   scope?: 'all' | 'community' | 'course' | 'mine';
   courseId?: string;
+  service?: Parameters<typeof useHabits>[0]['service'];
+  logRepo?: Parameters<typeof useHabits>[0]['logRepo'];
 }
 
-export function HabitChecklist({ userId, role, scope = 'all', courseId }: HabitChecklistProps) {
+export function HabitChecklist({
+  userId,
+  role,
+  scope = 'all',
+  courseId,
+  service,
+  logRepo,
+}: HabitChecklistProps) {
   const { entries, loading, error, toggling, toggleDate, totalToday, totalHabits } = useHabits({
     userId,
     role,
     scope,
     courseId,
+    service,
+    logRepo,
   });
   const now = new Date();
   const days = buildDays(now);

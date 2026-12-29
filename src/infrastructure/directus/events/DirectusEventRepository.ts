@@ -1,4 +1,5 @@
 import { DirectusRepository } from '../DirectusRepository';
+import { directusHttpClient, type DirectusHttpClient } from '../DirectusHttpClient';
 import type { EventRepository } from '@/domain/events/EventRepository';
 import type { Role } from '@/features/auth/types/user';
 import type { Event } from '@/types/firebase-entities';
@@ -9,8 +10,8 @@ function startOfTodayIso(): string {
 }
 
 export class DirectusEventRepository extends DirectusRepository<Event> implements EventRepository {
-  constructor() {
-    super('events');
+  constructor(client: DirectusHttpClient = directusHttpClient) {
+    super('events', client);
   }
 
   getEventsByType(type: Event['type']): Promise<Event[]> {

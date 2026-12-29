@@ -24,6 +24,12 @@ import { CommentModal } from '@/shared/components/CommentModal';
 
 interface LessonBookExcerptProps {
   citation: LessonBookCitation;
+  deps?: {
+    library?: Pick<typeof libraryService, 'getBook' | 'listChapters'>;
+    progressRepo?: Pick<typeof bookReadingProgressRepository, 'get' | 'upsert'>;
+    annotationsDeps?: Parameters<typeof useBookAnnotations>[2];
+    tagRepo?: Parameters<typeof useBookTags>[2];
+  };
 }
 
 function chapterKindLabel(kind: string | undefined, order: number): string {
@@ -60,7 +66,9 @@ interface LoadedExcerpt {
   totalChapters: number;
 }
 
-export function LessonBookExcerpt({ citation }: LessonBookExcerptProps) {
+export function LessonBookExcerpt({ citation, deps }: LessonBookExcerptProps) {
+  const lib = deps?.library ?? libraryService;
+  const progressRepo = deps?.progressRepo ?? bookReadingProgressRepository;
   const user = useCurrentUser();
   const [data, setData] = useState<LoadedExcerpt | null>(null);
   const [loading, setLoading] = useState(true);
@@ -71,18 +79,15 @@ export function LessonBookExcerpt({ citation }: LessonBookExcerptProps) {
   const [commentTarget, setCommentTarget] = useState<string | null>(null);
   const [footnoteModal, setFootnoteModal] = useState<{ footnote: BookFootnote } | null>(null);
 
-  const annotations = useBookAnnotations(user?.id, citation.book_id);
-  const tagsHook = useBookTags(user?.id, citation.book_id);
+  const annotations = useBookAnnotations(user?.id, citation.book_id, deps?.annotationsDeps);
+  const tagsHook = useBookTags(user?.id, citation.book_id, deps?.tagRepo);
 
   // Load book + chapters
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
     setError(null);
-    Promise.all([
-      libraryService.getBook(citation.book_id),
-      libraryService.listChapters(citation.book_id),
-    ])
+    Promise.all([lib.getBook(citation.book_id), lib.listChapters(citation.book_id)])
       .then(([book, chapters]) => {
         if (cancelled) return;
         if (!book) {
@@ -123,16 +128,16 @@ export function LessonBookExcerpt({ citation }: LessonBookExcerptProps) {
     return () => {
       cancelled = true;
     };
-  }, [citation.book_id, citation.start_ref, citation.end_ref]);
+  }, [citation.book_id, citation.start_ref, citation.end_ref, lib]);
 
   // Load reading progress (pra mostrar bookmark + status "lido")
   useEffect(() => {
     if (!user?.id) return;
-    bookReadingProgressRepository.get(user.id, citation.book_id).then((p) => {
+    progressRepo.get(user.id, citation.book_id).then((p) => {
       setProgress(p);
       setBookmarkedRef(p?.last_ref ?? null);
     });
-  }, [user?.id, citation.book_id]);
+  }, [user?.id, citation.book_id, progressRepo]);
 
   // Event delegation: clique em <sup data-fn-id> abre modal de footnote
   useEffect(() => {
@@ -161,7 +166,7 @@ export function LessonBookExcerpt({ citation }: LessonBookExcerptProps) {
     const parsed = ref ? CanonicalRefEntity.tryParse(ref) : null;
     const lastChapter = parsed?.chapter ?? progress?.last_chapter_order ?? 1;
     const percent = Math.min(100, Math.round((lastChapter / data.totalChapters) * 100));
-    const saved = await bookReadingProgressRepository.upsert({
+    const saved = await progressRepo.upsert({
       user_id: user.id,
       book_id: citation.book_id,
       last_chapter_order: lastChapter,
@@ -186,7 +191,7 @@ export function LessonBookExcerpt({ citation }: LessonBookExcerptProps) {
       const lastChapter = parsedEnd?.chapter ?? data.totalChapters;
       const percent = Math.min(100, Math.round((lastChapter / data.totalChapters) * 100));
       const now = new Date().toISOString();
-      const saved = await bookReadingProgressRepository.upsert({
+      const saved = await progressRepo.upsert({
         user_id: user.id,
         book_id: citation.book_id,
         last_chapter_order: lastChapter,

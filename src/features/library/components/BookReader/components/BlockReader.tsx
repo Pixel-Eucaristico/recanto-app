@@ -89,6 +89,21 @@ function BlockReaderImpl({
   } | null>(null);
   const elRef = useRef<HTMLElement | null>(null);
   const bodyRef = useRef<HTMLDivElement | null>(null);
+  const timersRef = useRef<Set<ReturnType<typeof setTimeout>>>(new Set());
+  const scheduleTimer = (fn: () => void, ms: number) => {
+    const id = setTimeout(() => {
+      timersRef.current.delete(id);
+      fn();
+    }, ms);
+    timersRef.current.add(id);
+  };
+  useEffect(() => {
+    const timers = timersRef.current;
+    return () => {
+      timers.forEach((id) => clearTimeout(id));
+      timers.clear();
+    };
+  }, []);
   const fontStyle = {
     fontSize: `${fontPx}px`,
     lineHeight: 1.7,
@@ -114,7 +129,7 @@ function BlockReaderImpl({
     function handleMouseDown(e: MouseEvent) {
       const toolbar = document.querySelector('[data-selection-toolbar]');
       if (toolbar?.contains(e.target as Node)) return;
-      setTimeout(() => setSelection(null), 200);
+      scheduleTimer(() => setSelection(null), 200);
     }
     document.addEventListener('mousedown', handleMouseDown);
     return () => document.removeEventListener('mousedown', handleMouseDown);
@@ -148,7 +163,7 @@ function BlockReaderImpl({
   }
 
   function handleTouchEnd() {
-    setTimeout(() => {
+    scheduleTimer(() => {
       const sel = window.getSelection();
       if (!sel || sel.isCollapsed || !sel.toString().trim()) return;
       const text = sel.toString().trim();
@@ -166,7 +181,7 @@ function BlockReaderImpl({
       .writeText(`${window.location.origin}${window.location.pathname}?ref=${ref}`)
       .catch(() => {});
     setCopied(true);
-    setTimeout(() => setCopied(false), 1600);
+    scheduleTimer(() => setCopied(false), 1600);
   }
 
   // Cache regex-pesado: roda só quando content/highlights/footnotes mudam.

@@ -1,4 +1,5 @@
 import { DirectusRepository } from '../DirectusRepository';
+import { directusHttpClient, type DirectusHttpClient } from '../DirectusHttpClient';
 import type {
   CaseRunRepositoryContract,
   CaseStudyRepositoryContract,
@@ -37,8 +38,8 @@ function composedId(...parts: string[]): string {
 class DirectusLessonActivityRepository<
   T extends { id: string; lesson_id: string },
 > extends DirectusRepository<T> {
-  constructor(collection: string) {
-    super(collection);
+  constructor(collection: string, client: DirectusHttpClient = directusHttpClient) {
+    super(collection, client);
   }
 
   findById(id: string): Promise<T | null> {
@@ -55,8 +56,8 @@ class DirectusLessonActivityRepository<
 }
 
 class DirectusCrosswordResultRepository extends DirectusRepository<CrosswordResult> {
-  constructor() {
-    super('crossword_results');
+  constructor(client: DirectusHttpClient = directusHttpClient) {
+    super('crossword_results', client);
   }
 
   async findLatest(userId: string, puzzleId: string): Promise<CrosswordResult | null> {
@@ -69,8 +70,8 @@ class DirectusCrosswordResultRepository extends DirectusRepository<CrosswordResu
 }
 
 class DirectusWordSearchResultRepository extends DirectusRepository<WordSearchResult> {
-  constructor() {
-    super('word_search_results');
+  constructor(client: DirectusHttpClient = directusHttpClient) {
+    super('word_search_results', client);
   }
 
   async findLatest(userId: string, puzzleId: string): Promise<WordSearchResult | null> {
@@ -89,8 +90,8 @@ export class DirectusQuizRepository
   extends DirectusLessonActivityRepository<Quiz>
   implements QuizRepositoryContract
 {
-  constructor() {
-    super('quizzes');
+  constructor(client: DirectusHttpClient = directusHttpClient) {
+    super('quizzes', client);
   }
 }
 
@@ -98,8 +99,8 @@ export class DirectusQuizAttemptRepository
   extends DirectusRepository<QuizAttempt>
   implements QuizAttemptRepositoryContract
 {
-  constructor() {
-    super('quiz_attempts');
+  constructor(client: DirectusHttpClient = directusHttpClient) {
+    super('quiz_attempts', client);
   }
 
   findById(id: string): Promise<QuizAttempt | null> {
@@ -123,8 +124,8 @@ export class DirectusFlashcardDeckRepository
   extends DirectusLessonActivityRepository<FlashcardDeck>
   implements FlashcardDeckRepositoryContract
 {
-  constructor() {
-    super('flashcard_decks');
+  constructor(client: DirectusHttpClient = directusHttpClient) {
+    super('flashcard_decks', client);
   }
 }
 
@@ -132,8 +133,8 @@ export class DirectusFlashcardReviewRepository
   extends DirectusRepository<FlashcardReview>
   implements FlashcardReviewRepositoryContract
 {
-  constructor() {
-    super('flashcard_reviews');
+  constructor(client: DirectusHttpClient = directusHttpClient) {
+    super('flashcard_reviews', client);
   }
 
   findById(id: string): Promise<FlashcardReview | null> {
@@ -149,8 +150,8 @@ export class DirectusHabitRepository
   extends DirectusRepository<Habit>
   implements HabitRepositoryContract
 {
-  constructor() {
-    super('habits');
+  constructor(client: DirectusHttpClient = directusHttpClient) {
+    super('habits', client);
   }
 
   listAll(): Promise<Habit[]> {
@@ -182,8 +183,8 @@ export class DirectusHabitLogRepository
   extends DirectusRepository<HabitLog>
   implements HabitLogRepositoryContract
 {
-  constructor() {
-    super('habit_logs');
+  constructor(client: DirectusHttpClient = directusHttpClient) {
+    super('habit_logs', client);
   }
 
   async log(habitId: string, userId: string, dateKey: string): Promise<HabitLog> {
@@ -221,8 +222,8 @@ export class DirectusCaseStudyRepository
   extends DirectusLessonActivityRepository<CaseStudy>
   implements CaseStudyRepositoryContract
 {
-  constructor() {
-    super('case_studies');
+  constructor(client: DirectusHttpClient = directusHttpClient) {
+    super('case_studies', client);
   }
 }
 
@@ -230,8 +231,8 @@ export class DirectusCaseRunRepository
   extends DirectusRepository<CaseRun>
   implements CaseRunRepositoryContract
 {
-  constructor() {
-    super('case_runs');
+  constructor(client: DirectusHttpClient = directusHttpClient) {
+    super('case_runs', client);
   }
 
   findByUserAndCase(userId: string, caseId: string): Promise<CaseRun[]> {
@@ -248,16 +249,22 @@ export class DirectusCrosswordRepository
   extends DirectusLessonActivityRepository<CrosswordPuzzle>
   implements CrosswordRepositoryContract
 {
-  constructor() {
-    super('crosswords');
+  private readonly resultRepo: DirectusCrosswordResultRepository;
+
+  constructor(client: DirectusHttpClient = directusHttpClient) {
+    super('crosswords', client);
+    this.resultRepo =
+      client === directusHttpClient
+        ? directusCrosswordResultRepository
+        : new DirectusCrosswordResultRepository(client);
   }
 
   saveResult(result: Omit<CrosswordResult, 'id'>): Promise<CrosswordResult> {
-    return directusCrosswordResultRepository.create(result);
+    return this.resultRepo.create(result);
   }
 
   findResult(userId: string, puzzleId: string): Promise<CrosswordResult | null> {
-    return directusCrosswordResultRepository.findLatest(userId, puzzleId);
+    return this.resultRepo.findLatest(userId, puzzleId);
   }
 }
 
@@ -265,16 +272,22 @@ export class DirectusWordSearchRepository
   extends DirectusLessonActivityRepository<WordSearchPuzzle>
   implements WordSearchRepositoryContract
 {
-  constructor() {
-    super('word_searches');
+  private readonly resultRepo: DirectusWordSearchResultRepository;
+
+  constructor(client: DirectusHttpClient = directusHttpClient) {
+    super('word_searches', client);
+    this.resultRepo =
+      client === directusHttpClient
+        ? directusWordSearchResultRepository
+        : new DirectusWordSearchResultRepository(client);
   }
 
   saveResult(result: Omit<WordSearchResult, 'id'>): Promise<WordSearchResult> {
-    return directusWordSearchResultRepository.create(result);
+    return this.resultRepo.create(result);
   }
 
   findResult(userId: string, puzzleId: string): Promise<WordSearchResult | null> {
-    return directusWordSearchResultRepository.findLatest(userId, puzzleId);
+    return this.resultRepo.findLatest(userId, puzzleId);
   }
 }
 
@@ -282,8 +295,8 @@ export class DirectusMindMapTemplateRepository
   extends DirectusLessonActivityRepository<MindMapTemplate>
   implements MindMapTemplateRepositoryContract
 {
-  constructor() {
-    super('mind_map_templates');
+  constructor(client: DirectusHttpClient = directusHttpClient) {
+    super('mind_map_templates', client);
   }
 }
 
@@ -291,8 +304,8 @@ export class DirectusStudentMindMapRepository
   extends DirectusRepository<StudentMindMap>
   implements StudentMindMapRepositoryContract
 {
-  constructor() {
-    super('student_mind_maps');
+  constructor(client: DirectusHttpClient = directusHttpClient) {
+    super('student_mind_maps', client);
   }
 
   findByUserAndTemplate(userId: string, templateId: string): Promise<StudentMindMap | null> {
@@ -308,8 +321,8 @@ export class DirectusReflectionRepository
   extends DirectusRepository<Reflection>
   implements ReflectionRepositoryContract
 {
-  constructor() {
-    super('spiritual_reflections');
+  constructor(client: DirectusHttpClient = directusHttpClient) {
+    super('spiritual_reflections', client);
   }
 
   findByUserAndLesson(userId: string, lessonId: string): Promise<Reflection | null> {
@@ -325,8 +338,8 @@ export class DirectusPrayerIntentionRepository
   extends DirectusRepository<PrayerIntention>
   implements PrayerIntentionRepositoryContract
 {
-  constructor() {
-    super('prayer_intentions');
+  constructor(client: DirectusHttpClient = directusHttpClient) {
+    super('prayer_intentions', client);
   }
 
   listRecent(limitCount = 30): Promise<PrayerIntention[]> {
@@ -342,8 +355,8 @@ export class DirectusPrayerLogRepository
   extends DirectusRepository<PrayerLog>
   implements PrayerLogRepositoryContract
 {
-  constructor() {
-    super('prayer_logs');
+  constructor(client: DirectusHttpClient = directusHttpClient) {
+    super('prayer_logs', client);
   }
 
   findByUserAndIntention(userId: string, intentionId: string): Promise<PrayerLog | null> {
@@ -355,8 +368,8 @@ export class DirectusNotificationRepository
   extends DirectusRepository<Notification>
   implements NotificationRepositoryContract
 {
-  constructor() {
-    super('notifications');
+  constructor(client: DirectusHttpClient = directusHttpClient) {
+    super('notifications', client);
   }
 
   findUnreadByUser(userId: string): Promise<Notification[]> {
@@ -375,8 +388,8 @@ export class DirectusVideoWatchSessionRepository
   extends DirectusRepository<VideoWatchSession>
   implements VideoWatchSessionRepositoryContract
 {
-  constructor() {
-    super('video_watch_sessions');
+  constructor(client: DirectusHttpClient = directusHttpClient) {
+    super('video_watch_sessions', client);
   }
 
   async findByUserAndLesson(userId: string, lessonId: string): Promise<VideoWatchSession | null> {

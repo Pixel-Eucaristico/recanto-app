@@ -192,6 +192,13 @@ export function useChapterEditor({
   // Banner "rascunho restaurado" — mostra na primeira renderização após restore
   const [draftRestored, setDraftRestored] = useState<{ ts: number } | null>(null);
 
+  useEffect(() => {
+    return () => {
+      if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
+      if (savedTimerRef.current) clearTimeout(savedTimerRef.current);
+    };
+  }, []);
+
   // Atualiza refs em cada render (sync, sem trigger de re-render)
   latestRef.current = {
     title,

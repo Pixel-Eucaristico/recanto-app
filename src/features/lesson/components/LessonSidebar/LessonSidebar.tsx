@@ -14,6 +14,10 @@ interface LessonSidebarProps {
   moduleId: string;
   prev?: LessonWithProgress;
   next?: LessonWithProgress;
+  checklistService?: React.ComponentProps<typeof LessonChecklist>['service'];
+  checklistRepo?: React.ComponentProps<typeof LessonChecklist>['repo'];
+  habitServiceOverride?: React.ComponentProps<typeof HabitChecklist>['service'];
+  habitLogRepoOverride?: React.ComponentProps<typeof HabitChecklist>['logRepo'];
 }
 
 export function LessonSidebar({
@@ -23,11 +27,22 @@ export function LessonSidebar({
   moduleId,
   prev,
   next,
+  checklistService,
+  checklistRepo,
+  habitServiceOverride,
+  habitLogRepoOverride,
 }: LessonSidebarProps) {
   const user = useCurrentUser();
   return (
     <aside className="space-y-3">
-      <LessonChecklist userId={userId} lessonId={lessonId} moduleId={moduleId} trackId={trackId} />
+      <LessonChecklist
+        userId={userId}
+        lessonId={lessonId}
+        moduleId={moduleId}
+        trackId={trackId}
+        service={checklistService}
+        repo={checklistRepo}
+      />
 
       {/* Hábitos do curso vinculados — toggle direto sem ir pra /habits */}
       <div className="card bg-base-100 border border-base-300">
@@ -40,6 +55,8 @@ export function LessonSidebar({
             role={user?.role ?? null}
             scope="course"
             courseId={trackId}
+            service={habitServiceOverride}
+            logRepo={habitLogRepoOverride}
           />
         </div>
       </div>

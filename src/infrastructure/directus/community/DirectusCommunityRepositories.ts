@@ -1,4 +1,5 @@
 import { DirectusRepository } from '../DirectusRepository';
+import { directusHttpClient, type DirectusHttpClient } from '../DirectusHttpClient';
 import { PollEntity } from '@/domain/community/entities/Poll';
 import type {
   CommunityCategory,
@@ -23,8 +24,8 @@ export class DirectusCommunityCategoryRepository
   extends DirectusRepository<CommunityCategory>
   implements CommunityCategoryRepositoryContract
 {
-  constructor() {
-    super('community_categories');
+  constructor(client: DirectusHttpClient = directusHttpClient) {
+    super('community_categories', client);
   }
 
   async listAll(): Promise<CommunityCategory[]> {
@@ -37,8 +38,8 @@ export class DirectusCommunityPostRepository
   extends DirectusRepository<CommunityPost>
   implements CommunityPostRepositoryContract
 {
-  constructor() {
-    super('community_posts');
+  constructor(client: DirectusHttpClient = directusHttpClient) {
+    super('community_posts', client);
   }
 
   async findGlobal(): Promise<CommunityPost[]> {
@@ -105,8 +106,8 @@ export class DirectusCommunityReplyRepository
   extends DirectusRepository<CommunityReply>
   implements CommunityReplyRepositoryContract
 {
-  constructor() {
-    super('community_replies');
+  constructor(client: DirectusHttpClient = directusHttpClient) {
+    super('community_replies', client);
   }
 
   findByPost(postId: string): Promise<CommunityReply[]> {
@@ -141,8 +142,8 @@ export class DirectusPollVoteRepository
   extends DirectusRepository<PollVote>
   implements PollVoteRepositoryContract
 {
-  constructor() {
-    super('community_poll_votes');
+  constructor(client: DirectusHttpClient = directusHttpClient) {
+    super('community_poll_votes', client);
   }
 
   async castVote(pollId: string, userId: string, optionId: string): Promise<PollVote> {

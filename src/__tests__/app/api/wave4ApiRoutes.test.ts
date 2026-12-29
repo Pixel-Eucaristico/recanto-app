@@ -1,6 +1,7 @@
 /**
  * @jest-environment node
  */
+import { GET as handleAdminDebugEnvGet } from '@/app/api/admin/debug-env/route';
 import { GET as handleDebugEnvGet } from '@/app/api/debug-env/route';
 import {
   formatAnimationName,
@@ -48,6 +49,11 @@ describe('Wave 4 API Routes (*.core + debug-env)', () => {
     expect(res.status).toBe(200);
     const body = (await res.json()) as { HAS_KEY: boolean };
     expect(typeof body.HAS_KEY).toBe('boolean');
+
+    const adminRes = await handleAdminDebugEnvGet();
+    expect(adminRes.status).toBe(200);
+    const adminBody = (await adminRes.json()) as { status: string };
+    expect(adminBody.status).toBe('Diagnostics');
   });
 
   it('animations routes list, deduplicate, proxy, validate lottie upload and delete', async () => {

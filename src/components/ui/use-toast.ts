@@ -78,6 +78,10 @@ const addToRemoveQueue = (toastId: string) => {
     });
   }, TOAST_REMOVE_DELAY);
 
+  if (typeof timeout === 'object' && timeout !== null && 'unref' in timeout) {
+    (timeout as { unref: () => void }).unref();
+  }
+
   toastTimeouts.set(toastId, timeout);
 };
 

@@ -215,6 +215,11 @@ describe('Library Editors, Catalog & Reader Components', () => {
           onBack={() => jumps.push('back')}
           onOpenDrawer={() => jumps.push('drawer')}
           onScrollToTop={() => jumps.push('top')}
+          notificationService={{
+            list: async () => [],
+            markRead: async () => {},
+            markAllRead: async () => {},
+          }}
         />
         <BookTOC
           book={book}

@@ -9,7 +9,15 @@ import { useCurrentUser } from '@/shared/hooks/useCurrentUser';
 interface UseQuizOptions {
   lessonId?: string | null;
   quizId?: string | null;
-  service?: typeof quizService;
+  service?: Pick<
+    typeof quizService,
+    | 'getShuffledForLesson'
+    | 'getShuffled'
+    | 'hasPassed'
+    | 'hasAttempted'
+    | 'getLatestResult'
+    | 'submit'
+  >;
 }
 
 export function useQuiz({ lessonId, quizId, service = quizService }: UseQuizOptions) {

@@ -1,1 +1,4 @@
-export { NotificationBell } from './components/NotificationBell/NotificationBell';
+export {
+  NotificationBell,
+  type NotificationBellServiceAdapter,
+} from './components/NotificationBell/NotificationBell';

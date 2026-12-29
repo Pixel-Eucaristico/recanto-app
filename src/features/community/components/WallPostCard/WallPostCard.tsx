@@ -13,6 +13,7 @@ interface WallPostCardProps {
   userId: string;
   userName: string;
   canComment?: boolean;
+  postDeps?: Parameters<typeof useCommunityPost>[1];
 }
 
 function initials(name: string): string {
@@ -38,8 +39,14 @@ function buildReplyTree(replies: CommunityReply[]): ReplyNode[] {
   return roots;
 }
 
-export function WallPostCard({ post, userId, userName, canComment = true }: WallPostCardProps) {
-  const { replies, reload } = useCommunityPost(post.id);
+export function WallPostCard({
+  post,
+  userId,
+  userName,
+  canComment = true,
+  postDeps,
+}: WallPostCardProps) {
+  const { replies, reload } = useCommunityPost(post.id, postDeps);
   const [composerOpen, setComposerOpen] = useState(false);
   const tree = useMemo(() => buildReplyTree(replies), [replies]);
 
