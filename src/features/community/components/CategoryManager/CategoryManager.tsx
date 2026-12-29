@@ -8,10 +8,11 @@ import { useCategories } from '@/features/community/hooks/useCategories';
 
 interface CategoryManagerProps {
   userId: string;
+  service?: Pick<typeof communityService, 'listCategories' | 'saveCategory' | 'deleteCategory'>;
 }
 
-export function CategoryManager({ userId }: CategoryManagerProps) {
-  const { categories, loading, reload } = useCategories();
+export function CategoryManager({ userId, service = communityService }: CategoryManagerProps) {
+  const { categories, loading, reload } = useCategories(service);
   const [editing, setEditing] = useState<CommunityCategory | null>(null);
   const [creating, setCreating] = useState(false);
   const [form, setForm] = useState({ name: '', description: '', order: 0 });
@@ -43,7 +44,7 @@ export function CategoryManager({ userId }: CategoryManagerProps) {
     setError(null);
     setSaving(true);
     try {
-      await communityService.saveCategory({
+      await service.saveCategory({
         id: editing?.id,
         name: form.name,
         description: form.description || undefined,
@@ -62,7 +63,7 @@ export function CategoryManager({ userId }: CategoryManagerProps) {
   async function confirmRemove() {
     if (!deleteTarget) return;
     try {
-      await communityService.deleteCategory(deleteTarget.id);
+      await service.deleteCategory(deleteTarget.id);
       setDeleteTarget(null);
       await reload();
     } catch (err) {

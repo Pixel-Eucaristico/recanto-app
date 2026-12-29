@@ -7,7 +7,18 @@ import { communityService } from '@/application/community/CommunityService';
 import { CommunityPost, PollTally, PollVote } from '@/domain/community/types';
 import { PollEntity } from '@/domain/community/entities/Poll';
 
-export function usePoll(pollId: string | null, userId: string | null) {
+export function usePoll(
+  pollId: string | null,
+  userId: string | null,
+  deps: {
+    postRepo?: Pick<typeof communityPostRepository, 'get'>;
+    voteRepo?: Pick<typeof pollVoteRepository, 'subscribeToPoll'>;
+    service?: Pick<typeof communityService, 'castVote'>;
+  } = {},
+) {
+  const postRepo = deps.postRepo ?? communityPostRepository;
+  const voteRepo = deps.voteRepo ?? pollVoteRepository;
+  const service = deps.service ?? communityService;
   const [post, setPost] = useState<CommunityPost | null>(null);
   const [votes, setVotes] = useState<PollVote[]>([]);
   const [loading, setLoading] = useState(true);
@@ -22,7 +33,7 @@ export function usePoll(pollId: string | null, userId: string | null) {
     let active = true;
     setLoading(true);
     setError(null);
-    communityPostRepository
+    postRepo
       .get(pollId)
       .then((p) => {
         if (!active) return;
@@ -38,14 +49,14 @@ export function usePoll(pollId: string | null, userId: string | null) {
     return () => {
       active = false;
     };
-  }, [pollId]);
+  }, [pollId, postRepo]);
 
   // Listener real-time dos votos
   useEffect(() => {
     if (!pollId) return;
-    const unsub = pollVoteRepository.subscribeToPoll(pollId, setVotes);
+    const unsub = voteRepo.subscribeToPoll(pollId, setVotes);
     return () => unsub();
-  }, [pollId]);
+  }, [pollId, voteRepo]);
 
   const tally: PollTally[] = useMemo(() => {
     if (!post?.poll_options) return [];
@@ -66,14 +77,14 @@ export function usePoll(pollId: string | null, userId: string | null) {
       setError(null);
       setVoting(true);
       try {
-        await communityService.castVote(pollId, userId, optionId);
+        await service.castVote(pollId, userId, optionId);
       } catch (err) {
         setError(err instanceof Error ? err.message : String(err));
       } finally {
         setVoting(false);
       }
     },
-    [pollId, userId],
+    [pollId, userId, service],
   );
 
   return { post, tally, userVote, totalVotes, isClosed, loading, error, voting, vote };

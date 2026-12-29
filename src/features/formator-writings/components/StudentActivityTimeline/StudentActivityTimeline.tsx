@@ -40,6 +40,7 @@ interface StudentActivityTimelineProps {
    * alimentam a timeline seriam refeitas só pra mostrar dois números.
    */
   onCountsChange?: (counts: ActivityCounts) => void;
+  listForStudent?: typeof studentActivityService.listForStudent;
 }
 
 type KindFilter = 'all' | ActivityKind;
@@ -50,6 +51,7 @@ const PAGE_SIZE = 25;
 export function StudentActivityTimeline({
   studentId,
   onCountsChange,
+  listForStudent,
 }: StudentActivityTimelineProps) {
   const { user, isAdmin } = useAccess();
   const [events, setEvents] = useState<StudentActivityEvent[]>([]);
@@ -65,6 +67,8 @@ export function StudentActivityTimeline({
   // Em ref pra não reexecutar o efeito quando o pai recria a função.
   const onCountsRef = useRef(onCountsChange);
   onCountsRef.current = onCountsChange;
+  const loaderRef = useRef(listForStudent);
+  loaderRef.current = listForStudent;
 
   useEffect(() => {
     if (!viewerId || !studentId) {
@@ -75,8 +79,8 @@ export function StudentActivityTimeline({
     setLoading(true);
     setError(null);
 
-    studentActivityService
-      .listForStudent({ viewerId, isAdmin, studentId })
+    const loadFn = loaderRef.current ?? ((p) => studentActivityService.listForStudent(p));
+    loadFn({ viewerId, isAdmin, studentId })
       .then((result) => {
         if (cancelled) return;
         setEvents(result.events);

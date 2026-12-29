@@ -15,6 +15,7 @@ interface PostComposerProps {
   /** Categoria fixa — quando definida, bloqueia o picker (ex: post dentro de aula). */
   lockedCategoryId?: string;
   onCreated?: (post: CommunityPost) => void;
+  service?: Pick<typeof communityService, 'createPost'>;
 }
 
 export function PostComposer({
@@ -24,6 +25,7 @@ export function PostComposer({
   userName,
   lockedCategoryId,
   onCreated,
+  service = communityService,
 }: PostComposerProps) {
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
@@ -35,7 +37,7 @@ export function PostComposer({
     setError(null);
     setSaving(true);
     try {
-      const post = await communityService.createPost({
+      const post = await service.createPost({
         kind,
         title: title.trim(),
         body: body.trim(),

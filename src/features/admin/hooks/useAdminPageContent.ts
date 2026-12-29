@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { MainPageContent, CommunityFeedback, Project, Evangelization } from '@/types/main-content';
 import { useToast } from '@/components/ui/use-toast';
 
-export function useAdminPageContent() {
+export function useAdminPageContent(fetchFn: typeof fetch = fetch) {
   const { toast } = useToast();
   const [content, setContent] = useState<MainPageContent | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -10,7 +10,7 @@ export function useAdminPageContent() {
   const loadContent = async () => {
     setIsLoading(true);
     try {
-      const response = await fetch('/api/admin/main-page-content');
+      const response = await fetchFn('/api/admin/main-page-content');
       if (response.ok) {
         const data = await response.json();
         setContent(data);
@@ -22,7 +22,7 @@ export function useAdminPageContent() {
 
   const saveContent = async (newContent: MainPageContent) => {
     try {
-      const response = await fetch('/api/admin/main-page-content', {
+      const response = await fetchFn('/api/admin/main-page-content', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(newContent),

@@ -5,7 +5,15 @@ import { communityService } from '@/application/community/CommunityService';
 import { communityPostRepository } from '@/infrastructure/community/CommunityPostRepository';
 import { CommunityPost, CommunityReply } from '@/domain/community/types';
 
-export function useCommunityPost(postId: string | null) {
+export function useCommunityPost(
+  postId: string | null,
+  deps: {
+    postRepo?: Pick<typeof communityPostRepository, 'get'>;
+    service?: Pick<typeof communityService, 'listReplies'>;
+  } = {},
+) {
+  const postRepo = deps.postRepo ?? communityPostRepository;
+  const service = deps.service ?? communityService;
   const [post, setPost] = useState<CommunityPost | null>(null);
   const [replies, setReplies] = useState<CommunityReply[]>([]);
   const [loading, setLoading] = useState(true);
@@ -21,10 +29,7 @@ export function useCommunityPost(postId: string | null) {
     setLoading(true);
     setError(null);
     try {
-      const [p, r] = await Promise.all([
-        communityPostRepository.get(postId),
-        communityService.listReplies(postId),
-      ]);
+      const [p, r] = await Promise.all([postRepo.get(postId), service.listReplies(postId)]);
       setPost(p);
       setReplies(r);
     } catch (err) {
@@ -32,7 +37,7 @@ export function useCommunityPost(postId: string | null) {
     } finally {
       setLoading(false);
     }
-  }, [postId]);
+  }, [postId, postRepo, service]);
 
   useEffect(() => {
     reload();
