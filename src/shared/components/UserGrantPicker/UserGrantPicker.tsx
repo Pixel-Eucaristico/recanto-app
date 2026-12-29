@@ -12,6 +12,8 @@ interface UserGrantPickerProps {
   label?: string;
   /** Texto de ajuda abaixo do label. */
   helperText?: string;
+  /** Loader opcional para injeção em testes (default: userService.list). */
+  loadUsers?: () => Promise<FirebaseUser[]>;
 }
 
 export function UserGrantPicker({
@@ -19,6 +21,7 @@ export function UserGrantPicker({
   onChange,
   label = 'Usuários liberados (exceção)',
   helperText = 'Liberam este conteúdo independente do grupo/idade.',
+  loadUsers = () => userService.list('name'),
 }: UserGrantPickerProps) {
   const [users, setUsers] = useState<FirebaseUser[]>([]);
   const [loading, setLoading] = useState(true);
@@ -27,8 +30,7 @@ export function UserGrantPicker({
   useEffect(() => {
     let alive = true;
     setLoading(true);
-    userService
-      .list('name')
+    loadUsers()
       .then((list) => {
         if (alive) setUsers(list);
       })
@@ -39,6 +41,7 @@ export function UserGrantPicker({
     return () => {
       alive = false;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const selectedSet = useMemo(() => new Set(selectedUserIds), [selectedUserIds]);

@@ -15,7 +15,7 @@ import { isWhitelistedAdmin } from '@/config/admin-whitelist';
  * 3. Apenas whitelist autorizada (emails/UIDs)
  * 4. NÃO altera banco de dados
  */
-export function DevRoleSelector() {
+export function DevRoleSelector({ whitelistOverride }: { whitelistOverride?: string[] } = {}) {
   const { user } = useAuth();
   const [tempRole, setTempRole] = useState<Role | null>(null);
   const [isMinimized, setIsMinimized] = useState(false);
@@ -27,7 +27,7 @@ export function DevRoleSelector() {
     if (process.env.NODE_ENV === 'production' || !user) return;
 
     // Verificar whitelist
-    const whitelisted = isWhitelistedAdmin(user.email, user.id);
+    const whitelisted = isWhitelistedAdmin(user.email, user.id, whitelistOverride);
 
     const tempRoleStored = localStorage.getItem('dev_temp_role');
     if (tempRoleStored && tempRoleStored !== 'null') {
@@ -40,7 +40,7 @@ export function DevRoleSelector() {
       setRealAdminRole(true);
       setIsAuthorized(true);
     }
-  }, [user]);
+  }, [user, whitelistOverride]);
 
   // 🔒 SEGURANÇA 1: Só mostrar em desenvolvimento
   if (process.env.NODE_ENV === 'production') {

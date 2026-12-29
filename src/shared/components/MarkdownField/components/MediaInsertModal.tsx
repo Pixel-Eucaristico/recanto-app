@@ -21,6 +21,11 @@ interface MediaInsertModalProps {
   onUploaded: (asset: MediaAsset) => void;
   onInsert: () => void;
   onClose: () => void;
+  uploadAsset?: (input: {
+    file: File;
+    userId: string;
+    folder?: string;
+  }) => Promise<{ asset: MediaAsset; reused: boolean }>;
 }
 
 export function MediaInsertModal({
@@ -39,6 +44,7 @@ export function MediaInsertModal({
   onUploaded,
   onInsert,
   onClose,
+  uploadAsset,
 }: MediaInsertModalProps) {
   const acceptType =
     mediaKind === 'video'
@@ -74,6 +80,7 @@ export function MediaInsertModal({
             accept={acceptType as 'image' | 'video' | 'audio' | 'all'}
             folder={uploadFolder}
             onUploaded={onUploaded}
+            uploadAsset={uploadAsset}
           />
 
           {mediaKind === 'youtube' && (

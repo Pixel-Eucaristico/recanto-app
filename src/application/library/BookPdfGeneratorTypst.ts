@@ -22,7 +22,7 @@ async function getCompiler() {
 
 /** Escape ASCII especiais Typst pra contexto MARKUP (dentro de `[...]`).
  * Chars Unicode privados (U+E000+) NÃO são tocados. */
-function escapeTypst(text: string): string {
+export function escapeTypst(text: string): string {
   return text
     .replace(/\\/g, '\\\\')
     .replace(/\$/g, '\\$')
@@ -41,7 +41,7 @@ function escapeTypst(text: string): string {
 
 /** Escape pra contexto STRING (dentro de `"..."`).
  * Typst string literal só aceita JSON-like: escapa `"`, `\`, newlines, tabs. */
-function escapeTypstString(text: string): string {
+export function escapeTypstString(text: string): string {
   return text
     .replace(/\\/g, '\\\\')
     .replace(/"/g, '\\"')
@@ -64,7 +64,7 @@ function stripFootnoteMarkers(text: string): string {
   return text.replace(FOOTNOTE_MARKER_RE, '');
 }
 
-function plainTocTitle(text: string): string {
+export function plainTocTitle(text: string): string {
   return stripFootnoteMarkers(text)
     .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
     .replace(MARKDOWN_DECORATION_RE, '')
@@ -77,7 +77,7 @@ function tocMetadata(level: number, title: string): string {
 }
 
 /** Coleta footnotes citadas no texto, ordem aparição. */
-function collectFootnotes(text: string, footnotes?: BookFootnote[]): BookFootnote[] {
+export function collectFootnotes(text: string, footnotes?: BookFootnote[]): BookFootnote[] {
   if (!footnotes || footnotes.length === 0) return [];
   const seen = new Set<number>();
   const out: BookFootnote[] = [];
@@ -99,7 +99,7 @@ function collectFootnotes(text: string, footnotes?: BookFootnote[]): BookFootnot
 const TOK_OPEN = '';
 const TOK_CLOSE = '';
 
-function markdownInlineToTypst(raw: string, footnotes?: BookFootnote[]): string {
+export function markdownInlineToTypst(raw: string, footnotes?: BookFootnote[]): string {
   const tokens: { id: string; replacement: string }[] = [];
   let counter = 0;
   function reserve(replacement: string): string {
@@ -165,7 +165,7 @@ function markdownInlineToTypst(raw: string, footnotes?: BookFootnote[]): string 
 
 // ─── Block converters ────────────────────────────────────────────────────────
 
-function blockToTypst(block: BookBlock, footnotes?: BookFootnote[]): string {
+export function blockToTypst(block: BookBlock, footnotes?: BookFootnote[]): string {
   switch (block.kind) {
     case 'paragraph': {
       const refLabel = block.ref ? `#text(size: 6pt, fill: rgb("#aaa"))[\\[${block.ref}\\]] ` : '';
@@ -232,7 +232,7 @@ function blockToTypst(block: BookBlock, footnotes?: BookFootnote[]): string {
 
 // ─── Section-specific renderers ──────────────────────────────────────────────
 
-function bibliographyToTypst(refs: BookReference[], style: CitationStyle): string {
+export function bibliographyToTypst(refs: BookReference[], style: CitationStyle): string {
   const sorted = [...refs].sort((a, b) =>
     (a.authors[0]?.surname ?? '').localeCompare(b.authors[0]?.surname ?? ''),
   );
@@ -244,7 +244,7 @@ function bibliographyToTypst(refs: BookReference[], style: CitationStyle): strin
     .join('\n');
 }
 
-function glossaryToTypst(terms: BookGlossaryTerm[]): string {
+export function glossaryToTypst(terms: BookGlossaryTerm[]): string {
   const sorted = [...terms].sort((a, b) =>
     a.term.localeCompare(b.term, 'pt-BR', { sensitivity: 'base' }),
   );
@@ -253,7 +253,7 @@ function glossaryToTypst(terms: BookGlossaryTerm[]): string {
     .join('\n');
 }
 
-function creditsToTypst(credits: BookCredits): string {
+export function creditsToTypst(credits: BookCredits): string {
   const parts: string[] = [];
   if (credits.title)
     parts.push(`#align(center)[#text(size: 18pt, weight: "bold")[${escapeTypst(credits.title)}]]`);
@@ -304,7 +304,7 @@ function creditsToTypst(credits: BookCredits): string {
   return parts.join('\n\n');
 }
 
-function manualTocToTypst(entries: TypstTocEntry[]): string {
+export function manualTocToTypst(entries: TypstTocEntry[]): string {
   const rows = entries.map((entry) => {
     const level = Math.min(6, Math.max(1, entry.level));
     const indent = (level - 1) * 1.1;
@@ -325,7 +325,7 @@ function manualTocToTypst(entries: TypstTocEntry[]): string {
   ].join('\n');
 }
 
-function extractTocEntries(raw: unknown): TypstTocEntry[] {
+export function extractTocEntries(raw: unknown): TypstTocEntry[] {
   if (!Array.isArray(raw)) return [];
 
   return raw
@@ -361,14 +361,14 @@ interface BuildArgs {
   tocEntries?: TypstTocEntry[];
 }
 
-function normalizeTypstLocale(language?: string): { lang: string; region?: string } {
+export function normalizeTypstLocale(language?: string): { lang: string; region?: string } {
   const [rawLang, rawRegion] = (language ?? 'pt').replace('_', '-').split('-');
   const lang = (rawLang || 'pt').toLowerCase();
   const region = rawRegion ? rawRegion.toUpperCase() : undefined;
   return /^[a-z]{2,3}$/.test(lang) ? { lang, region } : { lang: 'pt' };
 }
 
-function imageExtensionFromBuffer(buffer: Buffer): 'jpg' | 'png' | 'webp' | 'gif' {
+export function imageExtensionFromBuffer(buffer: Buffer): 'jpg' | 'png' | 'webp' | 'gif' {
   if (
     buffer.length >= 8 &&
     buffer.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))
@@ -394,7 +394,7 @@ function imageExtensionFromBuffer(buffer: Buffer): 'jpg' | 'png' | 'webp' | 'gif
   return 'png';
 }
 
-function buildTypstSource({
+export function buildTypstSource({
   book,
   chapters,
   coverImage,
@@ -649,6 +649,17 @@ function buildTypstSource({
 
 // ─── Public API ──────────────────────────────────────────────────────────────
 
+export interface TypstCompilerLike {
+  mapShadow(path: string, content: Buffer | Uint8Array): void;
+  compile(input: { mainFileContent: string }): {
+    result?: unknown;
+    takeDiagnostics?: () => unknown;
+  };
+  fetchDiagnostics?(diag: unknown): unknown;
+  pdf(result: unknown): Uint8Array;
+  query(result: unknown, selector: { selector: string }): unknown;
+}
+
 export interface TypstGenerateOptions {
   /** Pula capa (chunks 1+). */
   skipCover?: boolean;
@@ -660,6 +671,8 @@ export interface TypstGenerateOptions {
   startPageNumber?: number;
   /** Sumário manual pré-calculado entre chunks. */
   tocEntries?: TypstTocEntry[];
+  /** Factory opcional do compilador Typst (usada em testes sem módulo nativo). */
+  compilerFactory?: () => Promise<TypstCompilerLike>;
 }
 
 export interface TypstGenerateResult {
@@ -668,6 +681,10 @@ export interface TypstGenerateResult {
 }
 
 export class BookPdfGeneratorTypst {
+  constructor(
+    private readonly defaultCompilerFactory: () => Promise<TypstCompilerLike> = getCompiler,
+  ) {}
+
   async generate(
     book: Book,
     chapters: BookChapter[],
@@ -695,7 +712,7 @@ export class BookPdfGeneratorTypst {
     backCoverImageBuffer?: Buffer,
     options?: TypstGenerateOptions,
   ): Promise<TypstGenerateResult> {
-    const compiler = await getCompiler();
+    const compiler = await (options?.compilerFactory ?? this.defaultCompilerFactory)();
 
     const cwd = process.cwd();
     const coverExt = coverImageBuffer ? imageExtensionFromBuffer(coverImageBuffer) : undefined;

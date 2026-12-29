@@ -30,14 +30,18 @@ const eventTypeColors = {
   outro: 'bg-slate-100 text-slate-800',
 };
 
-export default function PublicEvents() {
+export default function PublicEvents({
+  loadEvents = () => eventService.getPublicEvents(5),
+}: {
+  loadEvents?: () => Promise<Event[]>;
+} = {}) {
   const [events, setEvents] = useState<Event[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     const loadPublicEvents = async () => {
       try {
-        const publicEvents = await eventService.getPublicEvents(5);
+        const publicEvents = await loadEvents();
         setEvents(publicEvents);
       } catch (error) {
         console.error('Failed to load public events:', error);
@@ -47,6 +51,7 @@ export default function PublicEvents() {
     };
 
     loadPublicEvents();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   if (isLoading) {

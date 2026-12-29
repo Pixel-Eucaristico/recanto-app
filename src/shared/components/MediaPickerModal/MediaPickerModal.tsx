@@ -3,7 +3,7 @@
 import { ImagePlus, Library, Link2, X, Search, Save } from 'lucide-react';
 import type { MediaAsset } from '@/domain/media/types';
 import { MediaUpload } from '@/shared/components/MediaUpload';
-import { useMediaPickerModal } from './hooks/useMediaPickerModal';
+import { type MediaLibraryReader, useMediaPickerModal } from './hooks/useMediaPickerModal';
 
 interface MediaPickerModalProps {
   mode: 'insert' | 'edit';
@@ -13,6 +13,12 @@ interface MediaPickerModalProps {
   accept?: 'image' | 'video' | 'audio' | 'all';
   onConfirm: (payload: { url: string; alt: string }) => void;
   onClose: () => void;
+  mediaApi?: MediaLibraryReader;
+  uploadAsset?: (input: {
+    file: File;
+    userId: string;
+    folder?: string;
+  }) => Promise<{ asset: MediaAsset; reused: boolean }>;
 }
 
 export function MediaPickerModal({
@@ -23,6 +29,8 @@ export function MediaPickerModal({
   accept = 'image',
   onConfirm,
   onClose,
+  mediaApi,
+  uploadAsset,
 }: MediaPickerModalProps) {
   const {
     tab,
@@ -37,7 +45,7 @@ export function MediaPickerModal({
     runSearch,
     pick,
     refreshGallery,
-  } = useMediaPickerModal(initialUrl, initialAlt, accept);
+  } = useMediaPickerModal(initialUrl, initialAlt, accept, mediaApi);
 
   const title = mode === 'insert' ? 'Inserir imagem' : 'Editar imagem';
   const actionLabel = mode === 'insert' ? 'Inserir' : 'Salvar';
@@ -129,6 +137,7 @@ export function MediaPickerModal({
                 <MediaUpload
                   accept={accept}
                   folder={folder}
+                  uploadAsset={uploadAsset}
                   onUploaded={(asset) => {
                     pick(asset);
                     refreshGallery();

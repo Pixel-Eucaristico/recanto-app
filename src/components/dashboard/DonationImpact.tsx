@@ -3,14 +3,18 @@ import { Donation } from '@/entities/Donation';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Heart, Users, BookOpen, Calendar } from 'lucide-react';
 
-export default function DonationImpact() {
+export default function DonationImpact({
+  loadDonations = () => Donation.filter({ status: 'confirmado' }),
+}: {
+  loadDonations?: () => Promise<Array<{ value?: number }>>;
+} = {}) {
   const [totalDonations, setTotalDonations] = useState(0);
   const [donationCount, setDonationCount] = useState(0);
 
   useEffect(() => {
     const fetchDonationData = async () => {
       try {
-        const donations = await Donation.filter({ status: 'confirmado' });
+        const donations = await loadDonations();
         const total = donations.reduce((sum, donation) => sum + (donation.value || 0), 0);
         setTotalDonations(total);
         setDonationCount(donations.length);
@@ -19,6 +23,7 @@ export default function DonationImpact() {
       }
     };
     fetchDonationData();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const impactStats = [

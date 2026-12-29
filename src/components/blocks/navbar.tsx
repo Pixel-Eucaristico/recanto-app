@@ -57,6 +57,8 @@ interface NavbarProps {
       url: string;
     };
   };
+  loadMenuPages?: () => Promise<CMSPage[]>;
+  subscribeAuth?: (cb: (user: User | null) => void) => () => void;
 }
 
 const Navbar = ({
@@ -64,6 +66,8 @@ const Navbar = ({
   menu = menuNavbar,
   mobileExtraLinks = mobileExtraLinksNavbar,
   auth: authConfig = authNavbar,
+  loadMenuPages = () => contentPageService.getAll(),
+  subscribeAuth = (cb) => onAuthStateChanged(auth, cb),
 }: NavbarProps) => {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
@@ -73,7 +77,7 @@ const Navbar = ({
   useEffect(() => {
     const loadMenuFromCMS = async () => {
       try {
-        const allPages = await contentPageService.getAll();
+        const allPages = await loadMenuPages();
 
         // Filtrar páginas que aparecem no menu e estão publicadas
         const menuPages = allPages
@@ -96,15 +100,17 @@ const Navbar = ({
     };
 
     loadMenuFromCMS();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [menu]);
 
   // Autenticação
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
+    const unsubscribe = subscribeAuth((firebaseUser) => {
       setUser(firebaseUser);
       setLoading(false);
     });
     return () => unsubscribe();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   /**
