@@ -7,16 +7,14 @@
  * `role === 'admin'`.
  */
 
+import type { ReactNode } from 'react';
 import { renderHook } from '@testing-library/react';
 import { hasFeature } from '@/lib/permissions';
 import type { Role } from '@/features/auth/types/user';
-
-const mockAuth = jest.fn();
-
-jest.mock('@/features/dashboard/contexts/AuthContext', () => ({
-  useAuth: () => mockAuth(),
-}));
-
+import {
+  AuthContext,
+  type AuthContextProps,
+} from '@/features/dashboard/contexts/authContextInstance';
 import { useCurrentUser } from '@/shared/hooks/useCurrentUser';
 import { useAccess } from '@/shared/hooks/useAccess';
 
@@ -27,6 +25,39 @@ interface AuthUser {
   features?: string[];
 }
 
+function createAuthValue(
+  user: AuthUser | null,
+  opts?: {
+    dynamicPermissions?: Record<string, string[]>;
+    loading?: boolean;
+    permissionsLoaded?: boolean;
+  },
+): AuthContextProps {
+  const dynamicPermissions = opts?.dynamicPermissions ?? {};
+  const noopAsync = async () => {};
+  return {
+    user: user as AuthContextProps['user'],
+    authProviders: [],
+    login: noopAsync,
+    register: noopAsync,
+    loginWithProvider: noopAsync,
+    linkGoogleAccount: noopAsync,
+    createLocalPassword: noopAsync,
+    loginAs: noopAsync,
+    logout: noopAsync,
+    dynamicPermissions,
+    loading: opts?.loading ?? false,
+    permissionsLoaded: opts?.permissionsLoaded ?? true,
+    can: (feature: string) => hasFeature(user, feature, dynamicPermissions),
+  };
+}
+
+let currentAuthValue: AuthContextProps = createAuthValue(null);
+
+function Wrapper({ children }: { children: ReactNode }) {
+  return <AuthContext.Provider value={currentAuthValue}>{children}</AuthContext.Provider>;
+}
+
 function setAuth(
   user: AuthUser | null,
   opts?: {
@@ -35,29 +66,30 @@ function setAuth(
     permissionsLoaded?: boolean;
   },
 ) {
-  const dynamicPermissions = opts?.dynamicPermissions ?? {};
-  mockAuth.mockReturnValue({
-    user,
-    dynamicPermissions,
-    loading: opts?.loading ?? false,
-    permissionsLoaded: opts?.permissionsLoaded ?? true,
-    can: (feature: string) => hasFeature(user, feature, dynamicPermissions),
-  });
+  currentAuthValue = createAuthValue(user, opts);
 }
 
-beforeEach(() => jest.clearAllMocks());
+beforeEach(() => setAuth(null));
+
+function renderUseCurrentUser() {
+  return renderHook(() => useCurrentUser(), { wrapper: Wrapper });
+}
+
+function renderUseAccess() {
+  return renderHook(() => useAccess(), { wrapper: Wrapper });
+}
 
 describe('useCurrentUser', () => {
   it('devolve null sem usuário', () => {
     setAuth(null);
-    const { result } = renderHook(() => useCurrentUser());
+    const { result } = renderUseCurrentUser();
     expect(result.current).toBeNull();
   });
 
   it('resolve as features herdadas do role — a correção do bug', () => {
     setAuth({ id: 'u1', name: 'Formador', role: 'missionario', features: [] });
 
-    const { result } = renderHook(() => useCurrentUser());
+    const { result } = renderUseCurrentUser();
 
     expect(result.current?.features).toContain('review:formation');
     expect(result.current?.features).toContain('manage:formation');
@@ -65,13 +97,13 @@ describe('useCurrentUser', () => {
 
   it('representa admin como ["*"]', () => {
     setAuth({ id: 'u2', role: 'admin', features: [] });
-    const { result } = renderHook(() => useCurrentUser());
+    const { result } = renderUseCurrentUser();
     expect(result.current?.features).toEqual(['*']);
   });
 
   it('mantém as features individuais além das do role', () => {
     setAuth({ id: 'u3', role: 'recantiano', features: ['review:formation'] });
-    const { result } = renderHook(() => useCurrentUser());
+    const { result } = renderUseCurrentUser();
     expect(result.current?.features).toContain('review:formation');
     expect(result.current?.features).toContain('complete:formation');
   });
@@ -81,13 +113,13 @@ describe('useCurrentUser', () => {
       { id: 'u4', role: 'recantiano', features: [] },
       { dynamicPermissions: { recantiano: ['apenas:isso'] } },
     );
-    const { result } = renderHook(() => useCurrentUser());
+    const { result } = renderUseCurrentUser();
     expect(result.current?.features).toEqual(['apenas:isso']);
   });
 
   it('mantém a identidade do objeto entre renders — evita loop de efeito', () => {
     setAuth({ id: 'u5', role: 'missionario', features: [] });
-    const { result, rerender } = renderHook(() => useCurrentUser());
+    const { result, rerender } = renderUseCurrentUser();
     const first = result.current;
     rerender();
     expect(result.current).toBe(first);
@@ -98,7 +130,7 @@ describe('useAccess', () => {
   it('formador enxerga a área de acompanhamento — o sintoma reportado', () => {
     setAuth({ id: 'u1', role: 'missionario', features: [] });
 
-    const { result } = renderHook(() => useAccess());
+    const { result } = renderUseAccess();
 
     expect(result.current.isFormatorLike).toBe(true);
     expect(result.current.canReviewFormation).toBe(true);
@@ -109,7 +141,7 @@ describe('useAccess', () => {
   it('admin (fundador) enxerga tudo', () => {
     setAuth({ id: 'u2', role: 'admin', features: [] });
 
-    const { result } = renderHook(() => useAccess());
+    const { result } = renderUseAccess();
 
     expect(result.current.isAdmin).toBe(true);
     expect(result.current.isFormatorLike).toBe(true);
@@ -119,7 +151,7 @@ describe('useAccess', () => {
   it('recantiano não vê a área de formador', () => {
     setAuth({ id: 'u3', role: 'recantiano', features: [] });
 
-    const { result } = renderHook(() => useAccess());
+    const { result } = renderUseAccess();
 
     expect(result.current.isFormatorLike).toBe(false);
     expect(result.current.canReviewFormation).toBe(false);
@@ -129,7 +161,7 @@ describe('useAccess', () => {
   it('segue carregando enquanto permissions_config não respondeu', () => {
     setAuth({ id: 'u4', role: 'missionario', features: [] }, { permissionsLoaded: false });
 
-    const { result } = renderHook(() => useAccess());
+    const { result } = renderUseAccess();
 
     // Negar acesso nesse estado causaria flash de "Acesso restrito".
     expect(result.current.loading).toBe(true);
@@ -138,7 +170,7 @@ describe('useAccess', () => {
   it('isFormatorOfTrack recorta por formator_ids', () => {
     setAuth({ id: 'u-formador', role: 'missionario', features: [] });
 
-    const { result } = renderHook(() => useAccess());
+    const { result } = renderUseAccess();
 
     expect(result.current.isFormatorOfTrack({ formator_ids: ['u-formador'] })).toBe(true);
     expect(result.current.isFormatorOfTrack({ formator_ids: ['u-outro'] })).toBe(false);
@@ -148,7 +180,7 @@ describe('useAccess', () => {
   it('admin é formador de qualquer trilha', () => {
     setAuth({ id: 'u-admin', role: 'admin', features: [] });
 
-    const { result } = renderHook(() => useAccess());
+    const { result } = renderUseAccess();
 
     expect(result.current.isFormatorOfTrack({ formator_ids: ['outro'] })).toBe(true);
   });
@@ -156,7 +188,7 @@ describe('useAccess', () => {
   it('sem usuário, nega tudo', () => {
     setAuth(null);
 
-    const { result } = renderHook(() => useAccess());
+    const { result } = renderUseAccess();
 
     expect(result.current.user).toBeNull();
     expect(result.current.isAdmin).toBe(false);

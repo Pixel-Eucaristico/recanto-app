@@ -87,11 +87,15 @@ export function usePlayerFullscreen(containerRef: RefObject<HTMLElement | null>)
     const doc = document as FullscreenDocument;
     try {
       screen.orientation?.unlock?.();
-    } catch {}
+    } catch {
+      /* fullscreen API unsupported */
+    }
     try {
       if (doc.exitFullscreen) await doc.exitFullscreen();
       else await doc.webkitExitFullscreen?.();
-    } catch {}
+    } catch {
+      /* fullscreen API unsupported */
+    }
   }, [isPseudo]);
 
   const isFullscreen = isNative || isPseudo;

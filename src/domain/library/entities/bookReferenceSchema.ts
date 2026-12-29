@@ -27,7 +27,7 @@ const isbnSchema = z
 const doiSchema = z
   .string()
   .trim()
-  .regex(/^10\.\d{4,9}\/[\w\-.;()\/:]+$/i, 'DOI inválido (formato: 10.XXXX/identificador)')
+  .regex(/^10\.\d{4,9}\/[\w\-.;()/:]+$/i, 'DOI inválido (formato: 10.XXXX/identificador)')
   .optional()
   .or(z.literal(''));
 

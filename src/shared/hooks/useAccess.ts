@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo } from 'react';
-import { useAuth } from '@/features/dashboard/contexts/AuthContext';
+import { useAuth } from '@/features/dashboard/contexts/authContextInstance';
 import { useCurrentUser } from '@/shared/hooks/useCurrentUser';
 import {
   canManageFormation as canManageFormationFn,

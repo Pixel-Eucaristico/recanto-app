@@ -53,7 +53,9 @@ export function LockedYouTubePlayer({ videoId, session, onTick }: LockedYouTubeP
       p.setVolume(v);
       if (v === 0) p.mute();
       else p.unMute();
-    } catch {}
+    } catch {
+      /* player not ready */
+    }
   }
 
   function toggleMute() {
@@ -63,7 +65,9 @@ export function LockedYouTubePlayer({ videoId, session, onTick }: LockedYouTubeP
     if (!p) return;
     try {
       next ? p.mute() : p.unMute();
-    } catch {}
+    } catch {
+      /* player not ready */
+    }
   }
 
   // tick loop — lê player e repassa
@@ -242,7 +246,9 @@ export function LockedYouTubePlayer({ videoId, session, onTick }: LockedYouTubeP
                 controls.show();
                 try {
                   p.seekTo(ratio * duration, true);
-                } catch {}
+                } catch {
+                  /* player not ready */
+                }
               };
               seekFromEvent(e.clientX);
               const onMove = (ev: PointerEvent) => seekFromEvent(ev.clientX);

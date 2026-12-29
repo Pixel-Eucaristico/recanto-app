@@ -5,18 +5,64 @@ const createJestConfig = nextJest({
   dir: './',
 });
 
+const esmPackages = [
+  '@ungap/structured-clone',
+  'bail',
+  'ccount',
+  'character-entities.*',
+  'character-reference-invalid',
+  'comma-separated-tokens',
+  'decode-named-character-reference',
+  'dequal',
+  'devlop',
+  'estree-util-is-identifier-name',
+  'extend',
+  'hast-util-.*',
+  'html-url-attributes',
+  'inline-style-parser',
+  'is-alphabetical',
+  'is-alphanumerical',
+  'is-decimal',
+  'is-hexadecimal',
+  'is-plain-obj',
+  'longest-streak',
+  'mdast-util-.*',
+  'micromark.*',
+  'parse-entities',
+  'property-information',
+  'react-markdown',
+  'remark-.*',
+  'space-separated-tokens',
+  'stringify-entities',
+  'style-to-js',
+  'style-to-object',
+  'trim-lines',
+  'trough',
+  'unified',
+  'unist-util-.*',
+  'vfile.*',
+  'zwitch',
+].join('|');
+
 // Add any custom config to be passed to Jest
 const customJestConfig = {
   setupFilesAfterEnv: ['<rootDir>/jest.setup.js'],
   testEnvironment: 'jsdom',
   testPathIgnorePatterns: ['<rootDir>/.next/', '<rootDir>/node_modules/', '<rootDir>/tests/'],
-  // O transform do next/jest reescreve o alias `@/` nos imports, mas `jest.mock()`
-  // passa pelo jest-resolve, que precisa do mapeamento explícito. Sem isto,
-  // qualquer jest.mock('@/...') falha com "Cannot find module".
   moduleNameMapper: {
     '^@/(.*)$': '<rootDir>/src/$1',
   },
 };
 
-// createJestConfig is exported this way to ensure that next/jest can load the Next.js config which is async
-module.exports = createJestConfig(customJestConfig);
+// next/jest wraps transformIgnorePatterns, so override it on the resolved config
+// so ESM-only markdown packages (react-markdown + unified/remark/rehype) compile in Jest.
+const resolvedNextJestConfig = createJestConfig(customJestConfig);
+
+module.exports = async () => {
+  const config = await resolvedNextJestConfig();
+  config.transformIgnorePatterns = [
+    `/node_modules/(?!(${esmPackages})/)`,
+    '^.+\\.module\\.(css|sass|scss)$',
+  ];
+  return config;
+};

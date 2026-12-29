@@ -20,42 +20,27 @@ const mockVersionListByUser = jest.fn();
 const mockVersionListByTarget = jest.fn();
 const mockUserGet = jest.fn();
 
-jest.mock('@/application/formation/FormatorService', () => ({
-  formatorService: { getMyTracks: (...a: unknown[]) => mockGetMyTracks(...a) },
-}));
+import { StudentWritingsService } from '@/application/formation/StudentWritingsService.core';
 
-jest.mock('@/infrastructure/spiritual-notebook/ReflectionRepository', () => ({
+const studentWritingsService = new StudentWritingsService({
+  formatorService: { getMyTracks: (...a) => mockGetMyTracks(...a) },
   reflectionRepository: {
-    findByUser: (...a: unknown[]) => mockReflectionFindByUser(...a),
-    findByTracks: (...a: unknown[]) => mockReflectionFindByTracks(...a),
-    findByTracksAndStatus: (...a: unknown[]) => mockReflectionFindByTracksAndStatus(...a),
+    findByUser: (...a) => mockReflectionFindByUser(...a),
+    findByTracks: (...a) => mockReflectionFindByTracks(...a),
+    findByTracksAndStatus: (...a) => mockReflectionFindByTracksAndStatus(...a),
   },
-}));
-
-jest.mock('@/infrastructure/community/CommunityPostRepository', () => ({
   communityPostRepository: {
-    findByUser: (...a: unknown[]) => mockPostFindByUser(...a),
-    findByIds: (...a: unknown[]) => mockPostFindByIds(...a),
-    findByTrackIds: (...a: unknown[]) => mockPostFindByTrackIds(...a),
+    findByUser: (...a) => mockPostFindByUser(...a),
+    findByIds: (...a) => mockPostFindByIds(...a),
+    findByTrackIds: (...a) => mockPostFindByTrackIds(...a),
   },
-}));
-
-jest.mock('@/infrastructure/community/CommunityReplyRepository', () => ({
-  communityReplyRepository: { findByUser: (...a: unknown[]) => mockReplyFindByUser(...a) },
-}));
-
-jest.mock('@/application/content-versions/ContentVersionService', () => ({
+  communityReplyRepository: { findByUser: (...a) => mockReplyFindByUser(...a) },
   contentVersionService: {
-    listByUser: (...a: unknown[]) => mockVersionListByUser(...a),
-    listByTarget: (...a: unknown[]) => mockVersionListByTarget(...a),
+    listByUser: (...a) => mockVersionListByUser(...a),
+    listByTarget: (...a) => mockVersionListByTarget(...a),
   },
-}));
-
-jest.mock('@/services/firebase', () => ({
-  userService: { get: (...a: unknown[]) => mockUserGet(...a) },
-}));
-
-import { studentWritingsService } from '@/application/formation/StudentWritingsService';
+  userService: { get: (...a) => mockUserGet(...a) },
+});
 
 // ─── Fixtures ──────────────────────────────────────────────────────────────
 

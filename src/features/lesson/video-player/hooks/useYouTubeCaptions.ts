@@ -29,7 +29,9 @@ function readPreference(): boolean {
 function savePreference(enabled: boolean) {
   try {
     localStorage.setItem(STORAGE_KEY, enabled ? 'on' : 'off');
-  } catch {}
+  } catch {
+    /* storage unavailable */
+  }
 }
 
 /**
@@ -65,7 +67,9 @@ export function useYouTubeCaptions(playerRef: RefObject<YouTubePlayer | null>) {
               if (preferred?.languageCode) {
                 p.setOption?.('captions', 'track', { languageCode: preferred.languageCode });
               }
-            } catch {}
+            } catch {
+              /* storage unavailable */
+            }
           }, 500);
         } else {
           p.unloadModule?.('captions');
