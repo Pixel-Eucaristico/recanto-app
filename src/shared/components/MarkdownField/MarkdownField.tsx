@@ -7,7 +7,7 @@ import '@uiw/react-md-editor/markdown-editor.css';
 import '@uiw/react-markdown-preview/markdown.css';
 import { type MediaKind, buildMediaMarkdown, EDITOR_LABELS } from './utils/markdownFieldUtils';
 import { MediaInsertModal } from './components/MediaInsertModal';
-import { useMarkdownField } from './hooks/useMarkdownField';
+import { type MarkdownMediaApi, useMarkdownField } from './hooks/useMarkdownField';
 import { alignLeftCommand, alignCenterCommand, alignRightCommand } from './utils/customCommands';
 import { commands as mdCommands } from '@uiw/react-md-editor';
 import { detectActiveCommands, detectMaxHeadingLevel } from './utils/detectActiveCommands';
@@ -37,6 +37,7 @@ interface MarkdownFieldProps {
   uploadFolder?: string;
   /** Quando true, editor cresce com o conteúdo (sem scroll interno). Default: true. */
   autoGrow?: boolean;
+  mediaApi?: MarkdownMediaApi;
 }
 
 export function MarkdownField({
@@ -48,6 +49,7 @@ export function MarkdownField({
   preview = 'edit',
   uploadFolder = 'markdown-media',
   autoGrow = true,
+  mediaApi,
 }: MarkdownFieldProps) {
   const isMobile = useIsMobile();
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -128,7 +130,7 @@ export function MarkdownField({
     handleGallerySelect,
     handleUploaded,
     closeModal,
-  } = useMarkdownField(value, onChange, uploadFolder);
+  } = useMarkdownField(value, onChange, uploadFolder, mediaApi);
 
   const commandsFilter = (cmd: ICommand, _isExtra: boolean): false | ICommand => {
     if (!cmd) return cmd;

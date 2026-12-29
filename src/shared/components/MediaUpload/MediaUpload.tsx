@@ -10,6 +10,11 @@ interface MediaUploadProps {
   accept?: MediaKind | 'all';
   onUploaded: (asset: MediaAsset, reused: boolean) => void;
   folder?: string;
+  uploadAsset?: (input: {
+    file: File;
+    userId: string;
+    folder?: string;
+  }) => Promise<{ asset: MediaAsset; reused: boolean }>;
 }
 
 const ACCEPT_MAP: Record<MediaKind | 'all', string> = {
@@ -19,7 +24,12 @@ const ACCEPT_MAP: Record<MediaKind | 'all', string> = {
   all: 'image/*,video/*,audio/*',
 };
 
-export function MediaUpload({ accept = 'all', onUploaded, folder = 'media' }: MediaUploadProps) {
+export function MediaUpload({
+  accept = 'all',
+  onUploaded,
+  folder = 'media',
+  uploadAsset = (input) => mediaService.upload(input),
+}: MediaUploadProps) {
   const user = useCurrentUser();
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -33,7 +43,7 @@ export function MediaUpload({ accept = 'all', onUploaded, folder = 'media' }: Me
     setReusedMsg(null);
     setUploading(true);
     try {
-      const res = await mediaService.upload({ file, userId: user.id, folder });
+      const res = await uploadAsset({ file, userId: user.id, folder });
       if (res.reused) setReusedMsg('Mesmo arquivo já estava no R2 — reutilizado (sem duplicação).');
       onUploaded(res.asset, res.reused);
     } catch (err) {

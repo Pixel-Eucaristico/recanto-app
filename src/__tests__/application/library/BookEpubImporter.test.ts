@@ -119,4 +119,63 @@ describe('BookEpubImporter', () => {
     expect(draft.chapters[1].blocks[1].content).toContain('| Ano | Evento |');
     expect(draft.chapters[1].title_level).toBe(2);
   });
+
+  it('suporta NCX fallback, titlepage credits, elementos variados, maxChapters e valida erros', async () => {
+    const zip = new JSZip();
+    zip.file(
+      'META-INF/container.xml',
+      '<container><rootfiles><rootfile full-path="content.opf"/></rootfiles></container>',
+    );
+    zip.file(
+      'content.opf',
+      `<package xmlns="http://www.idpf.org/2007/opf" version="2.0">
+        <metadata xmlns:dc="http://purl.org/dc/elements/1.1/">
+          <dc:title>Manual Devocional</dc:title>
+        </metadata>
+        <manifest>
+          <item id="ncx" href="toc.ncx" media-type="application/x-dtbncx+xml"/>
+          <item id="tp" href="titlepage.xhtml" media-type="application/xhtml+xml"/>
+          <item id="c1" href="pref.xhtml" media-type="application/xhtml+xml"/>
+          <item id="empty" href="empty.xhtml" media-type="application/xhtml+xml"/>
+          <item id="missing" href="missing.xhtml" media-type="application/xhtml+xml"/>
+          <item id="capa" href="Images/capa.png" media-type="image/png" properties="cover-image"/>
+        </manifest>
+        <spine>
+          <itemref idref="tp"/>
+          <itemref idref="c1"/>
+          <itemref idref="empty"/>
+          <itemref idref="missing"/>
+        </spine>
+      </package>`,
+    );
+    zip.file(
+      'toc.ncx',
+      `<ncx><navMap><navPoint><navLabel><text>Prefácio</text></navLabel><content src="pref.xhtml"/><navPoint><navLabel><text>Sub</text></navLabel><content src="sub.xhtml"/></navPoint></navPoint></navMap></ncx>`,
+    );
+    zip.file(
+      'titlepage.xhtml',
+      `<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops"><body epub:type="titlepage"><h1 class="title">Manual Devocional</h1><p class="author">Padre X</p><p class="publisher">Ed. Recanto</p></body></html>`,
+    );
+    zip.file(
+      'pref.xhtml',
+      `<html xmlns="http://www.w3.org/1999/xhtml"><body><p>Texto com <br/>quebra e <img src="https://cdn.ex.com/a.png" alt="Img"/><a href="https://ex.com">site</a>.</p><ol><li>Passo um</li></ol><hr/><pre>codigo</pre></body></html>`,
+    );
+    zip.file('empty.xhtml', '<html xmlns="http://www.w3.org/1999/xhtml"><body></body></html>');
+    zip.file('Images/capa.png', new Uint8Array([0x89, 0x50, 0x4e, 0x47]));
+
+    const file = new File([await zip.generateAsync({ type: 'arraybuffer' })], 'manual.epub');
+    const draft = await bookEpubImporter.parse(file, { maxChapters: 3 });
+    expect(draft.duplicateKey).toBe('book:manual devocional::');
+    expect(draft.coverImage?.mediaType).toBe('image/png');
+    expect(draft.chapters[0].kind).toBe('credits');
+    expect(draft.chapters[1].kind).toBe('preface');
+    expect(draft.warnings.length).toBeGreaterThanOrEqual(2);
+
+    await expect(bookEpubImporter.parse(new File(['x'], 'doc.pdf'))).rejects.toThrow(
+      'Selecione um arquivo .epub',
+    );
+
+    const badZip = new File([await new JSZip().generateAsync({ type: 'arraybuffer' })], 'bad.epub');
+    await expect(bookEpubImporter.parse(badZip)).rejects.toThrow('META-INF/container.xml');
+  });
 });

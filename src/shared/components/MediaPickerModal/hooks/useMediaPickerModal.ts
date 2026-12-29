@@ -6,10 +6,16 @@ import { mediaService } from '@/application/media/MediaService';
 
 type Tab = 'gallery' | 'upload' | 'url';
 
+export interface MediaLibraryReader {
+  listRecent(limit?: number): Promise<MediaAsset[]>;
+  search(query: string): Promise<MediaAsset[]>;
+}
+
 export function useMediaPickerModal(
   initialUrl: string,
   initialAlt: string,
   accept: 'image' | 'video' | 'audio' | 'all',
+  mediaApi: MediaLibraryReader = mediaService,
 ) {
   const [tab, setTab] = useState<Tab>('gallery');
   const [url, setUrl] = useState(initialUrl);
@@ -21,18 +27,19 @@ export function useMediaPickerModal(
   useEffect(() => {
     if (tab !== 'gallery') return;
     setGalleryLoading(true);
-    mediaService
+    mediaApi
       .listRecent(60)
       .then((list) => setGallery(list.filter((a) => accept === 'all' || a.kind === accept)))
       .catch(() => {})
       .finally(() => setGalleryLoading(false));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tab, accept]);
 
   async function runSearch(q: string) {
     setSearch(q);
     setGalleryLoading(true);
     try {
-      const list = q.trim() ? await mediaService.search(q) : await mediaService.listRecent(60);
+      const list = q.trim() ? await mediaApi.search(q) : await mediaApi.listRecent(60);
       setGallery(list.filter((a) => accept === 'all' || a.kind === accept));
     } finally {
       setGalleryLoading(false);
@@ -45,7 +52,7 @@ export function useMediaPickerModal(
   }
 
   function refreshGallery() {
-    mediaService
+    mediaApi
       .listRecent(60)
       .then((list) => setGallery(list.filter((a) => accept === 'all' || a.kind === accept)))
       .catch(() => {});
