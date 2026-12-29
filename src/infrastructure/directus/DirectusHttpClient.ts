@@ -7,7 +7,7 @@ export interface DirectusAuthTokens {
 const ACCESS_TOKEN_KEY = 'recanto.directus.access_token';
 const REFRESH_TOKEN_KEY = 'recanto.directus.refresh_token';
 
-function getDirectusUrl(): string {
+function defaultResolveDirectusUrl(): string {
   const url =
     typeof window === 'undefined' ? process.env.DIRECTUS_URL : process.env.NEXT_PUBLIC_DIRECTUS_URL;
 
@@ -26,7 +26,11 @@ export class DirectusHttpClient {
   private accessToken?: string;
   private refreshToken?: string;
 
-  constructor(accessToken?: string) {
+  constructor(
+    accessToken?: string,
+    private readonly fetchFn: typeof fetch = (...args) => fetch(...args),
+    private readonly resolveBaseUrl: () => string = defaultResolveDirectusUrl,
+  ) {
     this.accessToken = accessToken;
 
     if (canUseStorage()) {
@@ -66,7 +70,7 @@ export class DirectusHttpClient {
   }
 
   async request<T>(path: string, options: RequestInit = {}): Promise<T> {
-    const response = await fetch(`${getDirectusUrl()}${path}`, {
+    const response = await this.fetchFn(`${this.resolveBaseUrl().replace(/\/$/, '')}${path}`, {
       ...options,
       headers: {
         'Content-Type': 'application/json',

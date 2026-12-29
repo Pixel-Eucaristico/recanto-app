@@ -1,36 +1,31 @@
-import { BaseRepository } from '@/shared/firebase/BaseRepository';
+import { BaseRepository, type QueryFilter } from '@/shared/firebase/BaseRepository';
 import type { Notification } from '@/domain/notifications/types';
+import { NotificationRepositoryCore } from './NotificationRepository.core';
 
 export class NotificationRepository extends BaseRepository<Notification> {
+  private readonly core = new NotificationRepositoryCore({
+    queryByFilters: (filters, opts) => this.queryByFilters(filters as QueryFilter[], opts),
+    update: (id, data) => this.update(id, data),
+  });
+
   constructor() {
     super('notifications');
   }
 
   async findByUser(userId: string, limitCount = 30): Promise<Notification[]> {
-    return this.queryByFilters([{ field: 'user_id', operator: '==', value: userId }], {
-      orderByField: 'created_at',
-      direction: 'desc',
-      limitCount,
-    });
+    return this.core.findByUser(userId, limitCount);
   }
 
   async findUnreadByUser(userId: string): Promise<Notification[]> {
-    return this.queryByFilters(
-      [
-        { field: 'user_id', operator: '==', value: userId },
-        { field: 'read', operator: '==', value: false },
-      ],
-      { orderByField: 'created_at', direction: 'desc', limitCount: 50 },
-    );
+    return this.core.findUnreadByUser(userId);
   }
 
   async markRead(id: string): Promise<void> {
-    await this.update(id, { read: true } as Partial<Omit<Notification, 'id'>>);
+    await this.core.markRead(id);
   }
 
   async markAllRead(userId: string): Promise<void> {
-    const unread = await this.findUnreadByUser(userId);
-    await Promise.all(unread.map((n) => this.markRead(n.id)));
+    await this.core.markAllRead(userId);
   }
 }
 

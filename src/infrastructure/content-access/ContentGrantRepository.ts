@@ -1,23 +1,22 @@
-import { BaseRepository } from '@/shared/firebase/BaseRepository';
-import { ContentGrant, ContentType } from '@/shared/types/content-access';
+import { BaseRepository, type QueryFilter } from '@/shared/firebase/BaseRepository';
+import type { ContentGrant, ContentType } from '@/shared/types/content-access';
+import { ContentGrantRepositoryCore } from './ContentGrantRepository.core';
 
 export class ContentGrantRepository extends BaseRepository<ContentGrant> {
+  private readonly core = new ContentGrantRepositoryCore({
+    queryByFilters: (filters) => this.queryByFilters(filters as QueryFilter[]),
+  });
+
   constructor() {
     super('content_grants');
   }
 
   async listForUser(userId: string, contentType: ContentType): Promise<ContentGrant[]> {
-    return this.queryByFilters([
-      { field: 'user_id', operator: '==', value: userId },
-      { field: 'content_type', operator: '==', value: contentType },
-    ]);
+    return this.core.listForUser(userId, contentType);
   }
 
   async listForContent(contentId: string, contentType: ContentType): Promise<ContentGrant[]> {
-    return this.queryByFilters([
-      { field: 'content_id', operator: '==', value: contentId },
-      { field: 'content_type', operator: '==', value: contentType },
-    ]);
+    return this.core.listForContent(contentId, contentType);
   }
 
   async findOne(
@@ -25,12 +24,7 @@ export class ContentGrantRepository extends BaseRepository<ContentGrant> {
     contentId: string,
     contentType: ContentType,
   ): Promise<ContentGrant | null> {
-    const all = await this.queryByFilters([
-      { field: 'user_id', operator: '==', value: userId },
-      { field: 'content_id', operator: '==', value: contentId },
-      { field: 'content_type', operator: '==', value: contentType },
-    ]);
-    return all[0] ?? null;
+    return this.core.findOne(userId, contentId, contentType);
   }
 }
 

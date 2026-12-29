@@ -16,32 +16,14 @@ import {
   Timestamp,
 } from 'firebase/firestore';
 import { db } from '@/shared/firebase/firebaseClient';
+import {
+  stripUndefined,
+  serializeRepositoryPayload,
+  deserializeRepositoryDoc,
+  type WithId,
+} from './BaseRepository.core';
 
-export interface WithId {
-  id: string;
-}
-
-/** Remove undefined recursivamente — Firestore rejeita undefined em qualquer nível. */
-function stripUndefined(obj: Record<string, unknown>): Record<string, unknown> {
-  return deepStrip(obj) as Record<string, unknown>;
-}
-
-function deepStrip(value: unknown): unknown {
-  if (value === undefined) return undefined;
-  if (value === null) return null;
-  if (Array.isArray(value)) {
-    return value.map((v) => deepStrip(v)).filter((v) => v !== undefined);
-  }
-  if (typeof value === 'object') {
-    const out: Record<string, unknown> = {};
-    for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
-      const cleaned = deepStrip(v);
-      if (cleaned !== undefined) out[k] = cleaned;
-    }
-    return out;
-  }
-  return value;
-}
+export type { WithId };
 
 export interface QueryFilter {
   field: string;
@@ -74,11 +56,11 @@ export class BaseRepository<T extends WithId> implements IBaseRepository<T> {
   }
 
   protected serialize(data: Omit<T, 'id'>): Record<string, unknown> {
-    return stripUndefined({ ...data, updated_at: new Date().toISOString() });
+    return serializeRepositoryPayload(data as Record<string, unknown>);
   }
 
   protected deserialize(id: string, data: Record<string, unknown>): T {
-    return { id, ...data } as T;
+    return deserializeRepositoryDoc<T>(id, data);
   }
 
   async create(data: Omit<T, 'id'>): Promise<T> {
