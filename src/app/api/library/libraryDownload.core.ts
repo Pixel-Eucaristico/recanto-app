@@ -23,6 +23,97 @@ export interface LibraryDownloadDeps {
   fetchAssetBuffer?: (url: string) => Promise<Buffer | undefined>;
 }
 
+export interface DefaultLibraryAdminAdapters {
+  verifyIdToken: (token: string) => Promise<{ uid: string }>;
+  verifySession: () => Promise<AuthedLibraryUser | null>;
+  getUserDoc: (uid: string) => Promise<{
+    exists: boolean;
+    data?: () => { role?: string | null; features?: string[]; birthdate?: string } | undefined;
+  }>;
+  hasReadingProgress: (userId: string, bookId: string) => Promise<boolean>;
+  hasContentGrant: (userId: string, bookId: string) => Promise<boolean>;
+  getBook: (bookId: string) => Promise<Book | null>;
+  listChapters: (bookId: string) => Promise<BookChapter[]>;
+}
+
+export function buildLibraryDownloadDeps(
+  adapters: DefaultLibraryAdminAdapters,
+): LibraryDownloadDeps {
+  return {
+    verifyRequest: async (req: NextRequest): Promise<AuthedLibraryUser | null> => {
+      const bearer = req.headers.get('authorization')?.replace('Bearer ', '');
+      if (bearer) {
+        try {
+          const decoded = await adapters.verifyIdToken(bearer);
+          const userDoc = await adapters.getUserDoc(decoded.uid);
+          const data = userDoc.exists ? userDoc.data?.() : null;
+          return {
+            uid: decoded.uid,
+            role: data?.role ?? null,
+            features: data?.features ?? [],
+            birthdate: data?.birthdate,
+          };
+        } catch {
+          // Fall through to cookie session
+        }
+      }
+      const session = await adapters.verifySession();
+      if (!session) return null;
+      return {
+        uid: session.uid,
+        role: session.role ?? null,
+        features: session.features ?? [],
+        birthdate: session.birthdate,
+      };
+    },
+    userHasProgress: (userId, id) => adapters.hasReadingProgress(userId, id),
+    getBook: (id) => adapters.getBook(id),
+    userHasGrant: (userId, id) => adapters.hasContentGrant(userId, id),
+    listChapters: (id) => adapters.listChapters(id),
+  };
+}
+
+export async function createDefaultLibraryDownloadDeps(): Promise<LibraryDownloadDeps> {
+  const [{ adminAuth, firestore }, { verifySession }, { adminGetBook, adminListChapters }] =
+    await Promise.all([
+      import('@/domains/auth/services/firebaseAdmin'),
+      import('@/domains/auth/services/sessionService'),
+      import('@/application/library/BookAdminLoader'),
+    ]);
+
+  return buildLibraryDownloadDeps({
+    verifyIdToken: (token) => adminAuth.verifyIdToken(token),
+    verifySession: async () => {
+      const s = await verifySession();
+      return s
+        ? {
+            uid: s.uid,
+            role: (s as { role?: string | null }).role ?? null,
+            features: (s as { features?: string[] }).features ?? [],
+            birthdate: (s as { birthdate?: string }).birthdate,
+          }
+        : null;
+    },
+    getUserDoc: (uid) => firestore.collection('users').doc(uid).get(),
+    hasReadingProgress: async (userId, id) => {
+      const snap = await firestore.collection('book_reading_progress').doc(`${userId}_${id}`).get();
+      return snap.exists;
+    },
+    hasContentGrant: async (userId, id) => {
+      const snap = await firestore
+        .collection('content_grants')
+        .where('user_id', '==', userId)
+        .where('content_id', '==', id)
+        .where('content_type', '==', 'book')
+        .limit(1)
+        .get();
+      return !snap.empty;
+    },
+    getBook: (id) => adminGetBook(id),
+    listChapters: (id) => adminListChapters(id),
+  });
+}
+
 export interface LibraryEpubDeps extends LibraryDownloadDeps {
   generateEpub: (book: Book, chapters: BookChapter[], coverBuffer?: Buffer) => Promise<Buffer>;
 }
