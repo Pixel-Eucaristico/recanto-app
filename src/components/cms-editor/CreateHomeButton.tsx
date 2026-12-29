@@ -6,8 +6,19 @@ import { contentPageService } from '@/services/firebase';
 import { getDefaultHomePage } from '@/lib/cms-helpers';
 import { Edit } from 'lucide-react';
 
-export default function CreateHomeButton() {
+export interface CreateHomeButtonDeps {
+  createPageFn?: typeof contentPageService.create;
+  onNavigate?: (url: string) => void;
+  alertFn?: (msg: string) => void;
+}
+
+export default function CreateHomeButton({ deps = {} }: { deps?: CreateHomeButtonDeps }) {
   const router = useRouter();
+  const createPageFn =
+    deps.createPageFn ??
+    ((data: Parameters<typeof contentPageService.create>[0]) => contentPageService.create(data));
+  const navigate = deps.onNavigate ?? ((url: string) => router.push(url));
+  const alertFn = deps.alertFn ?? ((msg: string) => window.alert(msg));
   const [isCreating, setIsCreating] = useState(false);
 
   const handleCreate = async () => {
@@ -18,15 +29,15 @@ export default function CreateHomeButton() {
       const defaultHome = getDefaultHomePage();
 
       // Cria no banco sem o ID (será gerado pelo Firestore)
-      const { id, ...pageData } = defaultHome;
+      const { id: _id, ...pageData } = defaultHome;
 
-      const createdPage = await contentPageService.create(pageData);
+      const createdPage = await createPageFn(pageData);
 
       // Redireciona para o editor
-      router.push(`/app/dashboard/cms/${createdPage.id}/edit`);
+      navigate(`/app/dashboard/cms/${createdPage.id}/edit`);
     } catch (error) {
       console.error('Error creating home page:', error);
-      alert('Erro ao criar página inicial');
+      alertFn('Erro ao criar página inicial');
       setIsCreating(false);
     }
   };

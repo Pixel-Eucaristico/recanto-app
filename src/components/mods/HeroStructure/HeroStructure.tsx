@@ -16,7 +16,10 @@ export interface HeroStructureProps {
   quoteColor?: 'primary' | 'secondary' | 'accent' | 'info' | 'success' | 'warning';
   maxWidth?: '4xl' | '5xl' | '6xl' | '7xl' | 'full';
   bgColor?: 'base-100' | 'base-200' | 'base-300';
+  fetchFn?: typeof fetch;
 }
+
+const defaultFetch: typeof fetch = (...args) => fetch(...args);
 
 /**
  * HeroStructure - Hero com animação Lottie e citação bíblica
@@ -32,6 +35,7 @@ export function HeroStructure({
   quoteColor = 'secondary',
   maxWidth = '5xl',
   bgColor = 'base-100',
+  fetchFn = defaultFetch,
 }: HeroStructureProps) {
   const titleColorClasses = {
     primary: 'text-primary',
@@ -86,7 +90,7 @@ export function HeroStructure({
 
     console.log('🌐 [HeroStructure] URL final do fetch:', fetchUrl);
 
-    fetch(fetchUrl)
+    fetchFn(fetchUrl)
       .then((res) => {
         console.log('📥 [HeroStructure] Resposta recebida:', res.status, res.ok);
         if (!res.ok) {
@@ -108,7 +112,7 @@ export function HeroStructure({
         setError(err.message || 'Erro ao carregar animação');
         setIsLoading(false);
       });
-  }, [animationUrl, title, description, quote]);
+  }, [animationUrl, title, description, quote, fetchFn]);
 
   // Não renderizar se não tiver conteúdo essencial
   if (!title && !description && !quote) {

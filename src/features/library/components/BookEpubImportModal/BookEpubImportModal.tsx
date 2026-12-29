@@ -10,9 +10,25 @@ interface BookEpubImportModalProps {
   userId: string;
   onClose: () => void;
   onImported: () => Promise<void> | void;
+  deps?: {
+    parseEpub?: typeof bookEpubImporter.parse;
+    findImportDuplicate?: typeof libraryService.findImportDuplicate;
+    importBook?: typeof libraryService.importBook;
+    uploadMedia?: typeof mediaService.upload;
+  };
 }
 
-export function BookEpubImportModal({ userId, onClose, onImported }: BookEpubImportModalProps) {
+export function BookEpubImportModal({
+  userId,
+  onClose,
+  onImported,
+  deps,
+}: BookEpubImportModalProps) {
+  const parseEpub = deps?.parseEpub ?? bookEpubImporter.parse.bind(bookEpubImporter);
+  const findImportDuplicate =
+    deps?.findImportDuplicate ?? libraryService.findImportDuplicate.bind(libraryService);
+  const importBook = deps?.importBook ?? libraryService.importBook.bind(libraryService);
+  const uploadMedia = deps?.uploadMedia ?? mediaService.upload.bind(mediaService);
   const [file, setFile] = useState<File | null>(null);
   const [draft, setDraft] = useState<ImportedBookDraft | null>(null);
   const [parsing, setParsing] = useState(false);
@@ -41,8 +57,8 @@ export function BookEpubImportModal({ userId, onClose, onImported }: BookEpubImp
     if (!nextFile) return;
     setParsing(true);
     try {
-      const parsed = await bookEpubImporter.parse(nextFile);
-      const duplicate = await libraryService.findImportDuplicate({
+      const parsed = await parseEpub(nextFile);
+      const duplicate = await findImportDuplicate({
         source_hash: parsed.sourceHash,
         source_identifier: parsed.sourceIdentifier,
         isbn: parsed.isbn,
@@ -68,17 +84,17 @@ export function BookEpubImportModal({ userId, onClose, onImported }: BookEpubImp
     try {
       const [coverUpload, backCoverUpload] = await Promise.all([
         draft.coverImage
-          ? mediaService.upload({ file: draft.coverImage.file, userId, folder: 'library/covers' })
+          ? uploadMedia({ file: draft.coverImage.file, userId, folder: 'library/covers' })
           : Promise.resolve(null),
         draft.backCoverImage
-          ? mediaService.upload({
+          ? uploadMedia({
               file: draft.backCoverImage.file,
               userId,
               folder: 'library/covers',
             })
           : Promise.resolve(null),
       ]);
-      await libraryService.importBook({
+      await importBook({
         title: draft.title,
         subtitle: draft.subtitle,
         author: draft.author,

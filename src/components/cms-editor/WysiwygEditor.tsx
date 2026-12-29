@@ -8,7 +8,13 @@ interface WysiwygEditorProps {
   onChange: (value: string) => void;
   placeholder?: string;
   minHeight?: string;
+  promptFn?: (msg: string, def?: string) => string | null;
+  execCommandFn?: (cmd: string, showUi?: boolean, value?: string) => boolean;
 }
+
+const defaultPrompt = (msg: string, def?: string) => window.prompt(msg, def);
+const defaultExecCommand = (cmd: string, showUi?: boolean, val?: string) =>
+  typeof document.execCommand === 'function' ? document.execCommand(cmd, showUi, val) : false;
 
 /**
  * Editor WYSIWYG verdadeiro - What You See Is What You Get
@@ -19,6 +25,8 @@ export function WysiwygEditor({
   onChange,
   placeholder,
   minHeight = '200px',
+  promptFn = defaultPrompt,
+  execCommandFn = defaultExecCommand,
 }: WysiwygEditorProps) {
   const editorRef = useRef<HTMLDivElement>(null);
   const [showHtmlSource, setShowHtmlSource] = useState(false);
@@ -41,7 +49,7 @@ export function WysiwygEditor({
   };
 
   const execCommand = (command: string, value: string | undefined = undefined) => {
-    document.execCommand(command, false, value);
+    execCommandFn(command, false, value);
     editorRef.current?.focus();
     handleInput();
   };
@@ -69,7 +77,7 @@ export function WysiwygEditor({
   };
 
   const insertLink = () => {
-    const url = prompt('Digite a URL do link:', 'https://');
+    const url = promptFn('Digite a URL do link:', 'https://');
     if (url) {
       execCommand('createLink', url);
     }

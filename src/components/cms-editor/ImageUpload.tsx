@@ -19,7 +19,12 @@ interface ImageUploadProps {
   label?: string;
   mode?: 'standard' | 'dated';
   customFileName?: string;
+  fetchFn?: typeof fetch;
+  confirmFn?: (msg: string) => boolean;
 }
+
+const defaultFetch: typeof fetch = (...args) => fetch(...args);
+const defaultConfirm = (msg: string) => window.confirm(msg);
 
 export default function ImageUpload({
   value = '',
@@ -28,6 +33,8 @@ export default function ImageUpload({
   label = 'Imagem',
   mode = 'standard',
   customFileName,
+  fetchFn = defaultFetch,
+  confirmFn = defaultConfirm,
 }: ImageUploadProps) {
   const [uploading, setUploading] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -41,7 +48,7 @@ export default function ImageUpload({
   useEffect(() => {
     async function checkApi() {
       try {
-        const response = await fetch('/api/upload/r2');
+        const response = await fetchFn('/api/upload/r2');
         const data = await response.json();
         if (response.ok && data.status === 'ok') {
           setApiStatus('ok');
@@ -53,7 +60,7 @@ export default function ImageUpload({
       }
     }
     checkApi();
-  }, []);
+  }, [fetchFn]);
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -71,7 +78,7 @@ export default function ImageUpload({
       formData.append('folder', targetFolder);
       if (customFileName) formData.append('fileName', customFileName);
 
-      const response = await fetch('/api/upload/r2', {
+      const response = await fetchFn('/api/upload/r2', {
         method: 'POST',
         body: formData,
       });
@@ -87,7 +94,7 @@ export default function ImageUpload({
       if (value && isR2Image) {
         try {
           // Chamada silenciosa para deletar a antiga
-          await fetch(`/api/upload/r2?url=${encodeURIComponent(value)}`, {
+          await fetchFn(`/api/upload/r2?url=${encodeURIComponent(value)}`, {
             method: 'DELETE',
           });
           console.log('[ImageUpload] Imagem antiga removida com sucesso');
@@ -107,11 +114,11 @@ export default function ImageUpload({
   };
 
   const handleDeleteR2Image = async () => {
-    if (!confirm('Deseja excluir definitivamente esta imagem da nuvem?')) return;
+    if (!confirmFn('Deseja excluir definitivamente esta imagem da nuvem?')) return;
 
     try {
       setDeleting(true);
-      const response = await fetch(`/api/upload/r2?url=${encodeURIComponent(value)}`, {
+      const response = await fetchFn(`/api/upload/r2?url=${encodeURIComponent(value)}`, {
         method: 'DELETE',
       });
 

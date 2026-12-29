@@ -22,7 +22,10 @@ interface UseBookReaderResult {
 export function useBookReader(
   bookId: string,
   lessons: SpoilerLessonInput[] = [],
+  deps?: { getBookForReading?: typeof libraryService.getBookForReading },
 ): UseBookReaderResult {
+  const getBookForReading =
+    deps?.getBookForReading ?? libraryService.getBookForReading.bind(libraryService);
   const [book, setBook] = useState<Book | null>(null);
   const [chapters, setChapters] = useState<BookChapter[]>([]);
   const [visibleUntil, setVisibleUntil] = useState<string | null>(null);
@@ -34,7 +37,7 @@ export function useBookReader(
     setLoading(true);
     setError(null);
     try {
-      const result = await libraryService.getBookForReading(bookId, lessons);
+      const result = await getBookForReading(bookId, lessons);
       setBook(result.book);
       setChapters(result.chapters);
       setVisibleUntil(result.visible_until);

@@ -11,9 +11,14 @@ import * as LucideIcons from 'lucide-react';
 interface PageMenuConfigProps {
   page: CMSPage;
   onSave: (updates: Partial<CMSPage>) => Promise<void>;
+  alertFn?: (msg: string) => void;
 }
 
-export function PageMenuConfig({ page, onSave }: PageMenuConfigProps) {
+export function PageMenuConfig({
+  page,
+  onSave,
+  alertFn = (msg: string) => window.alert(msg),
+}: PageMenuConfigProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [config, setConfig] = useState({
@@ -186,7 +191,7 @@ export function PageMenuConfig({ page, onSave }: PageMenuConfigProps) {
       setIsOpen(false);
     } catch (error) {
       console.error('Error saving menu config:', error);
-      alert('Erro ao salvar configurações');
+      alertFn('Erro ao salvar configurações');
     } finally {
       setSaving(false);
     }

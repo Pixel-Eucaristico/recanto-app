@@ -17,6 +17,7 @@ interface LessonHistoryDrawerProps {
   onRestored?: () => void;
   /** Off pra visões de terceiros — ninguém reverte o texto de outra pessoa. */
   canRestore?: boolean;
+  pluginOverride?: ReturnType<typeof getLessonComponent>;
 }
 
 export function LessonHistoryDrawer({
@@ -26,8 +27,9 @@ export function LessonHistoryDrawer({
   onClose,
   onRestored,
   canRestore = true,
+  pluginOverride,
 }: LessonHistoryDrawerProps) {
-  const plugin = getLessonComponent(instance.kind);
+  const plugin = pluginOverride ?? getLessonComponent(instance.kind);
   const [versions, setVersions] = useState<VersionEntry[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
