@@ -15,6 +15,7 @@ interface FlashcardDeckBuilderProps {
   createdBy: string;
   initial?: FlashcardDeck | null;
   onSaved?: (deck: FlashcardDeck) => void;
+  saveDeck?: typeof flashcardService.save;
 }
 
 function gid(prefix = 'card') {
@@ -30,6 +31,7 @@ export function FlashcardDeckBuilder({
   createdBy,
   initial,
   onSaved,
+  saveDeck = flashcardService.save.bind(flashcardService),
 }: FlashcardDeckBuilderProps) {
   const [title, setTitle] = useState(initial?.title ?? '');
   const [description, setDescription] = useState(initial?.description ?? '');
@@ -72,7 +74,7 @@ export function FlashcardDeckBuilder({
     }
     setSaving(true);
     try {
-      const saved = await flashcardService.save(payload as FlashcardDeck);
+      const saved = await saveDeck(payload as FlashcardDeck);
       setSavedMsg('Deck salvo com sucesso.');
       onSaved?.(saved);
     } catch (err) {

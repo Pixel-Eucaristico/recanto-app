@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import YouTube, { YouTubeEvent, YouTubePlayer } from 'react-youtube';
+import YouTube, { YouTubeEvent, YouTubePlayer, YouTubeProps } from 'react-youtube';
 import {
   Play,
   Pause,
@@ -26,9 +26,15 @@ interface LockedYouTubePlayerProps {
   videoId: string;
   session: VideoSession;
   onTick: (tick: { currentTime: number; duration: number }) => void;
+  PlayerComponent?: React.ComponentType<YouTubeProps>;
 }
 
-export function LockedYouTubePlayer({ videoId, session, onTick }: LockedYouTubePlayerProps) {
+export function LockedYouTubePlayer({
+  videoId,
+  session,
+  onTick,
+  PlayerComponent = YouTube,
+}: LockedYouTubePlayerProps) {
   const playerRef = useRef<YouTubePlayer | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const lastPointerTypeRef = useRef<string>('mouse');
@@ -152,7 +158,7 @@ export function LockedYouTubePlayer({ videoId, session, onTick }: LockedYouTubeP
         }}
         onMouseLeave={controls.hide}
       >
-        <YouTube
+        <PlayerComponent
           videoId={videoId}
           opts={{
             width: '100%',

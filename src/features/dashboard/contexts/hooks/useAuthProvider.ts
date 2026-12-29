@@ -18,7 +18,39 @@ const devWarn = (...args: unknown[]) => {
   if (DEV_LOG) console.warn(...args);
 };
 
-export function useAuthProvider() {
+export interface AuthProviderDeps {
+  authSvc?: Pick<
+    typeof authService,
+    | 'onAuthStateChange'
+    | 'login'
+    | 'register'
+    | 'loginWithProvider'
+    | 'linkGoogleAccount'
+    | 'createLocalPassword'
+    | 'logout'
+  >;
+  permsSvc?: Pick<typeof permissionsConfigService, 'onValueChange'>;
+  getCurrentAuthUser?: () => Promise<{
+    providerData: Array<{ providerId: string }>;
+    getIdToken: () => Promise<string>;
+  } | null>;
+  fetchFn?: typeof fetch;
+  redirectFn?: (url: string) => void;
+  permissionsDelayMs?: number;
+  fallbackPermissionsMs?: number;
+}
+
+export function useAuthProvider(deps?: AuthProviderDeps) {
+  const authSvc = deps?.authSvc ?? authService;
+  const permsSvc = deps?.permsSvc ?? permissionsConfigService;
+  const fetchFn = deps?.fetchFn ?? ((...args: Parameters<typeof fetch>) => fetch(...args));
+  const redirectFn =
+    deps?.redirectFn ??
+    ((url: string) => {
+      window.location.href = url;
+    });
+  const permissionsDelayMs = deps?.permissionsDelayMs ?? 500;
+  const fallbackPermissionsMs = deps?.fallbackPermissionsMs ?? FALLBACK_PERMISSIONS_MS;
   const [user, setUser] = useState<FirebaseUser | null>(null);
   const [authProviders, setAuthProviders] = useState<string[]>([]);
   const [dynamicPermissions, setDynamicPermissions] = useState<Record<string, string[]>>({});
@@ -26,7 +58,7 @@ export function useAuthProvider() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const unsubscribe = authService.onAuthStateChange(async (firebaseUser) => {
+    const unsubscribe = authSvc.onAuthStateChange(async (firebaseUser) => {
       devLog(
         '🔄 [AuthContext] Recebido usuário do AuthService:',
         firebaseUser?.email,
@@ -50,12 +82,13 @@ export function useAuthProvider() {
         setLoading(false);
 
         try {
-          const { auth } = await import('@/domains/auth/services/firebaseClient');
-          const currentUser = auth.currentUser;
+          const currentUser = deps?.getCurrentAuthUser
+            ? await deps.getCurrentAuthUser()
+            : (await import('@/domains/auth/services/firebaseClient')).auth.currentUser;
           if (currentUser) {
             setAuthProviders(currentUser.providerData.map((p) => p.providerId));
             const token = await currentUser.getIdToken();
-            const response = await fetch('/api/auth/login', {
+            const response = await fetchFn('/api/auth/login', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({ token }),
@@ -81,13 +114,13 @@ export function useAuthProvider() {
 
     // Rede de segurança: se o listener demorar ou a coleção estiver vazia, libera a UI
     // com os defaults de DEFAULT_ROLE_PERMISSIONS em vez de travar em "carregando".
-    const fallbackTimer = setTimeout(() => setPermissionsLoaded(true), FALLBACK_PERMISSIONS_MS);
+    const fallbackTimer = setTimeout(() => setPermissionsLoaded(true), fallbackPermissionsMs);
 
     const timer = setTimeout(() => {
       try {
         devLog('🔐 [AuthContext] Iniciando listener de permissões...');
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        unsubscribe = permissionsConfigService.onValueChange((configs: any[]) => {
+        unsubscribe = permsSvc.onValueChange((configs: any[]) => {
           // Marca carregado mesmo sem configs — a ausência de permissions_config é um
           // estado válido (cai nos defaults), não um estado pendente.
           setPermissionsLoaded(true);
@@ -107,7 +140,7 @@ export function useAuthProvider() {
         console.error('❌ [AuthContext] Falha ao iniciar listener de permissões:', error);
         setPermissionsLoaded(true);
       }
-    }, 500);
+    }, permissionsDelayMs);
 
     return () => {
       clearTimeout(timer);
@@ -118,7 +151,7 @@ export function useAuthProvider() {
 
   const login = async (email: string, password: string) => {
     try {
-      await authService.login(email, password);
+      await authSvc.login(email, password);
     } catch (error) {
       console.error('Erro ao fazer login:', error);
       throw error;
@@ -133,7 +166,7 @@ export function useAuthProvider() {
     birthdate?: string,
   ) => {
     try {
-      await authService.register(email, password, name, role, birthdate);
+      await authSvc.register(email, password, name, role, birthdate);
     } catch (error) {
       console.error('Erro ao registrar:', error);
       throw error;
@@ -142,7 +175,7 @@ export function useAuthProvider() {
 
   const loginWithProvider = async (provider: 'google' | 'facebook' | 'twitter') => {
     try {
-      await authService.loginWithProvider(provider);
+      await authSvc.loginWithProvider(provider);
     } catch (error) {
       console.error('Erro ao fazer login com provedor:', error);
       throw error;
@@ -151,7 +184,7 @@ export function useAuthProvider() {
 
   const linkGoogleAccount = async () => {
     try {
-      await authService.linkGoogleAccount();
+      await authSvc.linkGoogleAccount();
     } catch (error) {
       console.error('Erro ao vincular conta Google:', error);
       throw error;
@@ -160,7 +193,7 @@ export function useAuthProvider() {
 
   const createLocalPassword = async (password: string) => {
     try {
-      await authService.createLocalPassword(password);
+      await authSvc.createLocalPassword(password);
     } catch (error) {
       console.error('Erro ao criar senha local:', error);
       throw error;
@@ -180,9 +213,9 @@ export function useAuthProvider() {
 
   const logout = async () => {
     try {
-      await authService.logout();
+      await authSvc.logout();
       setUser(null);
-      window.location.href = '/';
+      redirectFn('/');
     } catch (error) {
       console.error('Erro ao fazer logout:', error);
       throw error;

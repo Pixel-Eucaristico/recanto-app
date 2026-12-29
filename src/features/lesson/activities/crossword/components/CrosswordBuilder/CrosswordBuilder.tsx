@@ -13,6 +13,7 @@ interface CrosswordBuilderProps {
   createdBy: string;
   initial?: CrosswordPuzzle | null;
   onSaved?: (p: CrosswordPuzzle) => void;
+  savePuzzle?: typeof crosswordService.save;
 }
 
 interface DraftClue extends CrosswordClue {
@@ -23,7 +24,13 @@ function gid() {
   return `c_${Date.now()}_${Math.floor(Math.random() * 10000)}`;
 }
 
-export function CrosswordBuilder({ lessonId, createdBy, initial, onSaved }: CrosswordBuilderProps) {
+export function CrosswordBuilder({
+  lessonId,
+  createdBy,
+  initial,
+  onSaved,
+  savePuzzle = crosswordService.save.bind(crosswordService),
+}: CrosswordBuilderProps) {
   const [title, setTitle] = useState(initial?.title ?? '');
   const [description, setDescription] = useState(initial?.description ?? '');
   const [clues, setClues] = useState<DraftClue[]>(
@@ -59,7 +66,7 @@ export function CrosswordBuilder({ lessonId, createdBy, initial, onSaved }: Cros
         .filter((c) => c.clue.length > 0 && c.answer.length >= 2);
       if (cleaned.length < 2)
         throw new Error('Ao menos 2 pares válidos (pergunta + resposta com mín. 2 letras).');
-      const saved = await crosswordService.save({
+      const saved = await savePuzzle({
         id: initial?.id,
         lesson_id: lessonId,
         title,

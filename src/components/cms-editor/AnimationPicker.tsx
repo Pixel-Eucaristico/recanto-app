@@ -21,6 +21,9 @@ const Lottie = dynamic(() => import('lottie-react'), { ssr: false });
 interface AnimationPickerProps {
   value: string;
   onChange: (value: string) => void;
+  fetchFn?: typeof fetch;
+  alertFn?: (msg: string) => void;
+  confirmFn?: (msg: string) => boolean;
 }
 
 interface Animation {
@@ -30,7 +33,17 @@ interface Animation {
   isR2?: boolean;
 }
 
-export function AnimationPicker({ value = 'none', onChange }: AnimationPickerProps) {
+const defaultFetch: typeof fetch = (...args) => fetch(...args);
+const defaultAlert = (msg: string) => window.alert(msg);
+const defaultConfirm = (msg: string) => window.confirm(msg);
+
+export function AnimationPicker({
+  value = 'none',
+  onChange,
+  fetchFn = defaultFetch,
+  alertFn = defaultAlert,
+  confirmFn = defaultConfirm,
+}: AnimationPickerProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [selected, setSelected] = useState(value);
   const [availableAnimations, setAvailableAnimations] = useState<Animation[]>([
@@ -48,7 +61,7 @@ export function AnimationPicker({ value = 'none', onChange }: AnimationPickerPro
   const fetchAnimations = async () => {
     setLoading(true);
     try {
-      const res = await fetch('/api/animations');
+      const res = await fetchFn('/api/animations');
       const data = await res.json();
       if (Array.isArray(data)) {
         setAvailableAnimations(data);
@@ -63,8 +76,9 @@ export function AnimationPicker({ value = 'none', onChange }: AnimationPickerPro
   };
 
   useEffect(() => {
-    fetchAnimations();
-  }, []);
+    void fetchAnimations();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fetchFn]);
 
   const filteredAnimations = useMemo(() => {
     return availableAnimations.filter((a) =>
@@ -94,7 +108,7 @@ export function AnimationPicker({ value = 'none', onChange }: AnimationPickerPro
 
     // Validar se é JSON
     if (!file.name.endsWith('.json')) {
-      alert('Por favor, selecione um arquivo .json de animação Lottie.');
+      alertFn('Por favor, selecione um arquivo .json de animação Lottie.');
       return;
     }
 
@@ -107,7 +121,7 @@ export function AnimationPicker({ value = 'none', onChange }: AnimationPickerPro
       formData.append('folder', 'animations');
       formData.append('origin', 'cms');
 
-      const response = await fetch('/api/upload/r2', {
+      const response = await fetchFn('/api/upload/r2', {
         method: 'POST',
         body: formData,
       });
@@ -135,7 +149,7 @@ export function AnimationPicker({ value = 'none', onChange }: AnimationPickerPro
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Erro desconhecido';
       setError(msg);
-      alert('Erro no upload: ' + msg);
+      alertFn('Erro no upload: ' + msg);
     } finally {
       setUploading(false);
       e.target.value = '';
@@ -144,10 +158,11 @@ export function AnimationPicker({ value = 'none', onChange }: AnimationPickerPro
 
   const handleDelete = async (e: React.MouseEvent, anim: Animation) => {
     e.stopPropagation();
-    if (!anim.file || !confirm(`Deseja excluir definitivamente a animação "${anim.name}"?`)) return;
+    if (!anim.file || !confirmFn(`Deseja excluir definitivamente a animação "${anim.name}"?`))
+      return;
 
     try {
-      const response = await fetch(`/api/animations?url=${encodeURIComponent(anim.file)}`, {
+      const response = await fetchFn(`/api/animations?url=${encodeURIComponent(anim.file)}`, {
         method: 'DELETE',
       });
 
@@ -160,7 +175,7 @@ export function AnimationPicker({ value = 'none', onChange }: AnimationPickerPro
 
       await fetchAnimations();
     } catch (err: unknown) {
-      alert('Erro ao excluir: ' + (err instanceof Error ? err.message : 'Erro desconhecido'));
+      alertFn('Erro ao excluir: ' + (err instanceof Error ? err.message : 'Erro desconhecido'));
     }
   };
 
@@ -248,6 +263,7 @@ export function AnimationPicker({ value = 'none', onChange }: AnimationPickerPro
                       isSelected={selected === anim.id}
                       onSelect={() => handleSelect(anim.id)}
                       onDelete={(e: React.MouseEvent) => handleDelete(e, anim)}
+                      fetchFn={fetchFn}
                     />
                   ))}
                   {pageItems.length === 0 && (
@@ -341,6 +357,7 @@ interface StaticCardProps {
   isSelected: boolean;
   onSelect: () => void;
   onDelete: (e: React.MouseEvent) => void;
+  fetchFn?: typeof fetch;
 }
 
 const StaticCard = memo(function StaticCard({
@@ -348,6 +365,7 @@ const StaticCard = memo(function StaticCard({
   isSelected,
   onSelect,
   onDelete,
+  fetchFn = defaultFetch,
 }: StaticCardProps) {
   const [data, setData] = useState<Record<string, unknown> | null>(null);
   const [loading, setLoading] = useState(false);
@@ -360,7 +378,7 @@ const StaticCard = memo(function StaticCard({
       ? `/api/animations/proxy?url=${encodeURIComponent(animation.file)}`
       : `/animations/${animation.file}`;
 
-    fetch(url)
+    fetchFn(url)
       .then((res) => res.json())
       .then((d) => {
         setData(d);

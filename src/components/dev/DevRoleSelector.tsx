@@ -15,7 +15,10 @@ import { isWhitelistedAdmin } from '@/config/admin-whitelist';
  * 3. Apenas whitelist autorizada (emails/UIDs)
  * 4. NÃO altera banco de dados
  */
-export function DevRoleSelector({ whitelistOverride }: { whitelistOverride?: string[] } = {}) {
+export function DevRoleSelector({
+  whitelistOverride,
+  reloadFn,
+}: { whitelistOverride?: string[]; reloadFn?: () => void } = {}) {
   const { user } = useAuth();
   const [tempRole, setTempRole] = useState<Role | null>(null);
   const [isMinimized, setIsMinimized] = useState(false);
@@ -65,13 +68,15 @@ export function DevRoleSelector({ whitelistOverride }: { whitelistOverride?: str
     }
 
     // Recarregar página para aplicar mudança
-    window.location.reload();
+    if (reloadFn) reloadFn();
+    else window.location.reload();
   };
 
   const handleReset = () => {
     localStorage.removeItem('dev_temp_role');
     setTempRole(null);
-    window.location.reload();
+    if (reloadFn) reloadFn();
+    else window.location.reload();
   };
 
   const currentDisplayRole = tempRole || user.role;
