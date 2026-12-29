@@ -3,9 +3,16 @@
 import { useState } from 'react';
 import { Heart } from 'lucide-react';
 import { useAccess } from '@/shared/hooks/useAccess';
-import { PrayerCenterModal } from '../PrayerCenterModal/PrayerCenterModal';
+import {
+  PrayerCenterModal,
+  type PrayerCenterServiceAdapter,
+} from '../PrayerCenterModal/PrayerCenterModal';
 
-export function PrayerCenterButton() {
+interface PrayerCenterButtonProps {
+  modalService?: PrayerCenterServiceAdapter;
+}
+
+export function PrayerCenterButton({ modalService }: PrayerCenterButtonProps = {}) {
   const { user, can } = useAccess();
   const [open, setOpen] = useState(false);
   if (!user) return null;
@@ -22,7 +29,7 @@ export function PrayerCenterButton() {
       >
         <Heart className="w-5 h-5 text-error" />
       </button>
-      <PrayerCenterModal open={open} onClose={() => setOpen(false)} />
+      <PrayerCenterModal open={open} onClose={() => setOpen(false)} service={modalService} />
     </>
   );
 }
