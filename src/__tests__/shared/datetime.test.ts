@@ -187,3 +187,26 @@ describe('computeStreak', () => {
     expect(computeStreak(['2026-03-10', '2026-03-10', '2026-03-09'], hoje)).toBe(2);
   });
 });
+
+describe('datetime extra edge cases', () => {
+  it('handles invalid inputs across daysSince, formatShortDate, formatRelativeDateTime, and formatDateTime', () => {
+    expect(daysSince('invalid-date')).toBe(0);
+    expect(formatRelative('invalid-date')).toBe('');
+    expect(formatRelative(new Date(Date.now() + 3 * 86_400_000))).toMatch(/\d{2}/);
+
+    expect(formatShortDate(null)).toBe('');
+    expect(formatShortDate('invalid-date')).toBe('');
+    expect(formatDateTime(undefined)).toBe('');
+    expect(formatDateTime('invalid-date')).toBe('');
+    expect(formatRelativeDateTime('invalid-date')).toBe('');
+
+    const yesterday = new Date(Date.now() - 86_400_000);
+    expect(formatRelativeDateTime(yesterday)).toMatch(/^ontem, \d{2}:\d{2}$/);
+
+    const threeDaysAgo = new Date(Date.now() - 3 * 86_400_000);
+    expect(formatRelativeDateTime(threeDaysAgo)).toMatch(/^3 dias atrás, \d{2}:\d{2}$/);
+
+    const tenDaysAgo = new Date(Date.now() - 10 * 86_400_000);
+    expect(formatRelativeDateTime(tenDaysAgo)).not.toContain('dias atrás');
+  });
+});
