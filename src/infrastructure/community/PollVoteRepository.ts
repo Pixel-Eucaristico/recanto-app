@@ -20,7 +20,35 @@ function stripUndefined<T extends Record<string, unknown>>(obj: T): Record<strin
   return out;
 }
 
+export interface PollVoteOps {
+  set(id: string, payload: Record<string, unknown>): Promise<void>;
+  get(id: string): Promise<PollVote | null>;
+  listByPoll(pollId: string): Promise<PollVote[]>;
+  subscribeToPoll(pollId: string, cb: (votes: PollVote[]) => void): () => void;
+}
+
+const defaultPollVoteOps: PollVoteOps = {
+  set: async (id, payload) => {
+    await setDoc(doc(db, COLLECTION, id), payload);
+  },
+  get: async (id) => {
+    const snap = await getDoc(doc(db, COLLECTION, id));
+    if (!snap.exists()) return null;
+    return { id: snap.id, ...(snap.data() as Omit<PollVote, 'id'>) };
+  },
+  listByPoll: async (pollId) => {
+    const snap = await getDocs(query(collection(db, COLLECTION), where('poll_id', '==', pollId)));
+    return snap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<PollVote, 'id'>) }));
+  },
+  subscribeToPoll: (pollId, cb) =>
+    onSnapshot(query(collection(db, COLLECTION), where('poll_id', '==', pollId)), (snap) => {
+      cb(snap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<PollVote, 'id'>) })));
+    }),
+};
+
 export class PollVoteRepository {
+  constructor(private readonly ops: PollVoteOps = defaultPollVoteOps) {}
+
   /** Upsert — 1 voto por (poll, user). Chamar novamente troca a opção. */
   async castVote(pollId: string, userId: string, optionId: string): Promise<PollVote> {
     const id = PollEntity.voteId(pollId, userId);
@@ -30,27 +58,22 @@ export class PollVoteRepository {
       user_id: userId,
       voted_at: new Date().toISOString(),
     };
-    await setDoc(doc(db, COLLECTION, id), stripUndefined(payload));
+    await this.ops.set(id, stripUndefined(payload));
     return { id, ...payload };
   }
 
   async findByUser(pollId: string, userId: string): Promise<PollVote | null> {
     const id = PollEntity.voteId(pollId, userId);
-    const snap = await getDoc(doc(db, COLLECTION, id));
-    if (!snap.exists()) return null;
-    return { id: snap.id, ...(snap.data() as Omit<PollVote, 'id'>) };
+    return this.ops.get(id);
   }
 
   async listByPoll(pollId: string): Promise<PollVote[]> {
-    const snap = await getDocs(query(collection(db, COLLECTION), where('poll_id', '==', pollId)));
-    return snap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<PollVote, 'id'>) }));
+    return this.ops.listByPoll(pollId);
   }
 
   /** Listener real-time — retorna unsubscribe. */
   subscribeToPoll(pollId: string, cb: (votes: PollVote[]) => void): () => void {
-    return onSnapshot(query(collection(db, COLLECTION), where('poll_id', '==', pollId)), (snap) => {
-      cb(snap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<PollVote, 'id'>) })));
-    });
+    return this.ops.subscribeToPoll(pollId, cb);
   }
 }
 

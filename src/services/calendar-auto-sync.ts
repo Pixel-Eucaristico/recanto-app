@@ -9,10 +9,53 @@ import type { Event } from '@/types/firebase-entities';
 import type { GoogleCalendarConfig } from '@/types/google-calendar';
 import { CalendarAutoSyncCore, type CalendarAutoSyncAdapter } from './calendar-auto-sync.core';
 
-async function loadFirebaseCalendarAdapter(): Promise<CalendarAutoSyncAdapter> {
-  const { firestore } = await import('@/domains/auth/services/firebaseAdmin');
-  const { googleCalendarService } =
-    await import('@/integrations/google-calendar/GoogleCalendarService');
+export interface CalendarFirebaseDeps {
+  firestore?: {
+    collection: (name: string) => {
+      where: (
+        field: string,
+        op: string,
+        val: unknown,
+      ) => {
+        limit: (n: number) => {
+          get: () => Promise<{ docs: Array<{ id: string; data: () => Record<string, unknown> }> }>;
+        };
+        get: () => Promise<{ docs: Array<{ id: string; data: () => Record<string, unknown> }> }>;
+      };
+      doc: (id: string) => {
+        get: () => Promise<{
+          exists: boolean;
+          id: string;
+          data: () => Record<string, unknown> | undefined;
+        }>;
+        update: (data: Record<string, unknown>) => Promise<void>;
+      };
+    };
+  };
+  googleCalendarService?: {
+    syncFromGoogleCalendar: (userId: string) => Promise<{ eventsAdded?: number }>;
+    createEventInGoogle: (
+      event: Event,
+      config: GoogleCalendarConfig & { role?: string | null },
+    ) => Promise<string>;
+    updateEventInGoogle: (
+      event: Event,
+      config: GoogleCalendarConfig & { role?: string | null },
+    ) => Promise<void>;
+  };
+}
+
+async function loadFirebaseCalendarAdapter(
+  deps?: CalendarFirebaseDeps,
+): Promise<CalendarAutoSyncAdapter> {
+  const firestore =
+    deps?.firestore ??
+    ((await import('@/domains/auth/services/firebaseAdmin')).firestore as unknown as NonNullable<
+      CalendarFirebaseDeps['firestore']
+    >);
+  const googleCalendarService =
+    deps?.googleCalendarService ??
+    (await import('@/integrations/google-calendar/GoogleCalendarService')).googleCalendarService;
 
   return {
     getEnabledConfigs: async () => {
@@ -22,12 +65,12 @@ async function loadFirebaseCalendarAdapter(): Promise<CalendarAutoSyncAdapter> {
         .get();
       return snapshot.docs.map((item) => ({
         userId: item.id,
-        config: item.data() as GoogleCalendarConfig,
+        config: item.data() as unknown as GoogleCalendarConfig,
       }));
     },
     getUserRole: async (userId) => {
       const userDoc = await firestore.collection('users').doc(userId).get();
-      return userDoc.data()?.role || null;
+      return (userDoc.data()?.role as string | null) || null;
     },
     syncFromGoogleCalendar: (userId) => googleCalendarService.syncFromGoogleCalendar(userId),
     getFutureEvents: async (sinceIso, limitCount) => {
@@ -56,7 +99,15 @@ async function loadFirebaseCalendarAdapter(): Promise<CalendarAutoSyncAdapter> {
 }
 
 export class CalendarAutoSyncService {
-  private readonly core = new CalendarAutoSyncCore(loadFirebaseCalendarAdapter);
+  private readonly core: CalendarAutoSyncCore;
+
+  constructor(
+    loadAdapter: () => Promise<CalendarAutoSyncAdapter> = loadFirebaseCalendarAdapter,
+    getIntervalMs?: () => number,
+    now?: () => Date,
+  ) {
+    this.core = new CalendarAutoSyncCore(loadAdapter, getIntervalMs, now);
+  }
 
   startAutoSync() {
     this.core.startAutoSync();
@@ -70,5 +121,7 @@ export class CalendarAutoSyncService {
     await this.core.syncEvent(eventId);
   }
 }
+
+export { loadFirebaseCalendarAdapter };
 
 export const calendarAutoSync = new CalendarAutoSyncService();

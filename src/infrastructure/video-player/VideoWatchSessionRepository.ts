@@ -19,27 +19,23 @@ function stripUndefined<T extends Record<string, unknown>>(obj: T): Record<strin
   return out;
 }
 
-export class VideoWatchSessionRepository {
-  async start(input: Omit<VideoWatchSession, 'id' | 'ended_at'>): Promise<VideoWatchSession> {
-    const ref = await addDoc(collection(db, COLLECTION), stripUndefined({ ...input }));
-    return { id: ref.id, ...input };
-  }
+export interface VideoWatchSessionOps {
+  add(payload: Record<string, unknown>): Promise<string>;
+  update(id: string, payload: Record<string, unknown>): Promise<void>;
+  findByUserAndLesson(userId: string, lessonId: string): Promise<VideoWatchSession[]>;
+  findByUser(userId: string): Promise<VideoWatchSession[]>;
+  countByUserAndLesson(userId: string, lessonId: string): Promise<number>;
+}
 
-  async update(id: string, patch: Partial<Omit<VideoWatchSession, 'id'>>): Promise<void> {
-    await updateDoc(doc(db, COLLECTION, id), stripUndefined(patch));
-  }
-
-  async end(
-    id: string,
-    finalState: { max_position_seconds: number; seconds_watched: number },
-  ): Promise<void> {
-    await updateDoc(doc(db, COLLECTION, id), {
-      ...finalState,
-      ended_at: new Date().toISOString(),
-    });
-  }
-
-  async findByUserAndLesson(userId: string, lessonId: string): Promise<VideoWatchSession[]> {
+const defaultVideoWatchSessionOps: VideoWatchSessionOps = {
+  add: async (payload) => {
+    const ref = await addDoc(collection(db, COLLECTION), payload);
+    return ref.id;
+  },
+  update: async (id, payload) => {
+    await updateDoc(doc(db, COLLECTION, id), payload);
+  },
+  findByUserAndLesson: async (userId, lessonId) => {
     const snap = await getDocs(
       query(
         collection(db, COLLECTION),
@@ -48,19 +44,15 @@ export class VideoWatchSessionRepository {
       ),
     );
     return snap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<VideoWatchSession, 'id'>) }));
-  }
-
-  /** Todas as sessões de vídeo do aluno — histórico do formador. */
-  async findByUser(userId: string): Promise<VideoWatchSession[]> {
+  },
+  findByUser: async (userId) => {
     const snap = await getDocs(query(collection(db, COLLECTION), where('user_id', '==', userId)));
-    const all = snap.docs.map((d) => ({
+    return snap.docs.map((d) => ({
       id: d.id,
       ...(d.data() as Omit<VideoWatchSession, 'id'>),
     }));
-    return all.sort((a, b) => b.started_at.localeCompare(a.started_at));
-  }
-
-  async countByUserAndLesson(userId: string, lessonId: string): Promise<number> {
+  },
+  countByUserAndLesson: async (userId, lessonId) => {
     const snap = await getCountFromServer(
       query(
         collection(db, COLLECTION),
@@ -69,6 +61,43 @@ export class VideoWatchSessionRepository {
       ),
     );
     return snap.data().count;
+  },
+};
+
+export class VideoWatchSessionRepository {
+  constructor(private readonly ops: VideoWatchSessionOps = defaultVideoWatchSessionOps) {}
+
+  async start(input: Omit<VideoWatchSession, 'id' | 'ended_at'>): Promise<VideoWatchSession> {
+    const id = await this.ops.add(stripUndefined({ ...input }));
+    return { id, ...input };
+  }
+
+  async update(id: string, patch: Partial<Omit<VideoWatchSession, 'id'>>): Promise<void> {
+    await this.ops.update(id, stripUndefined(patch));
+  }
+
+  async end(
+    id: string,
+    finalState: { max_position_seconds: number; seconds_watched: number },
+  ): Promise<void> {
+    await this.ops.update(id, {
+      ...finalState,
+      ended_at: new Date().toISOString(),
+    });
+  }
+
+  async findByUserAndLesson(userId: string, lessonId: string): Promise<VideoWatchSession[]> {
+    return this.ops.findByUserAndLesson(userId, lessonId);
+  }
+
+  /** Todas as sessões de vídeo do aluno — histórico do formador. */
+  async findByUser(userId: string): Promise<VideoWatchSession[]> {
+    const all = await this.ops.findByUser(userId);
+    return all.sort((a, b) => b.started_at.localeCompare(a.started_at));
+  }
+
+  async countByUserAndLesson(userId: string, lessonId: string): Promise<number> {
+    return this.ops.countByUserAndLesson(userId, lessonId);
   }
 }
 

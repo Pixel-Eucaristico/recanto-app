@@ -1,12 +1,12 @@
-import { BaseFirebaseService } from './BaseFirebaseService';
+import { BaseFirebaseService, type BaseFirebaseOps } from './BaseFirebaseService';
 import { DesafioRegistroServiceCore, DesafioServiceCore } from './DesafioService.core';
 import type { Desafio, DesafioRegistro } from '@/types/firebase-entities';
 
-class DesafioService extends BaseFirebaseService<Desafio> {
+export class DesafioService extends BaseFirebaseService<Desafio> {
   private readonly core = new DesafioServiceCore(this);
 
-  constructor() {
-    super('desafios');
+  constructor(ops?: BaseFirebaseOps) {
+    super('desafios', ops);
   }
 
   async getByCategory(category: Desafio['category']): Promise<Desafio[]> {
@@ -18,11 +18,11 @@ class DesafioService extends BaseFirebaseService<Desafio> {
   }
 }
 
-class DesafioRegistroService extends BaseFirebaseService<DesafioRegistro> {
+export class DesafioRegistroService extends BaseFirebaseService<DesafioRegistro> {
   private readonly core = new DesafioRegistroServiceCore(this);
 
-  constructor() {
-    super('desafio_registros');
+  constructor(ops?: BaseFirebaseOps) {
+    super('desafio_registros', ops);
   }
 
   async getByRecantiano(recantianoId: string): Promise<DesafioRegistro[]> {

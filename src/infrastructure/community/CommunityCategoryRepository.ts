@@ -1,9 +1,9 @@
-import { BaseRepository } from '@/shared/firebase/BaseRepository';
+import { BaseRepository, type BaseRepositoryOps } from '@/shared/firebase/BaseRepository';
 import { CommunityCategory } from '@/domain/community/types';
 
 export class CommunityCategoryRepository extends BaseRepository<CommunityCategory> {
-  constructor() {
-    super('community_categories');
+  constructor(ops?: BaseRepositoryOps) {
+    super('community_categories', ops);
   }
 
   async listAll(): Promise<CommunityCategory[]> {

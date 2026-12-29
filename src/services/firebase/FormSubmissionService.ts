@@ -1,38 +1,57 @@
 import { FormSubmission, AdminEmailConfig } from '@/types/form-submissions';
-import { firestore } from '@/domains/auth/services/firebaseAdmin';
 import {
   AdminEmailConfigServiceCore,
   FormSubmissionServiceCore,
+  type AdminEmailConfigStore,
+  type FormSubmissionStore,
 } from './FormSubmissionService.core';
 
 const COLLECTION_NAME = 'form_submissions';
 const CONFIG_PATH = 'config/admin_email';
 
-class FormSubmissionService {
-  private readonly core = new FormSubmissionServiceCore({
-    create: async (data) => {
-      const docRef = firestore.collection(COLLECTION_NAME).doc();
-      const dataWithId = { ...data, id: docRef.id } as FormSubmission;
-      await docRef.set(dataWithId);
-      return dataWithId;
-    },
-    queryByField: async (field, value) => {
-      const snapshot = await firestore.collection(COLLECTION_NAME).where(field, '==', value).get();
-      return snapshot.docs.map((doc) => doc.data() as FormSubmission);
-    },
-    update: async (id, data) => {
-      await firestore.collection(COLLECTION_NAME).doc(id).update(data);
-    },
-    queryRecent: async (sinceIso, limit) => {
-      const snapshot = await firestore
-        .collection(COLLECTION_NAME)
-        .where('submitted_at', '>=', sinceIso)
-        .orderBy('submitted_at', 'desc')
-        .limit(limit)
-        .get();
-      return snapshot.docs.map((doc) => doc.data() as FormSubmission);
-    },
-  });
+async function getAdminFirestore() {
+  const { firestore } = await import('@/domains/auth/services/firebaseAdmin');
+  return firestore;
+}
+
+export class FormSubmissionService {
+  private readonly core: FormSubmissionServiceCore;
+
+  constructor(store?: FormSubmissionStore) {
+    this.core = new FormSubmissionServiceCore(
+      store ?? {
+        create: async (data) => {
+          const firestore = await getAdminFirestore();
+          const docRef = firestore.collection(COLLECTION_NAME).doc();
+          const dataWithId = { ...data, id: docRef.id } as FormSubmission;
+          await docRef.set(dataWithId);
+          return dataWithId;
+        },
+        queryByField: async (field, value) => {
+          const firestore = await getAdminFirestore();
+          const snapshot = await firestore
+            .collection(COLLECTION_NAME)
+            .where(field, '==', value)
+            .get();
+          return snapshot.docs.map((doc) => doc.data() as FormSubmission);
+        },
+        update: async (id, data) => {
+          const firestore = await getAdminFirestore();
+          await firestore.collection(COLLECTION_NAME).doc(id).update(data);
+        },
+        queryRecent: async (sinceIso, limit) => {
+          const firestore = await getAdminFirestore();
+          const snapshot = await firestore
+            .collection(COLLECTION_NAME)
+            .where('submitted_at', '>=', sinceIso)
+            .orderBy('submitted_at', 'desc')
+            .limit(limit)
+            .get();
+          return snapshot.docs.map((doc) => doc.data() as FormSubmission);
+        },
+      },
+    );
+  }
 
   async create(data: Omit<FormSubmission, 'id'>): Promise<FormSubmission> {
     return this.core.create(data);
@@ -71,19 +90,27 @@ class FormSubmissionService {
   }
 }
 
-class AdminEmailConfigService {
-  private readonly core = new AdminEmailConfigServiceCore({
-    get: async () => {
-      const snapshot = await firestore.doc(CONFIG_PATH).get();
-      if (!snapshot.exists) {
-        return null;
-      }
-      return snapshot.data() as AdminEmailConfig;
-    },
-    set: async (data) => {
-      await firestore.doc(CONFIG_PATH).set(data, { merge: true });
-    },
-  });
+export class AdminEmailConfigService {
+  private readonly core: AdminEmailConfigServiceCore;
+
+  constructor(store?: AdminEmailConfigStore) {
+    this.core = new AdminEmailConfigServiceCore(
+      store ?? {
+        get: async () => {
+          const firestore = await getAdminFirestore();
+          const snapshot = await firestore.doc(CONFIG_PATH).get();
+          if (!snapshot.exists) {
+            return null;
+          }
+          return snapshot.data() as AdminEmailConfig;
+        },
+        set: async (data) => {
+          const firestore = await getAdminFirestore();
+          await firestore.doc(CONFIG_PATH).set(data, { merge: true });
+        },
+      },
+    );
+  }
 
   async getConfig(): Promise<AdminEmailConfig | null> {
     return this.core.getConfig();

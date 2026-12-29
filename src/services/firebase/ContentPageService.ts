@@ -1,12 +1,12 @@
-import { BaseFirebaseService } from './BaseFirebaseService';
+import { BaseFirebaseService, type BaseFirebaseOps } from './BaseFirebaseService';
 import { ContentPageServiceCore } from './ContentPageService.core';
 import type { CMSPage } from '@/types/cms-types';
 
-class ContentPageService extends BaseFirebaseService<CMSPage> {
+export class ContentPageService extends BaseFirebaseService<CMSPage> {
   private readonly core = new ContentPageServiceCore(this);
 
-  constructor() {
-    super('content_pages');
+  constructor(ops?: BaseFirebaseOps) {
+    super('content_pages', ops);
   }
 
   async getAll(): Promise<CMSPage[]> {

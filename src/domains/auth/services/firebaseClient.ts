@@ -105,25 +105,37 @@ async function formatUser(user: FirebaseUser) {
   };
 }
 
-export async function loginWithGoogle() {
-  const result = await signInWithPopup(auth, googleProvider);
+export interface FirebaseClientLoginDeps {
+  signInWithPopupFn?: typeof signInWithPopup;
+  signOutFn?: () => Promise<void>;
+}
+
+export async function loginWithGoogle(deps: FirebaseClientLoginDeps = {}) {
+  const signIn = deps.signInWithPopupFn ?? signInWithPopup;
+  const result = await signIn(auth, googleProvider);
   return formatUser(result.user);
 }
 
-export async function loginWithFacebook() {
-  const result = await signInWithPopup(auth, facebookProvider);
+export async function loginWithFacebook(deps: FirebaseClientLoginDeps = {}) {
+  const signIn = deps.signInWithPopupFn ?? signInWithPopup;
+  const result = await signIn(auth, facebookProvider);
   return formatUser(result.user);
 }
 
-export async function loginWithTwitter() {
-  const result = await signInWithPopup(auth, twitterProvider);
+export async function loginWithTwitter(deps: FirebaseClientLoginDeps = {}) {
+  const signIn = deps.signInWithPopupFn ?? signInWithPopup;
+  const result = await signIn(auth, twitterProvider);
   return formatUser(result.user);
 }
 
 // ----------------------------------------------------
 // Função de logout
 // ----------------------------------------------------
-export async function logout() {
+export async function logout(deps: FirebaseClientLoginDeps = {}) {
+  if (deps.signOutFn) {
+    await deps.signOutFn();
+    return;
+  }
   await auth.signOut();
 }
 

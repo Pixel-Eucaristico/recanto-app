@@ -1,4 +1,4 @@
-import { BaseRepository } from '@/shared/firebase/BaseRepository';
+import { BaseRepository, type BaseRepositoryOps } from '@/shared/firebase/BaseRepository';
 import { MediaAsset } from '@/domain/media/types';
 
 export interface IMediaRegistryRepository {
@@ -12,8 +12,8 @@ export class FirebaseMediaRegistryRepository
   extends BaseRepository<MediaAsset>
   implements IMediaRegistryRepository
 {
-  constructor() {
-    super('media_registry');
+  constructor(ops?: BaseRepositoryOps) {
+    super('media_registry', ops);
   }
 
   async findByHash(hash: string): Promise<MediaAsset | null> {

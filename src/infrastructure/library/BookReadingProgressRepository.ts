@@ -15,32 +15,61 @@ import { BookReadingProgress } from '@/domain/library/types';
 
 const COLLECTION = 'book_reading_progress';
 
+export interface BookReadingProgressOps {
+  get(id: string): Promise<Record<string, unknown> | null>;
+  findByUser(userId: string): Promise<Array<{ id: string; data: Record<string, unknown> }>>;
+  setMerge(id: string, data: Record<string, unknown>): Promise<void>;
+  incrementField(
+    id: string,
+    field: 'highlights_count' | 'notes_count',
+    delta: 1 | -1,
+  ): Promise<void>;
+}
+
+const defaultBookReadingProgressOps: BookReadingProgressOps = {
+  get: async (id) => {
+    const snap = await getDoc(doc(db, COLLECTION, id));
+    return snap.exists() ? (snap.data() as Record<string, unknown>) : null;
+  },
+  findByUser: async (userId) => {
+    const q = query(collection(db, COLLECTION), where('user_id', '==', userId));
+    const snap = await getDocs(q);
+    return snap.docs.map((d) => ({ id: d.id, data: d.data() as Record<string, unknown> }));
+  },
+  setMerge: async (id, data) => {
+    await setDoc(doc(db, COLLECTION, id), data, { merge: true });
+  },
+  incrementField: async (id, field, delta) => {
+    await setDoc(doc(db, COLLECTION, id), { [field]: increment(delta) }, { merge: true });
+  },
+};
+
 export class BookReadingProgressRepository {
+  constructor(private readonly ops: BookReadingProgressOps = defaultBookReadingProgressOps) {}
+
   private id(userId: string, bookId: string): string {
     return `${userId}_${bookId}`;
   }
 
   async get(userId: string, bookId: string): Promise<BookReadingProgress | null> {
-    const ref = doc(db, COLLECTION, this.id(userId, bookId));
-    const snap = await getDoc(ref);
-    if (!snap.exists()) return null;
-    return { id: snap.id, ...snap.data() } as BookReadingProgress;
+    const docId = this.id(userId, bookId);
+    const data = await this.ops.get(docId);
+    if (!data) return null;
+    return { id: docId, ...data } as BookReadingProgress;
   }
 
   async findByUser(userId: string): Promise<BookReadingProgress[]> {
-    const q = query(collection(db, COLLECTION), where('user_id', '==', userId));
-    const snap = await getDocs(q);
-    return snap.docs.map((d) => ({ id: d.id, ...d.data() }) as BookReadingProgress);
+    const docs = await this.ops.findByUser(userId);
+    return docs.map((d) => ({ id: d.id, ...d.data }) as BookReadingProgress);
   }
 
   async upsert(progress: Omit<BookReadingProgress, 'id'>): Promise<BookReadingProgress> {
     const docId = this.id(progress.user_id, progress.book_id);
-    const docRef = doc(db, COLLECTION, docId);
     const now = new Date().toISOString();
 
     // Verifica se doc existe pra setar started_at apenas na primeira vez
-    const existing = await getDoc(docRef);
-    const isNew = !existing.exists();
+    const existing = await this.ops.get(docId);
+    const isNew = !existing;
 
     const firestoreData: Record<string, unknown> = {
       user_id: progress.user_id,
@@ -72,22 +101,20 @@ export class BookReadingProgressRepository {
       firestoreData.last_bookmark_at = progress.last_bookmark_at;
     }
 
-    await setDoc(docRef, firestoreData, { merge: true });
+    await this.ops.setMerge(docId, firestoreData);
 
-    const snap = await getDoc(docRef);
-    return { id: docId, ...snap.data() } as BookReadingProgress;
+    const saved = await this.ops.get(docId);
+    return { id: docId, ...(saved ?? {}) } as BookReadingProgress;
   }
 
   /** Incrementa/decrementa counter de highlights. Usa setDoc merge pra não quebrar se doc não existe. */
   async updateHighlightCount(userId: string, bookId: string, delta: 1 | -1): Promise<void> {
-    const docRef = doc(db, COLLECTION, this.id(userId, bookId));
-    await setDoc(docRef, { highlights_count: increment(delta) }, { merge: true });
+    await this.ops.incrementField(this.id(userId, bookId), 'highlights_count', delta);
   }
 
   /** Incrementa/decrementa counter de comentários. Usa setDoc merge pra não quebrar se doc não existe. */
   async updateNotesCount(userId: string, bookId: string, delta: 1 | -1): Promise<void> {
-    const docRef = doc(db, COLLECTION, this.id(userId, bookId));
-    await setDoc(docRef, { notes_count: increment(delta) }, { merge: true });
+    await this.ops.incrementField(this.id(userId, bookId), 'notes_count', delta);
   }
 }
 

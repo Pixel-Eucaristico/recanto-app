@@ -1,48 +1,62 @@
-import { BaseFirebaseService } from './BaseFirebaseService';
-import { AcompanhamentoServiceCore } from './AcompanhamentoService.core';
+import { BaseFirebaseService, type BaseFirebaseOps } from './BaseFirebaseService';
+import {
+  AcompanhamentoServiceCore,
+  type AcompanhamentoServiceStore,
+} from './AcompanhamentoService.core';
 import type { AcompanhamentoRecantiano } from '@/types/firebase-entities';
 
-class AcompanhamentoService extends BaseFirebaseService<AcompanhamentoRecantiano> {
-  private readonly core = new AcompanhamentoServiceCore({
-    queryByField: (field, value) => this.queryByField(field, value),
-    queryOrderedByRecantiano: async (recantianoId) => {
-      const {
-        collection,
-        query,
-        where,
-        orderBy: firestoreOrderBy,
-        getDocs,
-      } = await import('firebase/firestore');
-      const { firestore } = await import('@/domains/auth/services/firebaseClient');
-      const q = query(
-        collection(firestore, this.collectionName),
-        where('recantiano_id', '==', recantianoId),
-        firestoreOrderBy('date', 'desc'),
-      );
-      const snapshot = await getDocs(q);
-      return snapshot.docs.map((item) => item.data() as AcompanhamentoRecantiano);
-    },
-    queryOrderedByMissionario: async (missionarioId) => {
-      const {
-        collection,
-        query,
-        where,
-        orderBy: firestoreOrderBy,
-        getDocs,
-      } = await import('firebase/firestore');
-      const { firestore } = await import('@/domains/auth/services/firebaseClient');
-      const q = query(
-        collection(firestore, this.collectionName),
-        where('missionario_id', '==', missionarioId),
-        firestoreOrderBy('date', 'desc'),
-      );
-      const snapshot = await getDocs(q);
-      return snapshot.docs.map((item) => item.data() as AcompanhamentoRecantiano);
-    },
-  });
+export interface AcompanhamentoServiceDeps {
+  ops?: BaseFirebaseOps;
+  queryOrderedByRecantiano?: AcompanhamentoServiceStore['queryOrderedByRecantiano'];
+  queryOrderedByMissionario?: AcompanhamentoServiceStore['queryOrderedByMissionario'];
+}
 
-  constructor() {
-    super('acompanhamentos');
+export class AcompanhamentoService extends BaseFirebaseService<AcompanhamentoRecantiano> {
+  private readonly core: AcompanhamentoServiceCore;
+
+  constructor(deps: AcompanhamentoServiceDeps = {}) {
+    super('acompanhamentos', deps.ops);
+    this.core = new AcompanhamentoServiceCore({
+      queryByField: (field, value) => this.queryByField(field, value),
+      queryOrderedByRecantiano:
+        deps.queryOrderedByRecantiano ??
+        (async (recantianoId) => {
+          const {
+            collection,
+            query,
+            where,
+            orderBy: firestoreOrderBy,
+            getDocs,
+          } = await import('firebase/firestore');
+          const { firestore } = await import('@/domains/auth/services/firebaseClient');
+          const q = query(
+            collection(firestore, this.collectionName),
+            where('recantiano_id', '==', recantianoId),
+            firestoreOrderBy('date', 'desc'),
+          );
+          const snapshot = await getDocs(q);
+          return snapshot.docs.map((item) => item.data() as AcompanhamentoRecantiano);
+        }),
+      queryOrderedByMissionario:
+        deps.queryOrderedByMissionario ??
+        (async (missionarioId) => {
+          const {
+            collection,
+            query,
+            where,
+            orderBy: firestoreOrderBy,
+            getDocs,
+          } = await import('firebase/firestore');
+          const { firestore } = await import('@/domains/auth/services/firebaseClient');
+          const q = query(
+            collection(firestore, this.collectionName),
+            where('missionario_id', '==', missionarioId),
+            firestoreOrderBy('date', 'desc'),
+          );
+          const snapshot = await getDocs(q);
+          return snapshot.docs.map((item) => item.data() as AcompanhamentoRecantiano);
+        }),
+    });
   }
 
   async getByRecantiano(recantianoId: string): Promise<AcompanhamentoRecantiano[]> {

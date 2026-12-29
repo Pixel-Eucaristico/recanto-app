@@ -1,4 +1,8 @@
-import { BaseRepository, type QueryFilter } from '@/shared/firebase/BaseRepository';
+import {
+  BaseRepository,
+  type BaseRepositoryOps,
+  type QueryFilter,
+} from '@/shared/firebase/BaseRepository';
 import type { Notification } from '@/domain/notifications/types';
 import { NotificationRepositoryCore } from './NotificationRepository.core';
 
@@ -8,8 +12,8 @@ export class NotificationRepository extends BaseRepository<Notification> {
     update: (id, data) => this.update(id, data),
   });
 
-  constructor() {
-    super('notifications');
+  constructor(ops?: BaseRepositoryOps) {
+    super('notifications', ops);
   }
 
   async findByUser(userId: string, limitCount = 30): Promise<Notification[]> {

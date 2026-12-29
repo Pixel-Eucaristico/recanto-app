@@ -1,4 +1,4 @@
-import { BaseRepository } from '@/shared/firebase/BaseRepository';
+import { BaseRepository, type BaseRepositoryOps } from '@/shared/firebase/BaseRepository';
 import { FormationLesson } from '@/domain/formation/types';
 
 export interface ILessonRepository {
@@ -14,8 +14,8 @@ export class FirebaseLessonRepository
   extends BaseRepository<FormationLesson>
   implements ILessonRepository
 {
-  constructor() {
-    super('formation_lessons');
+  constructor(ops?: BaseRepositoryOps) {
+    super('formation_lessons', ops);
   }
 
   async findById(id: string): Promise<FormationLesson | null> {

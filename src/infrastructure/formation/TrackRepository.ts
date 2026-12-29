@@ -1,4 +1,8 @@
-import { BaseRepository, QueryFilter } from '@/shared/firebase/BaseRepository';
+import {
+  BaseRepository,
+  type BaseRepositoryOps,
+  QueryFilter,
+} from '@/shared/firebase/BaseRepository';
 import { Role } from '@/shared/types/role';
 import { FormationTrack } from '@/domain/formation/types';
 
@@ -18,8 +22,8 @@ export class FirebaseTrackRepository
   extends BaseRepository<FormationTrack>
   implements ITrackRepository
 {
-  constructor() {
-    super('formation_tracks');
+  constructor(ops?: BaseRepositoryOps) {
+    super('formation_tracks', ops);
   }
 
   protected deserialize(id: string, data: Record<string, unknown>): FormationTrack {

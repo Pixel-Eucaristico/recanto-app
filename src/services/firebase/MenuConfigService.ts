@@ -1,21 +1,31 @@
 import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { firestore } from '@/domains/auth/services/firebaseClient';
 import type { MenuConfig } from '@/types/cms-types';
-import { MenuConfigServiceCore, type RawDefaultMenuItem } from './MenuConfigService.core';
+import {
+  MenuConfigServiceCore,
+  type MenuConfigStore,
+  type RawDefaultMenuItem,
+} from './MenuConfigService.core';
 
-class MenuConfigService {
+export class MenuConfigService {
   private readonly COLLECTION = 'menu_config';
   private readonly DOC_ID = 'main_menu';
 
-  private readonly core = new MenuConfigServiceCore({
-    get: async () => {
-      const docSnap = await getDoc(doc(firestore, this.COLLECTION, this.DOC_ID));
-      return docSnap.exists() ? ({ id: docSnap.id, ...docSnap.data() } as MenuConfig) : null;
-    },
-    save: async (data) => {
-      await setDoc(doc(firestore, this.COLLECTION, this.DOC_ID), data);
-    },
-  });
+  private readonly core: MenuConfigServiceCore;
+
+  constructor(store?: MenuConfigStore) {
+    this.core = new MenuConfigServiceCore(
+      store ?? {
+        get: async () => {
+          const docSnap = await getDoc(doc(firestore, this.COLLECTION, this.DOC_ID));
+          return docSnap.exists() ? ({ id: docSnap.id, ...docSnap.data() } as MenuConfig) : null;
+        },
+        save: async (data) => {
+          await setDoc(doc(firestore, this.COLLECTION, this.DOC_ID), data);
+        },
+      },
+    );
+  }
 
   async get(): Promise<MenuConfig | null> {
     try {

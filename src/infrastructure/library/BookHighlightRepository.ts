@@ -14,7 +14,45 @@ import { BookHighlight, HighlightColor } from '@/domain/library/types';
 
 const COLLECTION = 'book_highlights';
 
+export interface BookHighlightOps {
+  add(data: Omit<BookHighlight, 'id'>): Promise<string>;
+  remove(id: string): Promise<void>;
+  findByUserAndBook(userId: string, bookId: string): Promise<BookHighlight[]>;
+  findByUser(userId: string, limitCount: number): Promise<BookHighlight[]>;
+}
+
+const defaultBookHighlightOps: BookHighlightOps = {
+  add: async (data) => {
+    const docRef = await addDoc(collection(db, COLLECTION), data);
+    return docRef.id;
+  },
+  remove: async (id) => {
+    await deleteDoc(doc(db, COLLECTION, id));
+  },
+  findByUserAndBook: async (userId, bookId) => {
+    const q = query(
+      collection(db, COLLECTION),
+      where('user_id', '==', userId),
+      where('book_id', '==', bookId),
+    );
+    const snap = await getDocs(q);
+    return snap.docs.map((d) => ({ id: d.id, ...d.data() }) as BookHighlight);
+  },
+  findByUser: async (userId, limitCount) => {
+    const q = query(
+      collection(db, COLLECTION),
+      where('user_id', '==', userId),
+      orderBy('created_at', 'desc'),
+      limit(limitCount),
+    );
+    const snap = await getDocs(q);
+    return snap.docs.map((d) => ({ id: d.id, ...d.data() }) as BookHighlight);
+  },
+};
+
 export class BookHighlightRepository {
+  constructor(private readonly ops: BookHighlightOps = defaultBookHighlightOps) {}
+
   async add(
     userId: string,
     bookId: string,
@@ -33,22 +71,16 @@ export class BookHighlightRepository {
       ...(selectedText ? { selected_text: selectedText } : {}),
       ...(occurrenceIndex && occurrenceIndex > 0 ? { occurrence_index: occurrenceIndex } : {}),
     };
-    const docRef = await addDoc(collection(db, COLLECTION), data);
-    return { id: docRef.id, ...data };
+    const id = await this.ops.add(data);
+    return { id, ...data };
   }
 
   async remove(id: string): Promise<void> {
-    await deleteDoc(doc(db, COLLECTION, id));
+    await this.ops.remove(id);
   }
 
   async findByUserAndBook(userId: string, bookId: string): Promise<BookHighlight[]> {
-    const q = query(
-      collection(db, COLLECTION),
-      where('user_id', '==', userId),
-      where('book_id', '==', bookId),
-    );
-    const snap = await getDocs(q);
-    return snap.docs.map((d) => ({ id: d.id, ...d.data() }) as BookHighlight);
+    return this.ops.findByUserAndBook(userId, bookId);
   }
 
   /**
@@ -59,14 +91,7 @@ export class BookHighlightRepository {
    * exibir cinco.
    */
   async findByUser(userId: string, limitCount = 50): Promise<BookHighlight[]> {
-    const q = query(
-      collection(db, COLLECTION),
-      where('user_id', '==', userId),
-      orderBy('created_at', 'desc'),
-      limit(limitCount),
-    );
-    const snap = await getDocs(q);
-    return snap.docs.map((d) => ({ id: d.id, ...d.data() }) as BookHighlight);
+    return this.ops.findByUser(userId, limitCount);
   }
 }
 

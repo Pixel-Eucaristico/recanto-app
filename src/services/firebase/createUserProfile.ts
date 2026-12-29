@@ -1,7 +1,7 @@
 import { doc, setDoc, getDoc } from 'firebase/firestore';
 import { firestore } from '@/domains/auth/services/firebaseClient';
 import { userService } from './UserService';
-import { createUserProfileCore } from './createUserProfile.core';
+import { createUserProfileCore, type CreateUserProfileStore } from './createUserProfile.core';
 import type { FirebaseUser } from '@/types/firebase-entities';
 import type { Role } from '@/features/auth/types/user';
 
@@ -17,19 +17,18 @@ export async function createUserProfile(
   role: Role,
   photo_url: string | null = null,
   birthdate?: string,
+  deps?: CreateUserProfileStore,
 ): Promise<FirebaseUser> {
-  const userRef = doc(firestore, 'users', uid);
-
   return createUserProfileCore(
-    {
-      getByUid: async () => {
-        const existingDoc = await getDoc(userRef);
+    deps ?? {
+      getByUid: async (targetUid) => {
+        const existingDoc = await getDoc(doc(firestore, 'users', targetUid));
         return existingDoc.exists() ? (existingDoc.data() as FirebaseUser) : null;
       },
       findByEmail: (targetEmail) => userService.getUserByEmail(targetEmail),
       deleteProvisionalById: (id) => userService.delete(id),
-      saveProfile: async (_targetUid, userData) => {
-        await setDoc(userRef, userData, { merge: true });
+      saveProfile: async (targetUid, userData) => {
+        await setDoc(doc(firestore, 'users', targetUid), userData, { merge: true });
       },
     },
     uid,

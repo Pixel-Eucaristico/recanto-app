@@ -1,9 +1,9 @@
-import { BaseRepository } from '@/shared/firebase/BaseRepository';
+import { BaseRepository, type BaseRepositoryOps } from '@/shared/firebase/BaseRepository';
 import type { ContentVersion } from '@/domain/content-versions/types';
 
 export class ContentVersionRepository extends BaseRepository<ContentVersion> {
-  constructor() {
-    super('content_versions');
+  constructor(ops?: BaseRepositoryOps) {
+    super('content_versions', ops);
   }
 
   /** Versões de um doc específico ordenadas mais recente primeiro. */

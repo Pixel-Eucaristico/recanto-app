@@ -1,12 +1,12 @@
-import { BaseFirebaseService } from './BaseFirebaseService';
+import { BaseFirebaseService, type BaseFirebaseOps } from './BaseFirebaseService';
 import { ForumPostServiceCore, ForumTopicServiceCore } from './ForumService.core';
 import type { ForumPost, ForumTopic } from '@/types/firebase-entities';
 
-class ForumTopicService extends BaseFirebaseService<ForumTopic> {
+export class ForumTopicService extends BaseFirebaseService<ForumTopic> {
   private readonly core = new ForumTopicServiceCore(this);
 
-  constructor() {
-    super('forum_topics');
+  constructor(ops?: BaseFirebaseOps) {
+    super('forum_topics', ops);
   }
 
   async getPinnedTopics(): Promise<ForumTopic[]> {
@@ -30,11 +30,11 @@ class ForumTopicService extends BaseFirebaseService<ForumTopic> {
   }
 }
 
-class ForumPostService extends BaseFirebaseService<ForumPost> {
+export class ForumPostService extends BaseFirebaseService<ForumPost> {
   private readonly core = new ForumPostServiceCore(this);
 
-  constructor() {
-    super('forum_posts');
+  constructor(ops?: BaseFirebaseOps) {
+    super('forum_posts', ops);
   }
 
   async getPostsByTopic(topicId: string): Promise<ForumPost[]> {

@@ -1,4 +1,8 @@
-import { BaseRepository, type QueryFilter } from '@/shared/firebase/BaseRepository';
+import {
+  BaseRepository,
+  type BaseRepositoryOps,
+  type QueryFilter,
+} from '@/shared/firebase/BaseRepository';
 import type { TrackEnrollmentRequest } from '@/domain/enrollment/types';
 import { TrackEnrollmentRepositoryCore } from './TrackEnrollmentRepository.core';
 
@@ -7,8 +11,8 @@ export class TrackEnrollmentRepository extends BaseRepository<TrackEnrollmentReq
     queryByFilters: (filters, opts) => this.queryByFilters(filters as QueryFilter[], opts),
   });
 
-  constructor() {
-    super('track_enrollment_requests');
+  constructor(ops?: BaseRepositoryOps) {
+    super('track_enrollment_requests', ops);
   }
 
   async findByUserAndTrack(

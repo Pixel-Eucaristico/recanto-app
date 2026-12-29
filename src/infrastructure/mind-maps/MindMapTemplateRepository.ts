@@ -1,4 +1,4 @@
-import { BaseRepository } from '@/shared/firebase/BaseRepository';
+import { BaseRepository, type BaseRepositoryOps } from '@/shared/firebase/BaseRepository';
 import { MindMapTemplate } from '@/domain/mind-maps/types';
 
 export interface IMindMapTemplateRepository {
@@ -13,8 +13,8 @@ export class FirebaseMindMapTemplateRepository
   extends BaseRepository<MindMapTemplate>
   implements IMindMapTemplateRepository
 {
-  constructor() {
-    super('mind_map_templates');
+  constructor(ops?: BaseRepositoryOps) {
+    super('mind_map_templates', ops);
   }
 
   async findById(id: string): Promise<MindMapTemplate | null> {

@@ -5,13 +5,15 @@
 
 import { google } from 'googleapis';
 import { OAuth2Client } from 'google-auth-library';
-import { env } from '@/config/env';
 import {
   cleanEnvVar,
   resolveGoogleCallbackUri,
 } from '@/integrations/google-calendar/GoogleCalendarService.core';
 import {
   GoogleYouTubeServiceCore,
+  type YouTubeApiAdapter,
+  type YouTubeOAuthClientAdapter,
+  type YouTubeTokenStore,
   type YouTubeTokens,
   type YouTubeUploadInput,
   type YouTubeVideoSummary,
@@ -21,68 +23,87 @@ export type { YouTubeTokens, YouTubeUploadInput, YouTubeVideoSummary };
 
 const TOKENS_COLLECTION = 'google_youtube_tokens';
 
+export interface GoogleYouTubeServiceDeps {
+  oauth2Client?: YouTubeOAuthClientAdapter;
+  createYouTubeApi?: (client: YouTubeOAuthClientAdapter) => YouTubeApiAdapter;
+  loadTokenStore?: () => Promise<YouTubeTokenStore>;
+}
+
 export class GoogleYouTubeService {
   private readonly core: GoogleYouTubeServiceCore;
 
-  constructor() {
-    const oauth2Client = new google.auth.OAuth2(
-      cleanEnvVar(process.env.GOOGLE_CLIENT_ID),
-      cleanEnvVar(process.env.GOOGLE_CLIENT_SECRET),
-      resolveGoogleCallbackUri(env),
-    );
+  constructor(deps: GoogleYouTubeServiceDeps = {}) {
+    const oauth2Client =
+      deps.oauth2Client ??
+      (new google.auth.OAuth2(
+        cleanEnvVar(process.env.GOOGLE_CLIENT_ID),
+        cleanEnvVar(process.env.GOOGLE_CLIENT_SECRET),
+        resolveGoogleCallbackUri({
+          GOOGLE_OAUTH_CALLBACK_URL: process.env.GOOGLE_OAUTH_CALLBACK_URL,
+          NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL,
+        }),
+      ) as unknown as YouTubeOAuthClientAdapter);
 
     this.core = new GoogleYouTubeServiceCore(
       oauth2Client,
-      (client) => {
-        const youtube = google.youtube({ version: 'v3', auth: client as unknown as OAuth2Client });
-        return {
-          getUploadsPlaylistId: async () => {
-            const res = await youtube.channels.list({ part: ['contentDetails'], mine: true });
-            return res.data.items?.[0]?.contentDetails?.relatedPlaylists?.uploads ?? undefined;
-          },
-          listPlaylistVideoIds: async (playlistId, maxResults) => {
-            const itemsRes = await youtube.playlistItems.list({
-              part: ['contentDetails', 'snippet'],
-              playlistId,
-              maxResults,
-            });
-            return (itemsRes.data.items ?? [])
-              .map((i) => i.contentDetails?.videoId)
-              .filter((v): v is string => !!v);
-          },
-          listVideosByIds: async (ids, maxResults) => {
-            const res = await youtube.videos.list({
-              part: ['snippet', 'contentDetails', 'status'],
-              id: ids,
-              maxResults,
-            });
-            return res.data.items ?? [];
-          },
-          insertVideo: async ({ snippet, status, media }) => {
-            const res = await youtube.videos.insert({
-              part: ['snippet', 'status'],
-              requestBody: { snippet, status },
-              media,
-            });
-            return res.data;
-          },
-        };
-      },
-      async () => {
-        const { firestore } = await import('@/domains/auth/services/firebaseAdmin');
-        return {
-          saveTokens: async (userId, tokens) => {
-            await firestore.collection(TOKENS_COLLECTION).doc(userId).set(tokens, { merge: true });
-          },
-          getTokens: async (userId) => {
-            const doc = await firestore.collection(TOKENS_COLLECTION).doc(userId).get();
-            return doc.exists ? (doc.data() as YouTubeTokens) : null;
-          },
-          deleteTokens: async (userId) => {
-            await firestore.collection(TOKENS_COLLECTION).doc(userId).delete();
-          },
-        };
-      },
+      deps.createYouTubeApi ??
+        ((client) => {
+          const youtube = google.youtube({
+            version: 'v3',
+            auth: client as unknown as OAuth2Client,
+          });
+          return {
+            getUploadsPlaylistId: async () => {
+              const res = await youtube.channels.list({ part: ['contentDetails'], mine: true });
+              return res.data.items?.[0]?.contentDetails?.relatedPlaylists?.uploads ?? undefined;
+            },
+            listPlaylistVideoIds: async (playlistId, maxResults) => {
+              const itemsRes = await youtube.playlistItems.list({
+                part: ['contentDetails', 'snippet'],
+                playlistId,
+                maxResults,
+              });
+              return (itemsRes.data.items ?? [])
+                .map((i) => i.contentDetails?.videoId)
+                .filter((v): v is string => !!v);
+            },
+            listVideosByIds: async (ids, maxResults) => {
+              const res = await youtube.videos.list({
+                part: ['snippet', 'contentDetails', 'status'],
+                id: ids,
+                maxResults,
+              });
+              return res.data.items ?? [];
+            },
+            insertVideo: async ({ snippet, status, media }) => {
+              const res = await youtube.videos.insert({
+                part: ['snippet', 'status'],
+                requestBody: { snippet, status },
+                media,
+              });
+              return res.data;
+            },
+          };
+        }),
+      deps.loadTokenStore ??
+        (async () => {
+          const { firestore } = await import('@/domains/auth/services/firebaseAdmin');
+          return {
+            saveTokens: async (userId, tokens) => {
+              await firestore
+                .collection(TOKENS_COLLECTION)
+                .doc(userId)
+                .set(tokens, { merge: true });
+            },
+            getTokens: async (userId) => {
+              const doc = await firestore.collection(TOKENS_COLLECTION).doc(userId).get();
+              return doc.exists ? (doc.data() as YouTubeTokens) : null;
+            },
+            deleteTokens: async (userId) => {
+              await firestore.collection(TOKENS_COLLECTION).doc(userId).delete();
+            },
+          };
+        }),
     );
   }
 

@@ -1,4 +1,4 @@
-import { BaseRepository } from '@/shared/firebase/BaseRepository';
+import { BaseRepository, type BaseRepositoryOps } from '@/shared/firebase/BaseRepository';
 import { CaseStudy } from '@/domain/case-studies/types';
 
 export interface ICaseStudyRepository {
@@ -13,8 +13,8 @@ export class FirebaseCaseStudyRepository
   extends BaseRepository<CaseStudy>
   implements ICaseStudyRepository
 {
-  constructor() {
-    super('case_studies');
+  constructor(ops?: BaseRepositoryOps) {
+    super('case_studies', ops);
   }
 
   async findById(id: string): Promise<CaseStudy | null> {
