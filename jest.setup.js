@@ -12,6 +12,12 @@ if (typeof globalThis.Response !== 'function') {
 if (typeof globalThis.fetch !== 'function') {
   globalThis.fetch = async () => ({ ok: true, json: async () => ({}) });
 }
+if (typeof globalThis.setImmediate !== 'function') {
+  globalThis.setImmediate = (fn, ...args) => setTimeout(fn, 0, ...args);
+}
+if (typeof globalThis.clearImmediate !== 'function') {
+  globalThis.clearImmediate = (id) => clearTimeout(id);
+}
 if (typeof globalThis.ResizeObserver === 'undefined') {
   globalThis.ResizeObserver = class {
     observe() {}
