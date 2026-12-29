@@ -194,4 +194,17 @@ describe('useAccess', () => {
     expect(result.current.isAdmin).toBe(false);
     expect(result.current.isFormatorLike).toBe(false);
   });
+
+  it('mantém loading=true enquanto auth está carregando e preserva birthdate', () => {
+    currentAuthValue = createAuthValue(
+      { id: 'u-birth', role: 'recantiano', features: [] },
+      { loading: true, permissionsLoaded: true },
+    );
+    (currentAuthValue.user as unknown as { birthdate?: string }).birthdate = '2000-05-01';
+
+    const { result } = renderUseAccess();
+    expect(result.current.loading).toBe(true);
+    expect(result.current.user?.name).toBe('');
+    expect(result.current.user?.birthdate).toBe('2000-05-01');
+  });
 });

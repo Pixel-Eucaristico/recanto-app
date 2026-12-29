@@ -21,16 +21,23 @@ export function toCsv(rows: Array<Record<string, unknown>>, headers?: string[]):
   return [headerLine, ...lines].join('\r\n');
 }
 
+export interface DownloadCsvDeps {
+  createObjectURL?: (blob: Blob) => string;
+  revokeObjectURL?: (url: string) => void;
+}
+
 /** Dispara download client-side de string como arquivo. BOM UTF-8 pra Excel ler acentos. */
-export function downloadCsv(filename: string, content: string): void {
+export function downloadCsv(filename: string, content: string, deps?: DownloadCsvDeps): void {
   const bom = '﻿';
   const blob = new Blob([bom + content], { type: 'text/csv;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
+  const createUrl = deps?.createObjectURL ?? URL.createObjectURL.bind(URL);
+  const revokeUrl = deps?.revokeObjectURL ?? URL.revokeObjectURL.bind(URL);
+  const url = createUrl(blob);
   const a = document.createElement('a');
   a.href = url;
   a.download = filename;
   document.body.appendChild(a);
   a.click();
   a.remove();
-  URL.revokeObjectURL(url);
+  revokeUrl(url);
 }

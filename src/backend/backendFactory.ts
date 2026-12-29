@@ -2,13 +2,16 @@ import type { Backend } from './backend.types';
 import { getBackendProvider } from './backend.config';
 import { createDirectusBackend } from '@/infrastructure/directus/DirectusBackend';
 import { createFirebaseBackend } from '@/infrastructure/firebase/FirebaseBackend';
+import { createBackendWithDeps, type BackendFactoryDeps } from './backendFactory.core';
 
-export function createBackend(): Backend {
-  const provider = getBackendProvider();
+export type { BackendFactoryDeps };
 
-  if (provider === 'directus') {
-    return createDirectusBackend();
-  }
+const defaultDeps: BackendFactoryDeps = {
+  getProvider: () => getBackendProvider(),
+  createDirectus: createDirectusBackend,
+  createFirebase: createFirebaseBackend,
+};
 
-  return createFirebaseBackend();
+export function createBackend(deps: BackendFactoryDeps = defaultDeps): Backend {
+  return createBackendWithDeps(deps);
 }
