@@ -13,7 +13,38 @@ import { BookTag, TagColor } from '@/domain/library/types';
 
 const COLLECTION = 'book_tags';
 
+export interface BookTagOps {
+  add(data: Omit<BookTag, 'id'>): Promise<string>;
+  update(id: string, payload: Record<string, unknown>): Promise<void>;
+  remove(id: string): Promise<void>;
+  findByUserAndBook(userId: string, bookId: string): Promise<BookTag[]>;
+}
+
+const defaultBookTagOps: BookTagOps = {
+  add: async (data) => {
+    const docRef = await addDoc(collection(db, COLLECTION), data);
+    return docRef.id;
+  },
+  update: async (id, payload) => {
+    await updateDoc(doc(db, COLLECTION, id), payload);
+  },
+  remove: async (id) => {
+    await deleteDoc(doc(db, COLLECTION, id));
+  },
+  findByUserAndBook: async (userId, bookId) => {
+    const q = query(
+      collection(db, COLLECTION),
+      where('user_id', '==', userId),
+      where('book_id', '==', bookId),
+    );
+    const snap = await getDocs(q);
+    return snap.docs.map((d) => ({ id: d.id, ...d.data() }) as BookTag);
+  },
+};
+
 export class BookTagRepository {
+  constructor(private readonly ops: BookTagOps = defaultBookTagOps) {}
+
   async add(
     userId: string,
     bookId: string,
@@ -32,31 +63,24 @@ export class BookTagRepository {
       created_at: now,
       ...(ref ? { ref } : {}),
     };
-    const docRef = await addDoc(collection(db, COLLECTION), data);
-    return { id: docRef.id, ...data };
+    const id = await this.ops.add(data);
+    return { id, ...data };
   }
 
   async update(id: string, text: string, color: TagColor): Promise<void> {
-    await updateDoc(doc(db, COLLECTION, id), { text, color });
+    await this.ops.update(id, { text, color });
   }
 
   async remove(id: string): Promise<void> {
-    await deleteDoc(doc(db, COLLECTION, id));
+    await this.ops.remove(id);
   }
 
   async findByUserAndBook(userId: string, bookId: string): Promise<BookTag[]> {
-    const q = query(
-      collection(db, COLLECTION),
-      where('user_id', '==', userId),
-      where('book_id', '==', bookId),
-    );
-    const snap = await getDocs(q);
-    return snap.docs
-      .map((d) => ({ id: d.id, ...d.data() }) as BookTag)
-      .sort((a, b) => {
-        if (a.chapter_order !== b.chapter_order) return a.chapter_order - b.chapter_order;
-        return a.created_at.localeCompare(b.created_at);
-      });
+    const list = await this.ops.findByUserAndBook(userId, bookId);
+    return [...list].sort((a, b) => {
+      if (a.chapter_order !== b.chapter_order) return a.chapter_order - b.chapter_order;
+      return a.created_at.localeCompare(b.created_at);
+    });
   }
 }
 

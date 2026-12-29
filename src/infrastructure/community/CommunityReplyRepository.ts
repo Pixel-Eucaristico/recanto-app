@@ -1,20 +1,14 @@
 import {
-  collection,
-  getDocs,
-  limit,
-  orderBy,
-  query,
-  where,
-  type QueryConstraint,
-} from 'firebase/firestore';
-import { db } from '@/shared/firebase/firebaseClient';
-import { BaseRepository } from '@/shared/firebase/BaseRepository';
+  BaseRepository,
+  type BaseRepositoryOps,
+  type QueryFilter,
+} from '@/shared/firebase/BaseRepository';
 import { CommunityReply } from '@/domain/community/types';
 import type { PageResult } from './CommunityPostRepository';
 
 export class CommunityReplyRepository extends BaseRepository<CommunityReply> {
-  constructor() {
-    super('community_replies');
+  constructor(ops?: BaseRepositoryOps) {
+    super('community_replies', ops);
   }
 
   async findByPost(postId: string): Promise<CommunityReply[]> {
@@ -35,14 +29,13 @@ export class CommunityReplyRepository extends BaseRepository<CommunityReply> {
     pageSize: number,
     cursor: string | null,
   ): Promise<PageResult<CommunityReply>> {
-    const constraints: QueryConstraint[] = [
-      where('created_by', '==', userId),
-      orderBy('created_at', 'desc'),
-    ];
-    if (cursor) constraints.push(where('created_at', '<', cursor));
-    constraints.push(limit(pageSize));
-    const snap = await getDocs(query(collection(db, 'community_replies'), ...constraints));
-    const items = snap.docs.map((d) => ({ id: d.id, ...d.data() }) as CommunityReply);
+    const filters: QueryFilter[] = [{ field: 'created_by', operator: '==', value: userId }];
+    if (cursor) filters.push({ field: 'created_at', operator: '<', value: cursor });
+    const items = await this.queryByFilters(filters, {
+      orderByField: 'created_at',
+      direction: 'desc',
+      limitCount: pageSize,
+    });
     const nextCursor = items.length === pageSize ? items[items.length - 1].created_at : null;
     return { items, nextCursor };
   }

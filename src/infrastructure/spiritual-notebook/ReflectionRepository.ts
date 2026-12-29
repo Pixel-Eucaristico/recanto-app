@@ -1,4 +1,4 @@
-import { BaseRepository } from '@/shared/firebase/BaseRepository';
+import { BaseRepository, type BaseRepositoryOps } from '@/shared/firebase/BaseRepository';
 import { Reflection, ReflectionStatus } from '@/domain/spiritual-notebook/types';
 import {
   ReflectionTrackQuery,
@@ -16,8 +16,8 @@ export class FirebaseReflectionRepository
     this.queryByFilters(filters, opts),
   );
 
-  constructor() {
-    super('spiritual_reflections');
+  constructor(ops?: BaseRepositoryOps) {
+    super('spiritual_reflections', ops);
   }
 
   async findById(id: string): Promise<Reflection | null> {

@@ -2,7 +2,6 @@
  * Server-side only — uses Firebase Admin SDK (bypasses security rules).
  * Used only by API routes that already verified auth via verifySession().
  */
-import { firestore } from '@/domains/auth/services/firebaseAdmin';
 import type { Book, BookChapter } from '@/domain/library/types';
 import {
   adminGetBookWithDb,
@@ -14,10 +13,12 @@ export type { BookAdminFirestore };
 
 const defaultDb: BookAdminFirestore = {
   async getBookDoc(bookId: string) {
+    const { firestore } = await import('@/domains/auth/services/firebaseAdmin');
     const snap = await firestore.collection('library_books').doc(bookId).get();
     return { exists: snap.exists, id: snap.id, data: () => snap.data() };
   },
   async queryChaptersByBook(bookId: string) {
+    const { firestore } = await import('@/domains/auth/services/firebaseAdmin');
     const snap = await firestore
       .collection('library_book_chapters')
       .where('book_id', '==', bookId)

@@ -203,6 +203,7 @@ describe('Auth & route protection UI components', () => {
 
     await waitFor(() => expect(loggedIn).toEqual([['maria@example.com', '123456']]));
     expect(navigated).toEqual(['/app/dashboard']);
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Google' })).toBeEnabled());
 
     fireEvent.click(screen.getByRole('button', { name: 'Google' }));
     await waitFor(() => expect(providers).toEqual(['google']));

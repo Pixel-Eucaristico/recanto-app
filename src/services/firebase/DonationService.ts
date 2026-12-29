@@ -1,12 +1,12 @@
-import { BaseFirebaseService } from './BaseFirebaseService';
+import { BaseFirebaseService, type BaseFirebaseOps } from './BaseFirebaseService';
 import { DonationServiceCore } from './DonationService.core';
 import type { Donation } from '@/types/firebase-entities';
 
-class DonationService extends BaseFirebaseService<Donation> {
+export class DonationService extends BaseFirebaseService<Donation> {
   private readonly core = new DonationServiceCore(this);
 
-  constructor() {
-    super('donations');
+  constructor(ops?: BaseFirebaseOps) {
+    super('donations', ops);
   }
 
   async getDonationsByStatus(status: Donation['status']): Promise<Donation[]> {

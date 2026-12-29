@@ -1,4 +1,8 @@
-import { BaseRepository, type QueryFilter } from '@/shared/firebase/BaseRepository';
+import {
+  BaseRepository,
+  type BaseRepositoryOps,
+  type QueryFilter,
+} from '@/shared/firebase/BaseRepository';
 import type { Book } from '@/domain/library/types';
 import { BookRepositoryCore, deserializeBookDoc } from './BookRepository.core';
 
@@ -9,8 +13,8 @@ export class BookRepository extends BaseRepository<Book> {
     queryByFilters: (filters, opts) => this.queryByFilters(filters as QueryFilter[], opts),
   });
 
-  constructor() {
-    super('library_books');
+  constructor(ops?: BaseRepositoryOps) {
+    super('library_books', ops);
   }
 
   protected deserialize(id: string, data: Record<string, unknown>): Book {

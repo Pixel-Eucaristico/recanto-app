@@ -1,4 +1,4 @@
-import { BaseRepository } from '@/shared/firebase/BaseRepository';
+import { BaseRepository, type BaseRepositoryOps } from '@/shared/firebase/BaseRepository';
 import { WordSearchPuzzle, WordSearchResult } from '@/domain/word-search/types';
 
 export interface IWordSearchRepository {
@@ -13,8 +13,8 @@ export class FirebaseWordSearchRepository
   extends BaseRepository<WordSearchPuzzle>
   implements IWordSearchRepository
 {
-  constructor() {
-    super('word_searches');
+  constructor(ops?: BaseRepositoryOps) {
+    super('word_searches', ops);
   }
 
   async findById(id: string): Promise<WordSearchPuzzle | null> {
@@ -42,8 +42,8 @@ export class FirebaseWordSearchResultRepository
   extends BaseRepository<WordSearchResult>
   implements IWordSearchResultRepository
 {
-  constructor() {
-    super('word_search_results');
+  constructor(ops?: BaseRepositoryOps) {
+    super('word_search_results', ops);
   }
 
   async findByUserAndPuzzle(userId: string, puzzleId: string): Promise<WordSearchResult[]> {

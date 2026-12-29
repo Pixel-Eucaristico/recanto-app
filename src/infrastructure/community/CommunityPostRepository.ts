@@ -1,14 +1,8 @@
 import {
-  collection,
-  getDocs,
-  limit,
-  orderBy,
-  query,
-  where,
-  type QueryConstraint,
-} from 'firebase/firestore';
-import { db } from '@/shared/firebase/firebaseClient';
-import { BaseRepository } from '@/shared/firebase/BaseRepository';
+  BaseRepository,
+  type BaseRepositoryOps,
+  type QueryFilter,
+} from '@/shared/firebase/BaseRepository';
 import { CommunityPost } from '@/domain/community/types';
 
 export interface PageResult<T> {
@@ -26,8 +20,8 @@ function sortByCreatedDesc(list: CommunityPost[]): CommunityPost[] {
 }
 
 export class CommunityPostRepository extends BaseRepository<CommunityPost> {
-  constructor() {
-    super('community_posts');
+  constructor(ops?: BaseRepositoryOps) {
+    super('community_posts', ops);
   }
 
   async findGlobal(): Promise<CommunityPost[]> {
@@ -129,14 +123,13 @@ export class CommunityPostRepository extends BaseRepository<CommunityPost> {
     pageSize: number,
     cursor: string | null,
   ): Promise<PageResult<CommunityPost>> {
-    const constraints: QueryConstraint[] = [
-      where('created_by', '==', userId),
-      orderBy('created_at', 'desc'),
-    ];
-    if (cursor) constraints.push(where('created_at', '<', cursor));
-    constraints.push(limit(pageSize));
-    const snap = await getDocs(query(collection(db, 'community_posts'), ...constraints));
-    const items = snap.docs.map((d) => ({ id: d.id, ...d.data() }) as CommunityPost);
+    const filters: QueryFilter[] = [{ field: 'created_by', operator: '==', value: userId }];
+    if (cursor) filters.push({ field: 'created_at', operator: '<', value: cursor });
+    const items = await this.queryByFilters(filters, {
+      orderByField: 'created_at',
+      direction: 'desc',
+      limitCount: pageSize,
+    });
     const nextCursor = items.length === pageSize ? items[items.length - 1].created_at : null;
     return { items, nextCursor };
   }

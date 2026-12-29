@@ -1,9 +1,9 @@
-import { BaseRepository } from '@/shared/firebase/BaseRepository';
+import { BaseRepository, type BaseRepositoryOps } from '@/shared/firebase/BaseRepository';
 import type { PrayerIntention, PrayerLog } from '@/domain/prayer/types';
 
 export class PrayerIntentionRepository extends BaseRepository<PrayerIntention> {
-  constructor() {
-    super('prayer_intentions');
+  constructor(ops?: BaseRepositoryOps) {
+    super('prayer_intentions', ops);
   }
 
   async listRecent(limitCount = 30): Promise<PrayerIntention[]> {
@@ -19,8 +19,8 @@ export class PrayerIntentionRepository extends BaseRepository<PrayerIntention> {
 }
 
 export class PrayerLogRepository extends BaseRepository<PrayerLog> {
-  constructor() {
-    super('prayer_logs');
+  constructor(ops?: BaseRepositoryOps) {
+    super('prayer_logs', ops);
   }
 
   async findByUserAndIntention(userId: string, intentionId: string): Promise<PrayerLog | null> {

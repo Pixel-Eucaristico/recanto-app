@@ -1,4 +1,4 @@
-import { BaseRepository } from '@/shared/firebase/BaseRepository';
+import { BaseRepository, type BaseRepositoryOps } from '@/shared/firebase/BaseRepository';
 import { Quiz } from '@/domain/quiz/types';
 
 export interface IQuizRepository {
@@ -10,8 +10,8 @@ export interface IQuizRepository {
 }
 
 export class FirebaseQuizRepository extends BaseRepository<Quiz> implements IQuizRepository {
-  constructor() {
-    super('quizzes');
+  constructor(ops?: BaseRepositoryOps) {
+    super('quizzes', ops);
   }
 
   async findById(id: string): Promise<Quiz | null> {

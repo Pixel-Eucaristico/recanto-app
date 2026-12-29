@@ -1,4 +1,4 @@
-import { BaseRepository } from '@/shared/firebase/BaseRepository';
+import { BaseRepository, type BaseRepositoryOps } from '@/shared/firebase/BaseRepository';
 import { FlashcardReview } from '@/domain/flashcards/types';
 
 export interface IFlashcardReviewRepository {
@@ -11,8 +11,8 @@ export class FirebaseFlashcardReviewRepository
   extends BaseRepository<FlashcardReview>
   implements IFlashcardReviewRepository
 {
-  constructor() {
-    super('flashcard_reviews');
+  constructor(ops?: BaseRepositoryOps) {
+    super('flashcard_reviews', ops);
   }
 
   async findById(id: string): Promise<FlashcardReview | null> {

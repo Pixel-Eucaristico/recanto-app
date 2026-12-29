@@ -1,4 +1,8 @@
-import { BaseRepository, type QueryFilter } from '@/shared/firebase/BaseRepository';
+import {
+  BaseRepository,
+  type BaseRepositoryOps,
+  type QueryFilter,
+} from '@/shared/firebase/BaseRepository';
 import type { ContentGrant, ContentType } from '@/shared/types/content-access';
 import { ContentGrantRepositoryCore } from './ContentGrantRepository.core';
 
@@ -7,8 +11,8 @@ export class ContentGrantRepository extends BaseRepository<ContentGrant> {
     queryByFilters: (filters) => this.queryByFilters(filters as QueryFilter[]),
   });
 
-  constructor() {
-    super('content_grants');
+  constructor(ops?: BaseRepositoryOps) {
+    super('content_grants', ops);
   }
 
   async listForUser(userId: string, contentType: ContentType): Promise<ContentGrant[]> {

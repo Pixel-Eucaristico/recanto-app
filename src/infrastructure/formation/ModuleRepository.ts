@@ -1,4 +1,4 @@
-import { BaseRepository } from '@/shared/firebase/BaseRepository';
+import { BaseRepository, type BaseRepositoryOps } from '@/shared/firebase/BaseRepository';
 import { FormationModule } from '@/domain/formation/types';
 
 export interface IModuleRepository {
@@ -15,8 +15,8 @@ export class FirebaseModuleRepository
   extends BaseRepository<FormationModule>
   implements IModuleRepository
 {
-  constructor() {
-    super('formation_modules');
+  constructor(ops?: BaseRepositoryOps) {
+    super('formation_modules', ops);
   }
 
   async findById(id: string): Promise<FormationModule | null> {

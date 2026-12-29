@@ -1,9 +1,9 @@
-import { BaseRepository } from '@/shared/firebase/BaseRepository';
+import { BaseRepository, type BaseRepositoryOps } from '@/shared/firebase/BaseRepository';
 import { BookCategory } from '@/domain/library/types';
 
 export class BookCategoryRepository extends BaseRepository<BookCategory> {
-  constructor() {
-    super('library_book_categories');
+  constructor(ops?: BaseRepositoryOps) {
+    super('library_book_categories', ops);
   }
 
   async listAll(): Promise<BookCategory[]> {

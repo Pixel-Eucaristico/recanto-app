@@ -1,13 +1,13 @@
-import { BaseFirebaseService } from './BaseFirebaseService';
+import { BaseFirebaseService, type BaseFirebaseOps } from './BaseFirebaseService';
 import { MaterialServiceCore } from './MaterialService.core';
 import type { Material } from '@/types/firebase-entities';
 import type { Role } from '@/features/auth/types/user';
 
-class MaterialService extends BaseFirebaseService<Material> {
+export class MaterialService extends BaseFirebaseService<Material> {
   private readonly core = new MaterialServiceCore(this);
 
-  constructor() {
-    super('materials');
+  constructor(ops?: BaseFirebaseOps) {
+    super('materials', ops);
   }
 
   async getMaterialsByCategory(category: Material['category']): Promise<Material[]> {

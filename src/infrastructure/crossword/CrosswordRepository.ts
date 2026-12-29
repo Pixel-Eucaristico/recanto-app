@@ -1,4 +1,4 @@
-import { BaseRepository } from '@/shared/firebase/BaseRepository';
+import { BaseRepository, type BaseRepositoryOps } from '@/shared/firebase/BaseRepository';
 import { CrosswordPuzzle, CrosswordResult } from '@/domain/crossword/types';
 
 export interface ICrosswordRepository {
@@ -13,8 +13,8 @@ export class FirebaseCrosswordRepository
   extends BaseRepository<CrosswordPuzzle>
   implements ICrosswordRepository
 {
-  constructor() {
-    super('crosswords');
+  constructor(ops?: BaseRepositoryOps) {
+    super('crosswords', ops);
   }
 
   async findById(id: string): Promise<CrosswordPuzzle | null> {
@@ -42,8 +42,8 @@ export class FirebaseCrosswordResultRepository
   extends BaseRepository<CrosswordResult>
   implements ICrosswordResultRepository
 {
-  constructor() {
-    super('crossword_results');
+  constructor(ops?: BaseRepositoryOps) {
+    super('crossword_results', ops);
   }
 
   async findByUserAndPuzzle(userId: string, puzzleId: string): Promise<CrosswordResult[]> {

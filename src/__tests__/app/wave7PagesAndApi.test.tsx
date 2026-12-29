@@ -177,7 +177,7 @@ describe('Wave 7 — Main Pages, Dynamic CMS, Dashboard Pages & API Routes', () 
     ).rejects.toThrow('NOT_FOUND');
   });
 
-  it('cobre _useAdminLibraryPage, _FormatorStudentsView e _MenuEditorView via DI', async () => {
+  it('cobre _useAdminLibraryPage via DI', async () => {
     const sampleBook: Book = {
       id: 'b1',
       title: 'Filoteia',
@@ -266,8 +266,9 @@ describe('Wave 7 — Main Pages, Dynamic CMS, Dashboard Pages & API Routes', () 
     expect(savedChapters).toHaveLength(1);
     expect(syncedGrants).toHaveLength(1);
     uLib();
+  });
 
-    // FormatorStudentsView
+  it('cobre _FormatorStudentsView via DI', async () => {
     const csvCalls: string[] = [];
     const { unmount: uStu } = render(
       <AppRouterContext.Provider value={makeRouter()}>
@@ -350,8 +351,9 @@ describe('Wave 7 — Main Pages, Dynamic CMS, Dashboard Pages & API Routes', () 
     });
     expect(screen.getByText(/Nenhum aluno bate com os filtros/i)).toBeInTheDocument();
     uStu();
+  }, 15000);
 
-    // MenuEditorView
+  it('cobre _MenuEditorView via DI', async () => {
     let menuCfg: MenuConfig = {
       id: 'main_menu',
       items: [{ id: 'm1', title: 'Início', url: '/', order: 0 }],

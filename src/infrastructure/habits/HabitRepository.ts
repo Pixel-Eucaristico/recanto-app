@@ -1,4 +1,4 @@
-import { BaseRepository } from '@/shared/firebase/BaseRepository';
+import { BaseRepository, type BaseRepositoryOps } from '@/shared/firebase/BaseRepository';
 import { Habit, HabitSource } from '@/domain/habits/types';
 
 function sortHabits(list: Habit[]): Habit[] {
@@ -6,8 +6,8 @@ function sortHabits(list: Habit[]): Habit[] {
 }
 
 export class HabitRepository extends BaseRepository<Habit> {
-  constructor() {
-    super('habits');
+  constructor(ops?: BaseRepositoryOps) {
+    super('habits', ops);
   }
 
   async listAll(): Promise<Habit[]> {

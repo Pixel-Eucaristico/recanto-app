@@ -1,4 +1,4 @@
-import { BaseRepository } from '@/shared/firebase/BaseRepository';
+import { BaseRepository, type BaseRepositoryOps } from '@/shared/firebase/BaseRepository';
 import type { FormationTrackType } from '@/domain/formation/types';
 
 export interface ITrackTypeRepository {
@@ -16,8 +16,8 @@ export class FirebaseTrackTypeRepository
   extends BaseRepository<FormationTrackType>
   implements ITrackTypeRepository
 {
-  constructor() {
-    super('formation_track_types');
+  constructor(ops?: BaseRepositoryOps) {
+    super('formation_track_types', ops);
   }
 
   async findAll(): Promise<FormationTrackType[]> {

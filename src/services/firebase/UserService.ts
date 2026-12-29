@@ -1,13 +1,13 @@
-import { BaseFirebaseService } from './BaseFirebaseService';
+import { BaseFirebaseService, type BaseFirebaseOps } from './BaseFirebaseService';
 import { UserServiceCore } from './UserService.core';
 import type { FirebaseUser } from '@/types/firebase-entities';
 import type { Role } from '@/features/auth/types/user';
 
-class UserService extends BaseFirebaseService<FirebaseUser> {
+export class UserService extends BaseFirebaseService<FirebaseUser> {
   private readonly core = new UserServiceCore(this);
 
-  constructor() {
-    super('users');
+  constructor(ops?: BaseFirebaseOps) {
+    super('users', ops);
   }
 
   async getUserByEmail(email: string): Promise<FirebaseUser | null> {

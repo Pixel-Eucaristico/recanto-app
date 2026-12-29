@@ -19,6 +19,66 @@ import { createUserProfile } from './createUserProfile';
 import type { FirebaseUser } from '@/types/firebase-entities';
 import type { Role } from '@/features/auth/types/user';
 
+export interface AuthUserMinimal {
+  uid: string;
+  displayName?: string | null;
+  email?: string | null;
+  photoURL?: string | null;
+}
+
+export interface AuthServiceOps {
+  getCurrentAuthUser(): AuthUserMinimal | null;
+  createUserWithEmail(email: string, password: string): Promise<{ user: AuthUserMinimal }>;
+  signInWithEmail(email: string, password: string): Promise<{ user: AuthUserMinimal }>;
+  signInWithProviderPopup(providerName: 'google' | 'facebook' | 'twitter'): Promise<{
+    user: AuthUserMinimal;
+  }>;
+  linkCurrentWithGoogle(): Promise<void>;
+  updateCurrentPassword(password: string): Promise<void>;
+  signOutCurrent(): Promise<void>;
+  onAuthChanged(cb: (user: AuthUserMinimal | null) => void): () => void;
+  getUserDoc(uid: string): Promise<FirebaseUser | null>;
+  updateUserDoc(uid: string, data: Partial<FirebaseUser>): Promise<unknown>;
+  createUserProfileFn(
+    uid: string,
+    name: string,
+    email: string,
+    role: Role,
+    photoUrl?: string | null,
+    birthdate?: string,
+  ): Promise<FirebaseUser>;
+}
+
+const defaultAuthServiceOps: AuthServiceOps = {
+  getCurrentAuthUser: () => auth.currentUser,
+  createUserWithEmail: (email, password) => createUserWithEmailAndPassword(auth, email, password),
+  signInWithEmail: (email, password) => signInWithEmailAndPassword(auth, email, password),
+  signInWithProviderPopup: (providerName) => {
+    const providerMap: Record<string, AuthProvider> = {
+      google: googleProvider,
+      facebook: facebookProvider,
+      twitter: twitterProvider,
+    };
+    const provider = providerMap[providerName];
+    if (!provider) throw new Error('Provedor inválido');
+    return signInWithPopup(auth, provider);
+  },
+  linkCurrentWithGoogle: async () => {
+    if (!auth.currentUser) throw new Error('Nenhum usuário logado');
+    await linkWithPopup(auth.currentUser, googleProvider);
+  },
+  updateCurrentPassword: async (password) => {
+    if (!auth.currentUser) throw new Error('Nenhum usuário logado');
+    await updatePassword(auth.currentUser, password);
+  },
+  signOutCurrent: () => signOut(auth),
+  onAuthChanged: (cb) => onAuthStateChanged(auth, cb),
+  getUserDoc: (uid) => userService.get(uid),
+  updateUserDoc: (uid, data) => userService.update(uid, data),
+  createUserProfileFn: (uid, name, email, role, photoUrl, birthdate) =>
+    createUserProfile(uid, name, email, role, photoUrl, birthdate),
+};
+
 const DEV_LOG = process.env.NODE_ENV !== 'production';
 const devLog = (...args: unknown[]) => {
   if (DEV_LOG) console.log(...args);
@@ -42,7 +102,9 @@ function getErrorInfo(error: unknown): { message?: string; code?: string } {
   return {};
 }
 
-class AuthService {
+export class AuthService {
+  constructor(private readonly ops: AuthServiceOps = defaultAuthServiceOps) {}
+
   async register(
     email: string,
     password: string,
@@ -51,8 +113,8 @@ class AuthService {
     birthdate?: string,
   ): Promise<FirebaseUser> {
     try {
-      const { user } = await createUserWithEmailAndPassword(auth, email, password);
-      return await createUserProfile(user.uid, name, email, role, null, birthdate);
+      const { user } = await this.ops.createUserWithEmail(email, password);
+      return await this.ops.createUserProfileFn(user.uid, name, email, role, null, birthdate);
     } catch (error: unknown) {
       console.error('Error registering user:', error);
       throw new Error(getErrorInfo(error).message || 'Erro ao registrar usuário');
@@ -63,12 +125,12 @@ class AuthService {
     try {
       const {
         user: { uid, displayName, email: userEmail },
-      } = await signInWithEmailAndPassword(auth, email, password);
+      } = await this.ops.signInWithEmail(email, password);
       try {
-        const user = await userService.get(uid);
+        const user = await this.ops.getUserDoc(uid);
         if (user) return user;
         devLog(`[AuthService] Criando perfil inicial para: ${uid}`);
-        return await createUserProfile(
+        return await this.ops.createUserProfileFn(
           uid,
           displayName || userEmail!.split('@')[0],
           userEmail!,
@@ -96,21 +158,13 @@ class AuthService {
 
   async loginWithProvider(providerName: 'google' | 'facebook' | 'twitter'): Promise<FirebaseUser> {
     try {
-      const providerMap: Record<string, AuthProvider> = {
-        google: googleProvider,
-        facebook: facebookProvider,
-        twitter: twitterProvider,
-      };
-      const provider = providerMap[providerName];
-      if (!provider) throw new Error('Provedor inválido');
-
       const {
         user: { uid, displayName, email, photoURL },
-      } = await signInWithPopup(auth, provider);
+      } = await this.ops.signInWithProviderPopup(providerName);
       try {
-        const user = await userService.get(uid);
+        const user = await this.ops.getUserDoc(uid);
         if (user) return user;
-        return await createUserProfile(
+        return await this.ops.createUserProfileFn(
           uid,
           displayName || email!.split('@')[0],
           email!,
@@ -146,8 +200,7 @@ class AuthService {
 
   async linkGoogleAccount(): Promise<void> {
     try {
-      if (!auth.currentUser) throw new Error('Nenhum usuário logado');
-      await linkWithPopup(auth.currentUser, googleProvider);
+      await this.ops.linkCurrentWithGoogle();
       devLog('✅ [AuthService] Conta Google vinculada.');
     } catch (error: unknown) {
       console.error('Error linking Google account:', error);
@@ -159,8 +212,7 @@ class AuthService {
 
   async createLocalPassword(password: string): Promise<void> {
     try {
-      if (!auth.currentUser) throw new Error('Nenhum usuário logado');
-      await updatePassword(auth.currentUser, password);
+      await this.ops.updateCurrentPassword(password);
     } catch (error: unknown) {
       console.error('Error creating local password:', error);
       throw new Error(getErrorInfo(error).message || 'Erro ao criar senha local');
@@ -169,7 +221,7 @@ class AuthService {
 
   async logout(): Promise<void> {
     try {
-      await signOut(auth);
+      await this.ops.signOutCurrent();
     } catch (error) {
       console.error('Error logging out:', error);
       throw error;
@@ -177,7 +229,7 @@ class AuthService {
   }
 
   onAuthStateChange(callback: (user: FirebaseUser | null) => void): () => void {
-    return onAuthStateChanged(auth, async (firebaseUser) => {
+    return this.ops.onAuthChanged(async (firebaseUser) => {
       if (!firebaseUser) {
         devLog(`🔓 [AuthService] Usuário deslogado`);
         callback(null);
@@ -186,7 +238,7 @@ class AuthService {
 
       devLog(`🔄 [AuthService] onAuthStateChange: ${firebaseUser.uid}`);
       try {
-        const user = await userService.get(firebaseUser.uid);
+        const user = await this.ops.getUserDoc(firebaseUser.uid);
         if (user) {
           devLog(`✅ [AuthService] Usuário: ${user.email}, role: ${user.role}`);
           callback(user);
@@ -196,7 +248,7 @@ class AuthService {
         devWarn(
           `⚠️ [AuthService] Não encontrado no Firestore — criando perfil: ${firebaseUser.uid}`,
         );
-        const newUser = await createUserProfile(
+        const newUser = await this.ops.createUserProfileFn(
           firebaseUser.uid,
           firebaseUser.displayName || firebaseUser.email?.split('@')[0] || 'Usuário',
           firebaseUser.email || '',
@@ -219,13 +271,13 @@ class AuthService {
   }
 
   async getCurrentUser(): Promise<FirebaseUser | null> {
-    const firebaseUser = auth.currentUser;
+    const firebaseUser = this.ops.getCurrentAuthUser();
     if (!firebaseUser) return null;
     try {
-      const user = await userService.get(firebaseUser.uid);
+      const user = await this.ops.getUserDoc(firebaseUser.uid);
       if (user) return user;
       if (firebaseUser.email)
-        return await createUserProfile(
+        return await this.ops.createUserProfileFn(
           firebaseUser.uid,
           firebaseUser.displayName || firebaseUser.email.split('@')[0],
           firebaseUser.email,
@@ -240,7 +292,7 @@ class AuthService {
 
   async updateProfilePicture(uid: string, photoUrl: string): Promise<void> {
     try {
-      await userService.update(uid, { photo_url: photoUrl });
+      await this.ops.updateUserDoc(uid, { photo_url: photoUrl });
     } catch (error) {
       console.error('Error updating profile picture:', error);
       throw error;
