@@ -6,6 +6,7 @@ const createJestConfig = nextJest({
 });
 
 const esmPackages = [
+  '@t3-oss/env-.*',
   '@ungap/structured-clone',
   'bail',
   'ccount',
@@ -51,6 +52,28 @@ const customJestConfig = {
   testPathIgnorePatterns: ['<rootDir>/.next/', '<rootDir>/node_modules/', '<rootDir>/tests/'],
   moduleNameMapper: {
     '^@/(.*)$': '<rootDir>/src/$1',
+  },
+  collectCoverageFrom: [
+    'src/**/*.{ts,tsx}',
+    '!src/**/*.d.ts',
+    '!src/__tests__/**',
+    '!src/types/**',
+    '!src/styles/variants/**',
+    '!src/**/types.ts',
+    '!src/**/index.ts',
+    '!src/app/**/layout.tsx',
+    '!src/app/**/loading.tsx',
+    '!src/app/**/not-found.tsx',
+    '!src/app/**/error.tsx',
+    '!src/app/**/global-error.tsx',
+  ],
+  coverageThreshold: {
+    global: {
+      statements: 10,
+      branches: 10,
+      functions: 8,
+      lines: 9,
+    },
   },
 };
 
