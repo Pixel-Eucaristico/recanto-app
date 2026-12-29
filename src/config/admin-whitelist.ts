@@ -9,14 +9,20 @@
  * SEGURANÇA: combinado com checks de role + NODE_ENV no componente.
  */
 
-const ADMIN_WHITELIST: string[] = (process.env.ADMIN_WHITELIST ?? '')
-  .split(',')
-  .map((s) => s.trim())
-  .filter(Boolean);
+export function parseAdminWhitelist(raw: string | undefined): string[] {
+  return (raw ?? '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
 
-export function isWhitelistedAdmin(email: string | null | undefined, uid?: string | null): boolean {
-  if (ADMIN_WHITELIST.length === 0) return false;
-  return Boolean(
-    (email && ADMIN_WHITELIST.includes(email)) || (uid && ADMIN_WHITELIST.includes(uid)),
-  );
+const ADMIN_WHITELIST: string[] = parseAdminWhitelist(process.env.ADMIN_WHITELIST);
+
+export function isWhitelistedAdmin(
+  email: string | null | undefined,
+  uid?: string | null,
+  whitelist: string[] = ADMIN_WHITELIST,
+): boolean {
+  if (whitelist.length === 0) return false;
+  return Boolean((email && whitelist.includes(email)) || (uid && whitelist.includes(uid)));
 }
