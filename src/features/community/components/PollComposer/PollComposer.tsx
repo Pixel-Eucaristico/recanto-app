@@ -13,6 +13,7 @@ interface PollComposerProps {
   userName: string;
   lockedCategoryId?: string;
   onCreated?: (post: CommunityPost) => void;
+  service?: Pick<typeof communityService, 'createPost'>;
 }
 
 function optionId() {
@@ -25,6 +26,7 @@ export function PollComposer({
   userName,
   lockedCategoryId,
   onCreated,
+  service = communityService,
 }: PollComposerProps) {
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
@@ -56,7 +58,7 @@ export function PollComposer({
         .map((o) => ({ id: o.id, label: o.label.trim() }))
         .filter((o) => o.label.length > 0);
       if (cleaned.length < 2) throw new Error('Enquete precisa de ao menos 2 opções preenchidas.');
-      const post = await communityService.createPost({
+      const post = await service.createPost({
         kind: 'poll',
         title: title.trim(),
         body: body.trim() || ' ',

@@ -5,8 +5,8 @@ import { Plus, Trash2, Save } from 'lucide-react';
 import { useAdminPageContent } from '../hooks/useAdminPageContent';
 import { CommunityFeedback, Project, MainPageContent } from '@/types/main-content';
 
-export default function PageTab() {
-  const { content, setContent, isLoading, saveContent } = useAdminPageContent();
+export default function PageTab({ fetchFn = fetch }: { fetchFn?: typeof fetch } = {}) {
+  const { content, setContent, isLoading, saveContent } = useAdminPageContent(fetchFn);
 
   if (isLoading)
     return (

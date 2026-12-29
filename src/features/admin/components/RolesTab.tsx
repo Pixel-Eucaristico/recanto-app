@@ -23,7 +23,14 @@ const DEFAULT_ROLE_DISPLAY_NAMES: Record<string, string> = {
   visitante: 'Visitante',
 };
 
-export default function RolesTab() {
+export default function RolesTab({
+  permissionsService = permissionsConfigService,
+}: {
+  permissionsService?: Pick<
+    typeof permissionsConfigService,
+    'list' | 'update' | 'create' | 'delete'
+  >;
+} = {}) {
   const { toast } = useToast();
   const [roles, setRoles] = useState<PermissionsConfig[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -41,7 +48,7 @@ export default function RolesTab() {
   const loadRoles = async () => {
     setIsLoading(true);
     try {
-      const data = await permissionsConfigService.list();
+      const data = await permissionsService.list();
 
       // Identifica roles padrão que faltam no banco de dados
       const existingIds = new Set(data.map((r) => r.id));
@@ -71,7 +78,7 @@ export default function RolesTab() {
         );
         Promise.all(
           missingRoles.map((r) =>
-            permissionsConfigService
+            permissionsService
               .update(r.id, {
                 features: r.features,
                 display_name: r.display_name,
@@ -91,7 +98,7 @@ export default function RolesTab() {
   const handleSave = async (role: PermissionsConfig) => {
     setIsSaving(true);
     try {
-      await permissionsConfigService.update(role.id, {
+      await permissionsService.update(role.id, {
         features: role.features,
         display_name: role.display_name,
         updated_at: new Date().toISOString(),
@@ -155,7 +162,7 @@ export default function RolesTab() {
         display_name: newRoleDisplayName.trim(),
         features: [],
       };
-      await permissionsConfigService.create(newRole);
+      await permissionsService.create(newRole);
       setRoles([...roles, newRole]);
       setNewRoleId('');
       setNewRoleDisplayName('');
@@ -174,7 +181,7 @@ export default function RolesTab() {
     )
       return;
     try {
-      await permissionsConfigService.delete(id);
+      await permissionsService.delete(id);
       setRoles(roles.filter((r) => r.id !== id));
       toast({ title: 'Removido!', description: 'Grupo excluído com sucesso.' });
     } catch (error) {

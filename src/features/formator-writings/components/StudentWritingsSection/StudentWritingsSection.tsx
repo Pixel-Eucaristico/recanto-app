@@ -22,6 +22,7 @@ interface StudentWritingsSectionProps {
   studentId: string;
   /** Reporta os contadores pro cabeçalho de resumo, sem refazer as queries. */
   onCountsChange?: (counts: WritingsCounts) => void;
+  listForStudent?: import('../../hooks/useStudentWritings').ListStudentWritingsFn;
 }
 
 /** Cada card monta um ReactMarkdown — paginar não é luxo. */
@@ -37,12 +38,17 @@ type KindFilter = 'all' | WritingKind;
  * filtráveis na tela de escopo, e os contadores (`total`, `reviewed`, `drafts`)
  * eram calculados e descartados — só `pendingReview` chegava à tela.
  */
-export function StudentWritingsSection({ studentId, onCountsChange }: StudentWritingsSectionProps) {
+export function StudentWritingsSection({
+  studentId,
+  onCountsChange,
+  listForStudent,
+}: StudentWritingsSectionProps) {
   const { user, isAdmin } = useAccess();
   const { writings, counts, warnings, truncated, loading, error, patch } = useStudentWritings(
     user?.id,
     isAdmin,
     studentId,
+    listForStudent,
   );
 
   // Ref pra não disparar o efeito quando o pai recria a função.

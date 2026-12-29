@@ -3,7 +3,9 @@ import { User } from '@/entities/User';
 import type { FirebaseUser } from '@/types/firebase-entities';
 import { useToast } from '@/components/ui/use-toast';
 
-export function useAdminUsers() {
+export function useAdminUsers(
+  userEntity: Pick<typeof User, 'list' | 'delete' | 'update' | 'create'> = User,
+) {
   const { toast } = useToast();
   const [users, setUsers] = useState<FirebaseUser[]>([]);
   const [filteredUsers, setFilteredUsers] = useState<FirebaseUser[]>([]);
@@ -14,7 +16,7 @@ export function useAdminUsers() {
   const loadUsers = async () => {
     setIsLoading(true);
     try {
-      const userList = await User.list('name');
+      const userList = await userEntity.list('name');
       setUsers(userList);
     } catch (error) {
       console.error(error);
@@ -44,7 +46,7 @@ export function useAdminUsers() {
 
   const deleteUser = async (id: string) => {
     try {
-      await User.delete(id);
+      await userEntity.delete(id);
       toast({ title: 'Sucesso!', description: 'Usuário removido.' });
       loadUsers();
       return true;
@@ -57,10 +59,10 @@ export function useAdminUsers() {
   const saveUser = async (id: string | undefined, data: Partial<FirebaseUser>) => {
     try {
       if (id) {
-        await User.update(id, data);
+        await userEntity.update(id, data);
         toast({ title: 'Sucesso!', description: 'Usuário atualizado.' });
       } else {
-        await User.create({
+        await userEntity.create({
           ...data,
           name: data.name ?? '',
           email: data.email ?? '',

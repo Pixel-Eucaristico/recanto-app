@@ -4,7 +4,13 @@ import { useCallback, useEffect, useState } from 'react';
 import { formationAdminService } from '@/application/formation/FormationAdminService';
 import type { FormationLesson } from '@/domain/formation/types';
 
-export function useLessonsAdmin(moduleId: string | null) {
+export function useLessonsAdmin(
+  moduleId: string | null,
+  service: Pick<
+    typeof formationAdminService,
+    'listLessonsByModule' | 'saveLesson' | 'deleteLesson'
+  > = formationAdminService,
+) {
   const [lessons, setLessons] = useState<FormationLesson[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -19,13 +25,13 @@ export function useLessonsAdmin(moduleId: string | null) {
     setLoading(true);
     setError(null);
     try {
-      setLessons(await formationAdminService.listLessonsByModule(moduleId));
+      setLessons(await service.listLessonsByModule(moduleId));
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {
       setLoading(false);
     }
-  }, [moduleId]);
+  }, [moduleId, service]);
 
   useEffect(() => {
     reload();
@@ -37,7 +43,7 @@ export function useLessonsAdmin(moduleId: string | null) {
     setSaving(true);
     setError(null);
     try {
-      const result = await formationAdminService.saveLesson(input);
+      const result = await service.saveLesson(input);
       await reload();
       return result;
     } catch (e) {
@@ -52,7 +58,7 @@ export function useLessonsAdmin(moduleId: string | null) {
     setSaving(true);
     setError(null);
     try {
-      await formationAdminService.deleteLesson(lessonId);
+      await service.deleteLesson(lessonId);
       await reload();
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));

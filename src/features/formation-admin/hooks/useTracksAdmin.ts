@@ -7,7 +7,12 @@ import {
 } from '@/application/formation/FormationAdminService';
 import type { FormationTrack } from '@/domain/formation/types';
 
-export function useTracksAdmin() {
+export function useTracksAdmin(
+  service: Pick<
+    typeof formationAdminService,
+    'listTracks' | 'saveTrack' | 'deleteTrack'
+  > = formationAdminService,
+) {
   const [tracks, setTracks] = useState<FormationTrack[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -17,13 +22,13 @@ export function useTracksAdmin() {
     setLoading(true);
     setError(null);
     try {
-      setTracks(await formationAdminService.listTracks());
+      setTracks(await service.listTracks());
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [service]);
 
   useEffect(() => {
     reload();
@@ -33,7 +38,7 @@ export function useTracksAdmin() {
     setSaving(true);
     setError(null);
     try {
-      const result = await formationAdminService.saveTrack(input);
+      const result = await service.saveTrack(input);
       await reload();
       return result;
     } catch (e) {
@@ -48,7 +53,7 @@ export function useTracksAdmin() {
     setSaving(true);
     setError(null);
     try {
-      await formationAdminService.deleteTrack(trackId);
+      await service.deleteTrack(trackId);
       await reload();
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));

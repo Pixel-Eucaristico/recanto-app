@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { Plus, Pencil, Trash2, Tag, Save, X } from 'lucide-react';
 import type { FormationTrackType } from '@/domain/formation/types';
+import { formationAdminService } from '@/application/formation/FormationAdminService';
 import { useTrackTypesAdmin } from '../../hooks/useTrackTypesAdmin';
 
 function slugify(s: string): string {
@@ -14,8 +15,12 @@ function slugify(s: string): string {
     .replace(/^-|-$/g, '');
 }
 
-export function TrackTypeManager() {
-  const { types, loading, saving, error, save, remove } = useTrackTypesAdmin();
+export function TrackTypeManager({
+  service = formationAdminService,
+}: {
+  service?: Parameters<typeof useTrackTypesAdmin>[0];
+} = {}) {
+  const { types, loading, saving, error, save, remove } = useTrackTypesAdmin(service);
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<FormationTrackType | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<FormationTrackType | null>(null);

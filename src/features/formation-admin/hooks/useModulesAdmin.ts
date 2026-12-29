@@ -4,7 +4,13 @@ import { useCallback, useEffect, useState } from 'react';
 import { formationAdminService } from '@/application/formation/FormationAdminService';
 import type { FormationModule } from '@/domain/formation/types';
 
-export function useModulesAdmin(trackId: string | null) {
+export function useModulesAdmin(
+  trackId: string | null,
+  service: Pick<
+    typeof formationAdminService,
+    'listModulesByTrack' | 'saveModule' | 'deleteModule'
+  > = formationAdminService,
+) {
   const [modules, setModules] = useState<FormationModule[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -19,13 +25,13 @@ export function useModulesAdmin(trackId: string | null) {
     setLoading(true);
     setError(null);
     try {
-      setModules(await formationAdminService.listModulesByTrack(trackId));
+      setModules(await service.listModulesByTrack(trackId));
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {
       setLoading(false);
     }
-  }, [trackId]);
+  }, [trackId, service]);
 
   useEffect(() => {
     reload();
@@ -37,7 +43,7 @@ export function useModulesAdmin(trackId: string | null) {
     setSaving(true);
     setError(null);
     try {
-      const result = await formationAdminService.saveModule(input);
+      const result = await service.saveModule(input);
       await reload();
       return result;
     } catch (e) {
@@ -52,7 +58,7 @@ export function useModulesAdmin(trackId: string | null) {
     setSaving(true);
     setError(null);
     try {
-      await formationAdminService.deleteModule(moduleId);
+      await service.deleteModule(moduleId);
       await reload();
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));

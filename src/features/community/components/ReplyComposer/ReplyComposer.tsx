@@ -14,6 +14,7 @@ interface ReplyComposerProps {
   disabled?: boolean;
   onReplied?: (reply: CommunityReply) => void;
   onCancel?: () => void;
+  service?: Pick<typeof communityService, 'reply'>;
 }
 
 export function ReplyComposer({
@@ -24,6 +25,7 @@ export function ReplyComposer({
   disabled,
   onReplied,
   onCancel,
+  service = communityService,
 }: ReplyComposerProps) {
   const [body, setBody] = useState('');
   const [saving, setSaving] = useState(false);
@@ -33,7 +35,7 @@ export function ReplyComposer({
     setError(null);
     setSaving(true);
     try {
-      const reply = await communityService.reply(postId, body, userId, userName, parentReplyId);
+      const reply = await service.reply(postId, body, userId, userName, parentReplyId);
       setBody('');
       onReplied?.(reply);
     } catch (err) {

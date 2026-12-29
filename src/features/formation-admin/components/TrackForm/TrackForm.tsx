@@ -31,9 +31,21 @@ interface TrackFormProps {
   saving: boolean;
   onSave: (input: SaveTrackInput, allowedUserIds: string[]) => Promise<void>;
   onCancel: () => void;
+  service?: Pick<typeof formationAdminService, 'listTrackTypes'>;
+  grantService?: Pick<typeof contentGrantService, 'listForContent'>;
+  userRepo?: Pick<typeof userService, 'getUsersByRole'>;
 }
 
-export function TrackForm({ track, allTracks, saving, onSave, onCancel }: TrackFormProps) {
+export function TrackForm({
+  track,
+  allTracks,
+  saving,
+  onSave,
+  onCancel,
+  service = formationAdminService,
+  grantService = contentGrantService,
+  userRepo = userService,
+}: TrackFormProps) {
   const [title, setTitle] = useState(track?.title ?? '');
   const [description, setDescription] = useState(track?.description ?? '');
   const [type, setType] = useState<TrackType>(track?.type ?? '');
@@ -81,7 +93,7 @@ export function TrackForm({ track, allTracks, saving, onSave, onCancel }: TrackF
       return;
     }
     let alive = true;
-    contentGrantService
+    grantService
       .listForContent(track.id, 'track')
       .then((grants) => {
         if (alive) setAllowedUserIds(grants.map((g) => g.user_id));
@@ -93,12 +105,12 @@ export function TrackForm({ track, allTracks, saving, onSave, onCancel }: TrackF
   }, [track?.id]);
 
   useEffect(() => {
-    formationAdminService
+    service
       .listTrackTypes()
       .then(setTrackTypes)
       .catch(() => setTrackTypes([]));
     // Carrega missionários + admins (candidatos a formador)
-    Promise.all([userService.getUsersByRole('missionario'), userService.getUsersByRole('admin')])
+    Promise.all([userRepo.getUsersByRole('missionario'), userRepo.getUsersByRole('admin')])
       .then(([missio, admins]) => {
         const merged = [...missio, ...admins].filter(
           (u, i, arr) => arr.findIndex((x) => x.id === u.id) === i,

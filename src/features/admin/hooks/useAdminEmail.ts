@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { AdminEmailConfig } from '@/types/form-submissions';
 import { useToast } from '@/components/ui/use-toast';
 
-export function useAdminEmail() {
+export function useAdminEmail(fetchFn: typeof fetch = fetch) {
   const { toast } = useToast();
   const [config, setConfig] = useState<Partial<AdminEmailConfig>>({
     email: '',
@@ -20,7 +20,7 @@ export function useAdminEmail() {
 
   const loadConfig = async () => {
     try {
-      const response = await fetch('/api/admin/email-config');
+      const response = await fetchFn('/api/admin/email-config');
       if (response.ok) {
         const data = await response.json();
         setConfig(data);
@@ -32,7 +32,7 @@ export function useAdminEmail() {
 
   const checkGmailStatus = async () => {
     try {
-      const response = await fetch('/api/gmail/status');
+      const response = await fetchFn('/api/gmail/status');
       if (response.ok) {
         const data = await response.json();
         setGmailStatus(data);
@@ -50,7 +50,7 @@ export function useAdminEmail() {
   const saveConfig = async (newConfig: Partial<AdminEmailConfig>) => {
     setIsSaving(true);
     try {
-      const response = await fetch('/api/admin/email-config', {
+      const response = await fetchFn('/api/admin/email-config', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(newConfig),
@@ -69,7 +69,7 @@ export function useAdminEmail() {
 
   const disconnectGmail = async () => {
     try {
-      const response = await fetch('/api/gmail/status', { method: 'DELETE' });
+      const response = await fetchFn('/api/gmail/status', { method: 'DELETE' });
       if (response.ok) {
         setGmailStatus({ connected: false });
         toast({ title: 'Desconectado', description: 'Conta desconectada.' });

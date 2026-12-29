@@ -58,7 +58,11 @@ const ThemePreview = ({ themeName }: { themeName: string }) => (
   </div>
 );
 
-export default function AppearanceTab() {
+export default function AppearanceTab({
+  configService = appConfigService,
+}: {
+  configService?: Pick<typeof appConfigService, 'getGlobalConfig' | 'updateGlobalConfig'>;
+} = {}) {
   const { toast } = useToast();
   const [config, setConfig] = useState<AppGlobalConfigType>({
     id: 'global',
@@ -72,7 +76,7 @@ export default function AppearanceTab() {
   useEffect(() => {
     const loadConfig = async () => {
       try {
-        const data = await appConfigService.getGlobalConfig();
+        const data = await configService.getGlobalConfig();
         setConfig(data);
       } catch (error) {
         console.error('Error loading config:', error);
@@ -86,7 +90,7 @@ export default function AppearanceTab() {
   const handleSave = async () => {
     setIsSaving(true);
     try {
-      await appConfigService.updateGlobalConfig({
+      await configService.updateGlobalConfig({
         dashboard_theme_light: config.dashboard_theme_light,
         dashboard_theme_dark: config.dashboard_theme_dark,
       });

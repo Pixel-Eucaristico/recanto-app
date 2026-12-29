@@ -4,7 +4,12 @@ import { useCallback, useEffect, useState } from 'react';
 import { formationAdminService } from '@/application/formation/FormationAdminService';
 import type { FormationTrackType } from '@/domain/formation/types';
 
-export function useTrackTypesAdmin() {
+export function useTrackTypesAdmin(
+  service: Pick<
+    typeof formationAdminService,
+    'listTrackTypes' | 'saveTrackType' | 'deleteTrackType'
+  > = formationAdminService,
+) {
   const [types, setTypes] = useState<FormationTrackType[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -14,13 +19,13 @@ export function useTrackTypesAdmin() {
     setLoading(true);
     setError(null);
     try {
-      setTypes(await formationAdminService.listTrackTypes());
+      setTypes(await service.listTrackTypes());
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [service]);
 
   useEffect(() => {
     reload();
@@ -32,7 +37,7 @@ export function useTrackTypesAdmin() {
     setSaving(true);
     setError(null);
     try {
-      const result = await formationAdminService.saveTrackType(input);
+      const result = await service.saveTrackType(input);
       await reload();
       return result;
     } catch (e) {
@@ -47,7 +52,7 @@ export function useTrackTypesAdmin() {
     setSaving(true);
     setError(null);
     try {
-      await formationAdminService.deleteTrackType(id);
+      await service.deleteTrackType(id);
       await reload();
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
