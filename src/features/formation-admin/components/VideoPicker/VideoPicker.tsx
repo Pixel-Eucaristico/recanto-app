@@ -325,7 +325,7 @@ function formatDuration(seconds: number): string {
  * Solução: se progress chegou a 100%, retorna sucesso "vazio" (sem id) e caller
  * faz polling pra recuperar o vídeo via API.
  */
-function uploadFileWithProgress(
+export function uploadFileWithProgress(
   uploadUrl: string,
   file: File,
   onProgress: (percent: number) => void,
