@@ -3,13 +3,96 @@
 import { PenLine } from 'lucide-react';
 import { reflectionRepository } from '@/infrastructure/spiritual-notebook/ReflectionRepository';
 import { contentVersionService } from '@/application/content-versions/ContentVersionService';
-import type { LessonComponent } from '@/domain/lesson-components/types';
+import type {
+  LessonComponent,
+  LessonComponentRuntimeContext,
+  VersionEntry,
+} from '@/domain/lesson-components/types';
+import type { Reflection } from '@/domain/spiritual-notebook/types';
 
 export interface ReflectionConfig {
   /** Pergunta/prompt exibido pro aluno. */
   prompt?: string;
   /** Quando true, exige `submitted` (não basta draft). Default true. */
   require_submitted?: boolean;
+}
+
+export interface ReflectionPluginDeps {
+  findByLesson(userId: string, lessonId: string): Promise<Reflection | null>;
+  updateReflection(id: string, data: Partial<Reflection>): Promise<unknown>;
+  listVersions(
+    targetCollection: string,
+    targetId: string,
+  ): Promise<
+    Array<{
+      id: string;
+      created_at: string;
+      created_by: string;
+      label?: string;
+      payload: unknown;
+    }>
+  >;
+  getVersion(id: string): Promise<{
+    id: string;
+    target_collection: string;
+    target_id: string;
+    plugin_kind: string;
+    user_id: string;
+    payload: Record<string, unknown>;
+    created_at: string;
+    created_by: string;
+    label?: string;
+  } | null>;
+}
+
+const defaultDeps: ReflectionPluginDeps = {
+  findByLesson: (userId, lessonId) => reflectionRepository.findByLesson(userId, lessonId),
+  updateReflection: (id, data) => reflectionRepository.update(id, data),
+  listVersions: (targetCollection, targetId) =>
+    contentVersionService.listByTarget(targetCollection, targetId),
+  getVersion: (id) => contentVersionService.getById(id),
+};
+
+export async function isReflectionCompleted(
+  config: ReflectionConfig,
+  ctx: LessonComponentRuntimeContext,
+  deps: ReflectionPluginDeps = defaultDeps,
+): Promise<boolean> {
+  const reflection = await deps.findByLesson(ctx.userId, ctx.lessonId);
+  if (!reflection) return false;
+  if (config.require_submitted ?? true) {
+    return reflection.status === 'submitted' || reflection.status === 'reviewed';
+  }
+  return Boolean(reflection.content?.trim());
+}
+
+export async function getReflectionHistory(
+  ctx: LessonComponentRuntimeContext,
+  deps: ReflectionPluginDeps = defaultDeps,
+): Promise<VersionEntry[]> {
+  const reflection = await deps.findByLesson(ctx.userId, ctx.lessonId);
+  if (!reflection) return [];
+  const versions = await deps.listVersions('spiritual_reflections', reflection.id);
+  return versions.map((version) => ({
+    id: version.id,
+    created_at: version.created_at,
+    created_by: version.created_by,
+    label: version.label ?? 'Edição',
+    payload: version.payload,
+  }));
+}
+
+export async function restoreReflectionVersion(
+  ctx: LessonComponentRuntimeContext,
+  versionId: string,
+  deps: ReflectionPluginDeps = defaultDeps,
+): Promise<void> {
+  const version = await deps.getVersion(versionId);
+  if (!version || version.target_collection !== 'spiritual_reflections') return;
+  const reflection = await deps.findByLesson(ctx.userId, ctx.lessonId);
+  if (!reflection) return;
+  const content = (version.payload as { content?: string }).content;
+  await deps.updateReflection(reflection.id, { content });
 }
 
 const ReflectionPlugin: LessonComponent<ReflectionConfig> = {
@@ -72,12 +155,7 @@ const ReflectionPlugin: LessonComponent<ReflectionConfig> = {
   ),
 
   async isCompleted(config, ctx) {
-    const r = await reflectionRepository.findByLesson(ctx.userId, ctx.lessonId);
-    if (!r) return false;
-    if (config.require_submitted ?? true) {
-      return r.status === 'submitted' || r.status === 'reviewed';
-    }
-    return Boolean(r.content?.trim());
+    return isReflectionCompleted(config, ctx);
   },
 
   summary(config) {
@@ -88,25 +166,11 @@ const ReflectionPlugin: LessonComponent<ReflectionConfig> = {
   },
 
   async getHistory(_config, ctx) {
-    const r = await reflectionRepository.findByLesson(ctx.userId, ctx.lessonId);
-    if (!r) return [];
-    const versions = await contentVersionService.listByTarget('spiritual_reflections', r.id);
-    return versions.map((v) => ({
-      id: v.id,
-      created_at: v.created_at,
-      created_by: v.created_by,
-      label: v.label ?? 'Edição',
-      payload: v.payload,
-    }));
+    return getReflectionHistory(ctx);
   },
 
   async restoreVersion(_config, ctx, versionId) {
-    const v = await contentVersionService.getById(versionId);
-    if (!v || v.target_collection !== 'spiritual_reflections') return;
-    const r = await reflectionRepository.findByLesson(ctx.userId, ctx.lessonId);
-    if (!r) return;
-    const content = (v.payload as { content?: string }).content;
-    await reflectionRepository.update(r.id, { content });
+    return restoreReflectionVersion(ctx, versionId);
   },
 };
 

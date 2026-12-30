@@ -93,6 +93,14 @@ async function buildEpub(): Promise<File> {
   return new File([buffer], 'book.epub', { type: 'application/epub+zip' });
 }
 
+async function buildEpubFile(name: string, files: Record<string, string>): Promise<File> {
+  const zip = new JSZip();
+  for (const [path, content] of Object.entries(files)) zip.file(path, content);
+  return new File([await zip.generateAsync({ type: 'arraybuffer' })], name, {
+    type: 'application/epub+zip',
+  });
+}
+
 describe('BookEpubImporter', () => {
   it('converte metadata, spine e XHTML em rascunho de livro', async () => {
     const draft = await bookEpubImporter.parse(await buildEpub());
@@ -177,5 +185,37 @@ describe('BookEpubImporter', () => {
 
     const badZip = new File([await new JSZip().generateAsync({ type: 'arraybuffer' })], 'bad.epub');
     await expect(bookEpubImporter.parse(badZip)).rejects.toThrow('META-INF/container.xml');
+  });
+
+  it('explica containers e pacotes inválidos e EPUBs sem conteúdo textual', async () => {
+    const badXml = await buildEpubFile('bad-container.epub', {
+      'META-INF/container.xml': '<container><rootfiles>',
+    });
+    await expect(bookEpubImporter.parse(badXml)).rejects.toThrow('container.xml inválido.');
+
+    const noRootfile = await buildEpubFile('no-rootfile.epub', {
+      'META-INF/container.xml': '<container><rootfiles><rootfile/></rootfiles></container>',
+    });
+    await expect(bookEpubImporter.parse(noRootfile)).rejects.toThrow(
+      'EPUB sem package document OPF.',
+    );
+
+    const missingOpf = await buildEpubFile('missing-opf.epub', {
+      'META-INF/container.xml':
+        '<container><rootfiles><rootfile full-path="OEBPS/content.opf"/></rootfiles></container>',
+    });
+    await expect(bookEpubImporter.parse(missingOpf)).rejects.toThrow(
+      'Arquivo OPF não encontrado: OEBPS/content.opf.',
+    );
+
+    const emptyPackage = await buildEpubFile('empty-book.epub', {
+      'META-INF/container.xml':
+        '<container><rootfiles><rootfile full-path="content.opf"/></rootfiles></container>',
+      'content.opf':
+        '<package xmlns="http://www.idpf.org/2007/opf"><metadata/><manifest/><spine/></package>',
+    });
+    await expect(bookEpubImporter.parse(emptyPackage)).rejects.toThrow(
+      'Nenhum capítulo textual foi encontrado no EPUB.',
+    );
   });
 });
