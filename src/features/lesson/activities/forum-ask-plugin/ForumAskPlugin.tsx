@@ -72,8 +72,15 @@ const ForumAskPlugin: LessonComponent<ForumAskConfig> = {
     </div>
   ),
 
-  async isCompleted(config, ctx) {
-    const posts = await communityPostRepository.findByLesson(ctx.trackId, ctx.lessonId);
+  async isCompleted(
+    config,
+    ctx,
+    deps?: {
+      findPosts?: typeof communityPostRepository.findByLesson;
+    },
+  ) {
+    const findPosts = deps?.findPosts ?? ((t, l) => communityPostRepository.findByLesson(t, l));
+    const posts = await findPosts(ctx.trackId, ctx.lessonId);
     const own = posts.filter((p) => p.created_by === ctx.userId && p.kind === 'forum');
     return own.length >= (config.min_posts ?? 1);
   },
@@ -82,8 +89,18 @@ const ForumAskPlugin: LessonComponent<ForumAskConfig> = {
     return { label: 'Pergunta no fórum', description: `≥ ${config.min_posts ?? 1} post(s)` };
   },
 
-  async getHistory(_config, ctx) {
-    const posts = await communityPostRepository.findByLesson(ctx.trackId, ctx.lessonId);
+  async getHistory(
+    _config,
+    ctx,
+    deps?: {
+      findPosts?: typeof communityPostRepository.findByLesson;
+      listVersions?: typeof contentVersionService.listByTarget;
+    },
+  ) {
+    const findPosts = deps?.findPosts ?? ((t, l) => communityPostRepository.findByLesson(t, l));
+    const listVersions =
+      deps?.listVersions ?? ((target, id) => contentVersionService.listByTarget(target, id));
+    const posts = await findPosts(ctx.trackId, ctx.lessonId);
     const own = posts.filter((p) => p.created_by === ctx.userId);
     const versions: Array<{
       id: string;
@@ -93,7 +110,7 @@ const ForumAskPlugin: LessonComponent<ForumAskConfig> = {
       payload: unknown;
     }> = [];
     for (const p of own) {
-      const vs = await contentVersionService.listByTarget('community_posts', p.id);
+      const vs = await listVersions('community_posts', p.id);
       for (const v of vs) {
         versions.push({
           id: v.id,

@@ -5,7 +5,18 @@ import { Edit, Plus, Trash2, X } from 'lucide-react';
 import { useAdminMaterials } from '../hooks/useAdminMaterials';
 import MaterialFormDialog from './MaterialFormDialog';
 
-export default function ContentTab() {
+interface ContentTabDeps {
+  materialEntity?: Parameters<typeof useAdminMaterials>[0];
+  uploadFn?: Parameters<typeof useAdminMaterials>[1];
+  dialogDeps?: React.ComponentProps<typeof MaterialFormDialog>['deps'];
+  confirmFn?: (msg: string) => boolean;
+}
+
+export default function ContentTab({
+  deps,
+}: {
+  deps?: ContentTabDeps;
+} = {}) {
   const {
     materials,
     isLoading,
@@ -20,7 +31,7 @@ export default function ContentTab() {
     setSearchQuery,
     categoryFilter,
     setCategoryFilter,
-  } = useAdminMaterials();
+  } = useAdminMaterials(deps?.materialEntity, deps?.uploadFn);
 
   const [isMac, setIsMac] = useState(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
@@ -189,7 +200,9 @@ export default function ContentTab() {
                           <button
                             className="btn btn-ghost btn-square btn-xs"
                             onClick={() => {
-                              if (mat.id && confirm(`Deseja apagar "${mat.title}"?`))
+                              const confirmDelete =
+                                deps?.confirmFn ?? ((msg: string) => confirm(msg));
+                              if (mat.id && confirmDelete(`Deseja apagar "${mat.title}"?`))
                                 deleteMaterial(mat.id);
                             }}
                             title="Excluir"
@@ -211,6 +224,7 @@ export default function ContentTab() {
         setIsOpen={setIsDialogOpen}
         material={editingMaterial}
         onFinished={fetchMaterials}
+        deps={deps?.dialogDeps}
       />
     </div>
   );

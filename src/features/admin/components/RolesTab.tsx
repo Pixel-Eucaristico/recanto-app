@@ -25,11 +25,13 @@ const DEFAULT_ROLE_DISPLAY_NAMES: Record<string, string> = {
 
 export default function RolesTab({
   permissionsService = permissionsConfigService,
+  confirmFn,
 }: {
   permissionsService?: Pick<
     typeof permissionsConfigService,
     'list' | 'update' | 'create' | 'delete'
   >;
+  confirmFn?: (msg: string) => boolean;
 } = {}) {
   const { toast } = useToast();
   const [roles, setRoles] = useState<PermissionsConfig[]>([]);
@@ -174,8 +176,9 @@ export default function RolesTab({
   };
 
   const deleteRole = async (id: string, displayName?: string) => {
+    const askConfirm = confirmFn ?? ((msg: string) => confirm(msg));
     if (
-      !confirm(
+      !askConfirm(
         `Tem certeza que deseja excluir o grupo "${displayName || id}"?\n\nIsso pode afetar usuários que possuem este papel.`,
       )
     )

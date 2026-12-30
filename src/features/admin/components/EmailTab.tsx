@@ -4,9 +4,9 @@ import React from 'react';
 import { CheckCircle2, Mail, Info } from 'lucide-react';
 import { useAdminEmail } from '../hooks/useAdminEmail';
 
-export default function EmailTab() {
+export default function EmailTab({ fetchFn }: { fetchFn?: typeof fetch } = {}) {
   const { config, setConfig, isLoading, isSaving, gmailStatus, saveConfig, disconnectGmail } =
-    useAdminEmail();
+    useAdminEmail(fetchFn);
 
   if (isLoading)
     return (

@@ -10,20 +10,23 @@ import type { BookHighlight, BookComment } from '@/domain/library/types';
 
 interface RecentAnnotationsProps {
   userId: string;
+  findHighlightsFn?: (userId: string) => Promise<BookHighlight[]>;
+  findCommentsFn?: (userId: string) => Promise<BookComment[]>;
 }
 
 type Item = (BookHighlight | BookComment) & { _kind: 'highlight' | 'comment' };
 
-export function RecentAnnotations({ userId }: RecentAnnotationsProps) {
+export function RecentAnnotations({
+  userId,
+  findHighlightsFn = (u) => bookHighlightRepository.findByUser(u),
+  findCommentsFn = (u) => bookCommentRepository.findByUser(u),
+}: RecentAnnotationsProps) {
   const [items, setItems] = useState<Item[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     let cancelled = false;
-    Promise.all([
-      bookHighlightRepository.findByUser(userId).catch(() => []),
-      bookCommentRepository.findByUser(userId).catch(() => []),
-    ])
+    Promise.all([findHighlightsFn(userId).catch(() => []), findCommentsFn(userId).catch(() => [])])
       .then(([highlights, comments]) => {
         if (cancelled) return;
         const sevenDaysAgo = Date.now() - 7 * 86400000;
@@ -40,7 +43,7 @@ export function RecentAnnotations({ userId }: RecentAnnotationsProps) {
     return () => {
       cancelled = true;
     };
-  }, [userId]);
+  }, [userId, findHighlightsFn, findCommentsFn]);
 
   if (loading || items.length === 0) return null;
 

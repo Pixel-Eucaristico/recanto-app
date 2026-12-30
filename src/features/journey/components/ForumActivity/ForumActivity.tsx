@@ -10,6 +10,8 @@ import type { CommunityPost, CommunityReply } from '@/domain/community/types';
 
 interface ForumActivityProps {
   userId: string;
+  findPostsFn?: (userId: string, max: number) => Promise<CommunityPost[]>;
+  findRepliesFn?: (userId: string, max: number) => Promise<CommunityReply[]>;
 }
 
 interface Activity {
@@ -21,15 +23,19 @@ interface Activity {
   scopeLabel?: string;
 }
 
-export function ForumActivity({ userId }: ForumActivityProps) {
+export function ForumActivity({
+  userId,
+  findPostsFn = (u, m) => communityPostRepository.findByUser(u, m),
+  findRepliesFn = (u, m) => communityReplyRepository.findByUser(u, m),
+}: ForumActivityProps) {
   const [items, setItems] = useState<Activity[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     let cancelled = false;
     Promise.all([
-      communityPostRepository.findByUser(userId, 10).catch(() => [] as CommunityPost[]),
-      communityReplyRepository.findByUser(userId, 10).catch(() => [] as CommunityReply[]),
+      findPostsFn(userId, 10).catch(() => [] as CommunityPost[]),
+      findRepliesFn(userId, 10).catch(() => [] as CommunityReply[]),
     ])
       .then(([posts, replies]) => {
         if (cancelled) return;
@@ -62,7 +68,7 @@ export function ForumActivity({ userId }: ForumActivityProps) {
     return () => {
       cancelled = true;
     };
-  }, [userId]);
+  }, [userId, findPostsFn, findRepliesFn]);
 
   if (loading || items.length === 0) return null;
 

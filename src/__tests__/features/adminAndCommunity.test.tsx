@@ -278,7 +278,7 @@ describe('Admin & Community Features', () => {
     expect(voted).toEqual(['o2']);
 
     const createdCalls: string[] = [];
-    render(
+    const { unmount } = render(
       <div>
         <CategoryCard
           name="Partilhas"
@@ -335,9 +335,11 @@ describe('Admin & Community Features', () => {
       </div>,
     );
 
+    await waitFor(() => expect(screen.getAllByRole('combobox').length).toBeGreaterThanOrEqual(2));
     fireEvent.click(screen.getByText('Partilhas'));
     expect(createdCalls).toContain('cat');
     fireEvent.click(screen.getByText('Partilha'));
     expect(createdCalls).toContain('open:p1');
+    unmount();
   });
 });

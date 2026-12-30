@@ -6,9 +6,10 @@ import { useHabitConfig } from './hooks/useHabitConfig';
 
 interface HabitConfigProps {
   userId: string;
+  service?: Parameters<typeof useHabitConfig>[1];
 }
 
-export function HabitConfig({ userId }: HabitConfigProps) {
+export function HabitConfig({ userId, service }: HabitConfigProps) {
   const {
     habits,
     loading,
@@ -26,7 +27,7 @@ export function HabitConfig({ userId }: HabitConfigProps) {
     toggleRole,
     save,
     confirmRemove,
-  } = useHabitConfig(userId);
+  } = useHabitConfig(userId, service);
 
   const showForm = creating || !!editing;
 

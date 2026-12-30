@@ -18,6 +18,9 @@ interface ForumHomeProps {
   canPost?: boolean;
   canComment?: boolean;
   canVote?: boolean;
+  forumDeps?: Parameters<typeof useForumHome>[0]['deps'];
+  categoryService?: React.ComponentProps<typeof CategoryManager>['service'];
+  postDeps?: React.ComponentProps<typeof WallPostCard>['postDeps'];
 }
 
 export function ForumHome({
@@ -28,6 +31,9 @@ export function ForumHome({
   canPost = true,
   canComment = true,
   canVote = true,
+  forumDeps,
+  categoryService,
+  postDeps,
 }: ForumHomeProps) {
   const {
     view,
@@ -48,7 +54,7 @@ export function ForumHome({
     navigateToCategory,
     navigateToPost,
     closeComposer,
-  } = useForumHome({ scope });
+  } = useForumHome({ scope, deps: forumDeps });
 
   // ── Manage ──
   if (view === 'manage') {
@@ -61,7 +67,7 @@ export function ForumHome({
         >
           <ChevronLeft className="w-4 h-4" /> Voltar
         </button>
-        <CategoryManager userId={userId} />
+        <CategoryManager userId={userId} service={categoryService} />
       </div>
     );
   }
@@ -82,6 +88,7 @@ export function ForumHome({
           userId={userId}
           userName={userName}
           canComment={canComment}
+          postDeps={postDeps}
         />
       </div>
     );

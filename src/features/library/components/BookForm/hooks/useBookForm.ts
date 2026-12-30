@@ -52,7 +52,11 @@ function buildState(book: Book | null, userId: string): BookFormState {
   };
 }
 
-export function useBookForm(book: Book | null, userId: string) {
+export function useBookForm(
+  book: Book | null,
+  userId: string,
+  grantService: Pick<typeof contentGrantService, 'listForContent'> = contentGrantService,
+) {
   const [form, setForm] = useState<BookFormState>(() => buildState(book, userId));
 
   // Depende de book?.id (ID estável) em vez de book (ref) — evita reset ao re-render do pai
@@ -65,7 +69,7 @@ export function useBookForm(book: Book | null, userId: string) {
   useEffect(() => {
     if (!book?.id) return;
     let alive = true;
-    contentGrantService
+    grantService
       .listForContent(book.id, 'book')
       .then((grants) => {
         if (alive) setForm((f) => ({ ...f, allowed_user_ids: grants.map((g) => g.user_id) }));

@@ -15,7 +15,10 @@ const EMPTY_FORM: HabitFormState = {
   grace_days: 3,
 };
 
-export function useHabitConfig(userId: string) {
+export function useHabitConfig(
+  userId: string,
+  service: Pick<typeof habitService, 'listAll' | 'saveHabit' | 'deleteHabit'> = habitService,
+) {
   const [habits, setHabits] = useState<Habit[]>([]);
   const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState<Habit | null>(null);
@@ -28,7 +31,7 @@ export function useHabitConfig(userId: string) {
   async function reload() {
     setLoading(true);
     try {
-      setHabits(await habitService.listAll());
+      setHabits(await service.listAll());
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     } finally {
@@ -88,7 +91,7 @@ export function useHabitConfig(userId: string) {
     setSaving(true);
     setError(null);
     try {
-      await habitService.saveHabit({
+      await service.saveHabit({
         id: editing?.id,
         title: form.title,
         description: form.description || undefined,
@@ -114,7 +117,7 @@ export function useHabitConfig(userId: string) {
   async function confirmRemove() {
     if (!deleteTarget) return;
     try {
-      await habitService.deleteHabit(deleteTarget.id);
+      await service.deleteHabit(deleteTarget.id);
       setDeleteTarget(null);
       await reload();
     } catch (err) {

@@ -18,6 +18,7 @@ interface BookFormProps {
   userId: string;
   onSave: (input: BookFormState) => Promise<void>;
   onCancel: () => void;
+  grantService?: Parameters<typeof useBookForm>[2];
 }
 
 export type { BookFormState };
@@ -31,8 +32,20 @@ const ROLE_OPTIONS: { value: Exclude<Role, null>; label: string }[] = [
   { value: 'visitante', label: 'Visitante' },
 ];
 
-export function BookForm({ book, categories, saving, userId, onSave, onCancel }: BookFormProps) {
-  const { form, patch, toggleCategory, toggleRole, setAllowedUserIds } = useBookForm(book, userId);
+export function BookForm({
+  book,
+  categories,
+  saving,
+  userId,
+  onSave,
+  onCancel,
+  grantService,
+}: BookFormProps) {
+  const { form, patch, toggleCategory, toggleRole, setAllowedUserIds } = useBookForm(
+    book,
+    userId,
+    grantService,
+  );
 
   return (
     <div className="card bg-base-100 border border-base-300">

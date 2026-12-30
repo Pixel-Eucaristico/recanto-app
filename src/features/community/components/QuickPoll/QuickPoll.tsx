@@ -11,9 +11,10 @@ interface QuickPollProps {
   userId: string;
   /** Oculta controles de voto (ex: usuário sem post:community). */
   canVote?: boolean;
+  pollDeps?: Parameters<typeof usePoll>[2];
 }
 
-export function QuickPoll({ post, userId, canVote = true }: QuickPollProps) {
+export function QuickPoll({ post, userId, canVote = true, pollDeps }: QuickPollProps) {
   const {
     post: fresh,
     tally,
@@ -23,7 +24,7 @@ export function QuickPoll({ post, userId, canVote = true }: QuickPollProps) {
     error,
     voting,
     vote,
-  } = usePoll(post.id, userId);
+  } = usePoll(post.id, userId, pollDeps);
   const view = fresh ?? post;
 
   return (
