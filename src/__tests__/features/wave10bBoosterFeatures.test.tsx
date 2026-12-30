@@ -75,6 +75,7 @@ describe('Wave 10B Booster — Community, Lesson Activities & Library Editors', 
       ...post,
       id: 'poll-99',
       kind: 'poll',
+      category_id: undefined,
       title: 'Dia do Retiro?',
       poll_options: [
         { id: 'o1', label: 'Sábado' },

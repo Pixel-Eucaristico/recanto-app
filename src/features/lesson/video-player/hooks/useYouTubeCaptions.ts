@@ -41,14 +41,26 @@ function savePreference(enabled: boolean) {
  * account preference or the uploader's default. The only reliable way is unloading the
  * captions module once playback starts (the module loads lazily on play).
  */
+function unrefTimer(id: ReturnType<typeof setTimeout>) {
+  if (typeof id === 'object' && id !== null && 'unref' in id) {
+    (id as { unref: () => void }).unref();
+  }
+}
+
 export function useYouTubeCaptions(playerRef: RefObject<YouTubePlayer | null>) {
   const [enabled, setEnabled] = useState(false);
   const enabledRef = useRef(enabled);
   enabledRef.current = enabled;
+  const timersRef = useRef<Set<ReturnType<typeof setTimeout>>>(new Set());
 
   // Read after mount to avoid SSR hydration mismatch.
   useEffect(() => {
     setEnabled(readPreference());
+    const timers = timersRef.current;
+    return () => {
+      timers.forEach((t) => clearTimeout(t));
+      timers.clear();
+    };
   }, []);
 
   const apply = useCallback(
@@ -59,7 +71,8 @@ export function useYouTubeCaptions(playerRef: RefObject<YouTubePlayer | null>) {
         if (on) {
           p.loadModule?.('captions');
           // Track list is only available shortly after the module loads.
-          setTimeout(() => {
+          const id = setTimeout(() => {
+            timersRef.current.delete(id);
             try {
               const tracks = (p.getOption?.('captions', 'tracklist') ?? []) as CaptionTrack[];
               const preferred =
@@ -71,6 +84,8 @@ export function useYouTubeCaptions(playerRef: RefObject<YouTubePlayer | null>) {
               /* storage unavailable */
             }
           }, 500);
+          unrefTimer(id);
+          timersRef.current.add(id);
         } else {
           p.unloadModule?.('captions');
           p.unloadModule?.('cc'); // legacy (Flash-era) module name, harmless if absent
@@ -87,9 +102,12 @@ export function useYouTubeCaptions(playerRef: RefObject<YouTubePlayer | null>) {
     if (enabledRef.current) return;
     apply(false);
     // The captions module can attach a moment after the state change.
-    setTimeout(() => {
+    const id = setTimeout(() => {
+      timersRef.current.delete(id);
       if (!enabledRef.current) apply(false);
     }, 600);
+    unrefTimer(id);
+    timersRef.current.add(id);
   }, [apply]);
 
   const toggle = useCallback(() => {

@@ -19,6 +19,7 @@ interface BookFormProps {
   onSave: (input: BookFormState) => Promise<void>;
   onCancel: () => void;
   grantService?: Parameters<typeof useBookForm>[2];
+  loadUsers?: React.ComponentProps<typeof UserGrantPicker>['loadUsers'];
 }
 
 export type { BookFormState };
@@ -40,6 +41,7 @@ export function BookForm({
   onSave,
   onCancel,
   grantService,
+  loadUsers,
 }: BookFormProps) {
   const { form, patch, toggleCategory, toggleRole, setAllowedUserIds } = useBookForm(
     book,
@@ -258,7 +260,11 @@ export function BookForm({
             </label>
           </div>
 
-          <UserGrantPicker selectedUserIds={form.allowed_user_ids} onChange={setAllowedUserIds} />
+          <UserGrantPicker
+            selectedUserIds={form.allowed_user_ids}
+            onChange={setAllowedUserIds}
+            loadUsers={loadUsers}
+          />
         </div>
 
         <div className="flex justify-end gap-2">
