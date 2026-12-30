@@ -79,7 +79,10 @@ if (typeof window !== 'undefined' && firebaseConfig.measurementId) {
     if ('requestIdleCallback' in window) {
       window.requestIdleCallback(initAnalytics, { timeout: 5000 });
     } else {
-      setTimeout(initAnalytics, 3000);
+      const id = setTimeout(initAnalytics, 3000);
+      if (typeof id === 'object' && id !== null && 'unref' in id) {
+        (id as { unref: () => void }).unref();
+      }
     }
   };
   if (document.readyState === 'complete') scheduleInit();

@@ -62,6 +62,7 @@ const esmPackages = [
 
 // Add any custom config to be passed to Jest
 const customJestConfig = {
+  maxWorkers: 2,
   setupFilesAfterEnv: ['<rootDir>/jest.setup.js'],
   testEnvironment: 'jsdom',
   testPathIgnorePatterns: ['<rootDir>/.next/', '<rootDir>/node_modules/', '<rootDir>/tests/'],
@@ -84,7 +85,7 @@ const customJestConfig = {
   ],
   coverageThreshold: {
     global: {
-      statements: 76,
+      statements: 80,
       branches: 65,
       functions: 66,
       lines: 78,

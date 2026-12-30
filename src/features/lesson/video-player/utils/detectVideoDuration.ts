@@ -43,6 +43,9 @@ export async function detectVideoDuration(
 
     // Timeout 10s
     const timer = setTimeout(() => finish(null), 10_000);
+    if (typeof timer === 'object' && timer !== null && 'unref' in timer) {
+      (timer as { unref: () => void }).unref();
+    }
 
     video.addEventListener('loadedmetadata', () => {
       const d = video.duration;

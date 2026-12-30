@@ -67,6 +67,7 @@ export function NotificationBell({ service }: NotificationBellProps = {}) {
     if (!user) return;
     load();
     const id = setInterval(load, 60000);
+    (id as unknown as { unref?: () => void }).unref?.();
     return () => clearInterval(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user?.id]);

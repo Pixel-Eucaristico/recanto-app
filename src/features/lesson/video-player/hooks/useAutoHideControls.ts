@@ -28,7 +28,11 @@ export function useAutoHideControls({ enabled, delayMs = 3000 }: UseAutoHideCont
     setVisible(true);
     clearTimer();
     if (enabled) {
-      timerRef.current = setTimeout(() => setVisible(false), delayMs);
+      const id = setTimeout(() => setVisible(false), delayMs);
+      if (typeof id === 'object' && id !== null && 'unref' in id) {
+        (id as { unref: () => void }).unref();
+      }
+      timerRef.current = id;
     }
   }, [enabled, delayMs, clearTimer]);
 

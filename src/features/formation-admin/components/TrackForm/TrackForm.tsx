@@ -33,7 +33,9 @@ interface TrackFormProps {
   onCancel: () => void;
   service?: Pick<typeof formationAdminService, 'listTrackTypes'>;
   grantService?: Pick<typeof contentGrantService, 'listForContent'>;
-  userRepo?: Pick<typeof userService, 'getUsersByRole'>;
+  userRepo?: Pick<typeof userService, 'getUsersByRole'> & {
+    list?: typeof userService.list;
+  };
 }
 
 export function TrackForm({
@@ -314,6 +316,7 @@ export function TrackForm({
             onChange={setAllowedUserIds}
             label="Usuários liberados (exceção)"
             helperText="Liberam esta trilha mesmo fora do grupo/idade."
+            loadUsers={userRepo.list ? () => userRepo.list!('name') : undefined}
           />
 
           {/* Pré-requisitos */}
