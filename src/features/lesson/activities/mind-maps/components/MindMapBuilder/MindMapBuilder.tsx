@@ -14,6 +14,7 @@ interface MindMapBuilderProps {
   createdBy: string;
   initial?: MindMapTemplate | null;
   onSaved?: (t: MindMapTemplate) => void;
+  saveTemplateFn?: typeof mindMapService.saveTemplate;
 }
 
 function gid(prefix = 'n') {
@@ -45,7 +46,13 @@ function buildInitial(initial?: MindMapTemplate | null): {
   };
 }
 
-export function MindMapBuilder({ lessonId, createdBy, initial, onSaved }: MindMapBuilderProps) {
+export function MindMapBuilder({
+  lessonId,
+  createdBy,
+  initial,
+  onSaved,
+  saveTemplateFn = mindMapService.saveTemplate.bind(mindMapService),
+}: MindMapBuilderProps) {
   const [init] = useState(() => buildInitial(initial));
   const [title, setTitle] = useState(init.title);
   const [description, setDescription] = useState(init.description);
@@ -70,7 +77,7 @@ export function MindMapBuilder({ lessonId, createdBy, initial, onSaved }: MindMa
         created_at: initial?.created_at ?? new Date().toISOString(),
         created_by: initial?.created_by ?? createdBy,
       };
-      const saved = await mindMapService.saveTemplate(payload as MindMapTemplate);
+      const saved = await saveTemplateFn(payload as MindMapTemplate);
       setSavedMsg('Template salvo com sucesso.');
       onSaved?.(saved);
     } catch (err) {

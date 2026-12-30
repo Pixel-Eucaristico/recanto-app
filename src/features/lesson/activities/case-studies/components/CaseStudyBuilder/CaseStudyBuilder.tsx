@@ -14,9 +14,16 @@ interface CaseStudyBuilderProps {
   createdBy: string;
   initial?: CaseStudy | null;
   onSaved?: (cs: CaseStudy) => void;
+  service?: Parameters<typeof useCaseStudyBuilder>[0]['service'];
 }
 
-export function CaseStudyBuilder({ lessonId, createdBy, initial, onSaved }: CaseStudyBuilderProps) {
+export function CaseStudyBuilder({
+  lessonId,
+  createdBy,
+  initial,
+  onSaved,
+  service,
+}: CaseStudyBuilderProps) {
   const {
     title,
     setTitle,
@@ -46,7 +53,7 @@ export function CaseStudyBuilder({ lessonId, createdBy, initial, onSaved }: Case
     persistPositions,
     setPositions,
     save,
-  } = useCaseStudyBuilder({ lessonId, createdBy, initial, onSaved });
+  } = useCaseStudyBuilder({ lessonId, createdBy, initial, onSaved, service });
 
   const editingNode = editingId ? caseNodes[editingId] : null;
 

@@ -13,6 +13,7 @@ interface QuickHabitCreateProps {
   createdBy: string;
   onClose: () => void;
   onCreated: (habit: Habit) => void;
+  saveHabitFn?: typeof habitService.saveHabit;
 }
 
 const CATEGORIES: { value: HabitCategory; label: string }[] = [
@@ -29,6 +30,7 @@ export function QuickHabitCreate({
   createdBy,
   onClose,
   onCreated,
+  saveHabitFn = habitService.saveHabit.bind(habitService),
 }: QuickHabitCreateProps) {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
@@ -51,7 +53,7 @@ export function QuickHabitCreate({
     setSaving(true);
     setError(null);
     try {
-      const created = await habitService.saveHabit({
+      const created = await saveHabitFn({
         title: title.trim(),
         description: description.trim() || undefined,
         category,

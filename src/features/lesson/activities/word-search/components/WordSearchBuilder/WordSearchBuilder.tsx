@@ -14,7 +14,7 @@ interface WordSearchBuilderProps {
   createdBy: string;
   initial?: WordSearchPuzzle | null;
   onSaved?: (p: WordSearchPuzzle) => void;
-  service?: typeof wordSearchService;
+  service?: Pick<typeof wordSearchService, 'save'>;
 }
 
 export function WordSearchBuilder({

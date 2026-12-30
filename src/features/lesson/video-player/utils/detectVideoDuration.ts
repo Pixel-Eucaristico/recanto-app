@@ -8,12 +8,15 @@ import { parseVideoSource } from './parseVideoSource';
  *
  * Retorna null se não conseguir.
  */
-export async function detectVideoDuration(url: string): Promise<number | null> {
+export async function detectVideoDuration(
+  url: string,
+  fetchFn: typeof fetch = fetch,
+): Promise<number | null> {
   const src = parseVideoSource(url);
   if (src.kind === 'youtube') {
     if (!src.value) return null;
     try {
-      const res = await fetch(`/api/youtube/metadata?id=${encodeURIComponent(src.value)}`);
+      const res = await fetchFn(`/api/youtube/metadata?id=${encodeURIComponent(src.value)}`);
       if (!res.ok) return null;
       const data = await res.json();
       const dur = Number(data.durationSeconds);

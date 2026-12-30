@@ -11,9 +11,23 @@ interface Props {
   setIsOpen: (o: boolean) => void;
   material: Material | null;
   onFinished: () => void;
+  deps?: {
+    uploadFile?: typeof UploadFile;
+    updateMaterial?: typeof Material.update;
+    createMaterial?: typeof Material.create;
+  };
 }
 
-export default function MaterialFormDialog({ isOpen, setIsOpen, material, onFinished }: Props) {
+export default function MaterialFormDialog({
+  isOpen,
+  setIsOpen,
+  material,
+  onFinished,
+  deps,
+}: Props) {
+  const uploadFileFn = deps?.uploadFile ?? UploadFile;
+  const updateMaterialFn = deps?.updateMaterial ?? Material.update.bind(Material);
+  const createMaterialFn = deps?.createMaterial ?? Material.create.bind(Material);
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formState, setFormState] = useState<Partial<Material>>({});
@@ -43,14 +57,14 @@ export default function MaterialFormDialog({ isOpen, setIsOpen, material, onFini
     try {
       const payload: Partial<Material> = { ...formState };
       if (file) {
-        const result = await UploadFile(file);
+        const result = await uploadFileFn(file);
         payload.file_url = result.url;
       }
       if (material?.id) {
-        await Material.update(material.id, payload);
+        await updateMaterialFn(material.id, payload);
         toast({ title: 'Sucesso!', description: 'Material atualizado.' });
       } else {
-        await Material.create(payload);
+        await createMaterialFn(payload);
         toast({ title: 'Sucesso!', description: 'Material criado.' });
       }
       setIsOpen(false);

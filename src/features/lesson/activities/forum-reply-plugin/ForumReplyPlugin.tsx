@@ -57,16 +57,25 @@ const ForumReplyPlugin: LessonComponent<ForumReplyConfig> = {
     <div className="text-sm">Fórum · responder {config.min_replies ?? 1} post(s) de outros</div>
   ),
 
-  async isCompleted(config, ctx) {
+  async isCompleted(
+    config,
+    ctx,
+    deps?: {
+      findPosts?: typeof communityPostRepository.findByLesson;
+      findReplies?: typeof communityReplyRepository.findByPost;
+    },
+  ) {
+    const findPosts = deps?.findPosts ?? ((t, l) => communityPostRepository.findByLesson(t, l));
+    const findReplies = deps?.findReplies ?? ((id) => communityReplyRepository.findByPost(id));
     // Posts da aula → pra cada um, ver replies do user; descartar posts próprios
-    const posts = await communityPostRepository.findByLesson(ctx.trackId, ctx.lessonId);
+    const posts = await findPosts(ctx.trackId, ctx.lessonId);
     const others = posts.filter((p) => p.created_by !== ctx.userId);
     if (others.length === 0) return false;
 
     let count = 0;
     const need = config.min_replies ?? 1;
     for (const p of others) {
-      const replies = await communityReplyRepository.findByPost(p.id);
+      const replies = await findReplies(p.id);
       const mine = replies.filter((r) => r.created_by === ctx.userId);
       count += mine.length;
       if (count >= need) return true;
@@ -78,9 +87,21 @@ const ForumReplyPlugin: LessonComponent<ForumReplyConfig> = {
     return { label: 'Resposta no fórum', description: `≥ ${config.min_replies ?? 1} resposta(s)` };
   },
 
-  async getHistory(_config, ctx) {
+  async getHistory(
+    _config,
+    ctx,
+    deps?: {
+      findPosts?: typeof communityPostRepository.findByLesson;
+      findReplies?: typeof communityReplyRepository.findByPost;
+      listVersions?: typeof contentVersionService.listByTarget;
+    },
+  ) {
+    const findPosts = deps?.findPosts ?? ((t, l) => communityPostRepository.findByLesson(t, l));
+    const findReplies = deps?.findReplies ?? ((id) => communityReplyRepository.findByPost(id));
+    const listVersions =
+      deps?.listVersions ?? ((target, id) => contentVersionService.listByTarget(target, id));
     // Pra cada post da aula, ler replies próprias + versões de cada
-    const posts = await communityPostRepository.findByLesson(ctx.trackId, ctx.lessonId);
+    const posts = await findPosts(ctx.trackId, ctx.lessonId);
     const versions: Array<{
       id: string;
       created_at: string;
@@ -89,10 +110,10 @@ const ForumReplyPlugin: LessonComponent<ForumReplyConfig> = {
       payload: unknown;
     }> = [];
     for (const p of posts) {
-      const replies = await communityReplyRepository.findByPost(p.id);
+      const replies = await findReplies(p.id);
       const mine = replies.filter((r) => r.created_by === ctx.userId);
       for (const r of mine) {
-        const vs = await contentVersionService.listByTarget('community_replies', r.id);
+        const vs = await listVersions('community_replies', r.id);
         for (const v of vs) {
           versions.push({
             id: v.id,

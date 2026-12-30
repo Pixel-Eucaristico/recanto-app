@@ -8,7 +8,13 @@ import type { FirebaseUser } from '@/types/firebase-entities';
 import type { PermissionsConfig } from '@/entities/PermissionsConfig';
 import UserFormDialog from './UserFormDialog';
 
-export default function UsersTab() {
+interface UsersTabDeps {
+  userEntity?: Parameters<typeof useAdminUsers>[0];
+  listRolesFn?: () => Promise<PermissionsConfig[]>;
+  confirmFn?: (msg: string) => boolean;
+}
+
+export default function UsersTab({ deps }: { deps?: UsersTabDeps } = {}) {
   const {
     users,
     isLoading: usersLoading,
@@ -18,7 +24,7 @@ export default function UsersTab() {
     setRoleFilter,
     deleteUser,
     saveUser,
-  } = useAdminUsers();
+  } = useAdminUsers(deps?.userEntity);
 
   const [roles, setRoles] = useState<PermissionsConfig[]>([]);
   const [isLoadingRoles, setIsLoadingRoles] = useState(true);
@@ -45,8 +51,9 @@ export default function UsersTab() {
   useEffect(() => {
     const loadRoles = async () => {
       try {
-        const { permissionsConfigService } = await import('@/entities/PermissionsConfig');
-        const rolesData = await permissionsConfigService.list();
+        const rolesData = deps?.listRolesFn
+          ? await deps.listRolesFn()
+          : await (await import('@/entities/PermissionsConfig')).permissionsConfigService.list();
         setRoles(rolesData);
       } catch (error) {
         console.error('Erro ao carregar roles no UsersTab:', error);
@@ -241,7 +248,9 @@ export default function UsersTab() {
                           <button
                             className="btn btn-ghost btn-square btn-xs"
                             onClick={async () => {
-                              if (u.id && confirm(`Remover "${u.name}"?`)) deleteUser(u.id);
+                              const confirmDelete =
+                                deps?.confirmFn ?? ((msg: string) => confirm(msg));
+                              if (u.id && confirmDelete(`Remover "${u.name}"?`)) deleteUser(u.id);
                             }}
                             title="Excluir"
                           >

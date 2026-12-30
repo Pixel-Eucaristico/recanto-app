@@ -10,20 +10,26 @@ import type { ComposerMode, View, CategoryView } from '../types';
 
 interface UseForumHomeOptions {
   scope: CommunityVisibility;
+  deps?: {
+    categoriesService?: Parameters<typeof useCategories>[0];
+    feedService?: Parameters<typeof useCommunityFeed>[0]['service'];
+    getPostById?: (id: string) => Promise<CommunityPost | null>;
+  };
 }
 
-export function useForumHome({ scope }: UseForumHomeOptions) {
+export function useForumHome({ scope, deps }: UseForumHomeOptions) {
   const [view, setView] = useState<View>('home');
   const [activeCategory, setActiveCategory] = useState<CategoryView | null>(null);
   const [selectedPost, setSelectedPost] = useState<CommunityPost | null>(null);
   const [composer, setComposer] = useState<ComposerMode>('closed');
 
-  const { categories, loading: loadingCats } = useCategories();
+  const { categories, loading: loadingCats } = useCategories(deps?.categoriesService);
   const aggregateAll = scope.scope === 'global';
   const { posts, loading, reload } = useCommunityFeed({
     scope,
     kind: ['forum', 'poll'],
     aggregateAll,
+    service: deps?.feedService,
   });
 
   const virtualCourseCategories = useMemo<CategoryView[]>(() => {
@@ -101,8 +107,8 @@ export function useForumHome({ scope }: UseForumHomeOptions) {
       return;
     }
     let cancelled = false;
-    communityPostRepository
-      .get(postParam)
+    const getPostFn = deps?.getPostById ?? ((id: string) => communityPostRepository.get(id));
+    getPostFn(postParam)
       .then((p) => {
         if (cancelled || !p) return;
         setSelectedPost(p);
