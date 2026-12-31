@@ -11,6 +11,7 @@ export interface FirebaseAdminInitDeps {
   getAppsFn?: () => App[];
   initializeAppFn?: (options: { credential?: Credential }) => App;
   certFn?: (account: string | ServiceAccount) => Credential;
+  logger?: Pick<Console, 'log' | 'warn' | 'error'>;
 }
 
 export function initFirebaseAdminApp(
@@ -20,6 +21,7 @@ export function initFirebaseAdminApp(
   const getAppsFn = deps.getAppsFn ?? getApps;
   const initializeAppFn = deps.initializeAppFn ?? initializeApp;
   const certFn = deps.certFn ?? cert;
+  const logger = deps.logger ?? console;
 
   const existing = getAppsFn();
   if (existing.length > 0) {
@@ -35,7 +37,7 @@ export function initFirebaseAdminApp(
         credential: certFn(serviceAccount),
       });
     } catch (e) {
-      console.warn(
+      logger.warn(
         'Failed to parse FIREBASE_SERVICE_ACCOUNT_KEY, falling back to individual variables.',
         e,
       );
@@ -49,10 +51,8 @@ export function initFirebaseAdminApp(
       const projectId = env.FIREBASE_PROJECT_ID?.replace(/"/g, '');
       const clientEmail = env.FIREBASE_CLIENT_EMAIL?.replace(/"/g, '');
 
-      console.log(
-        `[FirebaseAdmin] PID: ${projectId} | KeyLen: ${privateKey.length} | FirstChars: ${privateKey.substring(0, 30)}`,
-      );
-      console.log(
+      logger.log(`[FirebaseAdmin] PID: ${projectId} | KeyLen: ${privateKey.length}`);
+      logger.log(
         `[FirebaseAdmin] System Time: ${new Date().toLocaleString('pt-BR')} (Year: ${new Date().getFullYear()})`,
       );
 
@@ -63,7 +63,7 @@ export function initFirebaseAdminApp(
           privateKey,
         }),
       });
-      console.log(`✅ [FirebaseAdmin] Initialized Project: ${projectId}`);
+      logger.log(`✅ [FirebaseAdmin] Initialized Project: ${projectId}`);
       return initialized;
     }
   }
@@ -74,12 +74,10 @@ export function initFirebaseAdminApp(
   const projectId = env.FIREBASE_PROJECT_ID?.replace(/"/g, '');
   const clientEmail = env.FIREBASE_CLIENT_EMAIL?.replace(/"/g, '');
 
-  console.log(
-    `[FirebaseAdmin] PID: ${projectId} | KeyLen: ${privateKey.length} | FirstChars: ${privateKey.substring(0, 30)}`,
-  );
+  logger.log(`[FirebaseAdmin] PID: ${projectId} | KeyLen: ${privateKey.length}`);
 
   if (!privateKey) {
-    console.error('FIREBASE_PRIVATE_KEY is missing!');
+    logger.error('FIREBASE_PRIVATE_KEY is missing!');
   }
 
   const initialized = initializeAppFn({
@@ -89,6 +87,6 @@ export function initFirebaseAdminApp(
       privateKey,
     }),
   });
-  console.log(`✅ [FirebaseAdmin] Initialized with individual variables for project: ${projectId}`);
+  logger.log(`✅ [FirebaseAdmin] Initialized with individual variables for project: ${projectId}`);
   return initialized;
 }
