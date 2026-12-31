@@ -3,7 +3,10 @@
  */
 import { generateKeyPairSync } from 'node:crypto';
 import type { App, Credential } from 'firebase-admin/app';
-import { initFirebaseAdminApp } from '@/domains/auth/services/firebaseAdmin.core';
+import {
+  initFirebaseAdminApp,
+  type FirebaseAdminInitDeps,
+} from '@/domains/auth/services/firebaseAdmin.core';
 import {
   createSessionService,
   verifySessionWithDeps,
@@ -96,6 +99,45 @@ describe('Wave 8 — Domains & Integrations DI Coverage', () => {
       },
     );
     expect(missingKeyApp).toBeTruthy();
+  });
+
+  it('does not log private key contents in either fallback initialization path', () => {
+    const pem = createEphemeralPem();
+    const messages: string[] = [];
+    const logger: Pick<Console, 'log' | 'warn' | 'error'> = {
+      log: (...args) => messages.push(args.map(String).join(' ')),
+      warn: (...args) => messages.push(args.map(String).join(' ')),
+      error: (...args) => messages.push(args.map(String).join(' ')),
+    };
+    const deps: FirebaseAdminInitDeps = {
+      getAppsFn: () => [],
+      certFn: (account) => account as Credential,
+      initializeAppFn: ({ credential }) => ({ options: credential }) as unknown as App,
+      logger,
+    };
+
+    const fallbackEnv = {
+      NODE_ENV: 'test',
+      FIREBASE_SERVICE_ACCOUNT_KEY: '{not-valid-json',
+      FIREBASE_PROJECT_ID: 'recanto-fallback',
+      FIREBASE_CLIENT_EMAIL: 'fb@recanto.org',
+      FIREBASE_PRIVATE_KEY: pem,
+    } as unknown as NodeJS.ProcessEnv;
+    initFirebaseAdminApp(fallbackEnv, deps);
+
+    const individualEnv = {
+      NODE_ENV: 'test',
+      FIREBASE_PROJECT_ID: 'recanto-individual',
+      FIREBASE_CLIENT_EMAIL: 'individual@recanto.org',
+      FIREBASE_PRIVATE_KEY: pem,
+    } as unknown as NodeJS.ProcessEnv;
+    initFirebaseAdminApp(individualEnv, deps);
+
+    const loggedKeyMaterial = messages.some(
+      (message) => message.includes(pem) || message.includes('-----BEGIN PRIVATE KEY-----'),
+    );
+    expect(loggedKeyMaterial).toBe(false);
+    expect(messages.filter((message) => message.includes('KeyLen:'))).toHaveLength(2);
   });
 
   it('sessionService e userRoleService cobrem cookies, verificação de token e roles', async () => {
